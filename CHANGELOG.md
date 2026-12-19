@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- The page answer carries `can_edit` for this caller, added after the page cache (F279, D334)
+- `GET /auth/user-data` carries `created_at` and `last_login`, read fresh after the cache (F724, D335)
+- The profile section `profile-sys-profile` has its texts in English and German, including `label_logout` for the app (F725, D336)
 - The data source preview reads the first 25 records the page would read, with sample route values; a caller without the delete right sees only records of people in their groups (D332)
 - `GET /admin/data/tables/{tableName}/columns` names each column's `valueType` (F721)
 - `GET /admin/activity/settings/history` reads the history of the activity settings with `admin.activity.read` (D319)
