@@ -104,6 +104,10 @@ class UserDataService
         // client that compares the two would refetch user data on every response.
         $data['acl_stamp'] = $this->aclStamp->stampFor($user);
 
+        // Read fresh: a sign-in does not empty the user cache.
+        $data['created_at'] = $this->isoUtc($user->getCreatedAt());
+        $data['last_login'] = $this->isoUtc($user->getLastLogin());
+
         // Per caller and per request: tracking follows the layers of D321 and is off while impersonating.
         $data['activity'] = $this->activityPolicy->decide($user, $this->userContext->isImpersonating())->toUserData();
 
@@ -235,6 +239,15 @@ class UserDataService
                 'description' => $group->getDescription()
             ];
         }, $user->getGroups()->toArray());
+    }
+
+    private function isoUtc(?\DateTimeImmutable $at): ?string
+    {
+        if ($at === null) {
+            return null;
+        }
+
+        return $at->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d\TH:i:s\Z');
     }
 
     /**

@@ -3,7 +3,7 @@
 Audience: Developers and integrators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-18 (own id is the public id, D329); 2026-12-17 (`activity` on user data; `PUT /auth/user/activity-preference`; D321); 2026-12-10 (the client sample reads the text of an error from `message`, F515); 2026-11-30 (request bodies of timezone, password, account delete and validation checked against the schemas).
+Last verified: 2026-12-19 (`created_at` and `last_login` on user-data, read fresh, F724, D335); 2026-12-18 (own id is the public id, D329); 2026-12-17 (`activity` on user data; `PUT /auth/user/activity-preference`; D321); 2026-12-10 (the client sample reads the text of an error from `message`, F515); 2026-11-30 (request bodies of timezone, password, account delete and validation checked against the schemas).
 Source of truth: Controllers, JSON schemas, route definitions, and exported types in this repository.
 
 ## Overview
@@ -199,6 +199,8 @@ Retrieve comprehensive information about the current user including roles, permi
     "acl_version": "17",
     "receives_notifications": true,
     "receives_emails": true,
+    "created_at": "2026-12-19T08:08:47Z",
+    "last_login": "2026-12-19T08:31:02Z",
     "language": { "id": 2, "locale": "de-CH", "name": "Deutsch" },
     "timezone": { "id": 42, "code": "Europe/Zurich", "name": "Zurich", "description": "..." },
     "roles": [{ "id": 1, "name": "admin", "description": "...", "is_superuser": true }],
@@ -214,7 +216,7 @@ Retrieve comprehensive information about the current user including roles, permi
 }
 ```
 
-`acl_stamp` is computed fresh on every call (not cached) and equals the `X-Acl-Stamp` header of the same reply; a client that sees a different stamp reloads its user data ([31-live-sync-change-notices.md](../../developer/31-live-sync-change-notices.md)). `activity` is also computed after the cache: `tracked` follows the activity layers and is false while an administrator impersonates the caller; `share` is `null` only for a guest. Roles are found by `is_superuser`, never by name.
+`acl_stamp` is computed fresh on every call (not cached) and equals the `X-Acl-Stamp` header of the same reply; a client that sees a different stamp reloads its user data ([31-live-sync-change-notices.md](../../developer/31-live-sync-change-notices.md)). `created_at` and `last_login` are also read fresh after the cache: a sign-in does not empty the user cache. Both are UTC ISO 8601 with `Z`; `last_login` is `null` when there was none. `activity` is also computed after the cache: `tracked` follows the activity layers and is false while an administrator impersonates the caller; `share` is `null` only for a guest. Roles are found by `is_superuser`, never by name.
 
 ## Language Settings
 

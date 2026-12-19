@@ -48,6 +48,16 @@
           "type": "boolean",
           "description": "Whether the user accepts platform-scheduled emails. Enforced at delivery time for preference-respecting email jobs; required system mail bypasses it."
         },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the account was created, UTC (ISO 8601 with Z)."
+        },
+        "last_login": {
+          "type": ["string", "null"],
+          "format": "date-time",
+          "description": "The last completed sign-in, UTC (ISO 8601 with Z); null when there was none."
+        },
         "language": {
           "type": "object",
           "properties": {
@@ -149,7 +159,7 @@
           "$ref": "activity.json"
         }
       },
-      "required": ["id", "email", "name", "user_name", "blocked", "acl_version", "acl_stamp", "receives_notifications", "receives_emails", "language", "timezone", "roles", "permissions", "groups", "activity"],
+      "required": ["id", "email", "name", "user_name", "blocked", "acl_version", "acl_stamp", "receives_notifications", "receives_emails", "created_at", "last_login", "language", "timezone", "roles", "permissions", "groups", "activity"],
       "additionalProperties": false
     }
   },

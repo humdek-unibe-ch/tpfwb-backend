@@ -35,7 +35,7 @@ final class UserDataControllerTest extends QaWebTestCase
     private const REQUIRED_KEYS = [
         'id', 'email', 'name', 'user_name', 'blocked',
         'acl_version', 'acl_stamp', 'language', 'timezone', 'roles', 'permissions', 'groups',
-        'receives_notifications', 'receives_emails',
+        'receives_notifications', 'receives_emails', 'created_at', 'last_login',
     ];
 
     public function testAdminUserDataExposesFullPermissionContract(): void
@@ -114,6 +114,25 @@ final class UserDataControllerTest extends QaWebTestCase
     {
         $envelope = $this->jsonRequest('GET', self::URI, null, null);
         $this->assertEnvelope401($envelope);
+    }
+
+    public function testDatesAreReadFresh(): void
+    {
+        $token = $this->loginAsQaUser();
+        $this->assertEnvelopeSuccess($this->jsonRequest('GET', self::URI, null, $token));
+
+        $em = $this->service(EntityManagerInterface::class);
+        self::assertInstanceOf(EntityManagerInterface::class, $em);
+        $em->getConnection()->executeStatement(
+            'UPDATE users SET last_login = :last WHERE email = :email',
+            ['last' => '2026-01-02 03:04:05', 'email' => QaBaselineFixture::QA_USER_EMAIL],
+        );
+        $em->clear();
+
+        $data = $this->assertEnvelopeSuccess($this->jsonRequest('GET', self::URI, null, $token));
+        self::assertSame('2026-01-02T03:04:05Z', $data['last_login'] ?? null);
+        self::assertIsString($data['created_at'] ?? null);
+        self::assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/', $data['created_at']);
     }
 
     /**
