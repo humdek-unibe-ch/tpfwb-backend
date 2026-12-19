@@ -84,6 +84,7 @@ final class Version20261217075246 extends AbstractMigration
         $this->seedSettingsPage();
         $this->seedTrackClicks();
         $this->seedProfileActivityFields();
+        $this->seedProfileTexts();
 
         foreach (self::PERMISSIONS as $name => $description) {
             $this->addSql(
@@ -136,6 +137,20 @@ final class Version20261217075246 extends AbstractMigration
             "DELETE rfs FROM rel_fields_styles rfs INNER JOIN fields f ON f.id = rfs.id_fields WHERE f.name = 'track_clicks' AND f.id_plugins IS NULL",
         );
         $this->addSql("DELETE FROM fields WHERE name = 'track_clicks' AND id_plugins IS NULL");
+
+        $profileTextKeys = array_map(static fn (array $row): string => $row[0], self::PROFILE_TEXTS);
+        $profileTextPlaceholders = implode(',', array_fill(0, count($profileTextKeys), '?'));
+        $this->addSql(
+            "DELETE t FROM texts t
+             INNER JOIN sections sec ON sec.id = t.owner_id
+             INNER JOIN lookups k ON k.id = t.id_text_owner_kinds AND k.type_code = 'textOwnerKinds' AND k.lookup_code = 'section'
+             WHERE sec.name = 'profile-sys-profile' AND t.text_key IN ($profileTextPlaceholders)",
+            $profileTextKeys,
+        );
+        $this->addSql(
+            "DELETE rfs FROM rel_fields_styles rfs INNER JOIN fields f ON f.id = rfs.id_fields WHERE f.name = 'label_logout' AND f.id_plugins IS NULL",
+        );
+        $this->addSql("DELETE FROM fields WHERE name = 'label_logout' AND id_plugins IS NULL");
 
         $this->addSql(
             "DELETE t FROM texts t INNER JOIN fields f ON f.name = t.text_key WHERE f.name IN ('activity_share_label', 'activity_share_description') AND f.id_plugins IS NULL",
@@ -249,6 +264,94 @@ final class Version20261217075246 extends AbstractMigration
                 . "WHERE sec.name = 'profile-sys-profile' AND NOT EXISTS ("
                 . 'SELECT 1 FROM texts x WHERE x.id_text_owner_kinds = k.id AND x.owner_id = sec.id AND x.text_key = ? AND x.id_languages = l.id)',
                 [$name, $german, $name],
+            );
+        }
+    }
+
+    /**
+     * Name, English (en-GB), German (de-CH).
+     *
+     * @var list<array{string, string, string}>
+     */
+    private const PROFILE_TEXTS = [
+        ['label_logout', 'Log out', 'Abmelden'],
+        ['profile_name_change_placeholder', 'Enter new display name', 'Neuen Anzeigenamen eingeben'],
+        ['profile_name_change_error_required', 'Display name is required', 'Bitte geben Sie einen Anzeigenamen ein.'],
+        ['profile_name_change_error_invalid', 'Display name contains invalid characters', 'Der Anzeigename enthält ungültige Zeichen.'],
+        ['profile_name_change_error_general', 'Failed to update display name. Please try again.', 'Der Anzeigename konnte nicht aktualisiert werden. Bitte versuchen Sie es erneut.'],
+        ['profile_password_reset_placeholder_current', 'Enter current password', 'Aktuelles Passwort eingeben'],
+        ['profile_password_reset_placeholder_new', 'Enter new password', 'Neues Passwort eingeben'],
+        ['profile_password_reset_placeholder_confirm', 'Confirm new password', 'Neues Passwort wiederholen'],
+        ['profile_password_reset_error_current_required', 'Current password is required', 'Bitte geben Sie Ihr aktuelles Passwort ein.'],
+        ['profile_password_reset_error_current_wrong', 'Current password is incorrect', 'Das aktuelle Passwort ist falsch.'],
+        ['profile_password_reset_error_new_required', 'New password is required', 'Bitte geben Sie ein neues Passwort ein.'],
+        ['profile_password_reset_error_confirm_required', 'Password confirmation is required', 'Bitte wiederholen Sie das neue Passwort.'],
+        ['profile_password_reset_error_mismatch', 'New passwords do not match', 'Die neuen Passwörter stimmen nicht überein.'],
+        ['profile_password_reset_error_weak', 'Password is too weak. Please choose a stronger password.', 'Das Passwort ist zu schwach. Bitte wählen Sie ein stärkeres Passwort.'],
+        ['profile_password_reset_error_general', 'Failed to update password. Please try again.', 'Das Passwort konnte nicht aktualisiert werden. Bitte versuchen Sie es erneut.'],
+        ['profile_timezone_change_title', 'Timezone', 'Zeitzone'],
+        ['profile_timezone_change_description', '<p>Pick the timezone you want all dates and times on the platform to be displayed in.</p>', '<p>Wählen Sie die Zeitzone, in der alle Datums- und Zeitangaben auf der Plattform angezeigt werden sollen.</p>'],
+        ['profile_timezone_change_label', 'Timezone', 'Zeitzone'],
+        ['profile_timezone_change_placeholder', 'Select a timezone', 'Zeitzone auswählen'],
+        ['profile_timezone_change_button', 'Update timezone', 'Zeitzone aktualisieren'],
+        ['profile_timezone_change_success', 'Timezone updated.', 'Zeitzone aktualisiert.'],
+        ['profile_timezone_change_error_required', 'Timezone is required', 'Bitte wählen Sie eine Zeitzone.'],
+        ['profile_timezone_change_error_general', 'Failed to update timezone. Please try again.', 'Die Zeitzone konnte nicht aktualisiert werden. Bitte versuchen Sie es erneut.'],
+        ['profile_delete_placeholder_email', 'Enter your email to confirm', 'E-Mail-Adresse zur Bestätigung eingeben'],
+        ['profile_delete_error_email_required', 'Email confirmation is required', 'Bitte geben Sie zur Bestätigung Ihre E-Mail-Adresse ein.'],
+        ['profile_delete_error_email_mismatch', 'Email does not match your account email', 'Die E-Mail-Adresse stimmt nicht mit der Ihres Kontos überein.'],
+        ['profile_delete_error_general', 'Failed to delete account. Please try again.', 'Das Konto konnte nicht gelöscht werden. Bitte versuchen Sie es erneut.'],
+    ];
+
+    private function seedProfileTexts(): void
+    {
+        $this->addSql(
+            'INSERT INTO fields (name, id_field_types, translatable, config) SELECT ?, ft.id, 1, NULL FROM field_types ft '
+            . 'WHERE ft.name = ? AND NOT EXISTS (SELECT 1 FROM fields x WHERE x.name = ?) LIMIT 1',
+            ['label_logout', 'text', 'label_logout'],
+        );
+        $this->addSql(
+            'INSERT IGNORE INTO rel_fields_styles (id_styles, id_fields, default_value, help, disabled, hidden, title) '
+            . 'SELECT s.id, f.id, ?, ?, 0, 0, ? FROM styles s INNER JOIN fields f ON f.name = ? WHERE s.name = ?',
+            ['Log out', 'Label of the log out button on the profile in the mobile app.', 'Log out button', 'label_logout', 'profile'],
+        );
+        foreach (self::PROFILE_TEXTS as [$name, $english, $german]) {
+            $this->addSql(
+                'INSERT INTO texts (id_text_owner_kinds, owner_id, text_key, id_languages, content, updated_at) '
+                . 'SELECT k.id, sec.id, ?, l.id, ?, UTC_TIMESTAMP() FROM sections sec '
+                . "INNER JOIN lookups k ON k.type_code = 'textOwnerKinds' AND k.lookup_code = 'section' "
+                . "INNER JOIN languages l ON l.locale = 'en-GB' "
+                . "WHERE sec.name = 'profile-sys-profile' AND NOT EXISTS ("
+                . 'SELECT 1 FROM texts x WHERE x.id_text_owner_kinds = k.id AND x.owner_id = sec.id AND x.text_key = ? AND x.id_languages = l.id)',
+                [$name, $english, $name],
+            );
+            $this->addSql(
+                'INSERT INTO texts (id_text_owner_kinds, owner_id, text_key, id_languages, content, updated_at) '
+                . 'SELECT k.id, sec.id, ?, l.id, ?, UTC_TIMESTAMP() FROM sections sec '
+                . "INNER JOIN lookups k ON k.type_code = 'textOwnerKinds' AND k.lookup_code = 'section' "
+                . "INNER JOIN languages l ON l.locale = 'de-CH' "
+                . "WHERE sec.name = 'profile-sys-profile' AND NOT EXISTS ("
+                . 'SELECT 1 FROM texts x WHERE x.id_text_owner_kinds = k.id AND x.owner_id = sec.id AND x.text_key = ? AND x.id_languages = l.id)',
+                [$name, $german, $name],
+            );
+            // Existing en-GB rows stay from earlier migrations; store the table text on those rows too.
+            $this->addSql(
+                'UPDATE texts t '
+                . 'INNER JOIN sections sec ON sec.id = t.owner_id '
+                . "INNER JOIN lookups k ON k.id = t.id_text_owner_kinds AND k.type_code = 'textOwnerKinds' AND k.lookup_code = 'section' "
+                . "INNER JOIN languages l ON l.id = t.id_languages AND l.locale = 'en-GB' "
+                . "SET t.content = ?, t.updated_at = UTC_TIMESTAMP() "
+                . "WHERE sec.name = 'profile-sys-profile' AND t.text_key = ?",
+                [$english, $name],
+            );
+            $this->addSql(
+                'UPDATE texts t '
+                . 'INNER JOIN sections sec ON sec.id = t.owner_id '
+                . "INNER JOIN lookups k ON k.id = t.id_text_owner_kinds AND k.type_code = 'textOwnerKinds' AND k.lookup_code = 'section' "
+                . "INNER JOIN languages l ON l.id = t.id_languages AND l.locale = 'de-CH' "
+                . "SET t.content = ?, t.updated_at = UTC_TIMESTAMP() "
+                . "WHERE sec.name = 'profile-sys-profile' AND t.text_key = ?",
+                [$german, $name],
             );
         }
     }

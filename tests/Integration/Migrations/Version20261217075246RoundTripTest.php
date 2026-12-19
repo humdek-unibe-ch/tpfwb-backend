@@ -41,6 +41,9 @@ final class Version20261217075246RoundTripTest extends MigrationRoundTripTestCas
         self::assertSame(0, $this->queryInt("SELECT COUNT(*) FROM page_types WHERE name = 'activity_tracking'"));
         self::assertSame(0, $this->queryInt("SELECT COUNT(*) FROM fields WHERE name = 'track_clicks' AND id_plugins IS NULL"));
         self::assertSame(0, $this->queryInt("SELECT COUNT(*) FROM fields WHERE name IN ('activity_share_label', 'activity_share_description') AND id_plugins IS NULL"));
+        self::assertSame(0, $this->profileTextCount());
+        self::assertSame(0, $this->queryInt("SELECT COUNT(*) FROM fields WHERE name = 'label_logout' AND id_plugins IS NULL"));
+        self::assertSame(1, $this->queryInt("SELECT COUNT(*) FROM fields WHERE name = 'profile_timezone_change_title' AND id_plugins IS NULL"));
         self::assertSame(0, $this->queryInt("SELECT COUNT(*) FROM permissions WHERE name IN ('admin.activity.read', 'admin.activity.update')"));
         self::assertSame(0, $this->queryInt('SELECT COUNT(*) FROM api_routes WHERE route_name IN (' . self::ROUTES . ')'));
 
@@ -110,6 +113,47 @@ final class Version20261217075246RoundTripTest extends MigrationRoundTripTestCas
              JOIN styles s ON s.id = rfs.id_styles AND s.name = 'profile'
              WHERE f.name = 'activity_share_description' AND f.translatable = 1",
         ));
+        self::assertSame(27, $this->profileTextCount('en-GB'));
+        self::assertSame(27, $this->profileTextCount('de-CH'));
+        self::assertSame(1, $this->queryInt(
+            "SELECT COUNT(*) FROM texts t
+             INNER JOIN sections sec ON sec.id = t.owner_id
+             INNER JOIN lookups k ON k.id = t.id_text_owner_kinds AND k.type_code = 'textOwnerKinds' AND k.lookup_code = 'section'
+             INNER JOIN languages l ON l.id = t.id_languages AND l.locale = 'de-CH'
+             WHERE sec.name = 'profile-sys-profile' AND t.text_key = 'profile_timezone_change_title'
+               AND t.content = 'Zeitzone'",
+        ));
+        self::assertSame(1, $this->queryInt(
+            "SELECT COUNT(*) FROM fields f
+             JOIN rel_fields_styles rfs ON rfs.id_fields = f.id
+             JOIN styles s ON s.id = rfs.id_styles AND s.name = 'profile'
+             WHERE f.name = 'label_logout' AND f.translatable = 1",
+        ));
+    }
+
+    private function profileTextCount(?string $locale = null): int
+    {
+        $keys = "'label_logout','profile_name_change_placeholder','profile_name_change_error_required',"
+            . "'profile_name_change_error_invalid','profile_name_change_error_general',"
+            . "'profile_password_reset_placeholder_current','profile_password_reset_placeholder_new',"
+            . "'profile_password_reset_placeholder_confirm','profile_password_reset_error_current_required',"
+            . "'profile_password_reset_error_current_wrong','profile_password_reset_error_new_required',"
+            . "'profile_password_reset_error_confirm_required','profile_password_reset_error_mismatch',"
+            . "'profile_password_reset_error_weak','profile_password_reset_error_general',"
+            . "'profile_timezone_change_title','profile_timezone_change_description','profile_timezone_change_label',"
+            . "'profile_timezone_change_placeholder','profile_timezone_change_button','profile_timezone_change_success',"
+            . "'profile_timezone_change_error_required','profile_timezone_change_error_general',"
+            . "'profile_delete_placeholder_email','profile_delete_error_email_required',"
+            . "'profile_delete_error_email_mismatch','profile_delete_error_general'";
+        $localeSql = $locale === null ? '' : " AND l.locale = '{$locale}'";
+
+        return $this->queryInt(
+            "SELECT COUNT(*) FROM texts t
+             INNER JOIN sections sec ON sec.id = t.owner_id
+             INNER JOIN lookups k ON k.id = t.id_text_owner_kinds AND k.type_code = 'textOwnerKinds' AND k.lookup_code = 'section'
+             INNER JOIN languages l ON l.id = t.id_languages
+             WHERE sec.name = 'profile-sys-profile' AND t.text_key IN ({$keys}){$localeSql}",
+        );
     }
 
     private function pagePropertyEquals(string $fieldName, string $content): int
