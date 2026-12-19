@@ -434,6 +434,9 @@ class PageService extends BaseService
         );
         $pageData['sync'] = $this->syncBlock($page, $servesPublished, $served['valid_until'], $resolverDependsOn);
         $this->addActivityAfterCache($pageData, $page, $servesPublished);
+        if (is_array($pageData['page'] ?? null)) {
+            $pageData['page']['can_edit'] = $this->effectivePages->mayEdit($page);
+        }
 
         return $pageData;
     }
