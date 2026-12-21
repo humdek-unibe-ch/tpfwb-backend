@@ -139,8 +139,9 @@ final class ClientVersionControllerTest extends QaWebTestCase
     }
 
     /**
-     * The texts are the system texts `mobile.*`: an override in the requested language, else the default language's
-     * override, else the shipped English text. Markup an override holds is dropped (the app draws plain text).
+     * The texts are the system texts `mobile.*`: an override in the requested language, else the shipped text of that
+     * language, else the default language's override, else the shipped English text. Markup an override holds is
+     * dropped (the app draws plain text).
      */
     public function testReadsSystemTextsAndFallsBackFromGermanToDefaultThenShipped(): void
     {
@@ -164,15 +165,15 @@ final class ClientVersionControllerTest extends QaWebTestCase
 
         $this->deleteOverrides($store, $german);
         $texts = $this->assertTextsShape($this->assertEnvelopeSuccess($this->jsonRequest('GET', $path)));
-        self::assertSame('qa Default title', $texts['update_required_title']);
-        self::assertSame('qa Default required', $texts['update_required_text']);
-        self::assertSame('qa Default available', $texts['update_available_text']);
+        self::assertSame('Aktualisierung erforderlich', $texts['update_required_title']);
+        self::assertSame('Bitte aktualisieren Sie die App, um fortzufahren.', $texts['update_required_text']);
+        self::assertSame('Eine neue Version der App ist verfügbar.', $texts['update_available_text']);
 
         $this->deleteOverrides($store, $english);
         $texts = $this->assertTextsShape($this->assertEnvelopeSuccess($this->jsonRequest('GET', $path)));
-        self::assertSame('Update required', $texts['update_required_title']);
-        self::assertSame('Please update the app to continue.', $texts['update_required_text']);
-        self::assertSame('A new version of the app is available.', $texts['update_available_text']);
+        self::assertSame('Aktualisierung erforderlich', $texts['update_required_title']);
+        self::assertSame('Bitte aktualisieren Sie die App, um fortzufahren.', $texts['update_required_text']);
+        self::assertSame('Eine neue Version der App ist verfügbar.', $texts['update_available_text']);
     }
 
     /** @param list<string> $contents the three texts of {@see self::OVERRIDDEN}, in that order */
