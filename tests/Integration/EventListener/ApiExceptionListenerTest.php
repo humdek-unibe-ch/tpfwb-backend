@@ -144,7 +144,7 @@ final class ApiExceptionListenerTest extends QaKernelTestCase
             self::ensureKernelShutdown();
             self::bootKernel(['debug' => false]);
         }
-        $request = Request::create('/cms-api/v1/qa-throwing-probe');
+        $request = Request::create('/cms-api/v1/qa-throwing-probe?language_id=2');
         // A controller set before routing is kept by the router listener: the request reaches it and it throws.
         // The name of a public route lets it pass the API security listener.
         $request->attributes->set('_route', 'auth_login_v1');
@@ -158,7 +158,7 @@ final class ApiExceptionListenerTest extends QaKernelTestCase
         self::assertSame(Response::HTTP_INTERNAL_SERVER_ERROR, $response->getStatusCode(), (string) $response->getContent());
         $envelope = $this->decode($response);
         self::assertSame('internal_error', $envelope['error']);
-        self::assertSame(ApiResponseFormatter::GENERIC_UNEXPECTED_ERROR, $envelope['message']);
+        self::assertSame('Something went wrong, please try again.', $envelope['message']);
         self::assertStringNotContainsString('secret', (string) $response->getContent());
     }
 

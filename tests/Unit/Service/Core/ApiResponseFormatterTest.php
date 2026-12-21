@@ -165,7 +165,7 @@ final class ApiResponseFormatterTest extends TestCase
         );
         self::assertSame(Response::HTTP_INTERNAL_SERVER_ERROR, $envelope['status']);
         self::assertSame(ApiResponseFormatter::ERROR_INTERNAL, $envelope['error']);
-        self::assertSame(ApiResponseFormatter::GENERIC_UNEXPECTED_ERROR, $envelope['message']);
+        self::assertSame(ApiResponseFormatter::UNEXPECTED_TEXT_KEY, $envelope['message']);
     }
 
     public function testFormatThrowableMasksServerErrorMessageWhenDebug(): void
@@ -174,7 +174,7 @@ final class ApiResponseFormatterTest extends TestCase
             $this->formatter(debug: true)->formatThrowable(new \RuntimeException('detailed failure'))
         );
         self::assertSame(ApiResponseFormatter::ERROR_INTERNAL, $envelope['error']);
-        self::assertSame(ApiResponseFormatter::GENERIC_UNEXPECTED_ERROR, $envelope['message']);
+        self::assertSame(ApiResponseFormatter::UNEXPECTED_TEXT_KEY, $envelope['message']);
         self::assertStringNotContainsString('detailed failure', (string) json_encode($envelope));
     }
 

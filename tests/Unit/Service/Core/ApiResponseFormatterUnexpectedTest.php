@@ -56,7 +56,7 @@ final class ApiResponseFormatterUnexpectedTest extends TestCase
         self::assertSame(Response::HTTP_INTERNAL_SERVER_ERROR, $response->getStatusCode());
         $payload = self::asArray(json_decode((string) $response->getContent(), true, 512, JSON_THROW_ON_ERROR));
         self::assertSame(ApiResponseFormatter::ERROR_INTERNAL, $payload['error'] ?? null);
-        self::assertSame(ApiResponseFormatter::GENERIC_UNEXPECTED_ERROR, $payload['message'] ?? null);
+        self::assertSame(ApiResponseFormatter::UNEXPECTED_TEXT_KEY, $payload['message'] ?? null);
         self::assertStringNotContainsString('LEAKED_DB_DETAIL', (string) $response->getContent());
     }
 

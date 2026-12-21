@@ -78,7 +78,7 @@ class DeviceController extends AbstractController
                 'trace' => $e->getTraceAsString(),
             ]);
 
-            return $this->responseFormatter->formatError('device_register_failed', Response::HTTP_INTERNAL_SERVER_ERROR, messageKey: 'server.auth.device_register_failed');
+            return $this->responseFormatter->formatUnexpected('device_register_failed');
         }
     }
 
@@ -113,7 +113,7 @@ class DeviceController extends AbstractController
                 'trace' => $e->getTraceAsString(),
             ]);
 
-            return $this->responseFormatter->formatError('device_remove_failed', Response::HTTP_INTERNAL_SERVER_ERROR, messageKey: 'server.auth.device_remove_failed');
+            return $this->responseFormatter->formatUnexpected('device_remove_failed');
         }
     }
 }

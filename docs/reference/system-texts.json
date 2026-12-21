@@ -2238,17 +2238,6 @@
             }
         },
         {
-            "key": "server.activity.ingest_failed",
-            "format": "text",
-            "audience": "server",
-            "group": "activity",
-            "placeholders": [],
-            "required_placeholders": [],
-            "defaults": {
-                "en-GB": "An unexpected error occurred while recording activity."
-            }
-        },
-        {
             "key": "server.auth.access_token_missing",
             "format": "text",
             "audience": "server",
@@ -2268,28 +2257,6 @@
             "required_placeholders": [],
             "defaults": {
                 "en-GB": "Authentication required"
-            }
-        },
-        {
-            "key": "server.auth.device_register_failed",
-            "format": "text",
-            "audience": "server",
-            "group": "auth",
-            "placeholders": [],
-            "required_placeholders": [],
-            "defaults": {
-                "en-GB": "An unexpected error occurred while registering the device."
-            }
-        },
-        {
-            "key": "server.auth.device_remove_failed",
-            "format": "text",
-            "audience": "server",
-            "group": "auth",
-            "placeholders": [],
-            "required_placeholders": [],
-            "defaults": {
-                "en-GB": "An unexpected error occurred while removing the device."
             }
         },
         {
@@ -2359,28 +2326,6 @@
             }
         },
         {
-            "key": "server.auth.login_failed",
-            "format": "text",
-            "audience": "server",
-            "group": "auth",
-            "placeholders": [],
-            "required_placeholders": [],
-            "defaults": {
-                "en-GB": "An error occurred during login."
-            }
-        },
-        {
-            "key": "server.auth.logout_failed",
-            "format": "text",
-            "audience": "server",
-            "group": "auth",
-            "placeholders": [],
-            "required_placeholders": [],
-            "defaults": {
-                "en-GB": "An unexpected error occurred during logout."
-            }
-        },
-        {
             "key": "server.auth.not_authenticated",
             "format": "text",
             "audience": "server",
@@ -2389,28 +2334,6 @@
             "required_placeholders": [],
             "defaults": {
                 "en-GB": "User not authenticated"
-            }
-        },
-        {
-            "key": "server.auth.refresh_failed",
-            "format": "text",
-            "audience": "server",
-            "group": "auth",
-            "placeholders": [],
-            "required_placeholders": [],
-            "defaults": {
-                "en-GB": "An unexpected error occurred while refreshing the token."
-            }
-        },
-        {
-            "key": "server.auth.set_language_failed",
-            "format": "text",
-            "audience": "server",
-            "group": "auth",
-            "placeholders": [],
-            "required_placeholders": [],
-            "defaults": {
-                "en-GB": "An error occurred while setting user language."
             }
         },
         {
@@ -2436,28 +2359,6 @@
             }
         },
         {
-            "key": "server.auth.two_factor_email_failed",
-            "format": "text",
-            "audience": "server",
-            "group": "auth",
-            "placeholders": [],
-            "required_placeholders": [],
-            "defaults": {
-                "en-GB": "Failed to send 2FA email."
-            }
-        },
-        {
-            "key": "server.auth.two_factor_failed",
-            "format": "text",
-            "audience": "server",
-            "group": "auth",
-            "placeholders": [],
-            "required_placeholders": [],
-            "defaults": {
-                "en-GB": "An error occurred during two-factor verification."
-            }
-        },
-        {
             "key": "server.auth.user_not_found",
             "format": "text",
             "audience": "server",
@@ -2466,6 +2367,18 @@
             "required_placeholders": [],
             "defaults": {
                 "en-GB": "User not found"
+            }
+        },
+        {
+            "key": "server.error.unexpected",
+            "format": "text",
+            "audience": "server",
+            "group": "error",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "Something went wrong, please try again.",
+                "de-CH": "Etwas ist schiefgelaufen. Bitte versuchen Sie es noch einmal."
             }
         },
         {
@@ -2488,6 +2401,62 @@
             "required_placeholders": [],
             "defaults": {
                 "en-GB": "Mercure JWT secret is not configured"
+            }
+        },
+        {
+            "key": "server.file.content_mismatch",
+            "format": "text",
+            "audience": "server",
+            "group": "file",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "The file content does not match its extension.",
+                "de-CH": "Der Inhalt der Datei passt nicht zu ihrer Endung."
+            }
+        },
+        {
+            "key": "server.file.too_large",
+            "format": "text",
+            "audience": "server",
+            "group": "file",
+            "placeholders": [
+                "max"
+            ],
+            "required_placeholders": [
+                "max"
+            ],
+            "defaults": {
+                "en-GB": "The file is larger than {{max}} MB.",
+                "de-CH": "Die Datei ist grösser als {{max}} MB."
+            }
+        },
+        {
+            "key": "server.file.type_not_allowed",
+            "format": "text",
+            "audience": "server",
+            "group": "file",
+            "placeholders": [
+                "types"
+            ],
+            "required_placeholders": [
+                "types"
+            ],
+            "defaults": {
+                "en-GB": "This file type is not allowed. Allowed: {{types}}.",
+                "de-CH": "Dieser Dateityp ist nicht erlaubt. Erlaubt: {{types}}."
+            }
+        },
+        {
+            "key": "server.file.upload_failed",
+            "format": "text",
+            "audience": "server",
+            "group": "file",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "The file could not be uploaded.",
+                "de-CH": "Die Datei konnte nicht hochgeladen werden."
             }
         },
         {
@@ -2993,17 +2962,6 @@
             }
         },
         {
-            "key": "server.form.update_failed",
-            "format": "text",
-            "audience": "server",
-            "group": "form",
-            "placeholders": [],
-            "required_placeholders": [],
-            "defaults": {
-                "en-GB": "Failed to update form data"
-            }
-        },
-        {
             "key": "server.form.update_forbidden",
             "format": "text",
             "audience": "server",
@@ -3346,14 +3304,15 @@
             }
         },
         {
-            "key": "server.notifications.opened_failed",
+            "key": "server.page.access_denied",
             "format": "text",
             "audience": "server",
-            "group": "notifications",
+            "group": "page",
             "placeholders": [],
             "required_placeholders": [],
             "defaults": {
-                "en-GB": "An unexpected error occurred while recording that the notification was opened."
+                "en-GB": "You may not open this page.",
+                "de-CH": "Sie dürfen diese Seite nicht öffnen."
             }
         },
         {
@@ -3364,7 +3323,8 @@
             "placeholders": [],
             "required_placeholders": [],
             "defaults": {
-                "en-GB": "Page not found"
+                "en-GB": "This page was not found.",
+                "de-CH": "Diese Seite wurde nicht gefunden."
             }
         },
         {
@@ -3390,17 +3350,6 @@
             }
         },
         {
-            "key": "server.password_reset.failed",
-            "format": "text",
-            "audience": "server",
-            "group": "password_reset",
-            "placeholders": [],
-            "required_placeholders": [],
-            "defaults": {
-                "en-GB": "An error occurred while resetting the password."
-            }
-        },
-        {
             "key": "server.password_reset.invalid_link",
             "format": "text",
             "audience": "server",
@@ -3412,28 +3361,6 @@
             }
         },
         {
-            "key": "server.password_reset.request_failed",
-            "format": "text",
-            "audience": "server",
-            "group": "password_reset",
-            "placeholders": [],
-            "required_placeholders": [],
-            "defaults": {
-                "en-GB": "Unable to process the password-reset request."
-            }
-        },
-        {
-            "key": "server.profile.account_delete_failed",
-            "format": "text",
-            "audience": "server",
-            "group": "profile",
-            "placeholders": [],
-            "required_placeholders": [],
-            "defaults": {
-                "en-GB": "An error occurred while deleting account."
-            }
-        },
-        {
             "key": "server.profile.activity_missing",
             "format": "text",
             "audience": "server",
@@ -3442,17 +3369,6 @@
             "required_placeholders": [],
             "defaults": {
                 "en-GB": "The activity status of this account could not be read."
-            }
-        },
-        {
-            "key": "server.profile.activity_preference_update_failed",
-            "format": "text",
-            "audience": "server",
-            "group": "profile",
-            "placeholders": [],
-            "required_placeholders": [],
-            "defaults": {
-                "en-GB": "An error occurred while updating activity sharing."
             }
         },
         {
@@ -3478,17 +3394,6 @@
             }
         },
         {
-            "key": "server.profile.name_update_failed",
-            "format": "text",
-            "audience": "server",
-            "group": "profile",
-            "placeholders": [],
-            "required_placeholders": [],
-            "defaults": {
-                "en-GB": "An error occurred while updating name."
-            }
-        },
-        {
             "key": "server.profile.not_a_timezone",
             "format": "text",
             "audience": "server",
@@ -3500,28 +3405,6 @@
             }
         },
         {
-            "key": "server.profile.password_update_failed",
-            "format": "text",
-            "audience": "server",
-            "group": "profile",
-            "placeholders": [],
-            "required_placeholders": [],
-            "defaults": {
-                "en-GB": "An error occurred while updating password."
-            }
-        },
-        {
-            "key": "server.profile.preferences_update_failed",
-            "format": "text",
-            "audience": "server",
-            "group": "profile",
-            "placeholders": [],
-            "required_placeholders": [],
-            "defaults": {
-                "en-GB": "An error occurred while updating communication preferences."
-            }
-        },
-        {
             "key": "server.profile.system_account",
             "format": "text",
             "audience": "server",
@@ -3530,17 +3413,6 @@
             "required_placeholders": [],
             "defaults": {
                 "en-GB": "Cannot delete system accounts"
-            }
-        },
-        {
-            "key": "server.profile.timezone_update_failed",
-            "format": "text",
-            "audience": "server",
-            "group": "profile",
-            "placeholders": [],
-            "required_placeholders": [],
-            "defaults": {
-                "en-GB": "An error occurred while updating timezone."
             }
         },
         {
@@ -3596,17 +3468,6 @@
             "required_placeholders": [],
             "defaults": {
                 "en-GB": "An account with this email address already exists."
-            }
-        },
-        {
-            "key": "server.registration.failed",
-            "format": "text",
-            "audience": "server",
-            "group": "registration",
-            "placeholders": [],
-            "required_placeholders": [],
-            "defaults": {
-                "en-GB": "Registration failed. Please try again later."
             }
         },
         {
@@ -3673,28 +3534,6 @@
             "required_placeholders": [],
             "defaults": {
                 "en-GB": "Account is already active."
-            }
-        },
-        {
-            "key": "server.validation.check_failed",
-            "format": "text",
-            "audience": "server",
-            "group": "validation",
-            "placeholders": [],
-            "required_placeholders": [],
-            "defaults": {
-                "en-GB": "An error occurred while validating the token."
-            }
-        },
-        {
-            "key": "server.validation.complete_failed",
-            "format": "text",
-            "audience": "server",
-            "group": "validation",
-            "placeholders": [],
-            "required_placeholders": [],
-            "defaults": {
-                "en-GB": "An error occurred while completing validation."
             }
         },
         {

@@ -132,7 +132,7 @@ class AuthController extends AbstractController
                 $code = $row?->getCode();
                 $emailSent = is_string($code) && $this->userValidationService->send2faEmail((int) $user->getId(), (int) $code);
                 if (!$emailSent) {
-                    return $this->responseFormatter->formatError('two_factor_email_failed', Response::HTTP_INTERNAL_SERVER_ERROR, messageKey: 'server.auth.two_factor_email_failed');
+                    return $this->responseFormatter->formatUnexpected('two_factor_email_failed');
                 }
                 return $this->responseFormatter->formatSuccess([
                     'requires_2fa' => true,
@@ -170,7 +170,7 @@ class AuthController extends AbstractController
                 'exception' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ]);
-            return $this->responseFormatter->formatError('login_failed', Response::HTTP_INTERNAL_SERVER_ERROR, messageKey: 'server.auth.login_failed');
+            return $this->responseFormatter->formatUnexpected('login_failed');
         }
     }
 
@@ -233,7 +233,7 @@ class AuthController extends AbstractController
                 'exception' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ]);
-            return $this->responseFormatter->formatError('two_factor_failed', Response::HTTP_INTERNAL_SERVER_ERROR, messageKey: 'server.auth.two_factor_failed');
+            return $this->responseFormatter->formatUnexpected('two_factor_failed');
         }
     }
 
@@ -271,7 +271,7 @@ class AuthController extends AbstractController
                 'exception' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ]);
-            return $this->responseFormatter->formatError('refresh_failed', Response::HTTP_INTERNAL_SERVER_ERROR, messageKey: 'server.auth.refresh_failed');
+            return $this->responseFormatter->formatUnexpected('refresh_failed');
         }
     }
 
@@ -347,7 +347,7 @@ class AuthController extends AbstractController
                 'exception' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ]);
-            return $this->responseFormatter->formatError('logout_failed', Response::HTTP_INTERNAL_SERVER_ERROR, messageKey: 'server.auth.logout_failed');
+            return $this->responseFormatter->formatUnexpected('logout_failed');
         }
     }
 
@@ -385,7 +385,7 @@ class AuthController extends AbstractController
         } catch (\Exception $e) {
             $this->logDebugException('register', $e);
             $this->logger->error('Registration error', ['exception' => $e->getMessage()]);
-            return $this->responseFormatter->formatError('registration_failed', Response::HTTP_INTERNAL_SERVER_ERROR, messageKey: 'server.registration.failed');
+            return $this->responseFormatter->formatUnexpected('registration_failed');
         }
     }
 
@@ -425,7 +425,7 @@ class AuthController extends AbstractController
             $this->logDebugException('forgotPassword', $e);
             $this->logger->error('Forgot-password error', ['exception' => $e->getMessage()]);
 
-            return $this->responseFormatter->formatError('reset_request_failed', Response::HTTP_INTERNAL_SERVER_ERROR, messageKey: 'server.password_reset.request_failed');
+            return $this->responseFormatter->formatUnexpected('reset_request_failed');
         }
     }
 
@@ -462,7 +462,7 @@ class AuthController extends AbstractController
             $this->logDebugException('resetPassword', $e);
             $this->logger->error('Reset-password error', ['exception' => $e->getMessage()]);
 
-            return $this->responseFormatter->formatError('reset_failed', Response::HTTP_INTERNAL_SERVER_ERROR, messageKey: 'server.password_reset.failed');
+            return $this->responseFormatter->formatUnexpected('reset_failed');
         }
     }
 
@@ -508,7 +508,7 @@ class AuthController extends AbstractController
                 'exception' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ]);
-            return $this->responseFormatter->formatError('set_language_failed', Response::HTTP_INTERNAL_SERVER_ERROR, messageKey: 'server.auth.set_language_failed');
+            return $this->responseFormatter->formatUnexpected('set_language_failed');
         }
     }
 }

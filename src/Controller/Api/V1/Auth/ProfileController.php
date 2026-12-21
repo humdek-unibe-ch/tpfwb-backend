@@ -87,7 +87,7 @@ class ProfileController extends AbstractController
                 'exception' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ]);
-            return $this->responseFormatter->formatError('name_update_failed', Response::HTTP_INTERNAL_SERVER_ERROR, messageKey: 'server.profile.name_update_failed');
+            return $this->responseFormatter->formatUnexpected('name_update_failed');
         }
     }
 
@@ -135,7 +135,7 @@ class ProfileController extends AbstractController
                 'exception' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ]);
-            return $this->responseFormatter->formatError('timezone_update_failed', Response::HTTP_INTERNAL_SERVER_ERROR, messageKey: 'server.profile.timezone_update_failed');
+            return $this->responseFormatter->formatUnexpected('timezone_update_failed');
         }
     }
 
@@ -188,7 +188,7 @@ class ProfileController extends AbstractController
                 'exception' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ]);
-            return $this->responseFormatter->formatError('preferences_update_failed', Response::HTTP_INTERNAL_SERVER_ERROR, messageKey: 'server.profile.preferences_update_failed');
+            return $this->responseFormatter->formatUnexpected('preferences_update_failed');
         }
     }
 
@@ -231,7 +231,7 @@ class ProfileController extends AbstractController
                 'exception' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ]);
-            return $this->responseFormatter->formatError('password_update_failed', Response::HTTP_INTERNAL_SERVER_ERROR, messageKey: 'server.profile.password_update_failed');
+            return $this->responseFormatter->formatUnexpected('password_update_failed');
         }
     }
 
@@ -273,7 +273,7 @@ class ProfileController extends AbstractController
                 'exception' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ]);
-            return $this->responseFormatter->formatError('account_delete_failed', Response::HTTP_INTERNAL_SERVER_ERROR, messageKey: 'server.profile.account_delete_failed');
+            return $this->responseFormatter->formatUnexpected('account_delete_failed');
         }
     }
 
@@ -319,7 +319,7 @@ class ProfileController extends AbstractController
                 'exception' => $e->getMessage(),
                 'trace' => $e->getTraceAsString()
             ]);
-            return $this->responseFormatter->formatError('activity_preference_update_failed', Response::HTTP_INTERNAL_SERVER_ERROR, messageKey: 'server.profile.activity_preference_update_failed');
+            return $this->responseFormatter->formatUnexpected('activity_preference_update_failed');
         }
     }
 }

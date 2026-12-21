@@ -69,7 +69,7 @@ class NotificationController extends AbstractController
                 'trace' => $e->getTraceAsString(),
             ]);
 
-            return $this->responseFormatter->formatError('notification_opened_failed', Response::HTTP_INTERNAL_SERVER_ERROR, messageKey: 'server.notifications.opened_failed');
+            return $this->responseFormatter->formatUnexpected('notification_opened_failed');
         }
     }
 }

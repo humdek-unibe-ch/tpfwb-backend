@@ -121,7 +121,13 @@ class ApiExceptionListener
         // the framework's error logger has already recorded the bubbled
         // exception, so no extra logging is needed here.
         if ($statusCode >= Response::HTTP_INTERNAL_SERVER_ERROR && !$this->kernel->isDebug()) {
-            $message = ApiResponseFormatter::GENERIC_UNEXPECTED_ERROR;
+            $response = $this->apiResponseFormatter->formatError(
+                $error,
+                $statusCode,
+                messageKey: ApiResponseFormatter::UNEXPECTED_TEXT_KEY,
+            );
+            $event->setResponse($response);
+            return;
         }
 
         // Use the ApiResponseFormatter for consistent error responses

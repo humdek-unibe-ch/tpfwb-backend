@@ -345,7 +345,7 @@ class PageService extends BaseService
             // Anonymous callers cannot hold admin data-access; deny before the
             // permission service audits with the guest sentinel user id.
             if ($this->userContextAwareService->getCurrentUser() === null) {
-                $this->throwNotFound('Page not found');
+                throw ServiceException::keyed('not_found', 'server.page.not_found', \Symfony\Component\HttpFoundation\Response::HTTP_NOT_FOUND);
             }
             try {
                 $this->userContextAwareService->checkAdminAccessById((int) $page->getId(), 'select');
@@ -353,7 +353,7 @@ class PageService extends BaseService
                 if ($e->getCode() === \Symfony\Component\HttpFoundation\Response::HTTP_UNAUTHORIZED) {
                     throw $e;
                 }
-                $this->throwNotFound('Page not found');
+                throw ServiceException::keyed('not_found', 'server.page.not_found', \Symfony\Component\HttpFoundation\Response::HTTP_NOT_FOUND);
             }
         }
 

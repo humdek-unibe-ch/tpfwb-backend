@@ -93,7 +93,7 @@ class ActivityController extends AbstractController
                 'trace' => $e->getTraceAsString(),
             ]);
 
-            return $this->responseFormatter->formatError('activity_ingest_failed', Response::HTTP_INTERNAL_SERVER_ERROR, messageKey: 'server.activity.ingest_failed');
+            return $this->responseFormatter->formatUnexpected('activity_ingest_failed');
         }
     }
 }

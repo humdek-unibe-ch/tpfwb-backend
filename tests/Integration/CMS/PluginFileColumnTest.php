@@ -123,7 +123,7 @@ final class PluginFileColumnTest extends QaKernelTestCase
         self::assertRefused(
             fn () => $this->files->storeRecordFile($this->upload('run.exe', 'MZ'), (int) $this->table()->getId(), $recordId, 'qa_track', null),
             'file_type_not_allowed',
-            'File type not allowed',
+            'file_type_not_allowed',
         );
     }
 

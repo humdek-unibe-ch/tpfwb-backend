@@ -73,7 +73,7 @@ class UserValidationController extends AbstractController
                 'trace' => $e->getTraceAsString(),
             ]);
 
-            return $this->responseFormatter->formatError('check_failed', Response::HTTP_INTERNAL_SERVER_ERROR, messageKey: 'server.validation.check_failed');
+            return $this->responseFormatter->formatUnexpected('check_failed');
         }
     }
 
@@ -125,7 +125,7 @@ class UserValidationController extends AbstractController
                 'trace' => $e->getTraceAsString(),
             ]);
 
-            return $this->responseFormatter->formatError('complete_failed', Response::HTTP_INTERNAL_SERVER_ERROR, messageKey: 'server.validation.complete_failed');
+            return $this->responseFormatter->formatUnexpected('complete_failed');
         }
     }
 }

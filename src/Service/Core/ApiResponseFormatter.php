@@ -250,10 +250,19 @@ class ApiResponseFormatter
         return $response;
     }
 
-    public const GENERIC_UNEXPECTED_ERROR = 'Something went wrong, please try again.';
+    /** System text of every unexpected 500; resolved in the caller's language (D340). */
+    public const UNEXPECTED_TEXT_KEY = 'server.error.unexpected';
 
-    /** The `error` of an unexpected failure; its `message` is {@see self::GENERIC_UNEXPECTED_ERROR}. */
+    /** The `error` of an unexpected failure; its `message` is the text of {@see self::UNEXPECTED_TEXT_KEY}. */
     public const ERROR_INTERNAL = 'internal_error';
+
+    /**
+     * A controller catch of an unexpected failure: the given `error` code and the generic text in the request language.
+     */
+    public function formatUnexpected(string $error): JsonResponse
+    {
+        return $this->formatError($error, Response::HTTP_INTERNAL_SERVER_ERROR, messageKey: self::UNEXPECTED_TEXT_KEY);
+    }
 
     /** The `error` of a request that fails its JSON schema; its `message` is {@see self::REQUEST_INVALID_TEXT}. */
     public const ERROR_REQUEST_INVALID = 'request_invalid';
@@ -362,7 +371,7 @@ class ApiResponseFormatter
             'route' => $routeName,
         ]);
 
-        return $this->formatError(self::ERROR_INTERNAL, Response::HTTP_INTERNAL_SERVER_ERROR, message: self::GENERIC_UNEXPECTED_ERROR);
+        return $this->formatError(self::ERROR_INTERNAL, Response::HTTP_INTERNAL_SERVER_ERROR, messageKey: self::UNEXPECTED_TEXT_KEY);
     }
     
     /**

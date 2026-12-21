@@ -43,29 +43,31 @@ class FormFileValidator
     {
         // Check if file was uploaded successfully
         if (!$file->isValid()) {
-            throw ServiceException::withText(
+            throw ServiceException::keyed(
                 'file_upload_failed',
-                'File upload failed: ' . $file->getErrorMessage(),
-                Response::HTTP_BAD_REQUEST
+                'server.file.upload_failed',
+                Response::HTTP_BAD_REQUEST,
             );
         }
 
         // Check file size
         if ($file->getSize() > self::MAX_FILE_SIZE) {
-            throw ServiceException::withText(
+            throw ServiceException::keyed(
                 'file_too_large',
-                'File size exceeds limit of ' . (self::MAX_FILE_SIZE / 1024 / 1024) . 'MB',
-                Response::HTTP_BAD_REQUEST
+                'server.file.too_large',
+                Response::HTTP_BAD_REQUEST,
+                messageParams: ['max' => (string) (self::MAX_FILE_SIZE / 1024 / 1024)],
             );
         }
 
         // Check file extension
         $extension = strtolower($file->getClientOriginalExtension());
         if (!in_array($extension, self::ALLOWED_EXTENSIONS)) {
-            throw ServiceException::withText(
+            throw ServiceException::keyed(
                 'file_type_not_allowed',
-                'File type not allowed. Allowed types: ' . implode(', ', self::ALLOWED_EXTENSIONS),
-                Response::HTTP_BAD_REQUEST
+                'server.file.type_not_allowed',
+                Response::HTTP_BAD_REQUEST,
+                messageParams: ['types' => implode(', ', self::ALLOWED_EXTENSIONS)],
             );
         }
 
@@ -128,10 +130,10 @@ class FormFileValidator
         ];
 
         if (!isset($allowedMimeTypes[$extension]) || !in_array($mimeType, $allowedMimeTypes[$extension])) {
-            throw ServiceException::withText(
+            throw ServiceException::keyed(
                 'file_content_mismatch',
-                'File content does not match the file extension',
-                Response::HTTP_BAD_REQUEST
+                'server.file.content_mismatch',
+                Response::HTTP_BAD_REQUEST,
             );
         }
     }

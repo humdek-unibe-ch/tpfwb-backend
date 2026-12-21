@@ -10,6 +10,7 @@ namespace App\Service\CMS;
 
 use App\Exception\ServiceException;
 use App\Repository\DataRowRepository;
+use App\Service\Core\ApiResponseFormatter;
 use App\Service\Core\BaseService;
 use App\Service\Core\PublicId;
 use App\Util\DeletedFilter;
@@ -534,12 +535,14 @@ class FormFileUploadService extends BaseService
         $safeName = $this->generateSafeFilename($file->getClientOriginalName(), strtolower($file->getClientOriginalExtension()));
         $directory = $this->storageRoot() . '/' . $relative;
         if (!is_dir($directory) && !mkdir($directory, 0755, true) && !is_dir($directory)) {
-            throw ServiceException::withText('failed_create_upload_directory', 'Failed to create upload directory', Response::HTTP_INTERNAL_SERVER_ERROR);
+            $this->logger->error('Failed to create upload directory', ['directory' => $directory]);
+            throw ServiceException::keyed('failed_create_upload_directory', ApiResponseFormatter::UNEXPECTED_TEXT_KEY, Response::HTTP_INTERNAL_SERVER_ERROR);
         }
         try {
             $file->move($directory, $safeName);
         } catch (\Exception $e) {
-            throw ServiceException::withText('failed_save_uploaded_file', 'Failed to save uploaded file: ' . $e->getMessage(), Response::HTTP_INTERNAL_SERVER_ERROR);
+            $this->logger->error('Failed to save uploaded file', ['exception' => $e]);
+            throw ServiceException::keyed('failed_save_uploaded_file', ApiResponseFormatter::UNEXPECTED_TEXT_KEY, Response::HTTP_INTERNAL_SERVER_ERROR);
         }
 
         return self::UPLOAD_DIR . $relative . $safeName;

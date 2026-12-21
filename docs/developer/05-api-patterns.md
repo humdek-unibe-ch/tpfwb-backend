@@ -3,7 +3,7 @@
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-10 (every error answer names a code: `CODE_PATTERN`, `ErrorCodeShapeTest`, `withText` for admin texts, the `BaseService` default codes, the listener codes `request_invalid`, `invalid_argument`, `httpErrorCode()`, `internal_error`; checked against the code); 2026-12-10 (error contract: code in `error`, text in `message`, `meta.message_key`; `ServiceException::keyed`, `MessageText`, `language_id`; the 426 texts are system texts); 2026-12-08 (the user list service is `AdminUserReader::getFilteredUsers`, checked against the code); 2026-12-03.
+Last verified: 2026-12-21 (an unexpected 500 uses `ApiResponseFormatter::UNEXPECTED_TEXT_KEY` / `server.error.unexpected`); 2026-12-10 (every error answer names a code: `CODE_PATTERN`, `ErrorCodeShapeTest`, `withText` for admin texts, the `BaseService` default codes, the listener codes `request_invalid`, `invalid_argument`, `httpErrorCode()`, `internal_error`; checked against the code); 2026-12-10 (error contract: code in `error`, text in `message`, `meta.message_key`; `ServiceException::keyed`, `MessageText`, `language_id`; the 426 texts are system texts); 2026-12-08 (the user list service is `AdminUserReader::getFilteredUsers`, checked against the code); 2026-12-03.
 Source of truth: Runtime code, configuration, migrations, and tests in this repository.
 
 ## RESTful API Design
@@ -414,8 +414,8 @@ which answers a `ServiceException` as itself and anything else as below), or let
    `unauthorized` 401, `forbidden` 403, `not_found` 404, `method_not_allowed` 405, `conflict` 409, `unprocessable`
    422, `too_many_requests` 429, else `http_<status>` (`ApiResponseFormatter::httpErrorCode()`); the exception
    message as `message`.
-6. Anything else: 500 `internal_error`. Outside debug a 5xx message becomes the generic
-   `ApiResponseFormatter::GENERIC_UNEXPECTED_ERROR`, so internals do not leak.
+6. Anything else: 500 `internal_error`. Outside debug a 5xx message becomes the system text
+   `ApiResponseFormatter::UNEXPECTED_TEXT_KEY` (`server.error.unexpected`), so internals do not leak.
 
 ### Status codes in use
 200 and 201 (create), 202 (plugin operations), 204 (a few deletes), 400, 401, 403, 404 (also for a page the caller

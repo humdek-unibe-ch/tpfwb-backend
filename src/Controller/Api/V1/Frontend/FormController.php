@@ -167,7 +167,7 @@ class FormController extends AbstractController
             if ($recordId === false) {
                 $this->files->discardStoredFiles($stored);
 
-                return $this->apiResponseFormatter->formatError('save_failed', Response::HTTP_INTERNAL_SERVER_ERROR, messageKey: 'server.form.save_failed');
+                return $this->apiResponseFormatter->formatUnexpected('save_failed');
             }
 
             // Prepare response data
@@ -393,7 +393,7 @@ class FormController extends AbstractController
             if ($recordId === false) {
                 $this->files->discardStoredFiles($stored);
 
-                return $this->apiResponseFormatter->formatError('update_failed', Response::HTTP_INTERNAL_SERVER_ERROR, messageKey: 'server.form.update_failed');
+                return $this->apiResponseFormatter->formatUnexpected('update_failed');
             }
 
             // Prepare response data
