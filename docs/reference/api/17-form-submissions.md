@@ -3,7 +3,7 @@
 Audience: Developers and integrators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-18 (a refused write names the record by its public id, D327); 2026-12-17 (optional `prompt` on submit and update stores `prompt_ref`, F421); 2026-12-16 (`record_id` and `on_behalf_of` are public ids; file routes take the record public id; D313); 2026-12-04 (the section value `record_version` is `{content}`, the retired field `meta` is gone); the rest 2026-11-28.
+Last verified: 2026-12-21 (a submit after a newer publish records the version the server validated against, D338); 2026-12-18 (a refused write names the record by its public id, D327); 2026-12-17 (optional `prompt` on submit and update stores `prompt_ref`, F421); 2026-12-16 (`record_id` and `on_behalf_of` are public ids; file routes take the record public id; D313); 2026-12-04 (the section value `record_version` is `{content}`, the retired field `meta` is gone); the rest 2026-11-28.
 Source of truth: Controllers, JSON schemas, route definitions, and exported types in this repository (form storage keys resolved by `App\Service\CMS\DataColumnService`).
 
 ## Overview
@@ -83,7 +83,7 @@ The file part's name must be the `name` of a `file-input` in that form (here `at
 
 The success `data` also returns `record_id`, `section_id`, `page_id`, `submitted_at`, `user_authenticated` and the new record's `version` (`1`); see `responses/frontend/form_submitted.json`.
 
-Every write of a form (submit, update, delete, and a list's quick action) also stores which version of the page the person was shown, on the record and on its revision: `page:<page id>@v<n>` for the published version served, `page:<page id>@draft` for an editor's preview or a page that was never published. The client does not send it and cannot change it. Admins read it as `content_ref` in the data browser, the record history and the exports; see [record-history](../../developer/record-history.md#content-reference).
+Every write of a form (submit, update, delete, and a list's quick action) also stores which version of the page the server validated against, on the record and on its revision: `page:<page id>@v<n>` for the published version current at the write, `page:<page id>@draft` for an editor's preview or a page that was never published. A participant who opened version 1 and submits after version 2 was published is checked against version 2, and the record names version 2 (D338). The client does not send it and cannot change it. Admins read it as `content_ref` in the data browser, the record history and the exports; see [record-history](../../developer/record-history.md#content-reference).
 
 Submit and update accept optional `prompt`: the public id of the scheduled job whose push this write follows. When the signed-in caller is a notification recipient of that job, the record stores `prompt_ref` `job:<job id>`. Otherwise the key is ignored (no error, no write). A later write without `prompt` leaves `prompt_ref` as it was. `prompt_ref` means the record was saved after that push was opened, not that the push caused the save. See [push-notifications.md](../../developer/push-notifications.md).
 

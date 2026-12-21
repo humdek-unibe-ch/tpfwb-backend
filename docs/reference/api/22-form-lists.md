@@ -3,7 +3,7 @@
 Audience: Developers and integrators (web, mobile, scripts).
 Status: active.
 Applies to: TPF Workbench Symfony backend with the `entry-form-list` and `data-view` styles (migration `Version20261113120844`).
-Last verified: 2026-12-18 (a refused write names the record by its public id, D327); 2026-12-16 (`record_id` in rows, routes, URL state and file URLs is the public id; list history items hide integer user ids, `job_id` and `membership_ref`; D313).
+Last verified: 2026-12-21 (row and selected `labels` beside option codes, `{{<field>__label}}`, empty list labels stay empty, a submit after a newer publish records that version, D338 to D340); 2026-12-18 (a refused write names the record by its public id, D327); 2026-12-16 (`record_id` in rows, routes, URL state and file URLs is the public id; list history items hide integer user ids, `job_id` and `membership_ref`; D313).
 Source of truth: `FormListController`, `PageController`, `FormController`, `App\Service\CMS\FormList\*`, and the JSON schemas `config/schemas/api/v1/common/_form_list_state.json`, `_form_list_error.json`, `responses/frontend/form_list_*.json`, `requests/frontend/list_*.json`.
 
 A list shows the records of a form with search, sort, filters and paging. The
@@ -104,8 +104,8 @@ inside the visitor's search, so a link to a record survives narrowing the list.
   "list": {"section_id": 311, "page_id": 12, "key": "news", "style": "entry-form-list", "layout": "table",
            "row_css": "", "has_template": false, "view_mode": "list",
            "form_presentation": "modal", "form_section_id": 312, "table_exists": true,
-           "labels": {"add": "Add entry", "empty": "No entries yet.", "search": "Search", "confirm_delete": "Delete this entry?",
-                      "not_found": "This entry is not available.", "export": "Export CSV"}},
+           "labels": {"add": "", "empty": "", "search": "", "confirm_delete": "",
+                      "not_found": "", "export": ""}},
   "columns": [{"field": "title", "label": "Title", "format": "text", "sortable": true, "searchable": true}],
   "controls": [{"id": "status", "type": "select", "field": "status", "label": "Status",
                 "options": [{"value": "open", "label": "open", "count": 4}]}],
@@ -114,6 +114,7 @@ inside the visitor's search, so a link to a record survives narrowing the list.
   "capabilities": {"create": true, "search": true, "history": false, "export": false, "language_preview": false,
                    "quick_actions": [{"id": "done", "label": "Mark done", "confirm": null}]},
   "rows": [{"record_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7", "entry_date": "2026-11-13 09:12:00", "version": 2, "values": {"title": "Write report"},
+            "labels": {},
             "is_own": true, "can_update": true, "can_delete": true, "can_view_history": false,
             "quick_actions": ["done"], "detail_url": null}],
   "pagination": {"page": 1, "page_size": 25, "total": 1, "total_pages": 1},
@@ -124,14 +125,16 @@ inside the visitor's search, so a link to a record survives narrowing the list.
 - `list.view_mode` is `list` or `record`. In `record` mode the record comes from the page address (`load_record_from`) as a public id; a value that is not a public id answers `404 record_not_found`; URL list parameters do not change it; `rows` is empty (status 200) when the address names no record this page may show. Texts are always complete. Export and language preview are off.
 - `capabilities.export` and `capabilities.language_preview` say whether the list offers CSV download and a language preview switch (web draws them; the app ignores both).
 - `values` holds exactly the configured columns, keyed by column field. Formats `file` and `image` are `{ "files": [{ "index", "name", "mime", "size", "url" }] }` with `url` = `/lists/<section>/records/<record>/files/<field>?page_id=<id>&index=<n>` (section-scoped; never a storage path). Format `image` is drawn as a thumbnail, `file` as download links. `text_length` (0 = complete) shortens text columns of a list row that are not option codes; an opened entry and a one-record page always show the full text.
+- `labels` is always present on a row and on `selected` (it may be `{}`). It holds an entry for each configured column whose field is an option field of the table and whose stored value is a non-empty string. The entry is the labels of the comma-separated codes in the visitor's language, joined with `", "`; a code without a label keeps the code. `values` stay the codes. Example: `"values": {"category": "notice,event"}`, `"labels": {"category": "Hinweis, Anlass"}`.
+- `list.labels` (`add`, `empty`, `search`, `export`, `confirm_delete`, `not_found`) is `""` when the editor left the field empty. Clients draw their own system text for an empty label.
 - Prefill of an editable record (`selected.form_values` and form `record_prefill`) gives each `file-input` the same `{files:[…]}` shape. On update, omit the field to keep files; send `{ "remove": true }` to clear all, or `{ "remove_indexes": [0] }` to drop indexes (then an upload replaces a single-file field or appends to a multi-file field).
 - `state.query` is the set of URL parameters that express the served state; clients build links from it and keep unrelated parameters.
 - `capabilities.create` is false for a guest on an own-entries list. `rows[].can_*` are drawing hints, never authorization.
 - `rows[].quick_actions` are the action ids whose condition holds now for that record; `capabilities.quick_actions` carries labels and confirmation texts.
-- `selected` is the open record with `values`, `version`, `can_*`, `quick_actions` and `form_values` (prefill of the list-as-form; null when the caller cannot edit). Send `selected.version` back as `expected_version`.
+- `selected` is the open record with `values`, `labels`, `version`, `can_*`, `quick_actions` and `form_values` (prefill of the list-as-form; null when the caller cannot edit). Send `selected.version` back as `expected_version`.
 - `list.form_section_id` is the list's own section id when it owns the table (`null` for a foreign `data_table` or a `data-view`). Clients draw the list's input children as the form while `state.mode` is `create` or `edit`.
 - `list.table_exists` is false until the form was first submitted; show the empty state and the add button.
-- `list.layout` is `table`, `cards` or `custom` (`custom` only for `data-view`). With `custom`, `list.has_template` is true when the view holds sections, and then every row carries `sections`: the section payloads of the view (the shape of the sections of a page payload) drawn for that record, with their tokens already replaced by the record's values. Only the configured columns plus `record_id`, `entry_date`, `_index` and the option labels `_<field>_label` are available; a file column is not. `list.row_css` holds the classes of the element around the records (web only; `""` for the other layouts). `rows[].sections` is absent when `has_template` is false (draw cards). A `data-view` carries no children in the page payload: the sections of a record reach a client only here.
+- `list.layout` is `table`, `cards` or `custom` (`custom` only for `data-view`). With `custom`, `list.has_template` is true when the view holds sections, and then every row carries `sections`: the section payloads of the view (the shape of the sections of a page payload) drawn for that record, with their tokens already replaced by the record's values. Only the configured columns plus `record_id`, `entry_date`, `_index` and the option labels `{{<field>__label}}` (beside `{{<field>}}`, which stays the code) are available; a file column is not. `list.row_css` holds the classes of the element around the records (web only; `""` for the other layouts). `rows[].sections` is absent when `has_template` is false (draw cards). A `data-view` carries no children in the page payload: the sections of a record reach a client only here.
 
 ## Writes use the ordinary form endpoints
 
@@ -149,6 +152,8 @@ dry run needs none), and always sent by a list client; the rows and `selected` c
 `version` to send back. A request without it, or with a value that is not a whole number of
 at least 1, is refused with `400` before anything is stored. A stale save keeps the draft on
 the client; the client offers reload, comparison and re-apply.
+
+A submit or update after a newer page version was published is validated against that newer published version, and the record names it (`page:<id>@v<n>`). The client never names the version (D338).
 
 The writes answer to the rules every write follows
 ([17-form-submissions.md](17-form-submissions.md#rules-every-write-follows)): the body only
