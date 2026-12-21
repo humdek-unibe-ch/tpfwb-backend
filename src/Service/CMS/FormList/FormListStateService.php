@@ -125,9 +125,10 @@ class FormListStateService extends BaseService
             $qualifying = $this->qualifyingActions($ctx, $ids);
         }
 
+        $labelMaps = $this->labelMapsOf($ctx);
         $rowPayloads = [];
         foreach ($rows as $row) {
-            $rowPayloads[] = $this->rowPayload($ctx, $row, $versions, $grants, $qualifying);
+            $rowPayloads[] = $this->rowPayload($ctx, $row, $versions, $grants, $qualifying, $labelMaps);
         }
         $rowPayloads = $this->withRowSections($ctx, $rowPayloads);
 
@@ -383,9 +384,10 @@ class FormListStateService extends BaseService
      * @param array<int, int> $versions record id => version
      * @param array{update: bool, delete: bool} $grants
      * @param array<string, array<int, true>> $qualifying quick action id => record ids it applies to
+     * @param array<string, array<string, string>> $labelMaps field key => code => label
      * @return array<string, mixed>
      */
-    private function rowPayload(FormListContext $ctx, array $row, array $versions, array $grants, array $qualifying): array
+    private function rowPayload(FormListContext $ctx, array $row, array $versions, array $grants, array $qualifying, array $labelMaps): array
     {
         $config = $ctx->config;
         $recordId = $this->asInt($row['record_id'] ?? null);
@@ -423,6 +425,7 @@ class FormListStateService extends BaseService
             'entry_date' => $this->asString($row['entry_date'] ?? ''),
             'version' => $versions[$recordId] ?? 1,
             'values' => (object) $values,
+            'labels' => (object) $this->labelsOf($config->columns, $row, $labelMaps),
             'is_own' => $isOwn,
             'can_update' => $can['update'],
             'can_delete' => $can['delete'],
@@ -450,6 +453,46 @@ class FormListStateService extends BaseService
         }
 
         return $fields;
+    }
+
+    /**
+     * @return array<string, array<string, string>> field key => code => label
+     */
+    private function labelMapsOf(FormListContext $ctx): array
+    {
+        if ($ctx->tableId === null) {
+            return [];
+        }
+        $table = $this->dataService->getDataTableById($ctx->tableId);
+        $tableName = $table !== null ? (string) $table->getName() : '';
+        if ($tableName === '') {
+            return [];
+        }
+
+        return $this->optionLabels->resolveFieldLabelMaps($tableName, $ctx->languageId);
+    }
+
+    /**
+     * @param list<FormListColumn> $columns
+     * @param array<string, mixed> $row
+     * @param array<string, array<string, string>> $labelMaps
+     * @return array<string, string>
+     */
+    private function labelsOf(array $columns, array $row, array $labelMaps): array
+    {
+        $labels = [];
+        foreach ($columns as $column) {
+            if (!isset($labelMaps[$column->field])) {
+                continue;
+            }
+            $raw = $row[$column->field] ?? null;
+            if (!is_string($raw) || $raw === '') {
+                continue;
+            }
+            $labels[$column->field] = OptionLabelHydrator::labelText($labelMaps[$column->field], $raw);
+        }
+
+        return $labels;
     }
 
     /**
@@ -490,6 +533,11 @@ class FormListStateService extends BaseService
                     continue;
                 }
                 $row[$key] = $cell ?? '';
+            }
+            foreach ((array) ($payload['labels'] ?? []) as $labelKey => $label) {
+                if (is_string($label)) {
+                    $row[(string) $labelKey . '__label'] = $label;
+                }
             }
             $row['record_id'] = $payload['record_id'] ?? '';
             $row['public_id'] = $payload['record_id'] ?? '';
@@ -824,12 +872,15 @@ class FormListStateService extends BaseService
             $formValues = $this->withFilePrefill($ctx, $recordId, $raw);
         }
 
+        $labelMaps = $this->labelMapsOf($ctx);
+
         return [
             'record_id' => $recordPublicId,
             'mode' => $url->mode ?? FormListUrlState::MODE_VIEW,
             'entry_date' => $this->asString($row['entry_date'] ?? ''),
             'version' => $this->versionsOf([$recordId])[$recordId] ?? 1,
             'values' => (object) $values,
+            'labels' => (object) $this->labelsOf($config->columns, $row, $labelMaps),
             'form_values' => $formValues, // the prefill the form section receives on a page load
             'is_own' => $isOwn,
             'can_update' => $can['update'],

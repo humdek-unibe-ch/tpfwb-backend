@@ -367,6 +367,7 @@
           "entry_date",
           "version",
           "values",
+          "labels",
           "is_own",
           "can_update",
           "can_delete",
@@ -397,6 +398,12 @@
                 "array",
                 "object"
               ]
+            }
+          },
+          "labels": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
             }
           },
           "sections": {
@@ -474,6 +481,7 @@
         "entry_date",
         "version",
         "values",
+        "labels",
         "form_values",
         "is_own",
         "can_update",
@@ -511,6 +519,12 @@
               "null",
               "array"
             ]
+          }
+        },
+        "labels": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
           }
         },
         "form_values": {

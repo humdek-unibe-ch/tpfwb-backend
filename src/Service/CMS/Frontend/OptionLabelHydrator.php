@@ -91,7 +91,7 @@ final class OptionLabelHydrator
                     continue;
                 }
 
-                $codes = $this->parseCodes((string) $row[$valueKey]);
+                $codes = self::codesOf((string) $row[$valueKey]);
                 if ($codes === []) {
                     continue;
                 }
@@ -117,6 +117,30 @@ final class OptionLabelHydrator
         unset($row);
 
         return $rows;
+    }
+
+    /**
+     * @return list<string>
+     */
+    public static function codesOf(string $stored): array
+    {
+        return array_values(array_filter(
+            array_map('trim', explode(',', $stored)),
+            static fn (string $code): bool => $code !== '',
+        ));
+    }
+
+    /**
+     * @param array<string, string> $codeToLabel
+     */
+    public static function labelText(array $codeToLabel, string $stored): string
+    {
+        $labels = [];
+        foreach (self::codesOf($stored) as $code) {
+            $labels[] = $codeToLabel[$code] ?? $code;
+        }
+
+        return implode(', ', $labels);
     }
 
     /**
@@ -287,14 +311,4 @@ SQL,
         return $definitions;
     }
 
-    /**
-     * @return list<string>
-     */
-    private function parseCodes(string $value): array
-    {
-        return array_values(array_filter(
-            array_map('trim', explode(',', $value)),
-            static fn (string $code): bool => $code !== ''
-        ));
-    }
 }

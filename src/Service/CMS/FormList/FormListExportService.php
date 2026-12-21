@@ -116,28 +116,11 @@ final class FormListExportService extends BaseService
             return implode(', ', $names);
         }
 
-        if (isset($labelMaps[$column->field])) {
-            $labels = [];
-            foreach ($this->codesOf($text) as $code) {
-                $labels[] = $labelMaps[$column->field][$code] ?? $code;
-            }
-            if ($labels !== []) {
-                return implode(', ', $labels);
-            }
+        if (isset($labelMaps[$column->field]) && OptionLabelHydrator::codesOf($text) !== []) {
+            return OptionLabelHydrator::labelText($labelMaps[$column->field], $text);
         }
 
         return $text;
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function codesOf(string $value): array
-    {
-        return array_values(array_filter(
-            array_map('trim', explode(',', $value)),
-            static fn (string $code): bool => $code !== '',
-        ));
     }
 
     /**

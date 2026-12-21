@@ -3,7 +3,7 @@
 Audience: Backend developers (and renderer authors who need the server rules).
 Status: active.
 Applies to: TPF Workbench backend, `App\Service\CMS\FormList\*`, `FormListController`, `PageController` (migration `Version20261113120844`).
-Last verified: 2026-12-18 (form-record prefill and `selected.form_values` rows use public ids only, D313, D327); 2026-12-16 (`data_config` is a structured entry with a required limit and sort, D304, D322; record ids in routes, rows, URL state, files and list history are public ids; the list history entry shape, D313); 2026-12-15 (one-record mode, CSV export, language preview, `text_length`; fixed byte cuts removed); 2026-12-09 (the label of a list column is the text `list_columns.<field>` of the list section; text store part 2: a label inside the JSON of a list answers `400 invalid_list_config` from the list's own validator, the text store refuses it with `text_in_structure` on every other way in); 2026-12-08 (the stored keys of a record are mapped to input names by `FormRecordReader::remapEntriesToInputNames`, after the split of `DataService`; the list classes ask `PageSectionTree` and `SectionTreeProcessor` for the page sections and the row template after the `PageService` split); 2026-11-30 (page ACL is `select` only; on-behalf writes, `content_ref` / `page_ref`, test and excluded records).
+Last verified: 2026-12-21 (row `labels` and the row-template token `{{<field>__label}}`); 2026-12-18 (form-record prefill and `selected.form_values` rows use public ids only, D313, D327); 2026-12-16 (`data_config` is a structured entry with a required limit and sort, D304, D322; record ids in routes, rows, URL state, files and list history are public ids; the list history entry shape, D313); 2026-12-15 (one-record mode, CSV export, language preview, `text_length`; fixed byte cuts removed); 2026-12-09 (the label of a list column is the text `list_columns.<field>` of the list section; text store part 2: a label inside the JSON of a list answers `400 invalid_list_config` from the list's own validator, the text store refuses it with `text_in_structure` on every other way in); 2026-12-08 (the stored keys of a record are mapped to input names by `FormRecordReader::remapEntriesToInputNames`, after the split of `DataService`; the list classes ask `PageSectionTree` and `SectionTreeProcessor` for the page sections and the row template after the `PageService` split); 2026-11-30 (page ACL is `select` only; on-behalf writes, `content_ref` / `page_ref`, test and excluded records).
 Source of truth: the classes above, `FormController` and `FormListGuard`, the JSON schemas under `config/schemas/api/v1/` (`common/_form_list_state.json`, `common/_form_list_error.json`, `responses/frontend/form_list_*.json`, `requests/frontend/list_*.json`), and the tests listed at the end.
 
 An `entry-form-list` **is** the form: its input children are the form body and
@@ -145,11 +145,11 @@ record (the only list style with free children; the children of an `entry-form-l
   projected values, `record_id` (the record's public id), `entry_date`; file cells are skipped) and
   `SectionTreeProcessor::renderRowTemplate` renders the template once per record. It maps the stored keys to
   the input names of a form-owned table (`FormRecordReader::remapEntriesToInputNames`), adds the
-  translated option labels (`OptionLabelHydrator::hydrate`) and `_index`, and runs
+  translated option labels as `{{<field>__label}}` (`OptionLabelHydrator::labelText`) and `_index`, and runs
   `processSectionsRecursively` per record, so translations and classes work as anywhere else.
 - **What a template section can read.** The same sections feature set as anywhere on the page,
   with one context per record that the **server** owns: the projected values of the record,
-  `record_id` (the record's public id), `entry_date`, `_index` and the option labels; the identity scopes `system` and
+  `record_id` (the record's public id), `entry_date`, `_index` and the option labels `{{<field>__label}}`; the identity scopes `system` and
   `globals`; the declared route of the page (`{{route.record_id}}`, below); and the supporting
   values of the view (its `data_config`, one scope per entry, read once for the page with the route
   as the only context). A section of the template may also have a `data_config` of its own that uses

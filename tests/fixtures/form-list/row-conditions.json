@@ -99,6 +99,7 @@
           "city": "Bern",
           "seats": "5"
         },
+        "labels": {},
         "is_own": false,
         "can_update": false,
         "can_delete": false,
@@ -195,6 +196,7 @@
           "city": "Basel",
           "seats": "15"
         },
+        "labels": {},
         "is_own": false,
         "can_update": false,
         "can_delete": false,
@@ -411,6 +413,7 @@
           "city": "Zurich",
           "seats": "25"
         },
+        "labels": {},
         "is_own": false,
         "can_update": false,
         "can_delete": false,
