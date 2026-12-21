@@ -56,7 +56,7 @@ final class Version20261216080000 extends AbstractMigration
                 'Which part of the page address holds the number of the record. For the address /news/7 this is record_id. Add the part to the page address first, for example /news/{record_id}.',
             ],
             'label_not_found' => [
-                'This entry is not available.',
+                '',
                 'Text when not found',
                 'Shown when the address names no record, or one this page may not show, for example a draft.',
             ],
@@ -66,7 +66,7 @@ final class Version20261216080000 extends AbstractMigration
                 'Shows a button that downloads the entries as a table file (CSV). The file holds the columns and entries this person sees here, with their search and filters.',
             ],
             'label_export' => [
-                'Export CSV',
+                '',
                 'Export button text',
                 'Label of the export button.',
             ],
@@ -88,7 +88,7 @@ final class Version20261216080000 extends AbstractMigration
                 'Shows a button that downloads the entries as a table file (CSV). The file holds the columns and entries this person sees here, with their search and filters.',
             ],
             'label_export' => [
-                'Export CSV',
+                '',
                 'Export button text',
                 'Label of the export button.',
             ],

@@ -83,8 +83,11 @@ final class FormListConfigReaderTest extends TestCase
         self::assertSame([], $config->quickActions);
         self::assertTrue($config->fixedFilter->isEmpty());
         self::assertEquals([new DataSort('entry_date', DataSort::DESC)], $config->defaultSorts);
-        self::assertSame('Add entry', $config->labels['add']);
-        self::assertSame('Delete this entry?', $config->labels['confirm_delete']);
+        self::assertSame('', $config->labels['add']);
+        self::assertSame('', $config->labels['search']);
+        self::assertSame('', $config->labels['empty']);
+        self::assertSame('', $config->labels['export']);
+        self::assertSame('', $config->labels['confirm_delete']);
     }
 
     public function testAFullConfigurationIsReadTypedAndInTheVisitorsLanguage(): void
@@ -178,7 +181,7 @@ final class FormListConfigReaderTest extends TestCase
         // Language 3 is neither the visitor's nor the default: its text never stands in for a missing one.
         $config = $this->parse(['label_add' => [3 => 'Nouvelle tâche']], languageId: 2, locale: 'en');
 
-        self::assertSame('Add entry', $config->labels['add'], 'With no text along the chain the style default stays.');
+        self::assertSame('', $config->labels['add'], 'With no text along the chain the empty style default stays.');
     }
 
     public function testAReadWithoutALanguageStartsAtTheEffectiveDefault(): void
@@ -208,6 +211,8 @@ final class FormListConfigReaderTest extends TestCase
         self::assertFalse($config->ownEntriesOnly, 'A data view shows the table, not one person\'s records.');
         self::assertSame('/events/{record_id}', $config->detailUrl);
         self::assertFalse($config->isEditable());
+        self::assertSame('', $config->labels['empty']);
+        self::assertSame('', $config->labels['not_found']);
     }
 
     public function testADataViewMayDrawEveryRecordFromTheSectionsInsideIt(): void

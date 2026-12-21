@@ -9832,16 +9832,16 @@
                                 "content": "1"
                             },
                             "label_add": {
-                                "content": "Add entry"
+                                "content": ""
                             },
                             "label_empty": {
-                                "content": "No entries yet."
+                                "content": ""
                             },
                             "label_search": {
-                                "content": "Search"
+                                "content": ""
                             },
                             "label_confirm_delete": {
-                                "content": "Delete this entry?"
+                                "content": ""
                             },
                             "section_data": []
                         },
@@ -10200,16 +10200,16 @@
                                 "content": "0"
                             },
                             "label_add": {
-                                "content": "Add entry"
+                                "content": ""
                             },
                             "label_empty": {
-                                "content": "No entries yet."
+                                "content": ""
                             },
                             "label_search": {
-                                "content": "Search"
+                                "content": ""
                             },
                             "label_confirm_delete": {
-                                "content": "Delete this entry?"
+                                "content": ""
                             },
                             "allow_on_behalf": {
                                 "content": "0"
@@ -10287,10 +10287,10 @@
                                 "content": ""
                             },
                             "label_empty": {
-                                "content": "Nothing to show yet."
+                                "content": ""
                             },
                             "label_search": {
-                                "content": "Search"
+                                "content": ""
                             },
                             "list_row_css": {
                                 "content": ""
@@ -10549,10 +10549,10 @@
                                 "content": ""
                             },
                             "label_empty": {
-                                "content": "Nothing to show yet."
+                                "content": ""
                             },
                             "label_search": {
-                                "content": "Search"
+                                "content": ""
                             },
                             "section_data": []
                         }
@@ -12461,16 +12461,16 @@
                                 "content": "1"
                             },
                             "label_add": {
-                                "content": "Add entry"
+                                "content": ""
                             },
                             "label_empty": {
-                                "content": "No entries yet."
+                                "content": ""
                             },
                             "label_search": {
-                                "content": "Search"
+                                "content": ""
                             },
                             "label_confirm_delete": {
-                                "content": "Delete this entry?"
+                                "content": ""
                             },
                             "allow_on_behalf": {
                                 "content": "0"
@@ -14362,16 +14362,16 @@
                                 "content": "1"
                             },
                             "label_add": {
-                                "content": "Add entry"
+                                "content": ""
                             },
                             "label_empty": {
-                                "content": "No entries yet."
+                                "content": ""
                             },
                             "label_search": {
-                                "content": "Search"
+                                "content": ""
                             },
                             "label_confirm_delete": {
-                                "content": "Delete this entry?"
+                                "content": ""
                             },
                             "allow_on_behalf": {
                                 "content": "0"

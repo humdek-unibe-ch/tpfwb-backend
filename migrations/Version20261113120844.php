@@ -96,8 +96,8 @@ final class Version20261113120844 extends AbstractMigration
             'list_sort' => ['[{"field":"entry_date","direction":"desc"}]', 'Default order', 'JSON array of up to 3 {"field","direction"} (asc or desc): the order before the visitor picks one. `entry_date` sorts by creation time.'],
             'list_controls' => ['[]', 'Filter controls', 'JSON array of the filter controls shown above the list: {"id","type","field","label"} with type text, select, multi_select, boolean, date_range or number_range. Choices come from the data unless given as "options".'],
             'list_fixed_filter' => ['{"mode":"and","children":[]}', 'Fixed filter', 'JSON filter that bounds the records the list can ever show, whatever the visitor types: {"mode":"and|or","children":[{"column","operator","value"}]}.'],
-            'label_empty' => ['No entries yet.', 'Empty text', 'Shown when the list has no records.'],
-            'label_search' => ['Search', 'Search label', 'Label of the search box.'],
+            'label_empty' => ['', 'Empty text', 'Shown when the list has no records.'],
+            'label_search' => ['', 'Search label', 'Label of the search box.'],
             'spacing' => ['', 'Spacing', 'Outer spacing of the list.'],
         ];
         $listOnly = [
@@ -108,13 +108,13 @@ final class Version20261113120844 extends AbstractMigration
             'form_presentation' => ['modal', 'Form presentation', 'Open the form in a modal over the list or on its own page (the list stays at the same address; the open record is part of it).'],
             'quick_actions' => ['[]', 'Quick actions', 'JSON array of one-click changes to a record: {"id","label","confirm","set":{"field":"value"},"when":{filter}}. The server applies `set` as a normal edit; `when` limits the records the action is offered for.'],
             'show_history' => ['0', 'Show history', 'Let visitors see the earlier versions of a record they may edit, compare them and restore one.'],
-            'label_add' => ['Add entry', 'Add label', 'Label of the add button.'],
-            'label_confirm_delete' => ['Delete this entry?', 'Delete confirmation', 'Question asked before a record is deleted.'],
+            'label_add' => ['', 'Add label', 'Label of the add button.'],
+            'label_confirm_delete' => ['', 'Delete confirmation', 'Question asked before a record is deleted.'],
         ];
         $viewOnly = [
             'own_entries_only' => ['0', 'Own entries only', 'When enabled the view shows only the signed-in visitor\'s own records. Leave it off for a public view; a public view needs explicit columns.'],
             'detail_url' => ['', 'Detail page', 'Site path a record links to, containing `{record_id}` once (e.g. `/events/{record_id}`). Leave empty for no link.'],
-            'label_empty' => ['Nothing to show yet.', 'Empty text', 'Shown when the view has no records.'],
+            'label_empty' => ['', 'Empty text', 'Shown when the view has no records.'],
         ];
 
         foreach (['entry-form-list' => $listOnly, 'data-view' => $viewOnly] as $style => $own) {
