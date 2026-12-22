@@ -120,6 +120,37 @@ final class FormListHistoryLabelsTest extends QaWebTestCase
         self::assertSame('Hinweis', $change['after_label'] ?? null);
     }
 
+    public function testAFieldIsNamedByTheColumnLabelOfTheList(): void
+    {
+        $w = $this->world('qa_hl_names');
+        foreach (['de-CH' => 'Kategorie', 'en-GB' => 'Category'] as $locale => $label) {
+            // Only the select has a label; the text input keeps its input name.
+            $this->pages->setSectionField($w['list'], 'list_columns', json_encode([
+                ['field' => $w['select'], 'label' => $label],
+                ['field' => $w['text'], 'label' => ''],
+            ], JSON_THROW_ON_ERROR), $this->languageId($locale));
+        }
+        $this->pages->invalidatePageScopedCaches();
+
+        foreach (['de-CH' => 'Kategorie', 'en-GB' => 'Category'] as $locale => $label) {
+            $data = $this->assertEnvelopeSuccess($this->jsonRequest('GET', $this->versionUrl($w, 2, $this->languageId($locale)), null, $w['token']));
+            $change = $this->changeOf($this->listOf($this->at($data, 'revision'), 'changes'), $w['select']);
+            $fields = $this->listOf($this->at($data, 'state'), 'fields');
+
+            self::assertSame($label, $change['field_label'] ?? null);
+            self::assertSame($label, $this->fieldOf($fields, $w['select'])['field_label'] ?? null);
+            self::assertSame('note', $this->fieldOf($fields, $w['text'])['field_label'] ?? null);
+        }
+
+        $preview = $this->assertEnvelopeSuccess($this->jsonRequest(
+            'POST',
+            sprintf('/cms-api/v1/lists/%d/records/%s/restore?language_id=%d', $w['list']->getId(), $this->recordToken($w['record']), $this->languageId('de-CH')),
+            ['page_id' => (int) $w['page']->getId(), 'version' => 1, 'dry_run' => true],
+            $w['token'],
+        ));
+        self::assertSame('Kategorie', $this->changeOf($this->listOf($preview, 'changes'), $w['select'])['field_label'] ?? null);
+    }
+
     /**
      * A participant list with a select and a text input; the owner saves `notice` / `first`, then updates the select to `event`.
      *

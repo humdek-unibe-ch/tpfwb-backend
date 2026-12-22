@@ -81,9 +81,9 @@ class FormListHistoryService extends BaseService
         $detail = $this->history->revision($recordId, $version, $access['fields']);
         $detail['revision'] = $this->journal->publicHeaderItem($detail['revision'], $ctx->userId ?? 0);
         $maps = $this->listLabels->mapsOf($ctx);
-        $detail['changes'] = $this->withValueLabels($detail['changes'], $maps, ['before' => 'before_label', 'after' => 'after_label']);
+        $detail['changes'] = $this->withFieldLabels($ctx, $this->withValueLabels($detail['changes'], $maps, ['before' => 'before_label', 'after' => 'after_label']));
         $state = $this->history->state($recordId, $version, $access['fields']);
-        $state['fields'] = $this->withValueLabels($state['fields'], $maps, ['value' => 'value_label']);
+        $state['fields'] = $this->withFieldLabels($ctx, $this->withValueLabels($state['fields'], $maps, ['value' => 'value_label']));
 
         return $this->withHistoricalFileUrls($ctx, $recordPublicId, [
             'revision' => $detail,
@@ -100,7 +100,7 @@ class FormListHistoryService extends BaseService
         $recordId = $this->internalId($recordPublicId);
         $comparison = $this->history->compare($recordId, $from, $to, $access['fields']);
         $maps = $this->listLabels->mapsOf($ctx);
-        $comparison['changes'] = $this->withValueLabels($comparison['changes'], $maps, ['before' => 'before_label', 'after' => 'after_label']);
+        $comparison['changes'] = $this->withFieldLabels($ctx, $this->withValueLabels($comparison['changes'], $maps, ['before' => 'before_label', 'after' => 'after_label']));
 
         return $this->withHistoricalFileUrls(
             $ctx,
@@ -158,26 +158,39 @@ class FormListHistoryService extends BaseService
             $maps = $this->listLabels->mapsOf($ctx);
             $changes = $client['changes'] ?? [];
             if (is_array($changes)) {
-                $client['changes'] = $this->withValueLabels($changes, $maps, ['before' => 'before_label', 'after' => 'after_label']);
+                $client['changes'] = $this->withFieldLabels($ctx, $this->withValueLabels($changes, $maps, ['before' => 'before_label', 'after' => 'after_label']));
             }
+            $client['blockers'] = $this->withFieldLabels($ctx, $plan->blockers);
 
             return $client;
         }
 
         $form = $ctx->form;
-        $newVersion = $this->recordRestore->restoreRecord(
-            $tableId,
-            $recordId,
-            $version,
-            $fieldKeys,
-            $effectiveOwnOnly,
-            RecordWriteContext::interactive(
-                LookupService::DATA_REVISION_SOURCES_FORM,
-                $expectedVersion,
-                $this->boundary->guard($ctx),
-                $form === null ? null : fn (RestorePlan $plan) => $this->validator->assertRestorable($form, $plan, $recordPublicId),
-            ),
-        );
+        try {
+            $newVersion = $this->recordRestore->restoreRecord(
+                $tableId,
+                $recordId,
+                $version,
+                $fieldKeys,
+                $effectiveOwnOnly,
+                RecordWriteContext::interactive(
+                    LookupService::DATA_REVISION_SOURCES_FORM,
+                    $expectedVersion,
+                    $this->boundary->guard($ctx),
+                    $form === null ? null : fn (RestorePlan $plan) => $this->validator->assertRestorable($form, $plan, $recordPublicId),
+                ),
+            );
+        } catch (ServiceException $e) {
+            $data = $e->getData();
+            if ($e->getMessage() !== 'restore_blocked' || !is_array($data['blockers'] ?? null)) {
+                throw $e;
+            }
+            // The visitor's refusal: the fields by their list label, and the text in the visitor's language.
+            /** @var list<array<string, mixed>> $blockers */
+            $blockers = array_values($data['blockers']);
+            $data['blockers'] = $this->withFieldLabels($ctx, $blockers);
+            throw ServiceException::keyed('restore_blocked', 'server.form_list.restore_blocked', $e->getCode(), $data, ['version' => $version]);
+        }
 
         return ['dry_run' => false, 'record_id' => $recordPublicId, 'restored_from_version' => $version, 'version' => $newVersion];
     }
@@ -204,6 +217,25 @@ class FormListHistoryService extends BaseService
         }
 
         return $changeable;
+    }
+
+    /**
+     * Names the fields as the list does: the column label in the visitor's language. A field the list gives no
+     * label keeps the input name the journal recorded.
+     *
+     * @param list<array<string, mixed>> $entries
+     * @return list<array<string, mixed>>
+     */
+    private function withFieldLabels(FormListContext $ctx, array $entries): array
+    {
+        foreach ($entries as $index => $entry) {
+            $label = is_string($entry['field_key'] ?? null) ? ($ctx->config->column($entry['field_key'])->label ?? '') : '';
+            if ($label !== '') {
+                $entries[$index]['field_label'] = $label;
+            }
+        }
+
+        return $entries;
     }
 
     /**

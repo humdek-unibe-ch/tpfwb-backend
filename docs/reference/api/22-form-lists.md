@@ -3,7 +3,7 @@
 Audience: Developers and integrators (web, mobile, scripts).
 Status: active.
 Applies to: TPF Workbench Symfony backend with the `entry-form-list` and `data-view` styles (migration `Version20261113120844`).
-Last verified: 2026-12-22 (history `before_label`, `after_label` and `value_label` beside option codes, D341); 2026-12-21 (row and selected `labels` beside option codes, `{{<field>__label}}`, empty list labels stay empty, a submit after a newer publish records that version, D338 to D340); 2026-12-18 (a refused write names the record by its public id, D327); 2026-12-16 (`record_id` in rows, routes, URL state and file URLs is the public id; list history items hide integer user ids, `job_id` and `membership_ref`; D313).
+Last verified: 2026-12-22 (history `field_label` is the list's column label); 2026-12-22 (history `before_label`, `after_label` and `value_label` beside option codes, D341); 2026-12-21 (row and selected `labels` beside option codes, `{{<field>__label}}`, empty list labels stay empty, a submit after a newer publish records that version, D338 to D340); 2026-12-18 (a refused write names the record by its public id, D327); 2026-12-16 (`record_id` in rows, routes, URL state and file URLs is the public id; list history items hide integer user ids, `job_id` and `membership_ref`; D313).
 Source of truth: `FormListController`, `PageController`, `FormController`, `App\Service\CMS\FormList\*`, and the JSON schemas `config/schemas/api/v1/common/_form_list_state.json`, `_form_list_error.json`, `responses/frontend/form_list_*.json`, `requests/frontend/list_*.json`.
 
 A list shows the records of a form with search, sort, filters and paging. The
@@ -232,7 +232,9 @@ file (`kind: file`) `before_files` and `after_files` list
 `{field_key, field_label, language_id, action: set|remove, kind, before, after}` (with
 the same file lists) - they say what the restore would write, so they carry `action`
 instead of `change`. `changed_fields` of a history item is the number of fields the
-revision changed.
+revision changed. `field_label` (also in a state field and in `blockers`) is the label the
+list gives the column, in the request language; a field without a column label keeps the
+input name. The admin data history always sends the input name.
 
 For a value of an option field that is a non-empty string and not truncated, a change
 of a version, of a comparison and of a restore dry run also carries `before_label`
