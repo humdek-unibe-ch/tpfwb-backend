@@ -55,6 +55,7 @@ class FormListStateService extends BaseService
         private readonly SectionTreeProcessor $sectionProcessor,
         private readonly OptionLabelHydrator $optionLabels,
         private readonly DataRowRepository $rows,
+        private readonly FormListOptionLabels $listLabels,
     ) {
     }
 
@@ -125,7 +126,7 @@ class FormListStateService extends BaseService
             $qualifying = $this->qualifyingActions($ctx, $ids);
         }
 
-        $labelMaps = $this->labelMapsOf($ctx);
+        $labelMaps = $this->listLabels->mapsOf($ctx);
         $rowPayloads = [];
         foreach ($rows as $row) {
             $rowPayloads[] = $this->rowPayload($ctx, $row, $versions, $grants, $qualifying, $labelMaps);
@@ -453,23 +454,6 @@ class FormListStateService extends BaseService
         }
 
         return $fields;
-    }
-
-    /**
-     * @return array<string, array<string, string>> field key => code => label
-     */
-    private function labelMapsOf(FormListContext $ctx): array
-    {
-        if ($ctx->tableId === null) {
-            return [];
-        }
-        $table = $this->dataService->getDataTableById($ctx->tableId);
-        $tableName = $table !== null ? (string) $table->getName() : '';
-        if ($tableName === '') {
-            return [];
-        }
-
-        return $this->optionLabels->resolveFieldLabelMaps($tableName, $ctx->languageId);
     }
 
     /**
@@ -872,7 +856,7 @@ class FormListStateService extends BaseService
             $formValues = $this->withFilePrefill($ctx, $recordId, $raw);
         }
 
-        $labelMaps = $this->labelMapsOf($ctx);
+        $labelMaps = $this->listLabels->mapsOf($ctx);
 
         return [
             'record_id' => $recordPublicId,
