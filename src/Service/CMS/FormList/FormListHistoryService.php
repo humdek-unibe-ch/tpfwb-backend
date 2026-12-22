@@ -20,6 +20,7 @@ use App\Service\CMS\DataRevision\RecordWriteContext;
 use App\Service\CMS\DataRevision\RestorePlan;
 use App\Service\CMS\DataService;
 use App\Service\CMS\DataWrite\RecordRestoreService;
+use App\Service\CMS\Frontend\OptionLabelHydrator;
 use App\Service\Revision\RevisionJournalReader;
 use App\Service\CMS\Effective\FormInputValidator;
 use App\Service\Core\BaseService;
@@ -51,6 +52,7 @@ class FormListHistoryService extends BaseService
         private readonly FormInputValidator $validator,
         private readonly DataRowRepository $rows,
         private readonly RevisionJournalReader $journal,
+        private readonly FormListOptionLabels $listLabels,
     ) {
     }
 
@@ -78,10 +80,14 @@ class FormListHistoryService extends BaseService
 
         $detail = $this->history->revision($recordId, $version, $access['fields']);
         $detail['revision'] = $this->journal->publicHeaderItem($detail['revision'], $ctx->userId ?? 0);
+        $maps = $this->listLabels->mapsOf($ctx);
+        $detail['changes'] = $this->withValueLabels($detail['changes'], $maps, ['before' => 'before_label', 'after' => 'after_label']);
+        $state = $this->history->state($recordId, $version, $access['fields']);
+        $state['fields'] = $this->withValueLabels($state['fields'], $maps, ['value' => 'value_label']);
 
         return $this->withHistoricalFileUrls($ctx, $recordPublicId, [
             'revision' => $detail,
-            'state' => $this->history->state($recordId, $version, $access['fields']),
+            'state' => $state,
         ], $version);
     }
 
@@ -92,11 +98,14 @@ class FormListHistoryService extends BaseService
     {
         $access = $this->access($ctx, $recordPublicId, $to);
         $recordId = $this->internalId($recordPublicId);
+        $comparison = $this->history->compare($recordId, $from, $to, $access['fields']);
+        $maps = $this->listLabels->mapsOf($ctx);
+        $comparison['changes'] = $this->withValueLabels($comparison['changes'], $maps, ['before' => 'before_label', 'after' => 'after_label']);
 
         return $this->withHistoricalFileUrls(
             $ctx,
             $recordPublicId,
-            $this->history->compare($recordId, $from, $to, $access['fields']),
+            $comparison,
             $to,
         );
     }
@@ -146,6 +155,11 @@ class FormListHistoryService extends BaseService
 
             $client = ['dry_run' => true, 'restorable' => $plan->isRestorable()] + $plan->toClient($this->history);
             $client['record_id'] = $recordPublicId;
+            $maps = $this->listLabels->mapsOf($ctx);
+            $changes = $client['changes'] ?? [];
+            if (is_array($changes)) {
+                $client['changes'] = $this->withValueLabels($changes, $maps, ['before' => 'before_label', 'after' => 'after_label']);
+            }
 
             return $client;
         }
@@ -190,6 +204,56 @@ class FormListHistoryService extends BaseService
         }
 
         return $changeable;
+    }
+
+    /**
+     * Adds the option labels beside the stored codes of a history entry.
+     *
+     * @param list<mixed>|array<mixed> $entries
+     * @param array<string, array<string, string>> $maps
+     * @param array<string, string> $keys value key => label key
+     * @return list<array<string, mixed>>
+     */
+    private function withValueLabels(array $entries, array $maps, array $keys): array
+    {
+        $out = [];
+        foreach ($entries as $entry) {
+            if (!is_array($entry)) {
+                continue;
+            }
+            /** @var array<string, mixed> $row */
+            $row = $entry;
+            foreach ($keys as $valueKey => $labelKey) {
+                $label = $this->labelOf($maps, $row, $valueKey);
+                if ($label !== null) {
+                    $row[$labelKey] = $label;
+                }
+            }
+            $out[] = $row;
+        }
+
+        return $out;
+    }
+
+    /**
+     * @param array<string, array<string, string>> $maps
+     * @param array<string, mixed> $entry
+     */
+    private function labelOf(array $maps, array $entry, string $valueKey): ?string
+    {
+        $fieldKey = is_string($entry['field_key'] ?? null) ? $entry['field_key'] : '';
+        $value = $entry[$valueKey] ?? null;
+        if (
+            ($entry['kind'] ?? '') !== 'value'
+            || ($entry['truncated'] ?? false) === true
+            || !isset($maps[$fieldKey])
+            || !is_string($value)
+            || $value === ''
+        ) {
+            return null;
+        }
+
+        return OptionLabelHydrator::labelText($maps[$fieldKey], $value);
     }
 
     /**

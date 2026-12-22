@@ -18,7 +18,7 @@
             "record_id": { "type": "string", "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$" },
             "from_version": { "type": "integer", "minimum": 1 },
             "current_version": { "type": "integer", "minimum": 1 },
-            "changes": { "type": "array", "items": { "type": "object" } },
+            "changes": { "type": "array", "items": { "type": "object", "properties": { "before_label": { "type": "string" }, "after_label": { "type": "string" } } } },
             "blockers": { "type": "array", "items": { "type": "object" } },
             "restored_from_version": { "type": "integer", "minimum": 1 },
             "version": { "type": "integer", "minimum": 1, "description": "The record's version after the restore (unchanged when nothing differed)." }

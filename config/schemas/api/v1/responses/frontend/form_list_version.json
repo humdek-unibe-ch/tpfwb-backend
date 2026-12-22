@@ -41,7 +41,7 @@
                   },
                   "additionalProperties": false
                 },
-                "changes": { "type": "array", "items": { "type": "object" } }
+                "changes": { "type": "array", "items": { "type": "object", "properties": { "before_label": { "type": "string" }, "after_label": { "type": "string" } } } }
               },
               "additionalProperties": false
             },
@@ -51,7 +51,7 @@
               "properties": {
                 "version": { "type": "integer", "minimum": 1 },
                 "current_version": { "type": "integer", "minimum": 1 },
-                "fields": { "type": "array", "items": { "type": "object" } }
+                "fields": { "type": "array", "items": { "type": "object", "properties": { "value_label": { "type": "string" } } } }
               },
               "additionalProperties": false
             }
