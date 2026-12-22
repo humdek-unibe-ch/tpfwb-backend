@@ -516,6 +516,303 @@ texts:
     defaults:
       en-GB: "What a restore would change"
       de-CH: "Was eine Wiederherstellung ändern würde"
+  - key: web.form_list.history_op_create
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Created"
+      de-CH: "Erstellt"
+  - key: web.form_list.history_op_update
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Updated"
+      de-CH: "Aktualisiert"
+  - key: web.form_list.history_op_delete
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Deleted"
+      de-CH: "Gelöscht"
+  - key: web.form_list.history_op_restore
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Restored"
+      de-CH: "Wiederhergestellt"
+  - key: web.form_list.history_op_baseline
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Earlier state"
+      de-CH: "Früherer Stand"
+  - key: web.form_list.history_op_exclude
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Excluded from analysis"
+      de-CH: "Von der Analyse ausgeschlossen"
+  - key: web.form_list.history_op_include
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Included again"
+      de-CH: "Wieder eingeschlossen"
+  - key: web.form_list.history_door_form
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "form"
+      de-CH: "Formular"
+  - key: web.form_list.history_door_admin
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "administration"
+      de-CH: "Administration"
+  - key: web.form_list.history_door_quick_action
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "quick action"
+      de-CH: "Schnellaktion"
+  - key: web.form_list.history_door_job
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "scheduled job"
+      de-CH: "geplanter Auftrag"
+  - key: web.form_list.history_door_import
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "import"
+      de-CH: "Import"
+  - key: web.form_list.history_door_system
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "system"
+      de-CH: "System"
+  - key: web.form_list.history_door_plugin
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "plugin"
+      de-CH: "Plugin"
+  - key: web.form_list.history_actor_visitor
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "a visitor"
+      de-CH: "einem Gast"
+  - key: web.form_list.history_actor_system
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "the system"
+      de-CH: "dem System"
+  - key: web.form_list.history_actor_job
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "a scheduled job"
+      de-CH: "einem geplanten Auftrag"
+  - key: web.form_list.history_unknown_actor
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "unknown"
+      de-CH: "unbekannt"
+  - key: web.form_list.history_by
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "by"
+      de-CH: "von"
+  - key: web.form_list.history_on_behalf_by
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "on behalf by"
+      de-CH: "stellvertretend durch"
+  - key: web.form_list.history_from_version
+    format: text
+    audience: web
+    group: form_list
+    placeholders: [version]
+    required_placeholders: [version]
+    defaults:
+      en-GB: "from version {{version}}"
+      de-CH: "aus Version {{version}}"
+  - key: web.form_list.history_via
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "via"
+      de-CH: "über"
+  - key: web.form_list.fields_changed_one
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: ", 1 field changed"
+      de-CH: ", 1 Feld geändert"
+  - key: web.form_list.fields_changed_many
+    format: text
+    audience: web
+    group: form_list
+    placeholders: [count]
+    required_placeholders: [count]
+    defaults:
+      en-GB: ", {{count}} fields changed"
+      de-CH: ", {{count}} Felder geändert"
+  - key: web.form_list.results_one
+    format: text
+    audience: web
+    group: form_list
+    placeholders: [page, pages]
+    required_placeholders: [page, pages]
+    defaults:
+      en-GB: "1 entry, page {{page}} of {{pages}}."
+      de-CH: "1 Eintrag, Seite {{page}} von {{pages}}."
+  - key: web.form_list.results_many
+    format: text
+    audience: web
+    group: form_list
+    placeholders: [total, page, pages]
+    required_placeholders: [total, page, pages]
+    defaults:
+      en-GB: "{{total}} entries, page {{page}} of {{pages}}."
+      de-CH: "{{total}} Einträge, Seite {{page}} von {{pages}}."
+  - key: web.form_list.entry_fallback
+    format: text
+    audience: web
+    group: form_list
+    placeholders: [id]
+    required_placeholders: [id]
+    defaults:
+      en-GB: "Entry {{id}}"
+      de-CH: "Eintrag {{id}}"
+  - key: web.form_list.restore_set
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Set"
+      de-CH: "Setzen"
+  - key: web.form_list.restore_remove
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Remove"
+      de-CH: "Entfernen"
+  - key: web.form_list.restore_field_missing
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "the field no longer exists"
+      de-CH: "das Feld existiert nicht mehr"
+  - key: web.form_list.restore_language_missing
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "the language no longer exists"
+      de-CH: "die Sprache existiert nicht mehr"
+  - key: web.form_list.restore_file_unavailable
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "the file is no longer available"
+      de-CH: "die Datei ist nicht mehr verfügbar"
+  - key: web.form_list.restore_invalid_value
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "the value is no longer valid"
+      de-CH: "der Wert ist nicht mehr gültig"
   - key: web.form_list.history_restore_confirm
     format: text
     audience: web
@@ -669,15 +966,6 @@ texts:
     defaults:
       en-GB: "Export CSV"
       de-CH: "CSV exportieren"
-  - key: web.form_list.field_changed
-    format: text
-    audience: web
-    group: form_list
-    placeholders: [plural, count]
-    required_placeholders: [plural, count]
-    defaults:
-      en-GB: ", {{count}} field{{plural}} changed"
-      de-CH: ", {{count}} Feld{{plural}} geändert"
   - key: web.form_list.from
     format: text
     audience: web
@@ -732,15 +1020,6 @@ texts:
     defaults:
       en-GB: "of"
       de-CH: "von"
-  - key: web.form_list.page
-    format: text
-    audience: web
-    group: form_list
-    placeholders: [unit, total, page, pages]
-    required_placeholders: [unit, total, page, pages]
-    defaults:
-      en-GB: "{{total}} {{unit}}, page {{page}} of {{pages}}."
-      de-CH: "{{total}} {{unit}}, Seite {{page}} von {{pages}}."
   - key: web.form_list.preview_translatable_columns
     format: text
     audience: web
@@ -1893,6 +2172,15 @@ texts:
     defaults:
       en-GB: "Current file"
       de-CH: "Aktuelle Datei"
+  - key: web.file_input.current_files
+    format: text
+    audience: web
+    group: file_input
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Current files"
+      de-CH: "Aktuelle Dateien"
   - key: web.file_input.drag_drop_files_here
     format: text
     audience: web
@@ -3225,15 +3513,6 @@ texts:
     defaults:
       en-GB: "Verification code"
       de-CH: "Bestätigungscode"
-  - key: web.unknown.child_component
-    format: text
-    audience: web
-    group: unknown
-    placeholders: []
-    required_placeholders: []
-    defaults:
-      en-GB: "child component"
-      de-CH: "untergeordnete Komponente"
   - key: web.unknown.component_will_not_render
     format: text
     audience: web
@@ -3252,15 +3531,6 @@ texts:
     defaults:
       en-GB: "(ID:"
       de-CH: "(ID:"
-  - key: web.unknown.may_also_affected
-    format: text
-    audience: web
-    group: unknown
-    placeholders: []
-    required_placeholders: []
-    defaults:
-      en-GB: "that may also be affected."
-      de-CH: "die ebenfalls betroffen sein kann."
   - key: web.unknown.not_currently_supported_implemented
     format: text
     audience: web
@@ -3279,15 +3549,24 @@ texts:
     defaults:
       en-GB: "The style component"
       de-CH: "Die Stilkomponente"
-  - key: web.unknown.style_has
+  - key: web.unknown.children_one
     format: text
     audience: web
     group: unknown
     placeholders: []
     required_placeholders: []
     defaults:
-      en-GB: "This style has"
-      de-CH: "Dieser Stil hat"
+      en-GB: "This style has 1 child component that may also be affected."
+      de-CH: "Dieser Stil hat 1 untergeordnete Komponente, die ebenfalls betroffen sein kann."
+  - key: web.unknown.children_many
+    format: text
+    audience: web
+    group: unknown
+    placeholders: [count]
+    required_placeholders: [count]
+    defaults:
+      en-GB: "This style has {{count}} child components that may also be affected."
+      de-CH: "Dieser Stil hat {{count}} untergeordnete Komponenten, die ebenfalls betroffen sein können."
   - key: web.unknown.style_id
     format: text
     audience: web
@@ -3486,3 +3765,93 @@ texts:
     defaults:
       en-GB: "Secondary navigation"
       de-CH: "Sekundäre Navigation"
+  - key: web.account_menu.login
+    format: text
+    audience: web
+    group: account_menu
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Login"
+      de-CH: "Anmelden"
+  - key: web.account_menu.profile
+    format: text
+    audience: web
+    group: account_menu
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Profile"
+      de-CH: "Profil"
+  - key: web.account_menu.logout
+    format: text
+    audience: web
+    group: account_menu
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Logout"
+      de-CH: "Abmelden"
+  - key: web.account_menu.logging_out
+    format: text
+    audience: web
+    group: account_menu
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Logging out..."
+      de-CH: "Wird abgemeldet..."
+  - key: web.account_menu.open
+    format: text
+    audience: web
+    group: account_menu
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Open user menu"
+      de-CH: "Benutzermenü öffnen"
+  - key: web.form_submission.check_input
+    format: text
+    audience: web
+    group: form_submission
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Check your input"
+      de-CH: "Bitte prüfen Sie Ihre Eingaben"
+  - key: web.form_submission.submit_failed_title
+    format: text
+    audience: web
+    group: form_submission
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Submission Failed"
+      de-CH: "Senden fehlgeschlagen"
+  - key: web.form_submission.submit_failed
+    format: text
+    audience: web
+    group: form_submission
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Failed to submit form. Please try again."
+      de-CH: "Das Formular konnte nicht gesendet werden. Bitte versuchen Sie es noch einmal."
+  - key: web.form_submission.update_failed_title
+    format: text
+    audience: web
+    group: form_submission
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Update Failed"
+      de-CH: "Aktualisierung fehlgeschlagen"
+  - key: web.form_submission.update_failed
+    format: text
+    audience: web
+    group: form_submission
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Failed to update form. Please try again."
+      de-CH: "Das Formular konnte nicht aktualisiert werden. Bitte versuchen Sie es noch einmal."

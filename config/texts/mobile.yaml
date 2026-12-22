@@ -956,7 +956,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "on behalf by"
-      de-CH: "im Namen von"
+      de-CH: "stellvertretend durch"
   - key: mobile.form_list.history_unknown_actor
     format: text
     audience: mobile
@@ -983,7 +983,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "from version {{version}}"
-      de-CH: "ab Version {{version}}"
+      de-CH: "aus Version {{version}}"
   - key: mobile.form_list.history_via
     format: text
     audience: mobile
@@ -2010,15 +2010,6 @@ texts:
     defaults:
       en-GB: "Changed"
       de-CH: "Geändert"
-  - key: mobile.list.changed_2
-    format: text
-    audience: mobile
-    group: list
-    placeholders: []
-    required_placeholders: []
-    defaults:
-      en-GB: "changed"
-      de-CH: "geändert"
   - key: mobile.list.checkpoint
     format: text
     audience: mobile
@@ -2037,15 +2028,6 @@ texts:
     defaults:
       en-GB: "empty"
       de-CH: "leer"
-  - key: mobile.list.field
-    format: text
-    audience: mobile
-    group: list
-    placeholders: []
-    required_placeholders: []
-    defaults:
-      en-GB: "field"
-      de-CH: "Feld"
   - key: mobile.list.language
     format: text
     audience: mobile
@@ -2073,15 +2055,6 @@ texts:
     defaults:
       en-GB: "Removed"
       de-CH: "Entfernt"
-  - key: mobile.list.s
-    format: text
-    audience: mobile
-    group: list
-    placeholders: []
-    required_placeholders: []
-    defaults:
-      en-GB: "s"
-      de-CH: "n"
   - key: mobile.list.started_version_entry_now
     format: text
     audience: mobile
@@ -2100,6 +2073,24 @@ texts:
     defaults:
       en-GB: "version"
       de-CH: "Version"
+  - key: mobile.list.fields_changed_one
+    format: text
+    audience: mobile
+    group: list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: ", 1 field changed"
+      de-CH: ", 1 Feld geändert"
+  - key: mobile.list.fields_changed_many
+    format: text
+    audience: mobile
+    group: list
+    placeholders: [count]
+    required_placeholders: [count]
+    defaults:
+      en-GB: ", {{count}} fields changed"
+      de-CH: ", {{count}} Felder geändert"
   - key: mobile.list.version_2
     format: text
     audience: mobile
