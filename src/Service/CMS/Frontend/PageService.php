@@ -30,6 +30,7 @@ use App\Service\Sync\PageResourceScanner;
 use App\Service\Sync\PageTableScanner;
 use App\Service\Sync\SyncTag;
 use App\Service\Text\RequestLanguage;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Entry point for loading a page: the pages a user may see, a page by keyword or by public path, the
@@ -250,7 +251,7 @@ class PageService extends BaseService
 
         $page = $this->pageRepository->findOneBy(['keyword' => $keyword]);
         if (!$page) {
-            $this->throwNotFound('Page not found');
+            throw ServiceException::keyed('not_found', 'server.page.not_found', Response::HTTP_NOT_FOUND);
         }
 
         $this->assertPageVisible($page, $mode);
@@ -279,14 +280,14 @@ class PageService extends BaseService
     {
         $resolved = $this->pageRouteResolver->resolve($path);
         if ($resolved === null) {
-            $this->throwNotFound('Page not found');
+            throw ServiceException::keyed('not_found', 'server.page.not_found', Response::HTTP_NOT_FOUND);
         }
 
         $languageId = $this->determineLanguageId($language_id);
 
         $page = $this->pageRepository->findOneBy(['keyword' => $resolved['keyword']]);
         if (!$page) {
-            $this->throwNotFound('Page not found');
+            throw ServiceException::keyed('not_found', 'server.page.not_found', Response::HTTP_NOT_FOUND);
         }
 
         $routeParams = $resolved['route_params'];
@@ -345,7 +346,7 @@ class PageService extends BaseService
             // Anonymous callers cannot hold admin data-access; deny before the
             // permission service audits with the guest sentinel user id.
             if ($this->userContextAwareService->getCurrentUser() === null) {
-                throw ServiceException::keyed('not_found', 'server.page.not_found', \Symfony\Component\HttpFoundation\Response::HTTP_NOT_FOUND);
+                throw ServiceException::keyed('not_found', 'server.page.not_found', Response::HTTP_NOT_FOUND);
             }
             try {
                 $this->userContextAwareService->checkAdminAccessById((int) $page->getId(), 'select');
@@ -353,7 +354,7 @@ class PageService extends BaseService
                 if ($e->getCode() === \Symfony\Component\HttpFoundation\Response::HTTP_UNAUTHORIZED) {
                     throw $e;
                 }
-                throw ServiceException::keyed('not_found', 'server.page.not_found', \Symfony\Component\HttpFoundation\Response::HTTP_NOT_FOUND);
+                throw ServiceException::keyed('not_found', 'server.page.not_found', Response::HTTP_NOT_FOUND);
             }
         }
 
@@ -567,7 +568,7 @@ class PageService extends BaseService
             $this->assertPageReadable($page);
         } catch (\App\Exception\ServiceException $e) {
             if ($e->getCode() === \Symfony\Component\HttpFoundation\Response::HTTP_FORBIDDEN) {
-                $this->throwNotFound('Page not found');
+                throw ServiceException::keyed('not_found', 'server.page.not_found', Response::HTTP_NOT_FOUND);
             }
             throw $e;
         }
@@ -598,7 +599,7 @@ class PageService extends BaseService
             return;
         }
 
-        $this->throwNotFound('Page not found');
+        throw ServiceException::keyed('not_found', 'server.page.not_found', Response::HTTP_NOT_FOUND);
     }
 
     /**

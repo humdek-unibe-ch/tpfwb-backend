@@ -7,6 +7,7 @@
 
 namespace App\Service\CMS\Frontend;
 
+use App\Exception\ServiceException;
 use App\Repository\PageRepository;
 use App\Service\Auth\UserContextService;
 use App\Service\Cache\Core\CacheService;
@@ -14,6 +15,7 @@ use App\Service\CMS\PageSectionsReader;
 use App\Service\CMS\Translation\TranslationResolver;
 use App\Service\Core\BaseService;
 use App\Service\Core\UserContextAwareService;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * Builds the payload of one page: from its live copy (`pages.published_json`) with the dynamic elements
@@ -76,7 +78,7 @@ class PagePayloadBuilder extends BaseService
         // The live copy is a column of the page: no other table is read to serve it (rule 5.6b)
         $page = $this->pageRepository->find($page_id);
         if (!$page) {
-            $this->throwNotFound('Page not found');
+            throw ServiceException::keyed('not_found', 'server.page.not_found', Response::HTTP_NOT_FOUND);
         }
 
         $storedPageData = $page->getPublishedSnapshot();
