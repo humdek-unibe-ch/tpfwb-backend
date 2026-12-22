@@ -3,7 +3,7 @@
 Audience: Developers and CMS administrators.
 Status: active.
 Applies to: TPF Workbench (backend field contract, `@tpfwb/shared` types, frontend/mobile renderers).
-Last verified: 2026-12-17 (sixth section setting `track_clicks`; D321); 2026-12-16 (a `data_config` filter is a structured group, D304); 2026-12-09 (part 2 of the text store: the cosmetic props table names the fields the seed links (`size`, `radius`), the new section "Structured properties and their texts" lists the text keys of every structured property, no style links `fields_map_labels`); 2026-12-09 (the field flag is `translatable` (was `display`); the five settings are fields of every style and properties of the section); 2026-12-08 (the render of a section is `SectionTreeProcessor`, the text reading `PageTextReader`, after the `PageService` split); 2026-12-07 (`data_config.table` on entry holders is a helper scope, exported as `@section:<owner>`); 2026-12-04 (`styles.id_render_target` is NOT NULL); the rest 2026-07-09.
+Last verified: 2026-12-22 (text fields have no default; an empty one takes the system text); 2026-12-17 (sixth section setting `track_clicks`; D321); 2026-12-16 (a `data_config` filter is a structured group, D304); 2026-12-09 (part 2 of the text store: the cosmetic props table names the fields the seed links (`size`, `radius`), the new section "Structured properties and their texts" lists the text keys of every structured property, no style links `fields_map_labels`); 2026-12-09 (the field flag is `translatable` (was `display`); the five settings are fields of every style and properties of the section); 2026-12-08 (the render of a section is `SectionTreeProcessor`, the text reading `PageTextReader`, after the `PageService` split); 2026-12-07 (`data_config.table` on entry holders is a helper scope, exported as `@section:<owner>`); 2026-12-04 (`styles.id_render_target` is NOT NULL); the rest 2026-07-09.
 Source of truth: `styles` / `fields` / `rel_fields_styles` rows seeded by the Doctrine migrations, the live `GET /cms-api/v1/admin/styles/schema` endpoint, the `@tpfwb/shared` style types, and the frontend style components.
 
 This page describes the fields and conventions **shared by every style**, so the
@@ -15,7 +15,7 @@ once; then each style page only lists its own distinctive fields.
 A style is a reusable CMS building block. At runtime:
 
 - the backend stores it as a row in `styles` (with `id_group`, `description`, and `can_have_children`);
-- it owns a set of **fields** (`fields` + `rel_fields_styles`), each with a type, a `translatable` flag, a `default_value`, and `help` text;
+- it owns a set of **fields** (`fields` + `rel_fields_styles`), each with a type, a `translatable` flag, a `default_value`, and `help` text. A default has no language, so a translatable text field of a core style has **none** (`StyleTextDefaultsTest`): left empty it arrives as `null` and each client draws a system text in the visitor's language. A new text field therefore needs a key in `config/texts/web.yaml` and `mobile.yaml`;
 - `PageService` serves the page, and `SectionTreeProcessor` renders a **section** that instantiates the style (`PageTextReader` resolves each field's content for the active locale): it evaluates the visibility condition, and recurses into child sections;
 - `@tpfwb/shared` exposes the typed contract (`src/types/styles/<category>.ts`) and the registry entry (`src/registry/styles.registry.ts`);
 - the frontend renders it from `src/app/components/frontend/styles/`, and the mobile app renders the `frontendOnly` styles.

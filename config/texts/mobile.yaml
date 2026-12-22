@@ -1245,6 +1245,24 @@ texts:
     defaults:
       en-GB: "Cancel"
       de-CH: "Abbrechen"
+  - key: mobile.form_user_input.save
+    format: text
+    audience: mobile
+    group: form_user_input
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Save"
+      de-CH: "Speichern"
+  - key: mobile.form_user_input.update
+    format: text
+    audience: mobile
+    group: form_user_input
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Update"
+      de-CH: "Aktualisieren"
   - key: mobile.validate.label_password
     format: text
     audience: mobile
@@ -1371,6 +1389,15 @@ texts:
     defaults:
       en-GB: "Request failed"
       de-CH: "Anfrage fehlgeschlagen"
+  - key: mobile.reset_password.alert_rate_limited
+    format: text
+    audience: mobile
+    group: reset_password
+    placeholders: [minutes]
+    required_placeholders: [minutes]
+    defaults:
+      en-GB: "Too many reset requests. Please try again in {{minutes}} min."
+      de-CH: "Zu viele Anfragen zum Zurücksetzen. Bitte versuchen Sie es in {{minutes}} Min. noch einmal."
   - key: mobile.error_screen.title
     format: text
     audience: mobile
@@ -1821,24 +1848,6 @@ texts:
     defaults:
       en-GB: "Available on the web version"
       de-CH: "In der Webversion verfügbar"
-  - key: mobile.page.mobile_build_open_web
-    format: text
-    audience: mobile
-    group: page
-    placeholders: []
-    required_placeholders: []
-    defaults:
-      en-GB: "mobile build. Open the web app to continue."
-      de-CH: "» bereitgestellt und ist in diesem App-Build nicht enthalten. Öffnen Sie die Web-App, um fortzufahren."
-  - key: mobile.page.section_provided
-    format: text
-    audience: mobile
-    group: page
-    placeholders: []
-    required_placeholders: []
-    defaults:
-      en-GB: "This section is provided by the \""
-      de-CH: "Dieser Abschnitt wird vom Plugin «"
   - key: mobile.page.web_base_url_not
     format: text
     audience: mobile
@@ -1848,6 +1857,15 @@ texts:
     defaults:
       en-GB: "Web base URL is not configured for this build."
       de-CH: "Die Web-Basisadresse ist für diesen Build nicht eingerichtet."
+  - key: mobile.page.section_from_plugin
+    format: text
+    audience: mobile
+    group: page
+    placeholders: [plugin]
+    required_placeholders: [plugin]
+    defaults:
+      en-GB: "This section is provided by the \"{{plugin}}\" plugin and is not bundled in the current mobile build. Open the web app to continue."
+      de-CH: "Dieser Abschnitt wird vom Plugin «{{plugin}}» bereitgestellt und ist in diesem App-Build nicht enthalten. Öffnen Sie die Web-App, um fortzufahren."
   - key: mobile.common.close
     format: text
     audience: mobile
@@ -1884,15 +1902,6 @@ texts:
     defaults:
       en-GB: "Collapse"
       de-CH: "Einklappen"
-  - key: mobile.common.could_not_load
-    format: text
-    audience: mobile
-    group: common
-    placeholders: []
-    required_placeholders: []
-    defaults:
-      en-GB: "Could not load \""
-      de-CH: "Konnte nicht laden: «"
   - key: mobile.common.expand
     format: text
     audience: mobile
@@ -1929,6 +1938,15 @@ texts:
     defaults:
       en-GB: "Page unavailable"
       de-CH: "Seite nicht verfügbar"
+  - key: mobile.common.could_not_load_page
+    format: text
+    audience: mobile
+    group: common
+    placeholders: [page]
+    required_placeholders: [page]
+    defaults:
+      en-GB: "Could not load \"{{page}}\"."
+      de-CH: "«{{page}}» konnte nicht geladen werden."
   - key: mobile.list.before
     format: text
     audience: mobile
@@ -2928,6 +2946,24 @@ texts:
     defaults:
       en-GB: "Logout"
       de-CH: "Abmelden"
+  - key: mobile.profile.share_my_activity
+    format: text
+    audience: mobile
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Share my activity with the study team"
+      de-CH: "Meine Aktivität mit dem Studienteam teilen"
+  - key: mobile.profile.share_my_activity_description
+    format: text
+    audience: mobile
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Which pages you open and how long you stay. You can change this at any time."
+      de-CH: "Welche Seiten Sie öffnen und wie lange Sie dort bleiben. Sie können das jederzeit ändern."
   - key: mobile.profile_content.profile
     format: text
     audience: mobile
@@ -3054,3 +3090,102 @@ texts:
     defaults:
       en-GB: "About data is missing from this version section."
       de-CH: "In diesem Versionsabschnitt fehlen die Angaben zu den Daten."
+  - key: mobile.version.title
+    format: text
+    audience: mobile
+    group: version
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "About this platform"
+      de-CH: "Über diese Plattform"
+  - key: mobile.version.frameworks
+    format: text
+    audience: mobile
+    group: version
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Frameworks"
+      de-CH: "Frameworks"
+  - key: mobile.version.plugins
+    format: text
+    audience: mobile
+    group: version
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Plugins"
+      de-CH: "Plugins"
+  - key: mobile.version.libraries
+    format: text
+    audience: mobile
+    group: version
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Libraries"
+      de-CH: "Bibliotheken"
+  - key: mobile.version.filter
+    format: text
+    audience: mobile
+    group: version
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Filter"
+      de-CH: "Filtern"
+  - key: mobile.version.no_match
+    format: text
+    audience: mobile
+    group: version
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Nothing matches the filter."
+      de-CH: "Nichts entspricht dem Filter."
+  - key: mobile.version.app
+    format: text
+    audience: mobile
+    group: version
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Mobile app"
+      de-CH: "Mobile App"
+  - key: mobile.login.alert_rate_limited
+    format: text
+    audience: mobile
+    group: login
+    placeholders: [minutes]
+    required_placeholders: [minutes]
+    defaults:
+      en-GB: "Too many failed attempts. Please try again in {{minutes}} min."
+      de-CH: "Zu viele fehlgeschlagene Versuche. Bitte versuchen Sie es in {{minutes}} Min. noch einmal."
+  - key: mobile.two_factor.title
+    format: text
+    audience: mobile
+    group: two_factor
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Two-Factor Authentication"
+      de-CH: "Zwei-Faktor-Authentifizierung"
+  - key: mobile.two_factor.alert_fail
+    format: text
+    audience: mobile
+    group: two_factor
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Invalid verification code. Please try again."
+      de-CH: "Ungültiger Bestätigungscode. Bitte versuchen Sie es noch einmal."
+  - key: mobile.number_input.enter_number
+    format: text
+    audience: mobile
+    group: number_input
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Enter a number"
+      de-CH: "Zahl eingeben"

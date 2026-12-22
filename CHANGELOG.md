@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- No core style has an English text default any more (`Version20261222080000`): a text field left empty arrives as `null` and the client draws its system text in the visitor's language
+- The public history of a list names fields by the list's column label and adds the option labels beside the codes (D341); a refused restore has its text in the visitor's language
+- An unexpected error answers one translated text (D340); list rows carry option labels beside the codes (D339)
 - The page answer carries `can_edit` for this caller, added after the page cache (F279, D334)
 - `GET /auth/user-data` carries `created_at` and `last_login`, read fresh after the cache (F724, D335)
 - The profile section `profile-sys-profile` has its texts in English and German, including `label_logout` for the app (F725, D336)

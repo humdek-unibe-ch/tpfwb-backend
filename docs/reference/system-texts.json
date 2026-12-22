@@ -482,15 +482,19 @@
             }
         },
         {
-            "key": "mobile.common.could_not_load",
+            "key": "mobile.common.could_not_load_page",
             "format": "text",
             "audience": "mobile",
             "group": "common",
-            "placeholders": [],
-            "required_placeholders": [],
+            "placeholders": [
+                "page"
+            ],
+            "required_placeholders": [
+                "page"
+            ],
             "defaults": {
-                "en-GB": "Could not load \"",
-                "de-CH": "Konnte nicht laden: «"
+                "en-GB": "Could not load \"{{page}}\".",
+                "de-CH": "«{{page}}» konnte nicht geladen werden."
             }
         },
         {
@@ -2822,6 +2826,18 @@
             }
         },
         {
+            "key": "mobile.form_user_input.save",
+            "format": "text",
+            "audience": "mobile",
+            "group": "form_user_input",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "Save",
+                "de-CH": "Speichern"
+            }
+        },
+        {
             "key": "mobile.form_user_input.submit",
             "format": "text",
             "audience": "mobile",
@@ -2831,6 +2847,18 @@
             "defaults": {
                 "en-GB": "Submit",
                 "de-CH": "Senden"
+            }
+        },
+        {
+            "key": "mobile.form_user_input.update",
+            "format": "text",
+            "audience": "mobile",
+            "group": "form_user_input",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "Update",
+                "de-CH": "Aktualisieren"
             }
         },
         {
@@ -3414,6 +3442,22 @@
             }
         },
         {
+            "key": "mobile.login.alert_rate_limited",
+            "format": "text",
+            "audience": "mobile",
+            "group": "login",
+            "placeholders": [
+                "minutes"
+            ],
+            "required_placeholders": [
+                "minutes"
+            ],
+            "defaults": {
+                "en-GB": "Too many failed attempts. Please try again in {{minutes}} min.",
+                "de-CH": "Zu viele fehlgeschlagene Versuche. Bitte versuchen Sie es in {{minutes}} Min. noch einmal."
+            }
+        },
+        {
             "key": "mobile.menu.account_menu",
             "format": "text",
             "audience": "mobile",
@@ -3498,6 +3542,18 @@
             }
         },
         {
+            "key": "mobile.number_input.enter_number",
+            "format": "text",
+            "audience": "mobile",
+            "group": "number_input",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "Enter a number",
+                "de-CH": "Zahl eingeben"
+            }
+        },
+        {
             "key": "mobile.page.available_web_version",
             "format": "text",
             "audience": "mobile",
@@ -3534,18 +3590,6 @@
             }
         },
         {
-            "key": "mobile.page.mobile_build_open_web",
-            "format": "text",
-            "audience": "mobile",
-            "group": "page",
-            "placeholders": [],
-            "required_placeholders": [],
-            "defaults": {
-                "en-GB": "mobile build. Open the web app to continue.",
-                "de-CH": "» bereitgestellt und ist in diesem App-Build nicht enthalten. Öffnen Sie die Web-App, um fortzufahren."
-            }
-        },
-        {
             "key": "mobile.page.open_on_web",
             "format": "text",
             "audience": "mobile",
@@ -3558,15 +3602,19 @@
             }
         },
         {
-            "key": "mobile.page.section_provided",
+            "key": "mobile.page.section_from_plugin",
             "format": "text",
             "audience": "mobile",
             "group": "page",
-            "placeholders": [],
-            "required_placeholders": [],
+            "placeholders": [
+                "plugin"
+            ],
+            "required_placeholders": [
+                "plugin"
+            ],
             "defaults": {
-                "en-GB": "This section is provided by the \"",
-                "de-CH": "Dieser Abschnitt wird vom Plugin «"
+                "en-GB": "This section is provided by the \"{{plugin}}\" plugin and is not bundled in the current mobile build. Open the web app to continue.",
+                "de-CH": "Dieser Abschnitt wird vom Plugin «{{plugin}}» bereitgestellt und ist in diesem App-Build nicht enthalten. Öffnen Sie die Web-App, um fortzufahren."
             }
         },
         {
@@ -3730,6 +3778,30 @@
             }
         },
         {
+            "key": "mobile.profile.share_my_activity",
+            "format": "text",
+            "audience": "mobile",
+            "group": "profile",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "Share my activity with the study team",
+                "de-CH": "Meine Aktivität mit dem Studienteam teilen"
+            }
+        },
+        {
+            "key": "mobile.profile.share_my_activity_description",
+            "format": "text",
+            "audience": "mobile",
+            "group": "profile",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "Which pages you open and how long you stay. You can change this at any time.",
+                "de-CH": "Welche Seiten Sie öffnen und wie lange Sie dort bleiben. Sie können das jederzeit ändern."
+            }
+        },
+        {
             "key": "mobile.profile_content.profile",
             "format": "text",
             "audience": "mobile",
@@ -3763,6 +3835,22 @@
             "defaults": {
                 "en-GB": "Profile",
                 "de-CH": "Profil"
+            }
+        },
+        {
+            "key": "mobile.reset_password.alert_rate_limited",
+            "format": "text",
+            "audience": "mobile",
+            "group": "reset_password",
+            "placeholders": [
+                "minutes"
+            ],
+            "required_placeholders": [
+                "minutes"
+            ],
+            "defaults": {
+                "en-GB": "Too many reset requests. Please try again in {{minutes}} min.",
+                "de-CH": "Zu viele Anfragen zum Zurücksetzen. Bitte versuchen Sie es in {{minutes}} Min. noch einmal."
             }
         },
         {
@@ -3955,6 +4043,30 @@
             "defaults": {
                 "en-GB": "Title",
                 "de-CH": "Titel"
+            }
+        },
+        {
+            "key": "mobile.two_factor.alert_fail",
+            "format": "text",
+            "audience": "mobile",
+            "group": "two_factor",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "Invalid verification code. Please try again.",
+                "de-CH": "Ungültiger Bestätigungscode. Bitte versuchen Sie es noch einmal."
+            }
+        },
+        {
+            "key": "mobile.two_factor.title",
+            "format": "text",
+            "audience": "mobile",
+            "group": "two_factor",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "Two-Factor Authentication",
+                "de-CH": "Zwei-Faktor-Authentifizierung"
             }
         },
         {
@@ -4259,6 +4371,90 @@
             "defaults": {
                 "en-GB": "About data is missing from this version section.",
                 "de-CH": "In diesem Versionsabschnitt fehlen die Angaben zu den Daten."
+            }
+        },
+        {
+            "key": "mobile.version.app",
+            "format": "text",
+            "audience": "mobile",
+            "group": "version",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "Mobile app",
+                "de-CH": "Mobile App"
+            }
+        },
+        {
+            "key": "mobile.version.filter",
+            "format": "text",
+            "audience": "mobile",
+            "group": "version",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "Filter",
+                "de-CH": "Filtern"
+            }
+        },
+        {
+            "key": "mobile.version.frameworks",
+            "format": "text",
+            "audience": "mobile",
+            "group": "version",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "Frameworks",
+                "de-CH": "Frameworks"
+            }
+        },
+        {
+            "key": "mobile.version.libraries",
+            "format": "text",
+            "audience": "mobile",
+            "group": "version",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "Libraries",
+                "de-CH": "Bibliotheken"
+            }
+        },
+        {
+            "key": "mobile.version.no_match",
+            "format": "text",
+            "audience": "mobile",
+            "group": "version",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "Nothing matches the filter.",
+                "de-CH": "Nichts entspricht dem Filter."
+            }
+        },
+        {
+            "key": "mobile.version.plugins",
+            "format": "text",
+            "audience": "mobile",
+            "group": "version",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "Plugins",
+                "de-CH": "Plugins"
+            }
+        },
+        {
+            "key": "mobile.version.title",
+            "format": "text",
+            "audience": "mobile",
+            "group": "version",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "About this platform",
+                "de-CH": "Über diese Plattform"
             }
         },
         {
@@ -5805,6 +6001,18 @@
             "defaults": {
                 "en-GB": "Open navigation menu",
                 "de-CH": "Navigationsmenü öffnen"
+            }
+        },
+        {
+            "key": "web.button.confirmation_message",
+            "format": "text",
+            "audience": "web",
+            "group": "button",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "Do you want to continue?",
+                "de-CH": "Möchten Sie fortfahren?"
             }
         },
         {
@@ -8776,6 +8984,22 @@
             }
         },
         {
+            "key": "web.login_style.alert_rate_limited",
+            "format": "text",
+            "audience": "web",
+            "group": "login_style",
+            "placeholders": [
+                "minutes"
+            ],
+            "required_placeholders": [
+                "minutes"
+            ],
+            "defaults": {
+                "en-GB": "Too many failed attempts. Please try again in {{minutes}} min.",
+                "de-CH": "Zu viele fehlgeschlagene Versuche. Bitte versuchen Sie es in {{minutes}} Min. noch einmal."
+            }
+        },
+        {
             "key": "web.login_style.error_title",
             "format": "text",
             "audience": "web",
@@ -10067,6 +10291,22 @@
             }
         },
         {
+            "key": "web.reset_password_style.alert_rate_limited",
+            "format": "text",
+            "audience": "web",
+            "group": "reset_password_style",
+            "placeholders": [
+                "minutes"
+            ],
+            "required_placeholders": [
+                "minutes"
+            ],
+            "defaults": {
+                "en-GB": "Too many reset requests. Please try again in {{minutes}} min.",
+                "de-CH": "Zu viele Anfragen zum Zurücksetzen. Bitte versuchen Sie es in {{minutes}} Min. noch einmal."
+            }
+        },
+        {
             "key": "web.reset_password_style.alert_success",
             "format": "text",
             "audience": "web",
@@ -10529,6 +10769,18 @@
             }
         },
         {
+            "key": "web.two_factor_auth.text",
+            "format": "text",
+            "audience": "web",
+            "group": "two_factor_auth",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "Please enter the 6-digit code sent to your email",
+                "de-CH": "Bitte geben Sie den 6-stelligen Code ein, den wir Ihnen per E-Mail gesendet haben."
+            }
+        },
+        {
             "key": "web.two_factor_auth.verify",
             "format": "text",
             "audience": "web",
@@ -10813,6 +11065,42 @@
             }
         },
         {
+            "key": "web.validate.name_placeholder",
+            "format": "text",
+            "audience": "web",
+            "group": "validate",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "Enter your full name",
+                "de-CH": "Geben Sie Ihren vollständigen Namen ein"
+            }
+        },
+        {
+            "key": "web.validate.name_visible",
+            "format": "text",
+            "audience": "web",
+            "group": "validate",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "This name will be visible to other users",
+                "de-CH": "Dieser Name ist für andere Benutzer sichtbar"
+            }
+        },
+        {
+            "key": "web.validate.password_placeholder",
+            "format": "text",
+            "audience": "web",
+            "group": "validate",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "Enter your password",
+                "de-CH": "Geben Sie Ihr Passwort ein"
+            }
+        },
+        {
             "key": "web.validate.passwords_do_not_match",
             "format": "text",
             "audience": "web",
@@ -10865,6 +11153,30 @@
             }
         },
         {
+            "key": "web.validate.subtitle",
+            "format": "text",
+            "audience": "web",
+            "group": "validate",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "Please complete your account setup to activate your account",
+                "de-CH": "Bitte vervollständigen Sie Ihre Angaben, um Ihr Konto zu aktivieren"
+            }
+        },
+        {
+            "key": "web.validate.title",
+            "format": "text",
+            "audience": "web",
+            "group": "validate",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "Account Validation",
+                "de-CH": "Konto bestätigen"
+            }
+        },
+        {
             "key": "web.validate.validating_link",
             "format": "text",
             "audience": "web",
@@ -10910,6 +11222,90 @@
             "defaults": {
                 "en-GB": "Validation successful",
                 "de-CH": "Bestätigung erfolgreich"
+            }
+        },
+        {
+            "key": "web.version.filter",
+            "format": "text",
+            "audience": "web",
+            "group": "version",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "Filter",
+                "de-CH": "Filtern"
+            }
+        },
+        {
+            "key": "web.version.frameworks",
+            "format": "text",
+            "audience": "web",
+            "group": "version",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "Frameworks",
+                "de-CH": "Frameworks"
+            }
+        },
+        {
+            "key": "web.version.libraries",
+            "format": "text",
+            "audience": "web",
+            "group": "version",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "Libraries",
+                "de-CH": "Bibliotheken"
+            }
+        },
+        {
+            "key": "web.version.no_match",
+            "format": "text",
+            "audience": "web",
+            "group": "version",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "Nothing matches the filter.",
+                "de-CH": "Nichts entspricht dem Filter."
+            }
+        },
+        {
+            "key": "web.version.plugins",
+            "format": "text",
+            "audience": "web",
+            "group": "version",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "Plugins",
+                "de-CH": "Plugins"
+            }
+        },
+        {
+            "key": "web.version.title",
+            "format": "text",
+            "audience": "web",
+            "group": "version",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "About this platform",
+                "de-CH": "Über diese Plattform"
+            }
+        },
+        {
+            "key": "web.version.website",
+            "format": "text",
+            "audience": "web",
+            "group": "version",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "Website",
+                "de-CH": "Website"
             }
         },
         {

@@ -3,7 +3,7 @@
 Audience: Developers and integrators.
 Status: active.
 Applies to: TPF Workbench (account-activation API, `@tpfwb/shared`, frontend renderer).
-Last verified: 2026-12-16 (the page route is `/validate/{token}`, token `[a-f0-9]{32}`; D313); 2026-12-09 (the field flag is `translatable` (was `display`); the note on the removed names no longer prints a field name that no style links, text store part 2); 2026-06-30.
+Last verified: 2026-12-22 (text fields have no default; an empty one takes the system text); 2026-12-16 (the page route is `/validate/{token}`, token `[a-f0-9]{32}`; D313); 2026-12-09 (the field flag is `translatable` (was `display`); the note on the removed names no longer prints a field name that no style links, text store part 2); 2026-06-30.
 Source of truth: `IValidateStyle` in `@tpfwb/shared`, `ValidateStyle.tsx`, the token-validation endpoints, `migrations/Version20260604111011.php` (lifecycle status fields), and the seeded `page_routes` (migration `Version20260710093044`).
 
 ## Summary
@@ -22,8 +22,8 @@ self-registered user (open or code-required) finishes onboarding.
 ## Lifecycle states
 
 The component renders one of four states; the status text for each is now
-CMS-managed (seeded by `Version20260604111011`, with the previous hardcoded
-English as the fallback):
+CMS-managed (fields added by `Version20260604111011`), with the system text
+as the fallback:
 
 | State | Trigger | Fields used |
 |-------|---------|-------------|
@@ -34,21 +34,21 @@ English as the fallback):
 
 ## Fields
 
-`translatable`: `1` = translatable content, `0` = internal config. Defaults marked
-**(seeded)** are pinned by this repo's migrations; the rest show the frontend
-fallback used when the field is empty.
+`translatable`: `1` = translatable content, `0` = internal config. A **text** field has no default in the database: left empty it arrives as `null`,
+and the client draws its system text in the visitor's language (`config/texts/*.yaml`).
+The column shows the English of that text.
 
 ### Lifecycle status (added 2026-06-04)
 
 | Field | `translatable` | Default (en) | Purpose |
 |-------|-----------|--------------|---------|
-| `loading_title` | 1 | `Validating Link` **(seeded)** | Heading while the token is verified. |
-| `loading_text` | 1 | `Please wait while we validate your account activation link...` **(seeded)** | Body while the token is verified. |
-| `error_title` | 1 | `Invalid Validation Link` **(seeded)** | Alert title for an invalid/expired link. |
-| `error_heading` | 1 | `Account validation failed` **(seeded)** | Bold heading inside the invalid-link alert. |
-| `error_text` | 1 | `This validation link is invalid or has expired…` **(seeded)** | Fallback body when the link can't be validated (API message wins when present). |
-| `success_title` | 1 | `Success` **(seeded)** | Alert title after activation. |
-| `redirect_text` | 1 | `Redirecting to login in {seconds}s...` **(seeded)** | Countdown text; **must** contain the `{seconds}` placeholder. |
+| `loading_title` | 1 | `Validating Link` | Heading while the token is verified. |
+| `loading_text` | 1 | `Please wait while we validate your account activation link...` | Body while the token is verified. |
+| `error_title` | 1 | `Invalid Validation Link` | Alert title for an invalid/expired link. |
+| `error_heading` | 1 | `Account validation failed` | Bold heading inside the invalid-link alert. |
+| `error_text` | 1 | `This validation link is invalid or has expired…` | Fallback body when the link can't be validated (API message wins when present). |
+| `success_title` | 1 | `Success` | Alert title after activation. |
+| `redirect_text` | 1 | `Redirecting to login in {seconds}s...` | Countdown text; **must** contain the `{seconds}` placeholder. |
 
 de-CH translations are seeded for all seven fields.
 

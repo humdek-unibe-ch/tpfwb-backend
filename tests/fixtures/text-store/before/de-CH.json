@@ -370,10 +370,10 @@
                                                 "content": ""
                                             },
                                             "confirmation_continue": {
-                                                "content": "OK"
+                                                "content": null
                                             },
                                             "confirmation_message": {
-                                                "content": "Do you want to continue?"
+                                                "content": null
                                             },
                                             "page_keyword": {
                                                 "content": ""
@@ -449,10 +449,10 @@
                                                 "content": ""
                                             },
                                             "confirmation_continue": {
-                                                "content": "OK"
+                                                "content": null
                                             },
                                             "confirmation_message": {
-                                                "content": "Do you want to continue?"
+                                                "content": null
                                             },
                                             "page_keyword": {
                                                 "content": ""
@@ -704,10 +704,10 @@
                                                 "content": ""
                                             },
                                             "confirmation_continue": {
-                                                "content": "OK"
+                                                "content": null
                                             },
                                             "confirmation_message": {
-                                                "content": "Do you want to continue?"
+                                                "content": null
                                             },
                                             "page_keyword": {
                                                 "content": ""
@@ -783,10 +783,10 @@
                                                 "content": ""
                                             },
                                             "confirmation_continue": {
-                                                "content": "OK"
+                                                "content": null
                                             },
                                             "confirmation_message": {
-                                                "content": "Do you want to continue?"
+                                                "content": null
                                             },
                                             "page_keyword": {
                                                 "content": ""
@@ -4047,10 +4047,10 @@
                                                 "content": "Konto aktivieren"
                                             },
                                             "label_cancel": {
-                                                "content": "Cancel"
+                                                "content": null
                                             },
                                             "anonymous_user_name_description": {
-                                                "content": "This name will be visible to other users"
+                                                "content": null
                                             },
                                             "spacing": {
                                                 "content": ""
@@ -4074,13 +4074,13 @@
                                                 "content": null
                                             },
                                             "label_timezone": {
-                                                "content": "Timezone"
+                                                "content": null
                                             },
                                             "label_save": {
-                                                "content": "Save"
+                                                "content": null
                                             },
                                             "label_update": {
-                                                "content": "Update"
+                                                "content": null
                                             },
                                             "section_data": []
                                         }
@@ -4234,10 +4234,10 @@
                                                 "content": "Wählen Sie ein starkes Passwort"
                                             },
                                             "label_cancel": {
-                                                "content": "Cancel"
+                                                "content": null
                                             },
                                             "anonymous_user_name_description": {
-                                                "content": "This name will be visible to other users"
+                                                "content": null
                                             },
                                             "spacing": {
                                                 "content": ""
@@ -4261,13 +4261,13 @@
                                                 "content": null
                                             },
                                             "label_timezone": {
-                                                "content": "Timezone"
+                                                "content": null
                                             },
                                             "label_save": {
-                                                "content": "Save"
+                                                "content": null
                                             },
                                             "label_update": {
-                                                "content": "Update"
+                                                "content": null
                                             },
                                             "loading_title": {
                                                 "content": "Link wird überprüft"
@@ -4834,16 +4834,16 @@
                                         "content": "Aus Sicherheitsgründen haben wir Ihnen einen 6-stelligen Bestätigungscode an Ihre E-Mail-Adresse gesendet. Geben Sie ihn unten ein, um die Anmeldung abzuschliessen."
                                     },
                                     "title": {
-                                        "content": "Two-Factor Authentication"
+                                        "content": null
                                     },
                                     "label_submit": {
-                                        "content": "Verify"
+                                        "content": null
                                     },
                                     "spacing": {
                                         "content": ""
                                     },
                                     "label_code": {
-                                        "content": "Code"
+                                        "content": null
                                     },
                                     "section_data": []
                                 }
@@ -4903,13 +4903,13 @@
                                         "content": "Ungültiger Bestätigungscode. Bitte versuchen Sie es erneut oder fordern Sie einen neuen Code an."
                                     },
                                     "title": {
-                                        "content": "Two-Factor Authentication"
+                                        "content": null
                                     },
                                     "text_md": {
                                         "content": "Aus Sicherheitsgründen haben wir Ihnen einen 6-stelligen Bestätigungscode an Ihre E-Mail-Adresse gesendet. Geben Sie ihn unten ein, um die Anmeldung abzuschliessen."
                                     },
                                     "label_submit": {
-                                        "content": "Verify"
+                                        "content": null
                                     },
                                     "label_expiration_2fa": {
                                         "content": "Code läuft ab in"
@@ -4918,7 +4918,7 @@
                                         "content": ""
                                     },
                                     "label_code": {
-                                        "content": "Code"
+                                        "content": null
                                     },
                                     "alert_rate_limited": {
                                         "content": "Zu viele fehlgeschlagene Versuche. Bitte versuchen Sie es in {minutes} Min. erneut."
@@ -9420,10 +9420,10 @@
                                 "content": "save-cancel"
                             },
                             "btn_save_label": {
-                                "content": "Save"
+                                "content": null
                             },
                             "btn_cancel_label": {
-                                "content": "Cancel"
+                                "content": null
                             },
                             "btn_save_color": {
                                 "content": "blue"
@@ -9438,16 +9438,16 @@
                                 "content": null
                             },
                             "alert_error": {
-                                "content": "An error occurred while submitting the form"
+                                "content": null
                             },
                             "alert_success_title": {
-                                "content": "Success"
+                                "content": null
                             },
                             "alert_error_title": {
-                                "content": "Error"
+                                "content": null
                             },
                             "confirm_message": {
-                                "content": "Are you sure you want to submit?"
+                                "content": null
                             },
                             "confirm_submit": {
                                 "content": "0"
@@ -9597,7 +9597,7 @@
                                         "content": "Status"
                                     },
                                     "placeholder": {
-                                        "content": "Select an option"
+                                        "content": null
                                     },
                                     "is_required": {
                                         "content": "0"
@@ -9778,13 +9778,13 @@
                                 "content": "save-cancel"
                             },
                             "btn_save_label": {
-                                "content": "Save"
+                                "content": null
                             },
                             "btn_update_label": {
-                                "content": "Update"
+                                "content": null
                             },
                             "btn_cancel_label": {
-                                "content": "Cancel"
+                                "content": null
                             },
                             "btn_save_color": {
                                 "content": "blue"
@@ -9799,16 +9799,16 @@
                                 "content": null
                             },
                             "alert_error": {
-                                "content": "An error occurred while saving the record"
+                                "content": null
                             },
                             "alert_success_title": {
-                                "content": "Success"
+                                "content": null
                             },
                             "alert_error_title": {
-                                "content": "Error"
+                                "content": null
                             },
                             "confirm_message": {
-                                "content": "Are you sure you want to submit?"
+                                "content": null
                             },
                             "confirm_submit": {
                                 "content": "0"
@@ -10041,7 +10041,7 @@
                                         "content": "Attachment"
                                     },
                                     "placeholder": {
-                                        "content": "Select files"
+                                        "content": null
                                     },
                                     "is_required": {
                                         "content": "0"
@@ -10137,13 +10137,13 @@
                                 "content": "save-cancel"
                             },
                             "btn_save_label": {
-                                "content": "Save"
+                                "content": null
                             },
                             "btn_update_label": {
-                                "content": "Update"
+                                "content": null
                             },
                             "btn_cancel_label": {
-                                "content": "Cancel"
+                                "content": null
                             },
                             "btn_save_color": {
                                 "content": "blue"
@@ -10158,16 +10158,16 @@
                                 "content": null
                             },
                             "alert_error": {
-                                "content": "An error occurred while saving the record"
+                                "content": null
                             },
                             "alert_success_title": {
-                                "content": "Success"
+                                "content": null
                             },
                             "alert_error_title": {
-                                "content": "Error"
+                                "content": null
                             },
                             "confirm_message": {
-                                "content": "Are you sure you want to submit?"
+                                "content": null
                             },
                             "confirm_submit": {
                                 "content": "0"
@@ -10848,7 +10848,7 @@
                                         "content": "Question 04: please describe in as much detail as you can how this request relates to the framework agreement that the department signed last year and to every amendment since, including the unbrokenreferencenumber0123456789012345678901234567890123456789012345678901234567890123456789"
                                     },
                                     "placeholder": {
-                                        "content": "Select an option"
+                                        "content": null
                                     },
                                     "is_required": {
                                         "content": "0"
@@ -11125,7 +11125,7 @@
                                         "content": "Question 08: please describe in as much detail as you can how this request relates to the framework agreement that the department signed last year and to every amendment since, including the unbrokenreferencenumber0123456789012345678901234567890123456789012345678901234567890123456789"
                                     },
                                     "placeholder": {
-                                        "content": "Enter number"
+                                        "content": null
                                     },
                                     "is_required": {
                                         "content": "0"
@@ -11438,7 +11438,7 @@
                                         "content": "Question 12: please describe in as much detail as you can how this request relates to the framework agreement that the department signed last year and to every amendment since, including the unbrokenreferencenumber0123456789012345678901234567890123456789012345678901234567890123456789"
                                     },
                                     "placeholder": {
-                                        "content": "Select an option"
+                                        "content": null
                                     },
                                     "is_required": {
                                         "content": "0"
@@ -11715,7 +11715,7 @@
                                         "content": "Question 16: please describe in as much detail as you can how this request relates to the framework agreement that the department signed last year and to every amendment since, including the unbrokenreferencenumber0123456789012345678901234567890123456789012345678901234567890123456789"
                                     },
                                     "placeholder": {
-                                        "content": "Enter number"
+                                        "content": null
                                     },
                                     "is_required": {
                                         "content": "0"
@@ -12028,7 +12028,7 @@
                                         "content": "Question 20: please describe in as much detail as you can how this request relates to the framework agreement that the department signed last year and to every amendment since, including the unbrokenreferencenumber0123456789012345678901234567890123456789012345678901234567890123456789"
                                     },
                                     "placeholder": {
-                                        "content": "Select an option"
+                                        "content": null
                                     },
                                     "is_required": {
                                         "content": "0"
@@ -12329,10 +12329,10 @@
                                         "content": "sm"
                                     },
                                     "switch_on_label": {
-                                        "content": "On"
+                                        "content": null
                                     },
                                     "switch_off_label": {
-                                        "content": "Off"
+                                        "content": null
                                     },
                                     "web_use_input_wrapper": {
                                         "content": "0"
@@ -12401,13 +12401,13 @@
                                 "content": "save-cancel"
                             },
                             "btn_save_label": {
-                                "content": "Save"
+                                "content": null
                             },
                             "btn_update_label": {
-                                "content": "Update"
+                                "content": null
                             },
                             "btn_cancel_label": {
-                                "content": "Cancel"
+                                "content": null
                             },
                             "btn_save_color": {
                                 "content": "blue"
@@ -12422,16 +12422,16 @@
                                 "content": null
                             },
                             "alert_error": {
-                                "content": "An error occurred while saving the record"
+                                "content": null
                             },
                             "alert_success_title": {
-                                "content": "Success"
+                                "content": null
                             },
                             "alert_error_title": {
-                                "content": "Error"
+                                "content": null
                             },
                             "confirm_message": {
-                                "content": "Are you sure you want to submit?"
+                                "content": null
                             },
                             "confirm_submit": {
                                 "content": "0"
@@ -12749,7 +12749,7 @@
                                         "content": "Question 04: please describe in as much detail as you can how this request relates to the framework agreement that the department signed last year and to every amendment since, including the unbrokenreferencenumber0123456789012345678901234567890123456789012345678901234567890123456789"
                                     },
                                     "placeholder": {
-                                        "content": "Select an option"
+                                        "content": null
                                     },
                                     "is_required": {
                                         "content": "0"
@@ -13026,7 +13026,7 @@
                                         "content": "Question 08: please describe in as much detail as you can how this request relates to the framework agreement that the department signed last year and to every amendment since, including the unbrokenreferencenumber0123456789012345678901234567890123456789012345678901234567890123456789"
                                     },
                                     "placeholder": {
-                                        "content": "Enter number"
+                                        "content": null
                                     },
                                     "is_required": {
                                         "content": "0"
@@ -13339,7 +13339,7 @@
                                         "content": "Question 12: please describe in as much detail as you can how this request relates to the framework agreement that the department signed last year and to every amendment since, including the unbrokenreferencenumber0123456789012345678901234567890123456789012345678901234567890123456789"
                                     },
                                     "placeholder": {
-                                        "content": "Select an option"
+                                        "content": null
                                     },
                                     "is_required": {
                                         "content": "0"
@@ -13616,7 +13616,7 @@
                                         "content": "Question 16: please describe in as much detail as you can how this request relates to the framework agreement that the department signed last year and to every amendment since, including the unbrokenreferencenumber0123456789012345678901234567890123456789012345678901234567890123456789"
                                     },
                                     "placeholder": {
-                                        "content": "Enter number"
+                                        "content": null
                                     },
                                     "is_required": {
                                         "content": "0"
@@ -13929,7 +13929,7 @@
                                         "content": "Question 20: please describe in as much detail as you can how this request relates to the framework agreement that the department signed last year and to every amendment since, including the unbrokenreferencenumber0123456789012345678901234567890123456789012345678901234567890123456789"
                                     },
                                     "placeholder": {
-                                        "content": "Select an option"
+                                        "content": null
                                     },
                                     "is_required": {
                                         "content": "0"
@@ -14230,10 +14230,10 @@
                                         "content": "sm"
                                     },
                                     "switch_on_label": {
-                                        "content": "On"
+                                        "content": null
                                     },
                                     "switch_off_label": {
-                                        "content": "Off"
+                                        "content": null
                                     },
                                     "web_use_input_wrapper": {
                                         "content": "0"
@@ -14302,13 +14302,13 @@
                                 "content": "save-cancel"
                             },
                             "btn_save_label": {
-                                "content": "Save"
+                                "content": null
                             },
                             "btn_update_label": {
-                                "content": "Update"
+                                "content": null
                             },
                             "btn_cancel_label": {
-                                "content": "Cancel"
+                                "content": null
                             },
                             "btn_save_color": {
                                 "content": "blue"
@@ -14323,16 +14323,16 @@
                                 "content": null
                             },
                             "alert_error": {
-                                "content": "An error occurred while saving the record"
+                                "content": null
                             },
                             "alert_success_title": {
-                                "content": "Success"
+                                "content": null
                             },
                             "alert_error_title": {
-                                "content": "Error"
+                                "content": null
                             },
                             "confirm_message": {
-                                "content": "Are you sure you want to submit?"
+                                "content": null
                             },
                             "confirm_submit": {
                                 "content": "0"
