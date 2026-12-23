@@ -38,6 +38,7 @@ use App\Service\Core\UserDataRemoval;
 use App\Service\Push\DeviceService;
 use App\Service\Membership\MembershipRecorder;
 use App\Service\Revision\Kind\MembershipRevisionAdapter;
+use App\Service\Revision\Kind\UserRevisionAdapter;
 use App\Service\Revision\RevisionJournal;
 use App\Tests\Support\Factories\DataTableFactory;
 use App\Tests\Support\Factories\GroupFactory;
@@ -116,8 +117,10 @@ final class UserDataCleanerServiceTest extends QaKernelTestCase
         self::assertSame(1, $removed['data_rows']);
         self::assertSame(1, $removed['data_cells']);
         self::assertSame(1, $removed['api_request_logs']);
-        self::assertSame(1, $removed['transactions'], 'Audit rows are detached, and counted as such');
-        self::assertSame(1, $removed['data_access_audits']);
+        self::assertSame(1, $result->detached['transactions'], 'Audit rows are detached, and counted as such');
+        self::assertSame(1, $result->detached['data_access_audits']);
+        self::assertArrayNotHasKey('transactions', $removed);
+        self::assertArrayNotHasKey('data_access_audits', $removed);
         self::assertCount(1, $result->dataTableIds, 'The caller learns which data table changed');
 
         // What the target produced is gone ...
@@ -192,7 +195,7 @@ final class UserDataCleanerServiceTest extends QaKernelTestCase
         $this->em->clear();
 
         self::assertSame(1, $result->removed['user_navigation_state'], 'The last page of the user is theirs and goes with the clean-up.');
-        self::assertSame(1, $result->removed['data_revisions'], 'So does their membership history (the user owned no record).');
+        self::assertGreaterThanOrEqual(1, $result->removed['revisions'], 'So does their membership history (the user owned no record).');
         self::assertSame(0, $this->navigationStates($targetId));
         self::assertSame(0, $this->membershipRevisions($targetId));
         self::assertSame(1, $this->navigationStates($controlId), 'Another user keeps their last page ...');
@@ -402,6 +405,7 @@ final class UserDataCleanerServiceTest extends QaKernelTestCase
             $this->service(RevisionJournal::class),
             $this->service(MembershipRevisionAdapter::class),
             $this->service(\Psr\Clock\ClockInterface::class),
+            $this->service(UserRevisionAdapter::class),
         );
 
         $removal = $cleaner->removeData($targetId);

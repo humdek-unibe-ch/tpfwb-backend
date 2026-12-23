@@ -13,15 +13,14 @@ use App\Entity\ApiRequestLog;
 use App\EventListener\ApiRequestLoggerService;
 use App\Tests\Support\QaKernelTestCase;
 use PHPUnit\Framework\Attributes\Group;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
- * Behavioural coverage for {@see ApiRequestLoggerService} — specifically the
- * security-critical redaction (plan Phase 7: "sensitive request logging
- * redaction"). Asserted through the public {@see ApiRequestLoggerService::logRequest()}
- * entrypoint (never the private sanitisers) and the persisted {@see ApiRequestLog}.
+ * The request log keeps facts only (D353, F753): field names, the error code of a failed call, four headers, the
+ * path with a `token` route value masked. Never a value and never an answer.
  */
 #[Group('security')]
 final class ApiRequestLoggerServiceTest extends QaKernelTestCase
@@ -39,20 +38,14 @@ final class ApiRequestLoggerServiceTest extends QaKernelTestCase
         $request = $this->jsonRequestWithSecrets();
         $response = new JsonResponse(['ok' => true]);
 
-        $hash = $this->logger->startRequest($request);
-        $log = $this->logger->logRequest($request, $response, $hash);
-
-        self::assertInstanceOf(ApiRequestLog::class, $log);
+        $log = $this->logger->logRequest($request, $response, $this->logger->startRequest($request));
 
         $params = json_decode((string) $log->getRequestParams(), true);
         self::assertIsArray($params);
-        self::assertArrayHasKey('json', $params);
-        $json = $this->asArray($params['json']);
-
-        self::assertSame('qa-logger@tpfwb.test', $json['email'], 'Non-sensitive fields are preserved.');
-        self::assertSame('********', $json['password'], 'Password must be masked.');
-        self::assertSame('********', $json['token'], 'Token must be masked.');
-        self::assertSame('********', $json['api_key'], 'API key must be masked.');
+        self::assertSame(['email', 'password', 'token', 'api_key'], $params['body'] ?? null, 'Only the names of the body fields are stored.');
+        self::assertStringNotContainsString('qa-secret', (string) $log->getRequestParams());
+        self::assertStringNotContainsString('qa-logger@tpfwb.test', (string) $log->getRequestParams());
+        self::assertNull($log->getResponseData(), 'A successful answer is not stored.');
     }
 
     public function testRefreshTokensAndPasswordChangesAreMaskedInTheLog(): void
@@ -67,7 +60,7 @@ final class ApiRequestLoggerServiceTest extends QaKernelTestCase
 
         $params = (string) $log->getRequestParams();
         self::assertStringNotContainsString('qa-secret', $params, 'Token and password values must never be logged.');
-        self::assertStringContainsString('refresh_token', $params, 'Masked keys stay visible for debugging.');
+        self::assertStringContainsString('refresh_token', $params, 'The names of the sent fields stay.');
     }
 
     public function testTokensInTheResponseAreMaskedInTheLog(): void
@@ -81,9 +74,8 @@ final class ApiRequestLoggerServiceTest extends QaKernelTestCase
 
         $log = $this->logger->logRequest($request, $response, $this->logger->startRequest($request));
 
-        $body = (string) $log->getResponseData();
-        self::assertStringNotContainsString('qa-secret', $body, 'Issued tokens must never be logged.');
-        self::assertStringContainsString('qa-logger@tpfwb.test', $body, 'The rest of the response is kept.');
+        self::assertNull($log->getResponseData(), 'A successful answer is not stored.');
+        self::assertStringNotContainsString('qa-secret', (string) $log->getRequestParams() . (string) $log->getRequestHeaders());
     }
 
     public function testSensitiveHeadersAreStrippedFromTheLog(): void
@@ -91,21 +83,16 @@ final class ApiRequestLoggerServiceTest extends QaKernelTestCase
         $request = $this->jsonRequestWithSecrets();
         $response = new JsonResponse(['ok' => true]);
 
-        $hash = $this->logger->startRequest($request);
-        $log = $this->logger->logRequest($request, $response, $hash);
+        $log = $this->logger->logRequest($request, $response, $this->logger->startRequest($request));
 
         $headers = strtolower((string) $log->getRequestHeaders());
 
         self::assertStringNotContainsString('authorization', $headers, 'Authorization header must never be logged.');
         self::assertStringNotContainsString('x-api-key', $headers, 'X-Api-Key header must never be logged.');
-        // The raw bearer secret value must never leak via any field.
         self::assertStringNotContainsString('super-secret-bearer', $headers);
+        self::assertStringContainsString('content-type', $headers);
     }
 
-    /**
-     * A plugin's guest secrets (the SurveyJS guest key and claim token) are never logged, whether they come as
-     * headers (web, the app), as query parameters (the app's browser shell) or in the response.
-     */
     public function testGuestKeysAndClaimTokensAreMaskedInHeadersQueryAndResponse(): void
     {
         $request = Request::create(
@@ -122,9 +109,9 @@ final class ApiRequestLoggerServiceTest extends QaKernelTestCase
 
         $logged = (string) $log->getRequestHeaders() . (string) $log->getRequestParams() . (string) $log->getResponseData();
         self::assertStringNotContainsString('qa-secret', $logged, 'Guest keys and claim tokens must never be logged.');
-        self::assertStringContainsString('x-surveyjs-guest-key', strtolower($logged), 'Masked header names stay visible for debugging.');
-        self::assertStringContainsString('494', (string) $log->getRequestParams(), 'Other query parameters are kept.');
-        self::assertStringContainsString('qa-claim-name', (string) $log->getResponseData(), 'A name that is no secret is kept.');
+        self::assertStringNotContainsString('494', (string) $log->getRequestParams(), 'Query values are not stored.');
+        self::assertStringContainsString('page_id', (string) $log->getRequestParams(), 'Query names are stored.');
+        self::assertNull($log->getResponseData());
     }
 
     public function testLogRecordsTheResponseStatusAndMethod(): void
@@ -132,33 +119,38 @@ final class ApiRequestLoggerServiceTest extends QaKernelTestCase
         $request = $this->jsonRequestWithSecrets();
         $response = new JsonResponse(['ok' => true], 201);
 
-        $hash = $this->logger->startRequest($request);
-        $log = $this->logger->logRequest($request, $response, $hash);
+        $log = $this->logger->logRequest($request, $response, $this->logger->startRequest($request));
 
         self::assertSame(201, $log->getStatusCode());
         self::assertSame('POST', $log->getMethod());
-        self::assertNotEmpty((string) $log->getResponseData(), 'Response body must be captured.');
+        self::assertNull($log->getResponseData(), 'A successful answer is not stored.');
     }
 
-    /**
-     * A file download (here a zip) is stored as a short description, never as its bytes: a strict MySQL refuses
-     * invalid UTF-8 in the text column, and the failed write turned every binary export into a 500 in CI (F432).
-     */
+    public function testAFailedCallStoresOnlyTheErrorCode(): void
+    {
+        $request = Request::create('/cms-api/v1/admin/users/1', 'GET');
+        $response = new JsonResponse(['status' => 404, 'error' => 'user_not_found', 'message' => 'qa-secret-message'], 404);
+
+        $log = $this->logger->logRequest($request, $response, $this->logger->startRequest($request));
+
+        self::assertSame('{"error":"user_not_found"}', $log->getResponseData());
+        self::assertStringNotContainsString('qa-secret-message', (string) $log->getResponseData());
+    }
+
     public function testABinaryDownloadIsLoggedAsADescriptionNotAsItsBytes(): void
     {
         $request = Request::create('/cms-api/v1/admin/data/export', 'POST');
-        $bytes = "PK" . random_bytes(64) . "ÿþ";
+        $bytes = "PK\x03\x04" . random_bytes(64) . "\xff\xfe";
         $response = new Response($bytes, 200, ['Content-Type' => 'application/zip']);
 
         $log = $this->logger->logRequest($request, $response, $this->logger->startRequest($request));
 
-        self::assertSame(sprintf('[binary application/zip, %d bytes]', strlen($bytes)), $log->getResponseData());
+        self::assertNull($log->getResponseData(), 'A successful download stores no body.');
         $this->em->clear();
         $stored = $this->em->find(ApiRequestLog::class, $log->getId());
         self::assertInstanceOf(ApiRequestLog::class, $stored, 'the log row is written');
     }
 
-    /** A long text body is cut on a character boundary, so what is stored stays valid UTF-8. */
     public function testALongBodyIsTruncatedOnACharacterBoundary(): void
     {
         $request = Request::create('/cms-api/v1/pages', 'GET');
@@ -166,9 +158,50 @@ final class ApiRequestLoggerServiceTest extends QaKernelTestCase
 
         $log = $this->logger->logRequest($request, $response, $this->logger->startRequest($request));
 
-        $stored = (string) $log->getResponseData();
-        self::assertTrue(mb_check_encoding($stored, 'UTF-8'), 'the truncated body is valid UTF-8');
-        self::assertStringEndsWith('... [truncated]', $stored);
+        self::assertNull($log->getResponseData(), 'A successful answer is not stored, however long.');
+    }
+
+    public function testNoValueIsStored(): void
+    {
+        $request = Request::create(
+            '/cms-api/v1/forms/submit',
+            'POST',
+            [],
+            [],
+            [],
+            ['CONTENT_TYPE' => 'application/x-www-form-urlencoded'],
+        );
+        $request->request->set('form_data', '{"answer":"qa-secret-answer"}');
+        $request->request->set('page_id', '12');
+        $file = tempnam(sys_get_temp_dir(), 'qa');
+        self::assertNotFalse($file);
+        file_put_contents($file, 'qa-secret-file');
+        $request->files->set('upload', new UploadedFile($file, 'qa-secret-file.txt', 'text/plain', null, true));
+
+        $log = $this->logger->logRequest($request, new JsonResponse(['ok' => true]), $this->logger->startRequest($request));
+        $this->em->clear();
+        $stored = $this->em->getConnection()->fetchAssociative(
+            'SELECT path, request_params, request_headers, response_data, error_message, ip_address FROM api_request_logs WHERE id = :id',
+            ['id' => $log->getId()],
+        );
+        self::assertIsArray($stored);
+        foreach ($stored as $column) {
+            if ($column === null) {
+                continue;
+            }
+            self::assertIsString($column);
+            self::assertStringNotContainsString('qa-secret-answer', $column);
+            self::assertStringNotContainsString('qa-secret-file', $column);
+        }
+        $paramsJson = $stored['request_params'] ?? null;
+        self::assertIsString($paramsJson);
+        $params = json_decode($paramsJson, true);
+        self::assertIsArray($params);
+        $body = $params['body'] ?? null;
+        self::assertIsArray($body);
+        self::assertContains('form_data', $body);
+        self::assertSame(1, $params['files'] ?? null);
+        @unlink($file);
     }
 
     private function jsonRequestWithSecrets(): Request

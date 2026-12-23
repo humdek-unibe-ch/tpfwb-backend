@@ -3,7 +3,7 @@
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-17 (devices, Firebase apps per app id, send to every device, opened, `prompt_ref`, erase; D315, D305, F421, F695).
+Last verified: 2026-12-22 (the request log stores no answer, so the Firebase key JSON is not kept; D353); 2026-12-17 (devices, Firebase apps per app id, send to every device, opened, `prompt_ref`, erase; D315, D305, F421, F695).
 Source of truth: `src/Service/Push/`, `src/Service/Core/NotificationJobExecutor.php`, `src/Service/Core/FirebaseMessagingClient.php`, `src/Controller/Api/V1/Auth/DeviceController.php`, `src/Controller/Api/V1/Frontend/NotificationController.php`, `src/Controller/Api/V1/Admin/AdminPushController.php`, `src/Service/Core/UserDataCleanerService.php`, `migrations/Version20261217063728.php`.
 
 The app registers one native Firebase token per device. An instance keeps one encrypted Firebase key per app. A push job sends to every device of its recipient with the key whose `app_id` matches that device. A tap is recorded. A later form save after that tap may store the job on the record.
@@ -48,4 +48,4 @@ The participant timeline shows a `job_opened` event at `opened_at` ([07-admin-us
 
 ## Keys stay secret
 
-The stored column is encrypted. No route returns the key. `ApiRequestLoggerService::maskSecrets()` hides the exact key `service_account`, so the request log does not keep the JSON. History names only the hint.
+The stored column is encrypted. No route returns the key. The request log stores no answer and no request value, so the Firebase key JSON is not kept. History names only the hint.

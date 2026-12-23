@@ -23,6 +23,9 @@ class AdminScheduledJobFormatter
     /** What a job whose participant was erased shows instead of its content (C20). */
     public const REDACTED_TEXT = "Content removed: the participant's data was erased";
 
+    /** What an account mail shows instead of its body (F746). */
+    public const ACCOUNT_MAIL_TEXT = 'Account mail: the content is not shown';
+
     public function __construct(
         private readonly CmsPreferenceService $cmsPreferenceService,
         private readonly AdminActionTranslationService $adminActionTranslationService,
@@ -280,6 +283,10 @@ class AdminScheduledJobFormatter
         }
         if (!is_array($config)) {
             return $config;
+        }
+
+        if (is_array($config['email'] ?? null) && ($config['email']['account_mail'] ?? false) === true) {
+            $config['email']['body'] = self::ACCOUNT_MAIL_TEXT;
         }
 
         $actionId = $job->getAction()?->getId();

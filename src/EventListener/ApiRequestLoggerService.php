@@ -28,11 +28,11 @@ class ApiRequestLoggerService
     /** Route parameters whose value is replaced in the stored path (F697). */
     public const SECRET_ROUTE_PARAMETERS = ['token'];
 
-    /** Route names whose body is stored as `{"omitted":true}` (D323). P7 adds its route.
+    /** Headers the request log keeps, by their usual spelling (D353).
      *
      * @var list<string>
      */
-    public const BODY_NOT_LOGGED_ROUTES = ['activity_events_ingest', 'activity_events_ingest_v1'];
+    private const KEPT_HEADERS = ['X-Client-Type', 'X-Client-Version', 'Content-Type', 'User-Agent'];
 
     /**
      * @var EntityManagerInterface
@@ -119,35 +119,9 @@ class ApiRequestLoggerService
         $requestDateTime = $start['at'];
         $responseDateTime = $endAt;
 
-        // Prepare request parameters (safely handling file uploads)
         $routeName = $request->attributes->get('_route');
-        $requestParams = is_string($routeName) && $this->routeOmitsBody($routeName)
-            ? ['omitted' => true]
-            : $this->sanitizeRequestParams($request);
-
-        // Prepare response data (truncate if too large)
-        $responseContent = $response->getContent();
-        if ($responseContent === false) {
-            $responseContent = '';
-        }
-        // Login/refresh responses carry tokens: never store them.
-        $decoded = json_decode($responseContent, true);
-        if (is_array($decoded)) {
-            $responseContent = (string) json_encode(self::maskSecrets($decoded));
-        }
-        // A file download (zip, xlsx, an image) is not text: store what it was, not its bytes. A utf8mb4 column in a
-        // strict MySQL refuses invalid UTF-8, and the failed write turned every binary export into a 500 (F432).
-        if (!mb_check_encoding($responseContent, 'UTF-8')) {
-            $responseContent = sprintf(
-                '[binary %s, %d bytes]',
-                (string) ($response->headers->get('Content-Type') ?? 'application/octet-stream'),
-                strlen($responseContent)
-            );
-        }
-        if (strlen($responseContent) > 10000) {
-            // Cut on a character boundary, so the stored text stays valid UTF-8.
-            $responseContent = mb_strcut($responseContent, 0, 10000, 'UTF-8') . '... [truncated]';
-        }
+        $requestParams = $this->factsOfRequest($request);
+        $responseContent = $this->factsOfResponse($response);
 
         $requestParamsJson = json_encode($requestParams);
         $requestHeadersJson = json_encode($this->getHeadersArray($request));
@@ -176,102 +150,100 @@ class ApiRequestLoggerService
     }
     
     /**
-     * Get request headers as array
-     * 
-     * @param Request $request
-     * @return array<string, mixed>
+     * The four headers the request log keeps.
+     *
+     * @return array<string, string>
      */
     private function getHeadersArray(Request $request): array
     {
         $headers = [];
-        foreach ($request->headers->all() as $key => $value) {
-            // Filter out sensitive headers
-            if (!in_array(strtolower($key), ['authorization', 'cookie', 'x-api-key'])) {
-                $headers[$key] = $value;
+        foreach (self::KEPT_HEADERS as $name) {
+            $value = $request->headers->get($name);
+            if (is_string($value) && $value !== '') {
+                $headers[$name] = $value;
             }
         }
-        // Other secrets (a plugin's guest key or claim token) by the same name rule as the parameters.
-        return self::maskSecrets($headers);
+
+        return $headers;
     }
-    
+
     /**
-     * Sanitize request parameters, handling files and sensitive data
-     * 
-     * @param Request $request
-     * @return array<string, mixed>
-     */
-    private function sanitizeRequestParams(Request $request): array
-    {
-        $params = [];
-        
-        // Get query parameters
-        if ($request->query->count() > 0) {
-            $params['query'] = $this->sanitizeData($request->query->all());
-        }
-        
-        // Get request body parameters
-        if ($request->request->count() > 0) {
-            $params['request'] = $this->sanitizeData($request->request->all());
-        }
-        
-        // Handle JSON content
-        $content = $request->getContent();
-        if (!empty($content) && $this->isJsonContent($request)) {
-            try {
-                $jsonParams = json_decode($content, true);
-                if (is_array($jsonParams)) {
-                    $params['json'] = $this->sanitizeData($jsonParams);
-                }
-            } catch (\Exception $e) {
-                // Ignore JSON parsing errors
-            }
-        }
-        
-        // Handle file uploads (just log file info, not content)
-        if ($request->files->count() > 0) {
-            $params['files'] = [];
-            foreach ($request->files->all() as $key => $file) {
-                if (is_array($file)) {
-                    $params['files'][$key] = '[multiple files]';
-                } elseif ($file instanceof UploadedFile) {
-                    $params['files'][$key] = [
-                        'name' => $file->getClientOriginalName(),
-                    ];
-                }
-            }
-        }
-        
-        return $params;
-    }
-    
-    /**
-     * Check if the request content type is JSON
-     * 
-     * @param Request $request
-     * @return bool
-     */
-    private function isJsonContent(Request $request): bool
-    {
-        $contentType = $request->headers->get('Content-Type', '');
-        return strpos($contentType, 'json') !== false;
-    }
-    
-    /**
-     * Sanitize data, masking sensitive fields
+     * Names of the first-level query and body fields, and how many files were sent. Never a value.
      *
-     * @param array<array-key, mixed> $data
-     * @return array<array-key, mixed>
+     * @return array{query: list<string>, body: list<string>, files: int}
      */
-    private function sanitizeData(array $data): array
+    private function factsOfRequest(Request $request): array
     {
-        return self::maskSecrets($data);
+        $body = [];
+        foreach (array_keys($request->request->all()) as $name) {
+            $body[] = (string) $name;
+        }
+        $content = $request->getContent();
+        if ($content !== '' && str_contains((string) $request->headers->get('Content-Type', ''), 'json')) {
+            $decoded = json_decode($content, true);
+            if (is_array($decoded)) {
+                foreach (array_keys($decoded) as $name) {
+                    $body[] = (string) $name;
+                }
+            }
+        }
+        $body = array_values(array_unique($body));
+
+        $query = [];
+        foreach (array_keys($request->query->all()) as $name) {
+            $query[] = (string) $name;
+        }
+
+        return [
+            'query' => $query,
+            'body' => $body,
+            'files' => $this->fileCount($request->files->all()),
+        ];
+    }
+
+    /**
+     * @param array<array-key, mixed> $files
+     */
+    private function fileCount(array $files): int
+    {
+        $count = 0;
+        foreach ($files as $file) {
+            if ($file instanceof UploadedFile) {
+                ++$count;
+            } elseif (is_array($file)) {
+                $count += $this->fileCount($file);
+            }
+        }
+
+        return $count;
+    }
+
+    /**
+     * A failed call keeps the envelope's error code; every other answer keeps nothing.
+     */
+    private function factsOfResponse(Response $response): ?string
+    {
+        if ($response->getStatusCode() < 400) {
+            return null;
+        }
+        $content = $response->getContent();
+        if (!is_string($content) || $content === '') {
+            return null;
+        }
+        $decoded = json_decode($content, true);
+        if (!is_array($decoded) || !isset($decoded['error']) || !is_string($decoded['error']) || $decoded['error'] === '') {
+            return null;
+        }
+
+        return (string) json_encode(['error' => $decoded['error']]);
     }
 
     /**
      * Mask secret values at any depth: keys containing password/token/secret
      * (refresh_token, new_password, ...), credential keys (api, guest, access,
      * private or session key, in any spelling: guest_key, X-Guest-Key,
-     * guestKey) plus the exact key/card names.
+     * guestKey) plus the exact key/card names. Used by the exception listener
+     * when it echoes request data outside production.
      *
      * @template TKey of array-key
      * @param array<TKey, mixed> $data
@@ -316,20 +288,5 @@ class ApiRequestLoggerService
         }
 
         return $path;
-    }
-
-    private function routeOmitsBody(string $routeName): bool
-    {
-        return in_array($routeName, $this->omittedBodyRoutes(), true);
-    }
-
-    /**
-     * {@see BODY_NOT_LOGGED_ROUTES} names `activity_events_ingest` (D323).
-     *
-     * @return list<string>
-     */
-    private function omittedBodyRoutes(): array
-    {
-        return self::BODY_NOT_LOGGED_ROUTES;
     }
 }

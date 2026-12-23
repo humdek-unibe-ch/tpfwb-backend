@@ -23,6 +23,7 @@ use App\Service\Core\ScheduledJobExecutor;
 use App\Service\Core\ScheduledJobRunnerService;
 use App\Service\Core\ScheduledJobStatusService;
 use App\Service\Core\UnfinishedJobService;
+use App\Service\Security\DataAccessSecurityService;
 use App\Tests\Support\Factories\ScheduledJobFactory;
 use App\Tests\Support\InteractsWithActionPlanning;
 use App\Tests\Support\Plugin\QaItemPluginFixture;
@@ -289,6 +290,10 @@ final class ActionDeliveryUnknownTest extends QaKernelTestCase
 
         $reader = $this->persona('delivery.plugin.reader', ['admin.scheduled_job.read']);
         $manager = $this->persona('delivery.plugin.manager', ['admin.scheduled_job.manage']);
+        $subject = $this->em->getRepository(\App\Entity\Group::class)->findOneBy(['name' => 'subject']);
+        self::assertInstanceOf(\App\Entity\Group::class, $subject);
+        $this->grants()->grantGroupAccess($reader['role'], (int) $subject->getId(), DataAccessSecurityService::PERMISSION_READ);
+        $this->grants()->grantGroupAccess($manager['role'], (int) $subject->getId(), DataAccessSecurityService::PERMISSION_READ);
         $readerId = (int) $reader['user']->getId();
         $managerId = (int) $manager['user']->getId();
         $this->em->clear();

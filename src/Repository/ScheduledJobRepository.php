@@ -9,6 +9,7 @@
 namespace App\Repository;
 
 use App\Entity\ScheduledJob;
+use App\Repository\RoleDataAccessRepository;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\Persistence\ManagerRegistry;
@@ -19,9 +20,46 @@ use Doctrine\ORM\QueryBuilder;
  */
 class ScheduledJobRepository extends ServiceEntityRepository
 {
-    public function __construct(ManagerRegistry $registry)
-    {
+    public function __construct(
+        ManagerRegistry $registry,
+        private readonly RoleDataAccessRepository $roleAccess,
+    ) {
         parent::__construct($registry, ScheduledJob::class);
+    }
+
+    /**
+     * The person a job is about: its subject, else its user. Null when the job names nobody.
+     */
+    public function personOfJob(int $jobId): ?int
+    {
+        $raw = $this->getEntityManager()->getConnection()->fetchOne(
+            'SELECT COALESCE(id_subject_users, id_users) FROM scheduled_jobs WHERE id = :id',
+            ['id' => $jobId],
+        );
+        if ($raw === false || $raw === null || !is_numeric($raw)) {
+            return null;
+        }
+
+        return (int) $raw;
+    }
+
+    /**
+     * The users a caller may read, from {@see RoleDataAccessRepository::accessibleUserIdsQuery()}.
+     *
+     * @return list<int>
+     */
+    public function accessibleUserIds(int $callerId): array
+    {
+        $fragment = $this->roleAccess->accessibleUserIdsQuery($callerId);
+        $ids = $this->getEntityManager()->getConnection()->fetchFirstColumn($fragment['sql'], $fragment['params']);
+        $out = [];
+        foreach ($ids as $id) {
+            if (is_numeric($id)) {
+                $out[] = (int) $id;
+            }
+        }
+
+        return $out;
     }
 
     /**
@@ -62,24 +100,33 @@ class ScheduledJobRepository extends ServiceEntityRepository
     }
 
     /**
-     * Global scheduled-job status breakdown for the admin stats tiles.
+     * Scheduled-job status breakdown for the admin stats tiles.
+     * `total` is the count of matching jobs; the per-status counts are independent
+     * (deleted jobs still count toward total), so they are not required to sum to `total`.
      *
-     * Unfiltered by design: a single grouped aggregate over the whole table so
-     * the caller gets one count per status code in one round-trip. `total` is
-     * the count of all jobs; the per-status counts are independent (deleted jobs
-     * still count toward total), so they are not required to sum to `total`.
+     * @param list<int>|null $visibleUserIds null = every job (the superuser); else jobs whose person is in the list
      *
      * @return array{total: int, queued: int, done: int, failed: int, deleted: int}
      */
-    public function getStatusStats(): array
+    public function getStatusStats(?array $visibleUserIds = null): array
     {
-        /** @var list<array{code: string|null, cnt: int|string}> $rows */
-        $rows = $this->createQueryBuilder('sj')
+        $qb = $this->createQueryBuilder('sj')
             ->select('status.lookupCode AS code', 'COUNT(sj.id) AS cnt')
             ->leftJoin('sj.status', 'status')
-            ->groupBy('status.lookupCode')
-            ->getQuery()
-            ->getArrayResult();
+            ->leftJoin('sj.subjectUser', 'subjectUser')
+            ->leftJoin('sj.user', 'user')
+            ->groupBy('status.lookupCode');
+        if ($visibleUserIds !== null) {
+            if ($visibleUserIds === []) {
+                $qb->andWhere('1 = 0');
+            } else {
+                $qb->andWhere('(sj.subjectUser IN (:visible) OR (sj.subjectUser IS NULL AND sj.user IN (:visible)))')
+                    ->setParameter('visible', $visibleUserIds);
+            }
+        }
+
+        /** @var list<array{code: string|null, cnt: int|string}> $rows */
+        $rows = $qb->getQuery()->getArrayResult();
 
         $stats = ['total' => 0, 'queued' => 0, 'done' => 0, 'failed' => 0, 'deleted' => 0];
 

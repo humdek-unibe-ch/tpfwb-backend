@@ -168,12 +168,14 @@ class JobSchedulerService extends BaseService
         $job = $this->createScheduledJob($jobData, $user);
         $this->storeJobConfig($job, $jobData);
 
+        $accountMail = is_array($jobData['email_config'] ?? null)
+            && ($jobData['email_config']['account_mail'] ?? false) === true;
         $this->transactionService->logTransaction(
             LookupService::TRANSACTION_TYPES_INSERT,
             $transactionBy,
             'scheduled_jobs',
             $job->getId(),
-            $job,
+            $accountMail ? false : $job,
             'Job scheduled: ' . $this->asString($jobData['description'] ?? $jobData['type'] ?? '')
         );
 
@@ -233,6 +235,7 @@ class JobSchedulerService extends BaseService
             ],
             $emailConfig
         );
+        $defaultConfig['account_mail'] = true;
 
         $jobData = [
             'type' => LookupService::JOB_TYPES_EMAIL,

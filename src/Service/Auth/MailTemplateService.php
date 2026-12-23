@@ -96,7 +96,12 @@ class MailTemplateService
             'delivery_policy' => $this->resolveDeliveryPolicy($type),
         ];
 
-        return array_merge($config, $overrides);
+        $config = array_merge($config, $overrides);
+        if (in_array($type, MailTemplateDefaults::TYPES, true)) {
+            $config['account_mail'] = true;
+        }
+
+        return $config;
     }
 
     /**

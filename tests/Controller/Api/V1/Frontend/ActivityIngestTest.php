@@ -293,7 +293,8 @@ final class ActivityIngestTest extends QaWebTestCase
         $params = $this->db->fetchOne(
             "SELECT request_params FROM api_request_logs WHERE path = '/cms-api/v1/activity/events' ORDER BY id DESC",
         );
-        self::assertSame('{"omitted":true}', $this->coerceString($params));
+        self::assertSame('{"query":[],"body":["events"],"files":0}', $this->coerceString($params));
+        self::assertStringNotContainsString($this->eventId($event), $this->coerceString($params), 'The request log keeps no value of the activity body.');
     }
 
     /**

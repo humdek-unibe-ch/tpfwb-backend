@@ -290,6 +290,10 @@ class ScheduledJobExecutor extends BaseService
                 'id' => $jobId,
             ],
         );
+        $this->em->getConnection()->executeStatement(
+            "UPDATE scheduled_jobs SET config = JSON_SET(config, '$.email.body', '') WHERE id = :id AND JSON_EXTRACT(config, '$.email.account_mail') = true",
+            ['id' => $jobId],
+        );
         if ($changed === 0) {
             $this->logger->warning('A sent job was no longer running when its result was recorded', ['jobId' => $jobId]);
 

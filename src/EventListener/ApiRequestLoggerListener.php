@@ -134,7 +134,7 @@ class ApiRequestLoggerListener implements EventSubscriberInterface
         
         // Get exception details
         $exception = $event->getThrowable();
-        $errorMessage = $exception->getMessage();
+        $errorMessage = $exception::class;
         
         // If there's a response, log it with the error
         if ($event->hasResponse()) {

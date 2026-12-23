@@ -35,9 +35,9 @@ final class ApiRequestLogSecretsTest extends QaWebTestCase
 
         /** @var Connection $db */
         $db = self::getContainer()->get(Connection::class);
-        $rows = $db->fetchAllAssociative('SELECT path, request_params, response_data FROM api_request_logs');
+        $rows = $db->fetchAllAssociative('SELECT path, request_params, request_headers, response_data, error_message FROM api_request_logs');
         foreach ($rows as $row) {
-            foreach (['path', 'request_params', 'response_data'] as $column) {
+            foreach (['path', 'request_params', 'request_headers', 'response_data', 'error_message'] as $column) {
                 $value = self::coerceString($row[$column] ?? '');
                 self::assertStringNotContainsString(self::TOKEN, $value);
                 self::assertStringNotContainsString(self::UNKNOWN, $value);

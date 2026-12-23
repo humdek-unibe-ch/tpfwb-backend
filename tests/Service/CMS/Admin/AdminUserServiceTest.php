@@ -490,8 +490,10 @@ class AdminUserServiceTest extends QaKernelTestCase
         self::assertSame(1, $removed['scheduled_jobs']);
         // Audit rows are kept and only lose the link to the user; the count is
         // the number of rows detached, not deleted.
-        self::assertSame(2, $removed['transactions']);
-        self::assertSame(0, $removed['data_access_audits']);
+        $detached = $this->asArray($result['detached']);
+        self::assertSame(2, $detached['transactions']);
+        self::assertSame(0, $detached['data_access_audits']);
+        self::assertArrayNotHasKey('transactions', $removed);
 
         $this->em->clear();
 
@@ -526,7 +528,7 @@ class AdminUserServiceTest extends QaKernelTestCase
             )
             // transaction_log stores a JSON blob, so the message is nested
             // inside its "verbal_log" key rather than starting the column.
-            ->setParameter('log', '%User data cleaned: ' . $this->asString($created['email']) . '%')
+            ->setParameter('log', '%User data cleaned:%')
             ->getSingleScalarResult();
         self::assertSame(1, $auditEntries, 'The erasure must leave an audit entry behind.');
     }

@@ -323,7 +323,7 @@ final class RevisionHeaderTraceTest extends QaKernelTestCase
         $removal = $this->service(UserDataCleanerService::class)->removeData($adminId);
         $this->service(UserDataCleanerService::class)->finishAfterCommit($adminId, $removal);
 
-        self::assertGreaterThanOrEqual(1, $removal->removed['data_revision_actor_links']);
+        self::assertGreaterThanOrEqual(1, $removal->detached['revision_actor_links']);
         $kept = $this->revisionRow($recordId, 1);
         self::assertNull($kept['id_impersonating_users'], 'The erased administrator is no longer named.');
         self::assertSame($targetId, $this->asInt($kept['id_users']), 'The impersonated person stays on it.');

@@ -19,6 +19,7 @@ use App\Plugin\Event\UserDataCleanupEvent;
 use App\Service\Auth\ProfileService;
 use App\Service\Auth\UserContextService;
 use App\Service\CMS\DataService;
+use App\Service\Core\UserDataCleanerService;
 use App\Tests\Support\Factories\DataTableFactory;
 use App\Tests\Support\Factories\ScheduledJobFactory;
 use App\Tests\Support\QaKernelTestCase;
@@ -188,12 +189,12 @@ final class ProfileServiceTest extends QaKernelTestCase
         $this->em->clear();
 
         self::assertNull($this->em->getRepository(User::class)->find($userId), 'The account is gone');
-        $logRows = array_values(array_filter(
-            $this->em->getRepository(Transaction::class)->findBy(['tableName' => 'users', 'idTableName' => $userId]),
-            static fn(Transaction $row): bool => str_contains((string) $row->getTransactionLog(), 'account_deleted')
-        ));
-        self::assertCount(1, $logRows, 'The deletion itself stays in the audit trail');
-        self::assertNull($logRows[0]->getUser(), 'The audit row no longer points at the deleted user');
+        $logRows = $this->em->getRepository(Transaction::class)->findBy(['tableName' => 'users', 'idTableName' => $userId]);
+        self::assertNotSame([], $logRows, 'The deletion itself stays in the audit trail');
+        foreach ($logRows as $row) {
+            self::assertSame(UserDataCleanerService::ERASED_LOG, $row->getTransactionLog(), 'The erased person leaves the text');
+            self::assertNull($row->getUser(), 'The audit row no longer points at the deleted user');
+        }
     }
 
     private function user(string $email): User

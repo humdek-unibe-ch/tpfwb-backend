@@ -46,6 +46,7 @@ class AdminScheduledJobService extends BaseService
         private readonly ActionAccessService $actionAccess,
         private readonly AdminScheduledJobFormatter $formatter,
         private readonly AdminScheduledJobTransactionService $transactions,
+        private readonly AdminScheduledJobAccess $access,
     ) {
     }
 
@@ -106,7 +107,7 @@ class AdminScheduledJobService extends BaseService
      */
     public function getStats(): array
     {
-        return $this->scheduledJobRepository->getStatusStats();
+        return $this->scheduledJobRepository->getStatusStats($this->access->visibleUserIds());
     }
 
     /**
@@ -118,6 +119,7 @@ class AdminScheduledJobService extends BaseService
     public function cancelScheduledJob(int $jobId): ?array
     {
         try {
+            $this->access->assertVisible($jobId);
             $user = $this->userContextService->getCurrentUser();
             $userId = $user ? $user->getId() : null;
 
@@ -148,6 +150,7 @@ class AdminScheduledJobService extends BaseService
      */
     public function getScheduledJobById(int $jobId): array
     {
+        $this->access->assertVisible($jobId);
         $cacheKey = "scheduled_job_{$jobId}";
         // The cached payload is the full one; a blinded caller's copy is made after the cache read (rule 3.8).
         return $this->blinding->blindJobPayload($this->asAssocArray($this->cache
@@ -175,6 +178,7 @@ class AdminScheduledJobService extends BaseService
      */
     public function executeScheduledJob(int $jobId): array|false
     {
+        $this->access->assertVisible($jobId);
         $job = $this->executor->executeJob($jobId, LookupService::TRANSACTION_BY_BY_USER);
         return $job ? $this->blinding->blindJobPayload($this->formatter->formatScheduledJobForDetail($job)) : false;
     }
@@ -190,6 +194,7 @@ class AdminScheduledJobService extends BaseService
      */
     public function resolveDelivery(int $jobId, string $outcome, string $note): array
     {
+        $this->access->assertVisible($jobId);
         $job = $this->scheduledJobRepository->find($jobId);
         if (!$job instanceof ScheduledJob) {
             throw ServiceException::withText('scheduled_job_not_found', 'Scheduled job not found', Response::HTTP_NOT_FOUND);
@@ -197,6 +202,17 @@ class AdminScheduledJobService extends BaseService
         $actionId = $job->getAction()?->getId();
         if ($actionId !== null) {
             $this->actionAccess->assertCan($actionId, DataAccessSecurityService::PERMISSION_READ);
+        }
+
+        $config = $job->getConfig();
+        $email = is_array($config) ? ($config['email'] ?? null) : null;
+        if ($outcome === 'resend' && is_array($email) && ($email['account_mail'] ?? false) === true) {
+            throw ServiceException::withText(
+                'job_redacted',
+                'The content of the job was removed; it cannot be sent again.',
+                Response::HTTP_CONFLICT,
+                ['reason' => 'job_redacted'],
+            );
         }
 
         $this->statuses->resolveDelivery(
@@ -224,6 +240,8 @@ class AdminScheduledJobService extends BaseService
      */
     public function deleteScheduledJob(int $jobId): bool
     {
+        $this->access->assertVisible($jobId);
+
         return $this->statuses->deleteJob($jobId, LookupService::TRANSACTION_BY_BY_USER);
     }
 }

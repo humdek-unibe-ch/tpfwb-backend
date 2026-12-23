@@ -30,6 +30,7 @@ class AdminScheduledJobTransactionService extends BaseService
         private readonly TransactionRepository $transactionRepository,
         private readonly CmsPreferenceService $cmsPreferenceService,
         private readonly ActionBlinding $blinding,
+        private readonly AdminScheduledJobAccess $access,
     ) {
     }
 
@@ -44,6 +45,7 @@ class AdminScheduledJobTransactionService extends BaseService
      */
     public function getJobTransactions(int $jobId): array
     {
+        $this->access->assertVisible($jobId);
         $cacheKey = "scheduled_job_transactions_{$jobId}";
         // The cached log is the full one; the group a randomized block's task job touched is hidden after the cache read.
         $transactions = $this->cache

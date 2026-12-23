@@ -149,12 +149,15 @@ class ScheduledJobStatusService
             $job->setStatus($cancelledStatus);
             $this->em->flush();
 
+            $config = $job->getConfig();
+            $email = is_array($config) ? ($config['email'] ?? null) : null;
+            $accountMail = is_array($email) && ($email['account_mail'] ?? false) === true;
             $this->transactionService->logTransaction(
                 LookupService::TRANSACTION_TYPES_UPDATE,
                 $transactionBy,
                 'scheduled_jobs',
                 $jobId,
-                $job,
+                $accountMail ? false : $job,
                 'Job cancelled by user'
             );
 

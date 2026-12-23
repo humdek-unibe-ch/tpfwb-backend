@@ -3,7 +3,7 @@
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-17 (`POST /activity/events` stores no request body; D323); 2026-12-16 (`transactions` is the one operations log; request-log retention, masking of `service_account`, and the `token` path segment; D317, D323); 2026-12-14 (PHP 8.5 / Node 26 pins, task `2026-12-14-runtime-and-brand` P2); 2026-12-08.
+Last verified: 2026-12-22 (account mails are not copied into `transactions`; erasure replaces the person's name and e-mail in transaction texts; the request log keeps facts only; D348, D353); 2026-12-17 (`POST /activity/events` stores no request body; D323); 2026-12-16 (`transactions` is the one operations log; request-log retention, masking of `service_account`, and the `token` path segment; D317, D323); 2026-12-14 (PHP 8.5 / Node 26 pins, task `2026-12-14-runtime-and-brand` P2); 2026-12-08.
 Source of truth: Runtime code, configuration, migrations, and tests in this repository.
 
 ## Overview
@@ -360,7 +360,7 @@ There is no general transaction browser. Transactions are read where they belong
 - Refused data-access decisions are a separate table, `data_access_audits`, read through `/admin/audit/data-access` ([19-data-access-management.md](./19-data-access-management.md)).
 - History of records, pages, assets, groups, roles, memberships and actions is the revision journal, not this table ([record-history.md](./record-history.md)).
 
-When a user is cleaned or deleted, their transaction rows stay with `id_users` set to NULL (`ON DELETE SET NULL`); jobs about an erased person keep their rows but lose the job content in the snapshot.
+When a user is cleaned or deleted, their transaction rows stay with `id_users` set to NULL (`ON DELETE SET NULL`); jobs about an erased person keep their rows but lose the job content in the snapshot. Texts of rows about the user (`table_name` `users`) and about the jobs the user owned are replaced with `Content removed: the person was erased`. Scheduling an account mail does not copy the job into `transactions`.
 
 ## Security and Privacy
 
@@ -372,9 +372,7 @@ When a user is cleaned or deleted, their transaction rows stay with `id_users` s
 
 ### The request log
 
-`api_request_logs` is an operations and debugging log. It is not research activity (that is `activity_events`, D323). It may still hold copies of what an admin read (the activity list, a timeline, the data grid, each up to the 10,000 characters it keeps of a response). Activity retention does not remove those copies; only request-log retention does.
-
-`ApiRequestLoggerService::maskSecrets()` hides the exact key `service_account`. The stored `path` replaces the value of a route parameter named `token` with `********` (`/cms-api/v1/validate/********`). Routes in `BODY_NOT_LOGGED_ROUTES` (`POST /activity/events`, route names `activity_events_ingest` and `activity_events_ingest_v1`) store `request_params` as `{"omitted": true}`. A throwing request is logged once.
+`api_request_logs` is an operations and debugging log. It is not research activity (that is `activity_events`, D323). It keeps facts only (D353): who, when, the path, status and duration, the names of the first-level query and body fields, the number of files, and for a status of 400 or more the envelope's `error` code. It stores no value and no successful answer. `request_headers` keeps only `X-Client-Type`, `X-Client-Version`, `Content-Type` and `User-Agent`. `ip_address` stays. The stored `path` replaces the value of a route parameter named `token` with `********` (`/cms-api/v1/validate/********`). `error_message` of a throwing request is the exception class. A throwing request is logged once. `maskSecrets` remains for the debug echo of request data in `ApiExceptionListener`.
 
 ### Log Sanitization
 ```php

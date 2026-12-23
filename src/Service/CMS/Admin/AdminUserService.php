@@ -14,6 +14,7 @@ use App\Plugin\Event\Domain\PluginDomainEventDispatcher;
 use App\Plugin\Event\Domain\UserCreatedEvent;
 use App\Plugin\Event\Domain\UserDeletedEvent;
 use App\Repository\UserRepository;
+use App\Security\JWTService;
 use App\Service\Core\BaseService;
 use App\Service\Core\LookupService;
 use App\Service\Core\PublicId;
@@ -54,6 +55,7 @@ class AdminUserService extends BaseService
         private readonly ClockInterface $clock,
         private readonly RevisionRecorder $recorder,
         private readonly UserRevisionAdapter $userAdapter,
+        private readonly JWTService $jwtService,
     ) {
     }
 
@@ -175,6 +177,12 @@ class AdminUserService extends BaseService
                     fn () => $this->memberships->syncRelationships($user, $userData),
                 );
                 $this->entityManager->flush();
+                $password = $userData['password'] ?? null;
+                $passwordSet = is_string($password) && $password !== '';
+                $blockedNow = isset($userData['blocked']) && (bool) $userData['blocked'];
+                if ($passwordSet || $blockedNow) {
+                    $this->jwtService->revokeAllForUser($userId);
+                }
 
                 // Log transaction
                 $this->writes->log(
@@ -263,9 +271,12 @@ class AdminUserService extends BaseService
         return $this->writes->run(function () use ($userId, $blocked) {
             $user = $this->reader->findUserOrThrow($userId);
 
-            $this->recorder->around($this->userAdapter, $userId, new RevisionWrite(), function () use ($user, $blocked): void {
+            $this->recorder->around($this->userAdapter, $userId, new RevisionWrite(), function () use ($user, $blocked, $userId): void {
                 $user->setBlocked($blocked);
                 $this->entityManager->flush();
+                if ($blocked) {
+                    $this->jwtService->revokeAllForUser($userId);
+                }
 
                 // Log transaction
                 $this->writes->log(
@@ -314,7 +325,7 @@ class AdminUserService extends BaseService
      *   {@see \App\Plugin\Event\UserDataCleanupEvent} (F83); `removed` counts
      *   core rows only.
      *
-     * @return array{cleaned: bool, removed: array<string, int>}
+     * @return array{cleaned: bool, removed: array<string, int>, detached: array<string, int>}
      */
     public function cleanUserData(int $currentUserId, int $userId): array
     {
@@ -339,18 +350,16 @@ class AdminUserService extends BaseService
             // data rows and cells, request log; audit rows are detached.
             $cleanup = $this->userDataCleaner->removeData($userId);
             $removed = $cleanup->removed;
+            $detached = $cleanup->detached;
 
             // Written AFTER the wipe and inside the same DB transaction, so a
             // failure here rolls the whole erasure back rather than leaving it
             // unlogged. It is attributed to the ACTING admin, not the user.
+            // The person's name and address stay out of the text (D348).
             $this->writes->log(
                 LookupService::TRANSACTION_TYPES_DELETE,
                 $user,
-                'User data cleaned: ' . $user->getEmail() . ' (' . implode(', ', array_map(
-                    static fn(string $key, int $count): string => $key . '=' . $count,
-                    array_keys($removed),
-                    array_values($removed)
-                )) . ')'
+                'User data cleaned: (' . $this->countLine($removed) . '; detached: ' . $this->countLine($detached) . ')'
             );
 
             $this->entityManager->flush();
@@ -367,7 +376,7 @@ class AdminUserService extends BaseService
         // go too (invalidateUserCaches covers both list + entity).
         $this->invalidator->invalidateUserCaches($userId);
 
-        return ['cleaned' => true, 'removed' => $removed];
+        return ['cleaned' => true, 'removed' => $removed, 'detached' => $outcome['cleanup']->detached];
     }
 
     /**
@@ -518,6 +527,19 @@ class AdminUserService extends BaseService
         if ($existingUserWithEmail && (!$existingUser || $existingUserWithEmail->getId() !== $existingUser->getId())) {
             throw ServiceException::withText('email_taken', 'Email already exists', Response::HTTP_BAD_REQUEST);
         }
+    }
+
+    /**
+     * @param array<string, int> $counts
+     */
+    private function countLine(array $counts): string
+    {
+        $parts = [];
+        foreach ($counts as $key => $count) {
+            $parts[] = $key . '=' . $count;
+        }
+
+        return implode(', ', $parts);
     }
 
     /**

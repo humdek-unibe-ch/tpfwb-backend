@@ -8,7 +8,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers, technical operators, and researchers who plan a study.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-18 (history of the activity settings, D319; German profile texts, F720); 2026-12-17 (five layers, ingest, admin read, retention, erase; D321, D323, F694, F421).
+Last verified: 2026-12-22 (the request log keeps field names of this call, never the body; D353); 2026-12-18 (history of the activity settings, D319; German profile texts, F720); 2026-12-17 (five layers, ingest, admin read, retention, erase; D321, D323, F694, F421).
 Source of truth: `src/Service/Activity/`, `src/Controller/Api/V1/Frontend/ActivityController.php`, `src/Controller/Api/V1/Admin/AdminActivityController.php`, `src/Controller/Api/V1/Auth/ProfileController.php`, `src/Service/Auth/UserDataService.php`, `src/Service/CMS/Frontend/PageService.php`, `src/Service/Core/UserDataCleanerService.php`, `migrations/Version20261217075246.php`.
 
 Web and the mobile app can report which pages a signed-in participant opened, how long those pages stayed visible, and completed clicks on sections marked for click tracking. The server stores an event only when every layer below allows it. Guests are never tracked.
@@ -103,7 +103,7 @@ A click is a completed activation: on web the `click` event; on mobile a touch t
 
 The batch is one transaction. The answer is `{ "accepted", "dropped" }`. **A 2xx answer settles the whole batch**: the client removes every event it sent. Only a failed request (network error, 5xx, 429, or 401 before the token is refreshed) keeps the batch. Any other 4xx cannot succeed later and also removes the batch. The same `client_event_id` makes a retry safe.
 
-The request log stores no body of this call (`BODY_NOT_LOGGED_ROUTES`; `request_params` is `{"omitted": true}`). The request log is an operations and debugging log. It does not follow the activity layers or a participant's choice. Research activity is read only from `activity_events` (D323). The request log may still hold copies of what an admin read (the activity list, a timeline); only request-log retention removes those.
+The request log of this call stores the name `events` and no value. The request log is an operations and debugging log. It does not follow the activity layers or a participant's choice. Research activity is read only from `activity_events` (D323).
 
 ## Admin read, timeline, retention, erase
 
