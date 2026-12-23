@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Release readiness: GitHub Actions pinned by commit (D374)
 - Release readiness: Redis 8 in every stack and workflow (D375)
 - Release readiness: Symfony 7.4 packages at the newest 7.4 patch, PHPUnit 13 (D372); job mail header is `X-TPF-Workbench-Job` (the previous name had a space, which Symfony mime now refuses)
 - F788: every access token carries a random id (jti), so a log-out blocks only that token

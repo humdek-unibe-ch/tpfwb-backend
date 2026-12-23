@@ -8,7 +8,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-23 (Redis 8, D375); 2026-12-23 (composer audit after the Symfony 7.4 update); 2026-12-23 (MySQL 8.4, D345); 2026-12-08 (Deptrac step added to `core-backend-check`; this doc's plugin-host steps unchanged).
+Last verified: 2026-12-23 (GitHub Actions pinned by commit, D374); 2026-12-23 (Redis 8, D375); 2026-12-23 (composer audit after the Symfony 7.4 update); 2026-12-23 (MySQL 8.4, D345); 2026-12-08 (Deptrac step added to `core-backend-check`; this doc's plugin-host steps unchanged).
 Source of truth: Runtime code, configuration, migrations, and tests in this repository.
 
 The workflow at `.github/workflows/plugin-host-check.yml` is the backend
@@ -19,7 +19,8 @@ Despite the historical name (`plugin-host-check`) it validates the whole
 Symfony host, with extra emphasis on the plugin subsystem. It boots the
 real application in `APP_ENV=test` against a throwaway **MySQL 8.4** and
 **Redis 8** so the checks exercise the same code paths a developer hits
-locally.
+locally. Every `uses:` of a GitHub Action is pinned to a 40-character
+commit, with the version in a comment (`D374`).
 
 ## What it checks
 
