@@ -29,6 +29,7 @@ final readonly class FormWriteScope
      * @param string $operation `create`, `update` or `delete`
      * @param int|null $dataTableId the table a delete acts on (null when the action names none); for forms the table is named by the section id
      * @param bool $allowOnBehalf the effective setting `allow_on_behalf` of the form (of the list when the form sits in one), off unless set
+     * @param bool $oneRecordPerOwner a create of a `form-record` that is not in a list, with `own_entries_only` on and no `load_record_from`
      */
     public function __construct(
         public string $operation,
@@ -43,6 +44,7 @@ final readonly class FormWriteScope
         public bool $authenticated,
         public bool $preview,
         public bool $allowOnBehalf = false,
+        public bool $oneRecordPerOwner = false,
     ) {
     }
 

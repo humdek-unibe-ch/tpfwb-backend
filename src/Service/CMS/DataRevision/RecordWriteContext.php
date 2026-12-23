@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace App\Service\CMS\DataRevision;
 
 use App\Service\Core\LookupService;
+use App\Service\Core\PublicId;
 use App\Service\Revision\ActorKind;
 
 /**
@@ -43,6 +44,7 @@ use App\Service\Revision\ActorKind;
  * `onBehalfOfUserId` is the participant a person with the right enters the record for (contract C6,
  * {@see self::withOnBehalfOf()}): the participant owns the record, the signed-in person stays the actor.
  * `promptRef` is the push this write was saved after (`job:<id>`, F421, {@see self::withPromptRef()}).
+ * `submissionKey` is the id of the opened form this write came from (contract C1, F754, {@see self::withSubmissionKey()}).
  */
 final readonly class RecordWriteContext
 {
@@ -60,6 +62,7 @@ final readonly class RecordWriteContext
      * @param int|null $onBehalfOfUserId the participant the signed-in person writes for; null: the write is the person's own. Set it through {@see self::withOnBehalfOf()}, only after the right to do so was decided
      * @param string|null $triggerType the action trigger the server pins for this write; null: the writer did not pin one. Set it through {@see self::withTrigger()}
      * @param string|null $promptRef the push this write was saved after (`job:<id>`); null: the write names none. Set it through {@see self::withPromptRef()}
+     * @param string|null $submissionKey the id of the opened form this write came from; null: the write names none. Always a public id: set it through {@see self::withSubmissionKey()}
      */
     public function __construct(
         public string $source = LookupService::DATA_REVISION_SOURCES_FORM,
@@ -76,6 +79,7 @@ final readonly class RecordWriteContext
         public ?int $onBehalfOfUserId = null,
         public ?string $triggerType = null,
         public ?string $promptRef = null,
+        public ?string $submissionKey = null,
     ) {
     }
 
@@ -106,6 +110,7 @@ final readonly class RecordWriteContext
             $this->onBehalfOfUserId,
             $triggerType,
             $this->promptRef,
+            $this->submissionKey,
         );
     }
 
@@ -141,12 +146,49 @@ final readonly class RecordWriteContext
             $this->onBehalfOfUserId,
             $this->triggerType,
             $ref,
+            $this->submissionKey,
         );
     }
 
     public function promptRef(): ?string
     {
         return $this->promptRef;
+    }
+
+    /**
+     * The same context for a write of the opened form `$key` names (contract C1). Stored on the new record;
+     * a repeat of the same key returns that record.
+     *
+     * @throws \InvalidArgumentException when `$key` is not a public id
+     */
+    public function withSubmissionKey(string $key): self
+    {
+        if (!PublicId::isValid($key)) {
+            throw new \InvalidArgumentException('A submission key is a public id.');
+        }
+
+        return new self(
+            $this->source,
+            $this->expectedVersion,
+            $this->restoredFromVersion,
+            $this->interactive,
+            $this->targetGuard,
+            $this->planGuard,
+            $this->contentRef,
+            $this->pageRef,
+            $this->randomSeed,
+            $this->actorKind,
+            $this->writer,
+            $this->onBehalfOfUserId,
+            $this->triggerType,
+            $this->promptRef,
+            $key,
+        );
+    }
+
+    public function submissionKey(): ?string
+    {
+        return $this->submissionKey;
     }
 
     /**
@@ -222,6 +264,7 @@ final readonly class RecordWriteContext
             $this->onBehalfOfUserId,
             $this->triggerType,
             $this->promptRef,
+            $this->submissionKey,
         );
     }
 
@@ -253,6 +296,7 @@ final readonly class RecordWriteContext
             $this->onBehalfOfUserId,
             $this->triggerType,
             $this->promptRef,
+            $this->submissionKey,
         );
     }
 
@@ -295,6 +339,7 @@ final readonly class RecordWriteContext
             $this->onBehalfOfUserId,
             $this->triggerType,
             $this->promptRef,
+            $this->submissionKey,
         );
     }
 
@@ -319,6 +364,7 @@ final readonly class RecordWriteContext
             $this->onBehalfOfUserId,
             $this->triggerType,
             $this->promptRef,
+            $this->submissionKey,
         );
     }
 
@@ -349,6 +395,7 @@ final readonly class RecordWriteContext
             $this->onBehalfOfUserId,
             $this->triggerType,
             $this->promptRef,
+            $this->submissionKey,
         );
     }
 
@@ -382,6 +429,7 @@ final readonly class RecordWriteContext
             $participantId,
             $this->triggerType,
             $this->promptRef,
+            $this->submissionKey,
         );
     }
 
@@ -407,6 +455,7 @@ final readonly class RecordWriteContext
             $this->onBehalfOfUserId,
             $this->triggerType,
             $this->promptRef,
+            $this->submissionKey,
         );
     }
 }

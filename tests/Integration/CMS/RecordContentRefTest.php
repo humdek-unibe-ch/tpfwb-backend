@@ -90,7 +90,7 @@ final class RecordContentRefTest extends QaWebTestCase
     {
         $admin = $this->loginAsQaAdmin();
         $user = $this->loginAsQaUser();
-        [$pageId, $sectionId] = $this->createFormRecordPage($admin, 'qa_content_ref_form');
+        [$pageId, $sectionId] = $this->createFormRecordPage($admin, 'qa_content_ref_form', 'form-log');
 
         // A page that was never published serves its draft, so that is what the person saw.
         $unpublished = $this->submitForm($user, $pageId, $sectionId, 'qa_value_unpublished');

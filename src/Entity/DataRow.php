@@ -22,6 +22,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Index(name: 'idx_data_rows_table_timestamp', columns: ['id_data_tables', 'timestamp', 'id', 'deleted_at'])]
 #[ORM\Index(name: 'idx_data_rows_table_user_timestamp', columns: ['id_data_tables', 'id_users', 'timestamp', 'id', 'deleted_at'])]
 #[ORM\UniqueConstraint(name: 'uq_data_rows_public_id', columns: ['public_id'])]
+#[ORM\UniqueConstraint(name: 'uq_data_rows_submission_key', columns: ['submission_key'])]
 class DataRow
 {
     /** `deleted_at` and `id_deleted_by_users`: the deleted marker of a record (contract C3, F23). */
@@ -95,6 +96,13 @@ class DataRow
      */
     #[ORM\Column(name: 'prompt_ref', type: 'string', length: 191, nullable: true)]
     private ?string $promptRef = null;
+
+    /**
+     * The id of the opened form this record was first saved with (contract C1, F754). Unique when set: a repeat of
+     * the same key returns this record. NULL when the write named none.
+     */
+    #[ORM\Column(name: 'submission_key', type: 'string', length: 36, nullable: true, options: ['fixed' => true])]
+    private ?string $submissionKey = null;
 
     /**
      * When an analyst excluded the record from analysis (contract C12), UTC; NULL: included. An analysis mark only:
@@ -242,6 +250,18 @@ class DataRow
     public function setPromptRef(?string $promptRef): static
     {
         $this->promptRef = $promptRef;
+
+        return $this;
+    }
+
+    public function getSubmissionKey(): ?string
+    {
+        return $this->submissionKey;
+    }
+
+    public function setSubmissionKey(?string $submissionKey): static
+    {
+        $this->submissionKey = $submissionKey;
 
         return $this;
     }

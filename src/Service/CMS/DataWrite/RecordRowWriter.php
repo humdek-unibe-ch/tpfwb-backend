@@ -199,6 +199,7 @@ class RecordRowWriter extends BaseService
         $dataRow->setContentRef($context->contentRef);
         $dataRow->setPageRef($context->pageRef);
         $this->rowMarks->stampPromptRef($dataRow, $context->promptRef);
+        $dataRow->setSubmissionKey($context->submissionKey);
 
         $this->entityManager->persist($dataRow);
         $this->entityManager->flush(); // Flush to get the ID

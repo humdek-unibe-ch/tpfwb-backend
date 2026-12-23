@@ -81,6 +81,7 @@ class DataColumnService extends BaseService
         'user',
         'metadata',
         'content_ref',
+        'submission_key',
     ];
 
     /**

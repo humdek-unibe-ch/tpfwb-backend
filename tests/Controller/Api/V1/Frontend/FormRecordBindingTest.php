@@ -215,8 +215,8 @@ final class FormRecordBindingTest extends QaWebTestCase
         // Build the whole graph BEFORE the first request: the test client reboots
         // the kernel between requests, which detaches every entity created earlier
         // (later steps therefore re-read sections/pages by id).
-        [$pageA, $sectionA] = $this->pages->createFormPage($prefix . '_a', openAccess: false);
-        [$pageB, $sectionB] = $this->pages->createFormPage($prefix . '_b', openAccess: false);
+        [$pageA, $sectionA] = $this->pages->createFormPage($prefix . '_a', openAccess: false, styleName: 'form-log');
+        [$pageB, $sectionB] = $this->pages->createFormPage($prefix . '_b', openAccess: false, styleName: 'form-log');
         $deleteA = $this->pages->createSection($prefix . '_delete_a', 'entry-form-list');
         $this->pages->linkSectionToPage($pageA, $deleteA, 30);
         foreach ([$pageA, $pageB] as $page) {

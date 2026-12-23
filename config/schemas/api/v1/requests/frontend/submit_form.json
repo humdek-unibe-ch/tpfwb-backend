@@ -70,6 +70,11 @@
       "type": "string",
       "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
       "description": "Optional public id of the scheduled job whose push this write follows. When the caller is a notification recipient of that job, the record stores `prompt_ref` `job:<id>`; otherwise the key is ignored. A write without `prompt` leaves `prompt_ref` as it was."
+    },
+    "submission_key": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$",
+      "description": "Optional id of this opened form (UUID v4, lower case). A repeat of a stored key by the same owner in the same form returns the stored record and writes nothing. Multipart requests send it as text."
     }
   },
   "additionalProperties": false

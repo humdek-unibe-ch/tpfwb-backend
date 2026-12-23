@@ -38,6 +38,10 @@
               "type": "integer",
               "minimum": 1,
               "description": "The record's version after this request."
+            },
+            "repeated": {
+              "type": "boolean",
+              "description": "True when this answer is the record a previous submit with the same submission key already stored."
             }
           },
           "required": [
@@ -46,7 +50,8 @@
             "page_id",
             "submitted_at",
             "user_authenticated",
-            "version"
+            "version",
+            "repeated"
           ],
           "additionalProperties": false
         }

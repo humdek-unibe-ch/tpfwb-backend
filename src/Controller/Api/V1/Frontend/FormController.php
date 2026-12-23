@@ -22,6 +22,7 @@ use App\Service\CMS\FormList\FormListBoundary;
 use App\Service\CMS\FormList\FormListGuard;
 use App\Service\CMS\FormValidationService;
 use App\Service\CMS\FormWrite\FormRequestValues;
+use App\Service\CMS\FormWrite\FormSubmissionOnce;
 use App\Service\CMS\FormWrite\FormWriteFiles;
 use App\Service\CMS\OnBehalf\OnBehalfGuard;
 use App\Service\Core\ApiResponseFormatter;
@@ -70,7 +71,7 @@ class FormController extends AbstractController
     use RequestValidatorTrait;
 
     /** Control fields of a multipart request: never a value of the form. */
-    private const MULTIPART_CONTROL_KEYS = ['page_id', 'section_id', '__id_sections', 'preview', 'on_behalf_of', 'on_behalf_of_user_id', 'prompt'];
+    private const MULTIPART_CONTROL_KEYS = ['page_id', 'section_id', '__id_sections', 'preview', 'on_behalf_of', 'on_behalf_of_user_id', 'prompt', 'submission_key'];
 
     public function __construct(
         private readonly DataService $dataService,
@@ -87,6 +88,7 @@ class FormController extends AbstractController
         private readonly FormWriteFiles $files,
         private readonly ClockInterface $clock,
         private readonly PushOpenService $pushOpen,
+        private readonly FormSubmissionOnce $submissionOnce,
     ) {}
 
     /**
@@ -107,6 +109,7 @@ class FormController extends AbstractController
                 $preview = ($requestData['preview'] ?? false) === true;
                 $onBehalfOf = $this->participantIdOf($requestData);
                 $prompt = $this->promptOf($requestData);
+                $submissionKey = $this->values->submissionKeyOf($requestData['submission_key'] ?? null);
             } else {
                 $raw = $request->request->all();
                 $pageId = $this->values->idOf($raw['page_id'] ?? null);
@@ -115,6 +118,7 @@ class FormController extends AbstractController
                 $preview = $this->values->flagOf($raw['preview'] ?? null);
                 $onBehalfOf = $this->participantIdOf($raw);
                 $prompt = $this->promptOf($raw);
+                $submissionKey = $this->values->submissionKeyOf($raw['submission_key'] ?? null);
             }
 
             // Determine if user is authenticated
@@ -131,38 +135,51 @@ class FormController extends AbstractController
             if ($participantId !== null) {
                 $userId = $participantId;
             }
-            $formData = $this->values->normalizeFormData($formData, !$isJson);
-            $uploads = $this->uploadsOf($request);
-            $this->formValidationService->assertPayloadShape($formData, $uploads !== []);
-            $accepted = $this->inputValidator->accept($this->formOf($scope), $formData, $uploads, true);
 
             $stored = [];
-            try {
-                $data = $this->files->withStoredFiles($accepted['data'], $accepted['files'], $scope, $userId, $sectionId, $stored);
+            $outcome = $this->submissionOnce->run(
+                $submissionKey,
+                (string) $sectionId,
+                $participantId ?? $currentUser?->getId(),
+                $scope->oneRecordPerOwner,
+                function () use ($request, $formData, $isJson, $scope, $userId, $sectionId, $participantId, $prompt, $currentUser, $submissionKey, &$stored): int|false {
+                    $formData = $this->values->normalizeFormData($formData, !$isJson);
+                    $uploads = $this->uploadsOf($request);
+                    $this->formValidationService->assertPayloadShape($formData, $uploads !== []);
+                    $accepted = $this->inputValidator->accept($this->formOf($scope), $formData, $uploads, true);
 
-                // The record remembers which version of the page the person was shown (contracts C19 and C15).
-                $context = RecordWriteContext::interactive(LookupService::DATA_REVISION_SOURCES_FORM, null)
-                    ->forPage($this->contentRefs->forEffective($scope->effective))
-                    ->withTrigger(LookupService::ACTION_TRIGGER_TYPES_FINISHED);
-                if ($participantId !== null) {
-                    $context = $context->withOnBehalfOf($participantId);
-                }
-                $context = $this->withPrompt($context, $prompt, $currentUser?->getId());
+                    try {
+                        $data = $this->files->withStoredFiles($accepted['data'], $accepted['files'], $scope, $userId, $sectionId, $stored);
 
-                // Save form data using section ID as table name
-                $recordId = $this->dataService->saveData(
-                    (string) $sectionId,
-                    $data,
-                    LookupService::TRANSACTION_BY_BY_USER,
-                    null,
-                    true,
-                    $accepted['labels'],
-                    $context,
-                );
-            } catch (\Throwable $e) {
-                $this->files->discardStoredFiles($stored);
-                throw $e;
-            }
+                        // The record remembers which version of the page the person was shown (contracts C19 and C15).
+                        $context = RecordWriteContext::interactive(LookupService::DATA_REVISION_SOURCES_FORM, null)
+                            ->forPage($this->contentRefs->forEffective($scope->effective))
+                            ->withTrigger(LookupService::ACTION_TRIGGER_TYPES_FINISHED);
+                        if ($participantId !== null) {
+                            $context = $context->withOnBehalfOf($participantId);
+                        }
+                        $context = $this->withPrompt($context, $prompt, $currentUser?->getId());
+                        if ($submissionKey !== null) {
+                            $context = $context->withSubmissionKey($submissionKey);
+                        }
+
+                        // Save form data using section ID as table name
+                        return $this->dataService->saveData(
+                            (string) $sectionId,
+                            $data,
+                            LookupService::TRANSACTION_BY_BY_USER,
+                            null,
+                            true,
+                            $accepted['labels'],
+                            $context,
+                        );
+                    } catch (\Throwable $e) {
+                        $this->files->discardStoredFiles($stored);
+                        throw $e;
+                    }
+                },
+            );
+            $recordId = $outcome->recordId;
 
             if ($recordId === false) {
                 $this->files->discardStoredFiles($stored);
@@ -177,7 +194,8 @@ class FormController extends AbstractController
                 'page_id' => $pageId,
                 'version' => $this->dataService->getRecordVersion($recordId),
                 'submitted_at' => \DateTimeImmutable::createFromInterface($this->clock->now())->format(\DateTimeInterface::ATOM),
-                'user_authenticated' => $isAuthenticated
+                'user_authenticated' => $isAuthenticated,
+                'repeated' => $outcome->repeated,
             ];
 
             return $this->apiResponseFormatter->formatSuccess(

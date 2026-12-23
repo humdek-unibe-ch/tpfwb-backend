@@ -28,7 +28,7 @@ trait InteractsWithFormRecordPages
      * @param string $keyword a `qa_` keyword; the page url is derived from it
      * @return array{0: int, 1: int} page id, section id (the data table is named after the section id)
      */
-    private function createFormRecordPage(string $admin, string $keyword): array
+    private function createFormRecordPage(string $admin, string $keyword, string $styleName = 'form-record'): array
     {
         $page = $this->assertEnvelopeSuccess(
             $this->jsonRequest('POST', '/cms-api/v1/admin/pages', [
@@ -40,8 +40,8 @@ trait InteractsWithFormRecordPages
         );
         $pageId = self::asInt($page['id'] ?? null);
 
-        $style = $this->service(EntityManagerInterface::class)->getRepository(Style::class)->findOneBy(['name' => 'form-record']);
-        self::assertInstanceOf(Style::class, $style, 'The seeded form-record style must exist.');
+        $style = $this->service(EntityManagerInterface::class)->getRepository(Style::class)->findOneBy(['name' => $styleName]);
+        self::assertInstanceOf(Style::class, $style, sprintf('The seeded %s style must exist.', $styleName));
         $section = $this->assertEnvelopeSuccess(
             $this->jsonRequest('POST', sprintf('/cms-api/v1/admin/pages/%d/sections/create', $pageId), [
                 'styleId' => (int) $style->getId(),

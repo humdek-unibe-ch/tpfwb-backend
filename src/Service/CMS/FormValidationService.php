@@ -132,6 +132,12 @@ class FormValidationService extends BaseService
                 : $this->resolveBoundDataTableId($effective, $sectionId);
         }
 
+        $oneRecordPerOwner = $operation === FormListGuard::OP_CREATE
+            && $styleName === StyleNames::STYLE_FORM_RECORD
+            && $listId === null
+            && $ownEntriesOnly
+            && trim($effective->fieldContent($sectionId, 'load_record_from')) === '';
+
         return new FormWriteScope(
             operation: $operation,
             page: $page,
@@ -145,6 +151,7 @@ class FormValidationService extends BaseService
             authenticated: $authenticated,
             preview: $preview,
             allowOnBehalf: $this->allowOnBehalfOf($effective, $listId ?? $sectionId),
+            oneRecordPerOwner: $oneRecordPerOwner,
         );
     }
 

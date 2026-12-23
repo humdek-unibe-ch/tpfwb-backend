@@ -72,7 +72,7 @@ final class PageLiveCopyTest extends QaWebTestCase
      */
     public function testVisitorsGetTheLiveCopyWhateverTheDraftOrTheJournalHolds(): void
     {
-        [$page, $form] = $this->pages->createFormPage('qa_live_copy', openAccess: false);
+        [$page, $form] = $this->pages->createFormPage('qa_live_copy', openAccess: false, styleName: 'form-log');
         $this->grantSubjects($page);
         $inputA = $this->input($form, 'qa_live_a', 10);
         $v1 = $this->publish($page, 'v1 with A');

@@ -55,7 +55,7 @@ final class DataTableRepositoryNameRemapTest extends QaWebTestCase
 
     public function testFilterSortAndColumnsByInputNameMatchFieldKey(): void
     {
-        [$formPage, $formSection] = $this->pages->createFormPage('qa_dt_remap', openAccess: true);
+        [$formPage, $formSection] = $this->pages->createFormPage('qa_dt_remap', openAccess: true, styleName: 'form-log');
         $statusInput = $this->addInput($formSection, 'qa_dt_remap_status', 'status', 20);
         $titleInput = $this->addInput($formSection, 'qa_dt_remap_title', 'title', 30);
         $this->pages->invalidatePageScopedCaches();

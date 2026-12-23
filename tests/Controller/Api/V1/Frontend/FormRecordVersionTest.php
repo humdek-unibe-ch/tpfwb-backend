@@ -269,7 +269,7 @@ final class FormRecordVersionTest extends QaWebTestCase
      */
     private function world(string $prefix): array
     {
-        [$page, $form] = $this->pages->createFormPage($prefix, openAccess: false);
+        [$page, $form] = $this->pages->createFormPage($prefix, openAccess: false, styleName: 'form-log');
         $delete = $this->pages->createSection($prefix . '_delete', 'entry-form-list');
         $this->pages->linkSectionToPage($page, $delete, 30);
         $subject = $this->em->getRepository(Group::class)->findOneBy(['name' => 'subject']);

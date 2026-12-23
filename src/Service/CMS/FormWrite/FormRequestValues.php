@@ -82,6 +82,28 @@ class FormRequestValues
     }
 
     /**
+     * The `submission_key` of a form submit (contract C1): absent or empty is null; a present value is a public id.
+     *
+     * @throws ServiceException 400 `request_invalid` when a value is present and not a public id
+     */
+    public function submissionKeyOf(mixed $value): ?string
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+        if (is_string($value) && PublicId::isValid($value)) {
+            return $value;
+        }
+
+        throw ServiceException::withText(
+            'request_invalid',
+            'submission_key must be a public id.',
+            Response::HTTP_BAD_REQUEST,
+            ['reason' => 'request_invalid'],
+        );
+    }
+
+    /**
      * The integer user id of a public id, or null when none exists.
      */
     public function userIdOfPublicId(string $publicId): ?int
