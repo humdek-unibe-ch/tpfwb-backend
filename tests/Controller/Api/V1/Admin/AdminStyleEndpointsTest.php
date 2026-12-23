@@ -370,6 +370,25 @@ final class AdminStyleEndpointsTest extends QaWebTestCase
         self::assertSame('common', $audio['media_autoplay']['scope'] ?? null, 'audio.media_autoplay must be common.');
     }
 
+    public function testCaptionsAreAFieldOfVideoAndATranscriptOfVideoAndAudio(): void
+    {
+        $envelope = $this->jsonRequest('GET', '/cms-api/v1/admin/styles/schema', null, $this->loginAsQaAdmin());
+        $schema = $this->assertEnvelopeSuccess($envelope);
+
+        $withField = static fn (string $field): array => array_keys(array_filter(
+            $schema,
+            static fn (mixed $style): bool => is_array($style) && is_array($style['fields'] ?? null) && isset($style['fields'][$field]),
+        ));
+        self::assertSame(['video'], $withField('captions_src'));
+        self::assertEqualsCanonicalizing(['audio', 'video'], $withField('transcript'));
+
+        $video = $this->fieldsOf($schema, 'video');
+        self::assertSame('select-captions', $video['captions_src']['type'] ?? null);
+        self::assertSame('common', $video['captions_src']['scope'] ?? null, 'One captions file for every language.');
+        self::assertSame('textarea', $video['transcript']['type'] ?? null);
+        self::assertSame('content', $video['transcript']['scope'] ?? null, 'A transcript is translated.');
+    }
+
     /**
      * Wave H — form / interactive capability pass:
      * new web_* Mantine knobs on number-input/color-input/

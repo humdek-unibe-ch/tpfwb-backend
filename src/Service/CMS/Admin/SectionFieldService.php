@@ -49,7 +49,7 @@ class SectionFieldService extends BaseService
      * caller, so they are never part of the cached section payload; see
      * {@see withPickerOptions()}.
      */
-    private const PICKER_FIELD_TYPES = ['select-group', 'select-data_table', 'select-page-keyword', 'select-image', 'select-video'];
+    private const PICKER_FIELD_TYPES = ['select-group', 'select-data_table', 'select-page-keyword', 'select-image', 'select-video', 'select-captions'];
 
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
@@ -260,12 +260,16 @@ class SectionFieldService extends BaseService
             // format ["value" => "file_path", "text" => "file_name"]
             $options = $this->getVideos();
         }
+        if ($fieldType === 'select-captions') {
+            // format ["value" => "file_path", "text" => "file_name"]
+            $options = $this->getCaptionFiles();
+        }
         $config = [];
 
-        if (in_array($fieldType, ['select-group', 'select-data_table', 'select-css', 'select-page-keyword', 'select-image', 'select-video'])) {
+        if (in_array($fieldType, ['select-group', 'select-data_table', 'select-css', 'select-page-keyword', 'select-image', 'select-video', 'select-captions'])) {
             $config = [
                 'multiSelect' => in_array($fieldType, ['select-group', 'select-css']),
-                'creatable' => in_array($fieldType, ['select-css', 'select-page-keyword', 'select-image', 'select-video']),
+                'creatable' => in_array($fieldType, ['select-css', 'select-page-keyword', 'select-image', 'select-video', 'select-captions']),
                 'separator' => in_array($fieldType, ['select-css']) ? ' ' : ',',
                 'options' => $options
             ];
@@ -494,6 +498,39 @@ class SectionFieldService extends BaseService
                             'text' => $this->assetPickerLabel($video)
                         ];
                     }, array_values($videos));
+                }
+            );
+    }
+
+
+    /**
+     * Get WebVTT files for select-captions field type
+     *
+     * @return list<array<string, mixed>> The caption files formatted as options with relative paths
+     */
+    private function getCaptionFiles(): array
+    {
+        $cacheKey = "captions_list_" . $this->assetScopeKey();
+        return $this->cache
+            ->withCategory(CacheService::CATEGORY_ASSETS)
+            ->getList(
+                $cacheKey,
+                function () {
+                    $allAssets = $this->adminAssetService->getAllAssets(1, 1000);
+                    /** @var list<array<string, mixed>> $assetList */
+                    $assetList = is_array($allAssets['assets'] ?? null) ? $allAssets['assets'] : [];
+
+                    $captions = array_filter(
+                        $assetList,
+                        fn (array $asset): bool => $this->assetIsOfKind($asset, 'text/vtt', ['vtt'])
+                    );
+
+                    return array_map(function (array $caption): array {
+                        return [
+                            'value' => $caption['url'] ?? null,
+                            'text' => $this->assetPickerLabel($caption)
+                        ];
+                    }, array_values($captions));
                 }
             );
     }

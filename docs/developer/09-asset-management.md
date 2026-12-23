@@ -3,7 +3,7 @@
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Symfony backend, core 0.1.43 and later.
-Last verified: 2026-12-10 (the upload checks moved to `AssetUploadInspector`, fix 1 of `2026-12-04-text-store`); 2026-12-09 (text store, task `2026-12-04-text-store` part 2: the alt of an asset is a text of the store (owner `asset`, key `alt`, one per real language, `AssetTexts`), not a column; the bundle is `tpfwb/asset-bundle` `3.0` in the one envelope of every bundle, an entry carries `texts` and `@group:` references, and the import is all or nothing in one transaction with the result `{ imported, warnings }`); 2026-12-08 (asset upload/replace is `AdminAssetWriter`, folders are `AdminAssetFolderService`, after the part 9 split of `AdminAssetService`; the mail attachment is resolved by `EmailJobExecutor::resolveAssetAttachment()` and pinned by `JobSchedulerService::pinAttachments()`, after the split of `JobSchedulerService`; the controller asks `AssetAccessService::findForDelivery()`; the default alt is added by `PageServeTimeAdditions` after the `PageService` split); 2026-12-04 (bytes are read under the hash name only, a file named by the uuid is not found; the rest as verified on 2026-11-30).
+Last verified: 2026-12-23 (caption files: extension `vtt`); 2026-12-10 (the upload checks moved to `AssetUploadInspector`, fix 1 of `2026-12-04-text-store`); 2026-12-09 (text store, task `2026-12-04-text-store` part 2: the alt of an asset is a text of the store (owner `asset`, key `alt`, one per real language, `AssetTexts`), not a column; the bundle is `tpfwb/asset-bundle` `3.0` in the one envelope of every bundle, an entry carries `texts` and `@group:` references, and the import is all or nothing in one transaction with the result `{ imported, warnings }`); 2026-12-08 (asset upload/replace is `AdminAssetWriter`, folders are `AdminAssetFolderService`, after the part 9 split of `AdminAssetService`; the mail attachment is resolved by `EmailJobExecutor::resolveAssetAttachment()` and pinned by `JobSchedulerService::pinAttachments()`, after the split of `JobSchedulerService`; the controller asks `AssetAccessService::findForDelivery()`; the default alt is added by `PageServeTimeAdditions` after the `PageService` split); 2026-12-04 (bytes are read under the hash name only, a file named by the uuid is not found; the rest as verified on 2026-11-30).
 Source of truth: `src/Entity/{Asset,AssetFolder}.php`, `src/Service/CMS/AssetTexts.php`, `src/Service/CMS/Admin/{AdminAssetService,AdminAssetReader,AdminAssetWriter,AssetUploadInspector,AdminAssetFolderService,AssetAccessService,AssetStorageService,AssetVersionService,AssetFileTypes,AssetExportImportService,ActionAttachmentValidator}.php`, `src/Service/Revision/Kind/AssetRevisionAdapter.php`, `src/Controller/Api/V1/{AssetController,Admin/AdminAssetController}.php`, `migrations/Version20261222090234.php`, and the tests named below.
 
 The endpoint-by-endpoint contract is in
@@ -80,11 +80,22 @@ at upload and replace, in `AssetUploadInspector::validate()`:
    accept the zip types (and `octet-stream` only when the bytes start with a zip
    signature), old Office files accept the OLE container.
 
-Delivery shows images, audio, video, PDF and plain text inline and sends
+Delivery shows images, audio, video, PDF, plain text and caption files inline and sends
 everything else as an attachment (`AssetFileTypes::isInline()`). The sandboxing
 CSP for SVG, HTML and XML is unchanged. Assets stored before the column existed
 have `extension` NULL; their download name falls back to the extension of the
 stored MIME type, and there is no backfill (the platform is unreleased).
+
+### Caption files
+
+A captions file of a video is an asset with the extension `vtt` (WebVTT), stored and
+delivered as `text/vtt`. It may sniff as `text/vtt` or `text/plain`, and its bytes must
+start with the word `WEBVTT`, after an optional UTF-8 byte-order mark; anything else, an
+empty file included, is refused like a disguised file (`400 file_content_mismatch`). The field
+`captions_src` of the `video` style (field type `select-captions`) lists the caption files
+the caller manages, by the same rules as the image and video pickers
+(`SectionFieldService::getCaptionFiles()`). A typed value is allowed, for a variable;
+browsers do not load captions from another website.
 
 ## Folder rules (`AdminAssetFolderService::saveFolder()`, `deleteFolder()`)
 
@@ -198,8 +209,8 @@ asset (an unknown uuid, or an asset marked deleted that is not shown to the call
 `canView()`, resolves the file with `resolveForDelivery()` (which refuses
 anything that escapes the storage root, including symlinks), and sets
 `Content-Type` from the stored MIME type and `Content-Disposition` naming the
-file `<name>-<uuid>.<extension>` (`inline` for images, audio, video, PDF and
-plain text, `attachment` for everything else). Markup types get a sandboxing CSP.
+file `<name>-<uuid>.<extension>` (`inline` for images, audio, video, PDF,
+plain text and caption files, `attachment` for everything else). Markup types get a sandboxing CSP.
 
 `uuidFromReference()` turns any stored reference — absolute or relative
 delivery URL or the frontend BFF URL `/api/assets/<uuid>` — into the asset
@@ -387,12 +398,12 @@ constructor arguments, so tests (`AssetExportImportLimitsTest`) can lower them.
 | `tests/Service/CMS/Admin/AssetExportImportLimitsTest.php` | export and import caps (count, one file, total bytes), with small caps injected |
 | `tests/Controller/Api/V1/Admin/ActionAttachmentAccessTest.php` | email attachments: assets only, the author must be allowed to view the asset, nothing stored on a refusal |
 | `tests/Unit/Service/CMS/Admin/AssetAccessRightsTest.php` | the `can_*` decision alone: admin, public asset, group membership, update/delete bits per asset |
-| `tests/Controller/Api/V1/Admin/SectionPickerOptionsTest.php` | the image picker lists only the assets the caller manages, whoever opened the section first |
+| `tests/Controller/Api/V1/Admin/SectionPickerOptionsTest.php` | the image picker lists only the assets the caller manages, whoever opened the section first; the captions picker of a video lists `.vtt` files only |
 | `tests/Controller/Api/V1/AssetDeliveryAclTest.php` | view matrix (no groups = public, group members, admin role), unknown uuid, SVG sandbox |
 | `tests/Controller/Api/V1/Admin/AdminAssetPermissionTest.php` | route permission matrix incl. bulk move, bulk delete and folder routes |
 | `tests/Controller/Api/V1/Frontend/PageImageAltFallbackTest.php` | default alt fallback in the page payload |
 | `tests/Service/Core/JobSchedulerServiceTest.php` | asset URL attachments are attached |
-| `tests/Controller/Api/V1/Admin/AssetFileTypeTest.php` | CSV, Office files and images keep their type and download name; inline vs attachment; a script or HTML named `.png`, a wrong extension and a disallowed extension are refused and leave no row and no file |
+| `tests/Controller/Api/V1/Admin/AssetFileTypeTest.php` | CSV, Office files and images keep their type and download name; inline vs attachment; a script or HTML named `.png`, a wrong extension and a disallowed extension are refused and leave no row and no file; a WebVTT file is accepted, a disguised one refused |
 | `tests/Controller/Api/V1/Admin/AssetDuplicateTest.php` | the same bytes twice report the first asset; an identical asset the caller may not manage is not listed |
 | `tests/Controller/Api/V1/Admin/AssetFolderTreeTest.php` | sibling names (any case), empty name, depth 20, delete only when empty (also with an asset the caller cannot see), moves, `subtree_asset_count`, constant query count |
 | `tests/Controller/Api/V1/Admin/AssetFolderAccessTest.php` | folder access: groups, roles, public, subtree only, all-or-nothing 403, empty role list, input errors, unknown folder |

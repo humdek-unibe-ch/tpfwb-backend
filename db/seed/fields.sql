@@ -540,4 +540,6 @@ INSERT INTO `fields` (`id`, `name`, `id_field_types`, `translatable`, `config`) 
 (819, 'track_clicks', 3, 0, NULL),
 (820, 'activity_share_label', 1, 1, NULL),
 (821, 'activity_share_description', 1, 1, NULL),
-(822, 'label_logout', 1, 1, NULL);
+(822, 'label_logout', 1, 1, NULL),
+(823, 'captions_src', 52, 0, NULL),
+(824, 'transcript', 2, 1, NULL);

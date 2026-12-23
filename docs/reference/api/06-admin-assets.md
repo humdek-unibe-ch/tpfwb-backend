@@ -3,7 +3,7 @@
 Audience: Developers and integrators.
 Status: active.
 Applies to: TPF Workbench Symfony backend, core 0.1.43 and later.
-Last verified: 2026-12-16 (`GET /admin/asset-folders/{folderId}/history`, journal kind `asset_folder`, D319); 2026-12-09 (text store, task `2026-12-04-text-store` part 2: the alt is a text per language, `translations: [{ language_id, locale, alt }]` in the answers and `translations` as a JSON list in the upload and the edit, no `alt` field; the bundle is `tpfwb/asset-bundle` `3.0`, its import is all or nothing and answers `{ imported, warnings }`); 2026-11-30 (route list checked against `api-routes.json`).
+Last verified: 2026-12-23 (extension `vtt`, field type `select-captions`); 2026-12-16 (`GET /admin/asset-folders/{folderId}/history`, journal kind `asset_folder`, D319); 2026-12-09 (text store, task `2026-12-04-text-store` part 2: the alt is a text per language, `translations: [{ language_id, locale, alt }]` in the answers and `translations` as a JSON list in the upload and the edit, no `alt` field; the bundle is `tpfwb/asset-bundle` `3.0`, its import is all or nothing and answers `{ imported, warnings }`); 2026-11-30 (route list checked against `api-routes.json`).
 Source of truth: `AdminAssetController`, `AssetController`, `AdminAssetService`, `AssetAccessService`, `AssetFileTypes`, the JSON schemas under `config/schemas/api/v1/{requests,responses}/admin/` (`*asset*`), and `migrations/Version20261222090234.php`.
 
 ## Core concepts
@@ -117,11 +117,12 @@ file whose content does not fit its extension, a missing file, or an empty
 stored).
 
 Allowed extensions: images (jpg, jpeg, png, gif, webp, svg), pdf, video (mp4,
-avi, mov, wmv, flv, webm), audio (mp3, wav, ogg), css, js, archives (zip, rar,
+avi, mov, wmv, flv, webm), audio (mp3, wav, ogg), captions (vtt), css, js, archives (zip, rar,
 7z, gz, tar), json, txt, csv, tsv, rtf, Microsoft Office (doc, docx, xls, xlsx,
 ppt, pptx) and OpenDocument (odt, ods, odp). The bytes are sniffed and must fit
 the extension: a PHP or HTML file named `x.png` is refused with `400 The file
-content does not match its extension`, and nothing is stored.
+content does not match its extension`, and nothing is stored. A `vtt` file must
+start with `WEBVTT`.
 
 **Duplicates.** The asset in the response (each one of `uploaded` for several
 files) also carries `duplicates`: up to 5 other assets with exactly the same
@@ -360,7 +361,7 @@ anonymous readers of public assets.
 
 **Responses:** `200` with the file. `Content-Type` comes from the stored
 MIME type, `Content-Disposition` names the file `<name>-<uuid>.<extension>` and
-is `inline` for images, audio, video, PDF and plain text and `attachment` for
+is `inline` for images, audio, video, PDF, plain text and caption files and `attachment` for
 everything else, and `X-Content-Type-Options: nosniff` is
 always set. SVG, HTML and XML get a sandboxing `Content-Security-Policy` so an
 uploaded file cannot run script on the app's origin. `ETag`/`Last-Modified` are

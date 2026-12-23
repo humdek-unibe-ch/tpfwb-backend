@@ -446,7 +446,7 @@ Everything below is regenerated from the live DB schema
 type, default and enum options. Do not edit by hand.
 
 <!-- CATALOG:BEGIN -->
-> Catalog regenerated: 2026-12-23T17:59:52+00:00
+> Catalog regenerated: 2026-12-23T18:02:59+00:00
 
 Content languages — author EVERY text (content-scope field) in EACH of these locales. A text
 missing the default language renders EMPTY for the default audience (render-time fallback only
@@ -576,7 +576,7 @@ Allowed children: (any)
 allows to load and replay an audio source on a page.
 
 Fields:
-- alt (content, text, default=null) — help: The alternative text to be displayed if the audio cannot be loaded.
+- alt (content, text, default=null) — help: A short description of the recording for people who cannot hear it.
 - condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
 - css (common, select-css, default=null) — help: CSS classes added to the section container.
 - css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
@@ -588,6 +588,7 @@ Fields:
 - sources (content, json, default=null) — help: This field expects a [JSON](!https://www.json.org/json-en.html) list of source objects where each object has the following keys: - `source`…
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Audio component
 - track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
+- transcript (content, textarea, default=null) — help: What is said, as text. Shown below the player.
 
 ### avatar (mantine, renderTarget=both)
 
@@ -2592,7 +2593,8 @@ Fields:
 allows to load and display a video on a page.
 
 Fields:
-- alt (content, text, default=null) — help: The alternative text to be displayed if the video cannot be loaded.
+- alt (content, text, default=null) — help: A short description of the video for people who cannot see it.
+- captions_src (common, select-captions, default=null) — help: Captions file (WebVTT, .vtt) in the language spoken in the video. People who cannot hear the video need it. Upload it to the assets: browse…
 - condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
 - css (common, select-css, default=null) — help: CSS classes added to the section container.
 - css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
@@ -2606,6 +2608,7 @@ Fields:
 - poster_src (content, select-image, default=null) — help: Poster image shown before the video plays.
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Video component
 - track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
+- transcript (content, textarea, default=null) — help: What is said and shown, as text. Shown below the player.
 - video_src (common, select-video, default=null)
 
 <!-- CATALOG:END -->

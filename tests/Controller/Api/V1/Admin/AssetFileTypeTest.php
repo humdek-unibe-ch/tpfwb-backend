@@ -108,6 +108,43 @@ final class AssetFileTypeTest extends QaWebTestCase
         self::assertSame($filesBefore, $this->storedFiles($storage), 'No file was stored');
     }
 
+    public function testACaptionFileIsAccepted(): void
+    {
+        $admin = $this->loginAsQaAdmin();
+        $cues = "WEBVTT\n\n00:00.000 --> 00:01.000\nHi";
+
+        $envelope = $this->uploadRaw($admin, AssetFixtures::upload('qa_talk.vtt', $cues));
+        self::assertSame(201, $this->client->getResponse()->getStatusCode());
+        $asset = $this->asArray($envelope['data']);
+        self::assertSame('vtt', $asset['extension']);
+        self::assertSame('text/vtt', $asset['mime_type']);
+
+        $this->client->request('GET', '/cms-api/v1/assets/' . $this->asString($asset['uuid']), [], [], $this->assetBearer($admin));
+        $response = $this->client->getResponse();
+        self::assertSame(200, $response->getStatusCode());
+        self::assertStringStartsWith('text/vtt', (string) $response->headers->get('Content-Type'));
+        self::assertStringStartsWith('inline', (string) $response->headers->get('Content-Disposition'));
+
+        // Editors on Windows save a byte-order mark
+        $this->uploadRaw($admin, AssetFixtures::upload('qa_talk_bom.vtt', "\xEF\xBB\xBF" . $cues));
+        self::assertSame(201, $this->client->getResponse()->getStatusCode());
+    }
+
+    public function testADisguisedCaptionFileIsRefused(): void
+    {
+        $admin = $this->loginAsQaAdmin();
+        $assets = $this->service(EntityManagerInterface::class)->getRepository(Asset::class);
+        $rowsBefore = $assets->count([]);
+
+        foreach (['html' => '<html></html>', 'plain text' => 'hello', 'another word' => "WEBVTTX\n\n00:00.000 --> 00:01.000\nHi", 'empty' => ''] as $case => $bytes) {
+            $envelope = $this->uploadRaw($admin, AssetFixtures::upload('qa_x.vtt', $bytes));
+            $this->assertEnvelope400($envelope);
+            self::assertSame('file_content_mismatch', $envelope['error'], $case);
+        }
+
+        self::assertSame($rowsBefore, $assets->count([]), 'No row was created');
+    }
+
     /**
      * @return list<string>
      */

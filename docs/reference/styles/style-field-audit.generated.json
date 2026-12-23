@@ -1,5 +1,5 @@
 {
-    "generated_at": "2026-12-23T18:02:11+00:00",
+    "generated_at": "2026-12-23T18:03:02+00:00",
     "generator": "scripts/build-style-audit.php",
     "note": "Source of truth = live DB catalog + cross-repo TS. Regenerate after schema/renderer changes.",
     "warnings": [],
@@ -8,10 +8,10 @@
         "styles_shared_registry": 87,
         "styles_web_renderer": 87,
         "styles_mobile_renderer": 87,
-        "distinct_fields_in_use": 491,
+        "distinct_fields_in_use": 493,
         "scope_field_instances": {
-            "content": 290,
-            "common": 1012,
+            "content": 292,
+            "common": 1013,
             "web": 225,
             "mobile": 12
         }
@@ -11152,9 +11152,9 @@
             "has_shared_type": true,
             "web_renderer": true,
             "mobile_renderer": true,
-            "field_count": 12,
+            "field_count": 13,
             "scope_counts": {
-                "content": 2,
+                "content": 3,
                 "common": 10,
                 "web": 0,
                 "mobile": 0
@@ -11168,6 +11168,12 @@
                 },
                 "sources": {
                     "type": "json",
+                    "scope": "content",
+                    "translatable": 1,
+                    "default": null
+                },
+                "transcript": {
+                    "type": "textarea",
                     "scope": "content",
                     "translatable": 1,
                     "default": null
@@ -11236,9 +11242,7 @@
             "drift_db_fields_missing_from_type": [
                 "track_clicks"
             ],
-            "drift_type_fields_missing_from_db": [
-                "transcript"
-            ],
+            "drift_type_fields_missing_from_db": [],
             "duplicate_candidates": []
         },
         "figure": {
@@ -11469,10 +11473,10 @@
             "has_shared_type": true,
             "web_renderer": true,
             "mobile_renderer": true,
-            "field_count": 15,
+            "field_count": 17,
             "scope_counts": {
-                "content": 2,
-                "common": 13,
+                "content": 3,
+                "common": 14,
                 "web": 0,
                 "mobile": 0
             },
@@ -11487,6 +11491,18 @@
                     "type": "select-image",
                     "scope": "content",
                     "translatable": 1,
+                    "default": null
+                },
+                "transcript": {
+                    "type": "textarea",
+                    "scope": "content",
+                    "translatable": 1,
+                    "default": null
+                },
+                "captions_src": {
+                    "type": "select-captions",
+                    "scope": "common",
+                    "translatable": 0,
                     "default": null
                 },
                 "condition": {
@@ -11571,10 +11587,7 @@
             "drift_db_fields_missing_from_type": [
                 "track_clicks"
             ],
-            "drift_type_fields_missing_from_db": [
-                "captions_src",
-                "transcript"
-            ],
+            "drift_type_fields_missing_from_db": [],
             "duplicate_candidates": []
         },
         "html-tag": {

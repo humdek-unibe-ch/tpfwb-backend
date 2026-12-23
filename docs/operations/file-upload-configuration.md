@@ -3,7 +3,7 @@
 Audience: Operators and deployers.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-08 (the rules of a form file are in `FormFileValidator`, split from `FormFileUploadService`; the types and limits below match its code and `FormFileUploadService::MAX_TOTAL_SIZE`); 2026-06-03.
+Last verified: 2026-12-23 (the asset types are those of `AssetFileTypes`); 2026-12-08 (the rules of a form file are in `FormFileValidator`, split from `FormFileUploadService`; the types and limits below match its code and `FormFileUploadService::MAX_TOTAL_SIZE`); 2026-06-03.
 Source of truth: Runtime configuration, environment variables, scripts, and deployment services.
 
 This document explains how to configure file upload limits for the TPF Workbench application across different layers: PHP, Apache, and Symfony.
@@ -110,18 +110,10 @@ The `AdminAssetService` includes file validation:
 ```php
 // Maximum file size validation (in addition to PHP limits)
 private const MAX_FILE_SIZE = 100 * 1024 * 1024; // 100MB
-
-// Allowed file extensions
-private const ALLOWED_EXTENSIONS = [
-    'jpg', 'jpeg', 'png', 'gif', 'webp', 'svg', // Images
-    'pdf', // Documents
-    'mp4', 'avi', 'mov', 'wmv', 'flv', 'webm', // Videos
-    'css', 'js', // Web files
-    'zip', 'rar', '7z', // Archives
-    'json', // JSON files
-    'txt', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx' // Office files
-];
 ```
+
+The allowed extensions are `AssetFileTypes::ALLOWED_EXTENSIONS`; see
+[asset management](../developer/09-asset-management.md#why-the-extension-is-stored-assetfiletypes).
 
 ## Testing Upload Limits
 
