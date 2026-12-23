@@ -3,7 +3,7 @@
 Audience: Developers and integrators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-18 (preview rows, D332; column `valueType`, F721); 2026-12-18 (a refused write names the record by its public id, D327; `q` server search on `GET /admin/data`, D328); 2026-12-16 (table and column history routes, journal kinds `data_table` and `data_column`, D319; `GET /admin/data` pages, sorts and filters on the server; each row carries `public_id`, D322); 2026-12-08 (the table list and the rows of the Data browser are read by `DataBrowserReader`, the column admin is `DataColumnAdminService`, and the export files are built by `DataTableExportService`, after the split of `AdminDataController`, `DataService` and `DataTableService`); 2026-11-26.
+Last verified: 2026-12-22 (exports take `spreadsheet_safe` and `without_names`; a chosen `user_id` narrows the group scope; ZIP file names stay unique); 2026-12-18 (preview rows, D332; column `valueType`, F721); 2026-12-18 (a refused write names the record by its public id, D327; `q` server search on `GET /admin/data`, D328); 2026-12-16 (table and column history routes, journal kinds `data_table` and `data_column`, D319; `GET /admin/data` pages, sorts and filters on the server; each row carries `public_id`, D322); 2026-12-08 (the table list and the rows of the Data browser are read by `DataBrowserReader`, the column admin is `DataColumnAdminService`, and the export files are built by `DataTableExportService`, after the split of `AdminDataController`, `DataService` and `DataTableService`); 2026-11-26.
 Source of truth: `App\Controller\Api\V1\Admin\AdminDataController`, `App\Controller\Api\V1\Admin\AdminDataHistoryController`, `App\Service\CMS\Admin\DataBrowserReader`, `App\Service\CMS\Admin\DataTableExportService`, `App\Service\CMS\DataColumnAdminService`, the request schemas under `config/schemas/api/v1/requests/admin/`, and the `api_routes` rows seeded by `migrations/Version20260603092955.php`, `migrations/Version20260626121351.php` and `migrations/Version20260629074552.php`. Table and column history routes are in `Version20261216164519.php`.
 
 ## Overview
@@ -122,7 +122,7 @@ carries `deleted_at`.
 | Param | Type | Default | Notes |
 |-------|------|---------|-------|
 | `table_name` | string | _required_ | Table name (= section id) |
-| `user_id` | int | _all users_ | Restrict to one user |
+| `user_id` | int | _all users_ | Restrict to one user. A caller without the delete grant still reads only their groups; this filter can only remove rows |
 | `exclude_deleted` | bool | `true` | Skip records marked deleted (`deleted_at`) |
 | `language_id` | int | no language | Translation language; omitted means the cell without a language |
 | `include_test` | bool | `false` | Include the records of test users (`users.is_test`, contract C11) |
@@ -372,9 +372,13 @@ write the header once). The files are identical to what the single read produced
 | Param | Type | Default | Notes |
 |-------|------|---------|-------|
 | `format` | `csv` \| `xlsx` \| `json` | `csv` | Output format |
-| `user_id` | int | _all users_ | Restrict to one user |
-| `language_id` | int | `1` | Translation language |
+| `user_id` | int | _all users_ | Restrict to one user. A caller without the delete grant still reads only their groups; this filter can only remove rows |
+| `language_id` | int | no language (`DataQuery::NO_LANGUAGE`) | Translation language |
 | `exclude_deleted` | bool | `true` | Skip records marked deleted (`deleted_at`) |
+| `include_test` | bool | `false` | Include the records of test users |
+| `include_excluded` | bool | `false` | Include the records marked excluded from analysis |
+| `spreadsheet_safe` | bool | `false` | CSV only: prefix a cell that a spreadsheet would run as a formula. A plain number such as `-5` stays as it is |
+| `without_names` | bool | `false` | Leave out `user_name`, `user_code` and `id_users`. `owner_public_id`, `public_id` and `record_id` stay. An input named `user_name` keeps its column |
 
 - `format=csv` → `Content-Type: text/csv`, attachment. The header row is the
   **union of all column names** across the table; missing cells are empty.
@@ -409,13 +413,18 @@ The download filename is derived from the table's display name (or name).
   "format": "csv",
   "user_id": null,
   "language_id": 1,
-  "exclude_deleted": true
+  "exclude_deleted": true,
+  "spreadsheet_safe": false,
+  "without_names": false
 }
 ```
-`user_id`, `language_id`, and `exclude_deleted` are optional.
+`user_id`, `language_id`, `exclude_deleted`, `include_test`, `include_excluded`, `spreadsheet_safe` and `without_names` are optional. The two new flags mean the same as on the single-table export.
 
 Returns `Content-Type: application/zip`, attachment, containing one file per
-table named `<displayName or name>.<format>`. If the caller cannot read **any**
+table. The file name is the table label with letters of every script kept; a
+label that is empty after that becomes `table_<id>`. When two tables would get
+the same name without regard to letter case, the later one is
+`<label>_<table id>.<format>`. If the caller cannot read **any**
 requested table, the whole request fails with `403` (no silent skipping).
 
 ## Notes

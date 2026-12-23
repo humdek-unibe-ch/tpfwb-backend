@@ -8,6 +8,7 @@
 namespace App\Service\CMS\Admin;
 
 use App\Exception\ServiceException;
+use App\Util\SpreadsheetText;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -38,7 +39,7 @@ class AdminUserCsv
         fputcsv($out, $columns, escape: '');
 
         foreach ($rows as $row) {
-            fputcsv($out, array_map(static fn(string $c): string => self::csvSafe($row[$c] ?? ''), $columns), escape: '');
+            fputcsv($out, array_map(static fn(string $c): string => SpreadsheetText::safe($row[$c] ?? ''), $columns), escape: '');
         }
     }
 
@@ -105,12 +106,4 @@ class AdminUserCsv
         }
     }
 
-    /**
-     * Neutralise a CSV cell a spreadsheet would run as a formula (`=`, `+`,
-     * `-`, `@`, tab, CR) by prefixing it with a quote.
-     */
-    private static function csvSafe(string $value): string
-    {
-        return $value !== '' && str_contains("=+-@\t\r", $value[0]) ? "'" . $value : $value;
-    }
 }

@@ -16,13 +16,14 @@ use App\Service\Auth\UserContextService;
 use App\Service\CMS\Admin\AdminDataHistoryService;
 use App\Service\CMS\Admin\DataBrowserReader;
 use App\Service\CMS\Admin\DataQueryPreviewService;
+use App\Service\CMS\Admin\DataExportOptions;
 use App\Service\CMS\Admin\DataTableExportService;
+use App\Service\CMS\Admin\DataTableFilesService;
 use App\Service\CMS\DataRevision\RecordWriteContext;
 use App\Service\CMS\DataColumnAdminService;
 use App\Service\CMS\DataService;
 use App\Service\CMS\DataTableService;
 use App\Service\CMS\DataWrite\RecordExclusionService;
-use App\Service\CMS\FormFileUploadService;
 use App\Service\Core\LookupService;
 use App\Service\Core\ApiResponseFormatter;
 use App\Service\JSON\JsonSchemaValidationService;
@@ -66,7 +67,7 @@ class AdminDataController extends AbstractController
         private readonly ApiResponseFormatter $responseFormatter,
         private readonly JsonSchemaValidationService $jsonSchemaValidationService,
         private readonly UserContextService $userContextService,
-        private readonly FormFileUploadService $formFileUploadService,
+        private readonly DataTableFilesService $tableFiles,
         private readonly DataTableExportService $exports,
         private readonly DeletedListAccess $deletedLists,
         private readonly LoggerInterface $logger,
@@ -549,7 +550,8 @@ class AdminDataController extends AbstractController
             // Records of test users (`include_test=1`) and excluded records (`include_excluded=1`) are left out
             // unless asked for; the export carries the marks as columns (C11, C12).
             $analysis = AnalysisScope::fromFlags($request->query->get('include_test'), $request->query->get('include_excluded'));
-            $file = $this->exports->file($dataTable, $format, $currentUserId, $userId, $excludeDeleted, $languageId, $analysis, $tableName);
+            $options = new DataExportOptions(filter_var($request->query->get('spreadsheet_safe', 'false'), FILTER_VALIDATE_BOOLEAN), filter_var($request->query->get('without_names', 'false'), FILTER_VALIDATE_BOOLEAN));
+            $file = $this->exports->file($dataTable, $format, $currentUserId, $userId, $excludeDeleted, $languageId, $analysis, $tableName, $options);
 
             return new Response(
                 $file['content'],
@@ -577,13 +579,10 @@ class AdminDataController extends AbstractController
     {
         try {
             $dataTable = $this->requireTable($tableName);
-            $this->requireAccess($this->requireUserId(), (int) $dataTable->getId(), DataAccessSecurityService::PERMISSION_READ);
-
-            $recordIds = array_values(array_filter(
-                array_map('intval', explode(',', (string) $request->query->get('record_ids', ''))),
-                static fn (int $id): bool => $id > 0
-            ));
-            $zipPath = $this->formFileUploadService->zipTableFiles($tableName, $recordIds);
+            $callerId = $this->requireUserId();
+            $this->requireAccess($callerId, (int) $dataTable->getId(), DataAccessSecurityService::PERMISSION_READ);
+            $analysis = AnalysisScope::fromFlags($request->query->get('include_test'), $request->query->get('include_excluded'));
+            $zipPath = $this->tableFiles->ofScope($dataTable, $callerId, $request->query->get('scope'), (string) $request->query->get('record_ids', ''), (int) $request->query->get('user_id', 0), $analysis);
             if ($zipPath === null) {
                 return $this->responseFormatter->formatError('no_files_found', Response::HTTP_NOT_FOUND, message: 'No files found for these records');
             }
@@ -593,6 +592,7 @@ class AdminDataController extends AbstractController
         } catch (ServiceException $e) {
             return $this->responseFormatter->formatThrowable($e);
         } catch (\Throwable $e) {
+            $this->logger->error('Data table files download failed', ['table' => $tableName, 'exception' => $e]);
             return $this->responseFormatter->formatError('download_failed', Response::HTTP_INTERNAL_SERVER_ERROR, message: 'Download failed');
         }
     }
@@ -619,9 +619,10 @@ class AdminDataController extends AbstractController
                 $this->asBoolField($data, 'include_test', false),
                 $this->asBoolField($data, 'include_excluded', false),
             );
+            $options = new DataExportOptions($this->asBoolField($data, 'spreadsheet_safe', false), $this->asBoolField($data, 'without_names', false));
 
             return new Response(
-                $this->exports->zipOfTables($tableNames, $format, $currentUserId, $userId, $excludeDeleted, $languageId, $analysis),
+                $this->exports->zipOfTables($tableNames, $format, $currentUserId, $userId, $excludeDeleted, $languageId, $analysis, $options),
                 Response::HTTP_OK,
                 [
                     'Content-Type' => 'application/zip',

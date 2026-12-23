@@ -23,7 +23,7 @@
     "language_id": {
       "type": ["integer", "null"],
       "minimum": 1,
-      "description": "Language ID for translations; defaults to 1"
+      "description": "Language ID for translations; omitted means the cell without a language"
     },
     "exclude_deleted": {
       "type": "boolean",
@@ -36,6 +36,14 @@
     "include_excluded": {
       "type": "boolean",
       "description": "Include the records marked as excluded from analysis (C12); they are left out by default"
+    },
+    "spreadsheet_safe": {
+      "type": "boolean",
+      "description": "CSV only: prefix cells that a spreadsheet would run as a formula; defaults to false"
+    },
+    "without_names": {
+      "type": "boolean",
+      "description": "Leave out the name, the access code and the user number; the random public id of the person stays; defaults to false"
     }
   },
   "additionalProperties": false

@@ -245,6 +245,7 @@ class DataQueryEngine extends BaseService
                     withTotal: false,
                     optionalColumns: $query->optionalColumns,
                     analysis: $query->analysis,
+                    onlyOwnerId: $query->onlyOwnerId,
                 );
                 $rows = $this->execute($window, $chain)->rows;
                 if ($rows === []) {

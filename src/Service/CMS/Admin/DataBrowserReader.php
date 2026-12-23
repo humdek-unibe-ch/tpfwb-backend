@@ -132,9 +132,11 @@ class DataBrowserReader extends BaseService
                 timezone: $this->cmsPreferences->getDefaultTimezoneCode(),
                 withTotal: true,
                 analysis: $analysis,
+                onlyOwnerId: $userId !== null && $userId > 0 ? $userId : null,
             ));
         } else {
-            // Non-admin users: use group-based filtering where permissions are calculated server-side
+            // Non-admin users: use group-based filtering where permissions are calculated server-side.
+            // A chosen participant narrows that group scope; it never replaces it.
             $result = $this->dataRead->run(new DataQuery(
                 tableId: (int) $dataTable->getId(),
                 ownerScope: DataQuery::OWNER_GROUPS,
@@ -149,6 +151,7 @@ class DataBrowserReader extends BaseService
                 timezone: $this->cmsPreferences->getDefaultTimezoneCode(),
                 withTotal: true,
                 analysis: $analysis,
+                onlyOwnerId: $userId !== null && $userId > 0 ? $userId : null,
             ));
 
             // Log the filtering for audit purposes

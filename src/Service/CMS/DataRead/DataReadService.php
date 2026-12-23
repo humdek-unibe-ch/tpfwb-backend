@@ -200,6 +200,7 @@ class DataReadService
         int $languageId = DataQuery::NO_LANGUAGE,
         int $batchSize = 500,
         ?AnalysisScope $analysis = null,
+        ?int $onlyOwnerId = null,
     ): \Generator {
         yield from $this->engine->batches(new DataQuery(
             tableId: $dataTableId,
@@ -210,7 +211,37 @@ class DataReadService
             languageId: $languageId,
             timezone: $this->cmsPreferenceService->getDefaultTimezoneCode(),
             analysis: $analysis,
+            onlyOwnerId: $onlyOwnerId,
         ), $batchSize);
+    }
+
+    /**
+     * Record ids the caller may see, in record-id order. `columns: []` reads no cell.
+     *
+     * @return list<int>
+     */
+    public function visibleRecordIds(int $dataTableId, int $callerId, bool $fullAccess, ?int $onlyOwnerId, ?AnalysisScope $analysis): array
+    {
+        $ids = [];
+        foreach ($this->engine->batches(new DataQuery(
+            tableId: $dataTableId,
+            ownerScope: $fullAccess ? DataQuery::OWNER_ANY : DataQuery::OWNER_GROUPS,
+            userId: $fullAccess ? null : $callerId,
+            limit: null,
+            columns: [],
+            excludeDeleted: true,
+            analysis: $analysis,
+            onlyOwnerId: $onlyOwnerId,
+        ), 1000) as $batch) {
+            foreach ($batch as $row) {
+                $id = $row['record_id'] ?? null;
+                if (is_numeric($id)) {
+                    $ids[] = (int) $id;
+                }
+            }
+        }
+
+        return $ids;
     }
 
     /**

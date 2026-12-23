@@ -3,7 +3,7 @@
 Audience: Backend developers.
 Status: active.
 Applies to: TPF Workbench backend, `App\Service\CMS\DataQuery\*` (migrations `Version20261113104850`, `Version20261113120844` and `Version20261113135247`).
-Last verified: 2026-12-18 (preview rows, D332); 2026-12-16 (`data_config` and the admin grid read through structured `DataQuery`s; the SQL-text translator is gone, D304, D322); 2026-12-09 (the chain has no language-independent cell: the requested language, the cell without a language, the effective default (`ENGINE_VERSION` 5)); 2026-12-08 (`data_config` retrieval is `SectionDataApplicator::fetchData()` after the part 9 split of `SectionUtilityService`; the engine is `DataQueryEngine` (entry points, cache) with `DataQueryPlanner`, `DataQueryExpressions`, `DataQueryHydrator` and `DataQueryAggregator`, and `DataService` reads through `DataReadService` and `FormRecordReader`, after the split of both; entry rows in `LoopRowResolver` and the bundle dataset export in `PageBundleDataTables` after the `PageService` / `PageExportImportService` split); 2026-11-26.
+Last verified: 2026-12-22 (`onlyOwnerId` narrows a group or any scope to one owner); 2026-12-18 (preview rows, D332); 2026-12-16 (`data_config` and the admin grid read through structured `DataQuery`s; the SQL-text translator is gone, D304, D322); 2026-12-09 (the chain has no language-independent cell: the requested language, the cell without a language, the effective default (`ENGINE_VERSION` 5)); 2026-12-08 (`data_config` retrieval is `SectionDataApplicator::fetchData()` after the part 9 split of `SectionUtilityService`; the engine is `DataQueryEngine` (entry points, cache) with `DataQueryPlanner`, `DataQueryExpressions`, `DataQueryHydrator` and `DataQueryAggregator`, and `DataService` reads through `DataReadService` and `FormRecordReader`, after the split of both; entry rows in `LoopRowResolver` and the bundle dataset export in `PageBundleDataTables` after the `PageService` / `PageExportImportService` split); 2026-11-26.
 Source of truth: `DataQuery`, `DataQueryEngine`, `AggregateSpec`, `DataFilter`, `DataFilterGroup`, `DataFilterJson`, `DataQueryLimits`, `DataConfigValidator`, `DataConfigQueryBuilder`, `DataTableRepository`, `DataService`, `DataReadService`, `FormRecordReader`, `DataQueryPlanner`, `DataQueryExpressions`, `DataQueryHydrator`, `DataQueryAggregator`, and `tests/Integration/Repository/FormListQueryTest.php`, `tests/Integration/CMS/DataQueryAggregateTest.php`.
 
 One structured reader of the generic data store (`data_tables`, `data_cols`,
@@ -26,13 +26,13 @@ projected columns, whatever the table holds.
 
 ## The query object
 
-`DataQuery` (immutable): `tableId`, `ownerScope`, `userId`, `filter` (`DataFilterGroup`), `search`, `sorts`, `limit`, `offset`, `columns` (projection), `excludeDeleted`, `languageId`, `allLanguages`, `timezone`, `withTotal`, `optionalColumns` (field key → value type for inputs the form declares but that have no `data_cols` row yet; they read as empty instead of `Unknown column`, F169).
+`DataQuery` (immutable): `tableId`, `ownerScope`, `userId`, `filter` (`DataFilterGroup`), `search`, `sorts`, `limit`, `offset`, `columns` (projection), `excludeDeleted`, `languageId`, `allLanguages`, `timezone`, `withTotal`, `optionalColumns` (field key → value type for inputs the form declares but that have no `data_cols` row yet; they read as empty instead of `Unknown column`, F169), `analysis` (an analysis read leaves out test users and excluded records unless asked, and adds the marks `_is_test`, `_excluded_at` and `_excluded_reason`; null reads every record), `onlyOwnerId` (when set and greater than 0, keep only the records of this owner, beside the owner scope).
 
 | Owner scope | Meaning |
 | --- | --- |
-| `any` | no owner restriction (admin and global readers) |
+| `any` | no owner restriction (admin and global readers). `onlyOwnerId` then keeps only that owner's records |
 | `user` | only the records of `userId`; **without a user nothing matches**, so a guest never reads anonymous records |
-| `groups` | the records of users in the groups the roles of `userId` may access (data-access grants); these queries are not cached |
+| `groups` | the records of users in the groups the roles of `userId` may access (data-access grants); these queries are not cached. `onlyOwnerId` then keeps only that owner's records among them |
 
 Entry points: `run()` (rows, optional total), `count()`, `first()`, `batches()`
 (stable batches of at most 1,000 for exports), `facet()` (distinct values with

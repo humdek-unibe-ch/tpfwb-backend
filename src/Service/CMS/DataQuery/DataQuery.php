@@ -55,6 +55,8 @@ final readonly class DataQuery
      * @param AnalysisScope|null $analysis an analysis read (data browser, export): leaves out the records of test users and
      *                                     the excluded records unless the scope includes them, and adds the columns
      *                                     `_is_test`, `_excluded_at` and `_excluded_reason`; null: every record, no marks
+     * @param int|null $onlyOwnerId when set and greater than 0, keep only the records of this owner, beside the
+     *                              owner scope (a chosen participant of the data browser or an export)
      */
     public function __construct(
         public int $tableId,
@@ -73,6 +75,7 @@ final readonly class DataQuery
         public bool $withTotal = false,
         public array $optionalColumns = [],
         public ?AnalysisScope $analysis = null,
+        public ?int $onlyOwnerId = null,
     ) {
     }
 
@@ -102,6 +105,7 @@ final readonly class DataQuery
             withTotal: false,
             optionalColumns: $this->optionalColumns,
             analysis: $this->analysis,
+            onlyOwnerId: $this->onlyOwnerId,
         );
     }
 
@@ -138,6 +142,7 @@ final readonly class DataQuery
             withTotal: false,
             optionalColumns: $this->optionalColumns,
             analysis: $this->analysis,
+            onlyOwnerId: $this->onlyOwnerId,
         );
     }
 
@@ -163,6 +168,7 @@ final readonly class DataQuery
             withTotal: $this->withTotal,
             optionalColumns: $this->optionalColumns,
             analysis: $this->analysis,
+            onlyOwnerId: $this->onlyOwnerId,
         );
     }
 
@@ -188,6 +194,7 @@ final readonly class DataQuery
             withTotal: $this->withTotal,
             optionalColumns: $this->optionalColumns,
             analysis: $this->analysis,
+            onlyOwnerId: $this->onlyOwnerId,
         );
     }
 }

@@ -68,6 +68,7 @@ class PageVersionService extends BaseService
         private readonly PluginDomainEventDispatcher $pluginEvents,
         private readonly StylesFieldRepository $stylesFieldRepository,
         private readonly ClockInterface $clock,
+        private readonly PageInputNameCheck $inputNames,
     ) {
     }
 
@@ -118,6 +119,7 @@ class PageVersionService extends BaseService
             $this->entityManager->beginTransaction();
 
             $page = $this->lockedPage($pageId);
+            $this->inputNames->assertUnique($page);
 
             // The RAW page structure with ALL languages (dynamic elements are re-run when it is served) and what it is bound to
             $snapshot = $this->snapshots->build($pageId);

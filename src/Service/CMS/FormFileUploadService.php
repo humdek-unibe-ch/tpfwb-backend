@@ -187,35 +187,40 @@ class FormFileUploadService extends BaseService
             return [];
         }
 
-        $rows = $this->entityManager->getConnection()->fetchAllAssociative(
-            'SELECT r.id AS record_id, dc.field_key, c.value FROM data_rows r'
-            . ' JOIN data_tables t ON t.id = r.id_data_tables'
-            . ' JOIN data_cells c ON c.id_data_rows = r.id'
-            . ' JOIN data_cols dc ON dc.id = c.id_data_cols'
-            . " WHERE t.name = :table AND r.id IN (:ids) AND c.value <> '' AND " . DeletedFilter::Exclude->sql('r')
-            . ' ORDER BY r.id, dc.field_key',
-            ['table' => $tableName, 'ids' => $recordIds],
-            ['ids' => ArrayParameterType::INTEGER]
-        );
-
         $keyToName = $this->formFieldKeyResolver->getFieldKeyToName($tableName);
         // Read once for the table, not once per cell.
         $fileTyped = $this->fileTypedKeysOf($tableName);
         $files = [];
-        foreach ($rows as $row) {
-            $fieldKey = is_scalar($row['field_key']) ? (string) $row['field_key'] : '';
-            $isFileColumn = $this->formFieldKeyResolver->isFileInput($tableName, $fieldKey) || isset($fileTyped[$fieldKey]);
-            if (!$isFileColumn || !is_string($row['value'])) {
-                continue;
-            }
-            foreach ($this->resolveCellValue($row['value']) as $absolutePath) {
-                $files[] = [
-                    'recordId' => is_numeric($row['record_id']) ? (int) $row['record_id'] : 0,
-                    'field' => $keyToName[$fieldKey] ?? $fieldKey,
-                    'absolutePath' => $absolutePath,
-                ];
+        foreach (array_chunk($recordIds, 1000) as $chunk) {
+            $rows = $this->entityManager->getConnection()->fetchAllAssociative(
+                'SELECT r.id AS record_id, dc.field_key, c.value FROM data_rows r'
+                . ' JOIN data_tables t ON t.id = r.id_data_tables'
+                . ' JOIN data_cells c ON c.id_data_rows = r.id'
+                . ' JOIN data_cols dc ON dc.id = c.id_data_cols'
+                . " WHERE t.name = :table AND r.id IN (:ids) AND c.value <> '' AND " . DeletedFilter::Exclude->sql('r')
+                . ' ORDER BY r.id, dc.field_key',
+                ['table' => $tableName, 'ids' => $chunk],
+                ['ids' => ArrayParameterType::INTEGER]
+            );
+            foreach ($rows as $row) {
+                $fieldKey = is_scalar($row['field_key']) ? (string) $row['field_key'] : '';
+                $isFileColumn = $this->formFieldKeyResolver->isFileInput($tableName, $fieldKey) || isset($fileTyped[$fieldKey]);
+                if (!$isFileColumn || !is_string($row['value'])) {
+                    continue;
+                }
+                foreach ($this->resolveCellValue($row['value']) as $absolutePath) {
+                    $files[] = [
+                        'recordId' => is_numeric($row['record_id']) ? (int) $row['record_id'] : 0,
+                        'field' => $keyToName[$fieldKey] ?? $fieldKey,
+                        'absolutePath' => $absolutePath,
+                    ];
+                }
             }
         }
+
+        usort($files, static function (array $a, array $b): int {
+            return $a['recordId'] <=> $b['recordId'] ?: $a['field'] <=> $b['field'];
+        });
 
         return $files;
     }
