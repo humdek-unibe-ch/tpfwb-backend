@@ -3,7 +3,7 @@
 Audience: Developers and CMS administrators.
 Status: active.
 Applies to: TPF Workbench (self-service account management, `@tpfwb/shared`, frontend renderer).
-Last verified: 2026-12-22 (text fields have no default; an empty one takes the system text); 2026-12-19 (`label_logout`; profile texts seeded in English and German, F725, D336); 2026-12-18 (German profile texts of the activity switch, F720); 2026-12-17 (`activity_share_label`, `activity_share_description`; D321); 2026-12-09 (the field flag is `translatable` (was `display`)); 2026-06-05.
+Last verified: 2026-12-23 (the field `profile_password_reset_success` is gone; the text after a password change is a system text, F786, D369); 2026-12-22 (text fields have no default; an empty one takes the system text); 2026-12-19 (`label_logout`; profile texts seeded in English and German, F725, D336); 2026-12-18 (German profile texts of the activity switch, F720); 2026-12-17 (`activity_share_label`, `activity_share_description`; D321); 2026-12-09 (the field flag is `translatable` (was `display`)); 2026-06-05.
 Source of truth: `IProfileStyle` in `@tpfwb/shared`, `ProfileStyle.tsx`, `App\Service\Auth\ProfileService`, and `App\Controller\Api\V1\Auth\ProfileController`.
 
 ## Summary
@@ -73,10 +73,10 @@ errors `profile_timezone_change_error_required`,
 `profile_password_reset_title`, `profile_password_reset_description`, the field
 labels `profile_password_reset_label_current` / `_new` / `_confirm`, the
 matching placeholders `profile_password_reset_placeholder_current` / `_new` /
-`_confirm`, the `profile_password_reset_button`,
-`profile_password_reset_success`, and the errors
+`_confirm`, the `profile_password_reset_button`, and the errors
 `profile_password_reset_error_current_required`, `_current_wrong`,
 `_new_required`, `_confirm_required`, `_mismatch`, `_weak`, `_general`.
+The text after a password change is the system text shown on the login page.
 
 ### Communication preferences (issue #29)
 

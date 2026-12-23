@@ -837,12 +837,6 @@
           "translatable": 1,
           "default": "Enter new password"
         },
-        "profile_password_reset_success": {
-          "type": "text",
-          "scope": "content",
-          "translatable": 1,
-          "default": "Password updated successfully!"
-        },
         "profile_password_reset_title": {
           "type": "text",
           "scope": "content",

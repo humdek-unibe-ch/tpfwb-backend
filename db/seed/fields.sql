@@ -346,7 +346,6 @@ INSERT INTO `fields` (`id`, `name`, `id_field_types`, `translatable`, `config`) 
 (553, 'profile_password_reset_placeholder_new', 1, 1, '{"description": "Placeholder for new password input", "placeholder": "Enter new password"}'),
 (554, 'profile_password_reset_placeholder_confirm', 1, 1, '{"description": "Placeholder for password confirmation input", "placeholder": "Confirm new password"}'),
 (555, 'profile_password_reset_button', 1, 1, '{"description": "Text for the password reset button", "placeholder": "Update Password"}'),
-(556, 'profile_password_reset_success', 1, 1, '{"description": "Success message for password change", "placeholder": "Password updated successfully!"}'),
 (557, 'profile_password_reset_error_current_required', 1, 1, '{"description": "Error message when current password is empty", "placeholder": "Current password is required"}'),
 (558, 'profile_password_reset_error_current_wrong', 1, 1, '{"description": "Error message when current password is wrong", "placeholder": "Current password is incorrect"}'),
 (559, 'profile_password_reset_error_new_required', 1, 1, '{"description": "Error message when new password is empty", "placeholder": "New password is required"}'),

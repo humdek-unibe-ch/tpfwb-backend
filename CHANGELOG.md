@@ -3,6 +3,9 @@
 ## Unreleased
 
 - F788: every access token carries a random id (jti), so a log-out blocks only that token
+- F786: the profile style no longer has the field profile_password_reset_success; the text after a password change is a system text (D369)
+- F790: the throwaway test servers have their own Compose project, tpfwb_migration
+- F788: every access token carries a random id (jti), so a log-out blocks only that token
 - F790: the throwaway test servers have their own Compose project, tpfwb_migration
 - F790: the throwaway test servers have their own Compose project, tpfwb_migration
 - Fixed: the local scheduler container starts on Windows again; its image is Debian-based, because Alpine PHP missed source files on a Windows folder mount

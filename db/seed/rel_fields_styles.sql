@@ -1319,7 +1319,6 @@ INSERT INTO `rel_fields_styles` (`id_styles`, `id_fields`, `default_value`, `hel
 (151, 553, NULL, 'Placeholder for new password', 0, 0, 'New Password Placeholder'),
 (151, 554, NULL, 'Placeholder for password confirmation', 0, 0, 'Confirm Password Placeholder'),
 (151, 555, NULL, 'Button text for password change', 0, 0, 'Password Change Button'),
-(151, 556, NULL, 'Success message after password change', 0, 0, 'Password Success Message'),
 (151, 557, NULL, 'Error when current password is empty', 0, 0, 'Current Password Required Error'),
 (151, 558, NULL, 'Error when current password is wrong', 0, 0, 'Current Password Wrong Error'),
 (151, 559, NULL, 'Error when new password is empty', 0, 0, 'New Password Required Error'),

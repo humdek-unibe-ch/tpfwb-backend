@@ -8087,9 +8087,6 @@
                                             "profile_password_reset_label_new": {
                                                 "content": "Neues Passwort"
                                             },
-                                            "profile_password_reset_success": {
-                                                "content": "Passwort aktualisiert."
-                                            },
                                             "profile_password_reset_title": {
                                                 "content": "Passwort"
                                             },
@@ -8379,9 +8376,6 @@
                                             },
                                             "profile_password_reset_button": {
                                                 "content": "Passwort aktualisieren"
-                                            },
-                                            "profile_password_reset_success": {
-                                                "content": "Passwort aktualisiert."
                                             },
                                             "profile_password_reset_error_current_required": {
                                                 "content": "Bitte geben Sie Ihr aktuelles Passwort ein."
