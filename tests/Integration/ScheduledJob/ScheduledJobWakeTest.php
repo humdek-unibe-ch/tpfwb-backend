@@ -185,8 +185,8 @@ final class ScheduledJobWakeTest extends QaKernelTestCase
 
         $tick = $runner->runDueJobs(ScheduledJobRunnerRun::TRIGGER_SCHEDULER);
         self::assertSame(ScheduledJobRunnerRun::STATUS_SUCCEEDED, $tick->status, 'An ordinary tick always runs.');
-        self::assertSame(1, $tick->attemptedCount, 'The next tick took the job at once.');
-        self::assertSame(1, $tick->doneCount);
+        // Another job of the database may fall due between the two ticks, so the job's own status is the proof (F775).
+        self::assertGreaterThanOrEqual(1, $tick->doneCount);
         self::assertSame(
             'done',
             $this->connection->fetchOne('SELECT st.lookup_code FROM scheduled_jobs sj INNER JOIN lookups st ON st.id = sj.id_job_status WHERE sj.id = :id', ['id' => $id]),
