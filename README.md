@@ -111,7 +111,7 @@ Everything below is the **manual developer setup** of this backend repository.
   `intl`, `curl`, `zip`, `gd`, `opcache`
 - **Composer**: 2.x
 - **Database**: MySQL 8.4 (9.1 is also tested)
-- **Docker** (for the local support stack: Redis, Mercure, Mailpit, scheduler)
+- **Docker** (for the local support stack: Redis 8, Mercure, Mailpit, scheduler)
 - No Node.js needed for the backend itself (`node` is only used for optional
   utility scripts under `scripts/`)
 
@@ -478,7 +478,7 @@ The application uses [Redis](https://redis.io) as the backing store for all Symf
 
 ### Setup (Docker)
 
-Redis is included in the root `docker-compose.yml` alongside Mercure and Mailpit.
+Redis 8 is included in the root `docker-compose.yml` (`image: redis:8-alpine`) alongside Mercure and Mailpit.
 
 ```bash
 # 1. Start the containers (starts Redis, Mailpit, and Mercure together).

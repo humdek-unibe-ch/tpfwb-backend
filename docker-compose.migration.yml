@@ -50,7 +50,7 @@ services:
     ports: ["3320:3306"]
   # One Redis database per process of `concepts/tools/split-tests.py`; the default server has only 16.
   split_redis:
-    image: redis:7-alpine
+    image: redis:8-alpine
     container_name: tpfwb_split_redis
     command: redis-server --databases 32 --save "" --appendonly no
     ports: ["6381:6379"]

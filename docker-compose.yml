@@ -31,7 +31,7 @@ services:
   #
   # See README.md "Cache (Redis)" for the full operational guide.
   redis:
-    image: redis:7-alpine
+    image: redis:8-alpine
     container_name: tpfwb_redis
     restart: unless-stopped
     ports:
