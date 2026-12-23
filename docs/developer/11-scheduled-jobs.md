@@ -3,7 +3,7 @@
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-17 (`retention_cleanup` also deletes `activity_events` past `activity_retention_days`; D321); 2026-12-17 (push sends to every device with the matching Firebase app key; `users.device_token` and `firebase_config` are gone, D315); 2026-12-16 (runner settings history, journal kind `scheduler_settings`, D319; tick, concurrency and per-run limit come from env; the runner row no longer holds `interval_seconds` or `max_jobs_per_run`, D316; core job `retention_cleanup`); 2026-12-11 (blinding covers the Translations screen: `ActionTranslationAdapter` leaves out randomized actions); 2026-12-08 (the classes of the split of `JobSchedulerService` and `ActionSchedulerService`: `ScheduledJobExecutor`, `ScheduledJobDispatcher`, `EmailJobExecutor`, `NotificationJobExecutor`, `FirebaseMessagingClient`, `UnfinishedJobService`, `ScheduledJobStatusService`, `RecurringJobRequeuer`, `ScheduledJobCacheInvalidator`, `ActionJobContentBuilder`; the behaviour is unchanged); 2026-12-04 (every email job brings its recipient snapshot and every job has `config.schedule`; nothing reads a job without them).
+Last verified: 2026-12-22 (who sees a job, account mails keep no secret, a mail that could not be sent is not tried again; F746, F747, F755); 2026-12-22 (repeat until a date steps in the recipient's timezone, a plan with no matching date names `no_matching_date`, even presentation fills up from the next least-used blocks, draw algorithm `hmac-sha256-v2`; F744, F752); 2026-12-17 (`retention_cleanup` also deletes `activity_events` past `activity_retention_days`; D321); 2026-12-17 (push sends to every device with the matching Firebase app key; `users.device_token` and `firebase_config` are gone, D315); 2026-12-16 (runner settings history, journal kind `scheduler_settings`, D319; tick, concurrency and per-run limit come from env; the runner row no longer holds `interval_seconds` or `max_jobs_per_run`, D316; core job `retention_cleanup`); 2026-12-11 (blinding covers the Translations screen: `ActionTranslationAdapter` leaves out randomized actions); 2026-12-08 (the classes of the split of `JobSchedulerService` and `ActionSchedulerService`: `ScheduledJobExecutor`, `ScheduledJobDispatcher`, `EmailJobExecutor`, `NotificationJobExecutor`, `FirebaseMessagingClient`, `UnfinishedJobService`, `ScheduledJobStatusService`, `RecurringJobRequeuer`, `ScheduledJobCacheInvalidator`, `ActionJobContentBuilder`; the behaviour is unchanged); 2026-12-04 (every email job brings its recipient snapshot and every job has `config.schedule`; nothing reads a job without them).
 Source of truth: Runtime code, configuration, migrations, and tests in this repository.
 
 ## Overview
@@ -58,7 +58,8 @@ condition service for every condition it meets (action, block, job, reminder); t
 condition was judged on, so a skip says exactly why: `"outcome": { "planned": false, "reason": "condition_false",
 "inputs": { "score": 7 } }`. The reasons of a plan that planned nothing are `paused`, `condition_false`,
 `condition_error`, `no_recipient`, `arm_removed` and `error`; a job that could not be dated names `missing_record_date` or
-`invalid_record_date` (and opens a `missing_record_date` item), and a job of a plugin that is gone names `plugin_missing`.
+`invalid_record_date` (and opens a `missing_record_date` item); a repeat-until-date action whose deadline and rules leave
+no date names `no_matching_date` and plans no job; and a job of a plugin that is gone names `plugin_missing`.
 
 ### 3. What a planned job carries
 
@@ -83,7 +84,13 @@ both run a job.
   `stale`. The planning job never reaches this rule.
 - Every mail carries the header `X-TPF Workbench-Job: <job id>/<attempt>`. It lets a mail log answer "was this sent"; it is not
   a duplicate guard.
-- A failed delivery opens a `delivery_failed` item. Failed jobs are not retried.
+- A failed delivery opens a `delivery_failed` item. A mail that could not be sent is not tried again; it opens a needs-attention item.
+
+## Who sees a job
+
+The person of a job is its subject (`id_subject_users`), else its user. Staff see jobs about people they may read (a grant on one of the person's groups). A job with no person is for the superuser only. This holds for the list, the statistics, the detail and every action on a job (`AdminScheduledJobAccess`). A job the caller may not see answers `404 scheduled_job_not_found`.
+
+An account mail (validation, reset, two-factor, welcome, password changed, already registered) is marked `account_mail` in the job. Scheduling it does not copy the mail into `transactions`. After sending, the stored body is emptied. The API shows the subject and, for `body`, `Account mail: the content is not shown`. List search leaves account mails out. Resending an account mail answers `409 job_redacted`.
 
 ### 5. Edits, pauses and stops
 
@@ -106,7 +113,9 @@ both run a job.
 - **Record deleted.** The queued jobs planned from the record are cancelled; the jobs of the `deleted` trigger's own plan
   stay.
 - **Timezone moves.** A job planned for a local wall-clock time ("07:00", `from_record_field` with a time) moves with the
-  participant's timezone; an "after N hours" job keeps its instant (the job stores which kind it is).
+  participant's timezone; an "after N hours" job keeps its instant (the job stores which kind it is). A job of a
+  repeat-until-date action is wall-clock: `ActionScheduleCalculatorService::isWallClockSchedule` is true when
+  `repeat_until_date` is set, so a later timezone change still moves it.
 
 ## Versions and stable keys
 
@@ -123,9 +132,14 @@ all use the keys, so reordering blocks changes nothing about who got what, and a
 A randomized action keeps `action_randomization_counts` (picks per block key, updated under a row lock, for even
 presentation), `action_assignments` (one row per participant in `sticky` mode: the first draw is stored and reused;
 `per_trigger` draws each time) and `action_random_sequences` (the position in the seeded sequence). The draw is a pure
-function of the action's `random_seed`, the method and the position (`hmac-sha256-v1`), so two databases with the same
+function of the action's `random_seed`, the method and the position (`hmac-sha256-v2`), so two databases with the same
 seed and arrival order give the same assignments, and a concurrent draw never shares a position. Each assignment keeps the
 algorithm, the position, the inputs and the `action_ref` it was drawn under.
+
+Even presentation draws the configured number of blocks. It groups the blocks by how often they have been picked, lowest
+count first, and at each level a seeded draw takes as many as are still needed. When the least-used level has fewer
+blocks than the draw needs, the free places come from the next least-used level. Drawing one block works as before:
+only the least-used blocks are candidates.
 
 - **Arm lock.** Changing the arms (adding, removing or reweighting a block) of a randomized action that has a real
   assignment answers `409 randomization_locked` with `data.assigned_count`; the request repeats with
@@ -137,6 +151,16 @@ algorithm, the position, the inputs and the `action_ref` it was drawn under.
   history and compare answer `403 arms_hidden`, the job lists, job transactions and task-job config show `Hidden
   (randomized)`, trigger logs have no `blocks`, a group added by a randomized block shows no group name in the
   membership history, and the Translations screen lists, exports and saves no text of the action.
+
+## Repeat until a date
+
+`ActionScheduleCalculatorService::calculateRepeaterUntilDates` walks calendar days in the recipient's timezone, at
+`schedule_at` (or the planning time of day when that field is empty), from the first such time that is not before now
+until `deadline`. Daily steps keep that local time across a clock change. Weekly and monthly rules keep
+`daysOfWeek` / `daysOfMonth` (or the weekday or month-day of the first candidate), and `repeat_every` counts from the
+first matching week or month. A missing deadline or no matching day returns no date. The planner then uses the largest
+number of dates among the recipients' timezones as the iteration count, skips a recipient with no date for that
+iteration, and on the first iteration records `no_matching_date`. An occurrences repeater stops after 3660 day steps.
 
 ## Test participants
 
@@ -152,7 +176,7 @@ a real participant stays queued.
 `condition_error`, `paused_overdue` (a resume with overdue jobs) and `missing_record_date`. There is one open item per
 cause (a cause that is a job is named by the job; any other by kind, user and action), it closes by itself when its cause
 is gone, or by hand with a note (`POST /admin/attention/{itemId}/resolve`). `GET /admin/attention` shows the open items of
-the actions the caller may view, plus the items of plugin-queued jobs to a holder of `admin.scheduled_job.read`; the detail
+the actions the caller may view. An item of a job is shown when the job's person is one the caller may read; an item with no person and no job (a paused action) is shown as far as the action grant allows. The detail
 of a randomized action is hidden from a caller without the right to see arms. Changes are announced with the change-notice
 tag `attention`.
 
@@ -178,7 +202,7 @@ deleted (<reason>)` (`ActionCleanupService`) and `Texts applied from <ref> to a 
 Cleaning a user (`UserDataCleanerService`) deletes their trigger logs, assignments and attention items, keeps the
 counts and sequence positions, and redacts the jobs **about** them that were sent to someone else (found through
 `id_subject_users`): recipient, status, dates and `action_ref` stay; texts, values and `record_ref` go and `redacted_at`
-is set. A queued one is also cancelled with reason `subject_erased`. Erasing a data table does the same for the jobs its
+is set. A queued one is also cancelled with reason `subject_erased`. The user's own account-field history is erased with the membership history. Transaction texts about the user and about the jobs the user owned lose the name and the address (`Content removed: the person was erased`); type, time and actor stay. Mail send lines name no address. Erasing a data table does the same for the jobs its
 rows planned (reason `table_erased`) and strips `record_ref` and `inputs` from the trigger logs. A redacted job in
 `delivery_unknown` stays so; `resend` answers `409 job_redacted`.
 
@@ -642,7 +666,7 @@ Check:
 - does the action trigger type match the save event, and was the action live (not deleted) when the record was saved? A plan
   uses the actions that matched **at that moment**.
 - what does the trigger log of the action say (`GET /admin/actions/{id}/trigger-logs`)? A plan that planned nothing names the
-  reason (`paused`, `condition_false` with the values the condition was judged on, `no_recipient`, `missing_record_date`, ...)
+  reason (`paused`, `condition_false` with the values the condition was judged on, `no_recipient`, `missing_record_date`, `no_matching_date`, ...)
 - did recipient resolution return no users?
 - did `clear_existing_jobs_*` remove an older queued entry and no new one get created because of conditions?
 - is the needs-attention list (`GET /admin/attention`) showing a `planning_failed` item?

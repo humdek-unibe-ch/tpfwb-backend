@@ -2,6 +2,41 @@
 
 ## Unreleased
 
+- Changed: a second record of a one-record form answers `409 record_exists` with the stored record; publishing a page with two inputs of one form that share a name answers `409 duplicate_input_name`; registration of a known address answers the same as a new one; a password change or reset ends every session of that person; the request log keeps no contents, only the facts; `POST /admin/users/{userId}/clean-data` answers `removed` and `detached` (contract C2)
+- F744: a daily prompt stays at the person's local time across a clock change
+- F745: a blocked account cannot sign in, finish two-factor, refresh, or use a token issued before the block
+- F746: the job list and detail no longer return the body of account mails
+- F747: staff see jobs about people they may read; a job with no person is for the admin role
+- F748: date and time conditions follow the participant's timezone
+- F749: a group rule with several groups means any of them, and a rule the engine cannot run is false
+- F750: export file and column names stay unique; publishing refuses two inputs of one form with the same name
+- F751: a password change or reset ends every session of that person
+- F752: even presentation gives every participant the configured number of blocks
+- F753: erasing a person leaves no name or e-mail in the remaining rows
+- F754: a form sent twice with one submission key stores one record and plans once
+- F755: a mail that could not be sent is not tried again
+- F756: the account-setup form stores only the inputs it declares
+- F757: registration of a known address answers the same as a new one
+- F759: a CSV export stays raw unless `spreadsheet_safe` is on
+- F760: opening a validation link writes nothing; `activated_at` is set when the account is completed
+- F764: a chosen participant narrows the group scope of the data browser and the exports
+- F51: the data screen offers the files of the shown records and the files of every record
+- F59: the clean-data answer names what was removed and what was detached
+- F380: the clean-data counts match the rows that were erased
+- F592: a failed export leaves no temporary file
+- F665: Scheduled Jobs starts with the browser's local day
+- F768: an export can leave out the name, access code and user number and keep the public id
+- F769: the files zip follows the same group scope as the data screen
+- F709: a plugin listener that throws no longer stops the page refresh
+- F758: the web app sends the simple security headers
+- F761: the manager backup and restore rules of November are in the working tree
+- F762: the web keeps activity queued during a flush
+- F763: a survey draft the server has not confirmed is kept in the browser
+- F765: a guest keeps the survey version they started on
+- F766: an update keeps the site closed from the backup to the health check
+- F767: the data screen names the columns a search covers, and the export dialog names the ignored search
+- F94: a cut-off update undoes only when that is safe
+- F381: the scheduler refuses a concurrency it cannot run
 - No core style has an English text default any more (`Version20261222080000`): a text field left empty arrives as `null` and the client draws its system text in the visitor's language
 - The public history of a list names fields by the list's column label and adds the option labels beside the codes (D341); a refused restore has its text in the visitor's language
 - An unexpected error answers one translated text (D340); list rows carry option labels beside the codes (D339)

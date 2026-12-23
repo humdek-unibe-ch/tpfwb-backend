@@ -3,7 +3,7 @@
 Audience: Developers and integrators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-21 (a submit after a newer publish records the version the server validated against, D338); 2026-12-18 (a refused write names the record by its public id, D327); 2026-12-17 (optional `prompt` on submit and update stores `prompt_ref`, F421); 2026-12-16 (`record_id` and `on_behalf_of` are public ids; file routes take the record public id; D313); 2026-12-04 (the section value `record_version` is `{content}`, the retired field `meta` is gone); the rest 2026-11-28.
+Last verified: 2026-12-22 (`scope=all` on the admin files zip; a caller without the delete grant gets only files of records in their groups); 2026-12-22 (optional `submission_key` and `repeated`; `409 submission_key_used`, `submission_in_progress`, `record_exists`; C1, F754); 2026-12-21 (a submit after a newer publish records the version the server validated against, D338); 2026-12-18 (a refused write names the record by its public id, D327); 2026-12-17 (optional `prompt` on submit and update stores `prompt_ref`, F421); 2026-12-16 (`record_id` and `on_behalf_of` are public ids; file routes take the record public id; D313); 2026-12-04 (the section value `record_version` is `{content}`, the retired field `meta` is gone); the rest 2026-11-28.
 Source of truth: Controllers, JSON schemas, route definitions, and exported types in this repository (form storage keys resolved by `App\Service\CMS\DataColumnService`).
 
 ## Overview
@@ -44,7 +44,8 @@ Submit new form data from a web form.
     "email": "john@example.com",
     "message": "Contact form submission"
   },
-  "prompt": "2c1a0b4e-7d3f-4a91-8b2c-6e5d4c3b2a10"
+  "prompt": "2c1a0b4e-7d3f-4a91-8b2c-6e5d4c3b2a10",
+  "submission_key": "3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19"
 }
 ```
 
@@ -74,14 +75,20 @@ The file part's name must be the `name` of a `file-input` in that form (here `at
     "timestamp": "2025-01-23T10:30:00Z"
   },
   "data": {
-    "submission_id": 123,
-    "status": "submitted",
-    "message": "Form submitted successfully"
+    "record_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+    "section_id": 5,
+    "page_id": 1,
+    "submitted_at": "2025-01-23T10:30:00Z",
+    "user_authenticated": false,
+    "version": 1,
+    "repeated": false
   }
 }
 ```
 
-The success `data` also returns `record_id`, `section_id`, `page_id`, `submitted_at`, `user_authenticated` and the new record's `version` (`1`); see `responses/frontend/form_submitted.json`.
+The success `data` returns `record_id` (public id), `section_id`, `page_id`, `submitted_at`, `user_authenticated`, the record's `version` (`1` for a new record) and `repeated` (`false` on a first store); see `responses/frontend/form_submitted.json`.
+
+Optional `submission_key` (JSON or multipart text) is a UUID v4 in lower case, the id of this opened form. A repeat of a stored key by the same owner in the same form answers `200` with the stored `record_id` and `version` and `repeated: true`; nothing is stored and no action is planned. The same key used by another owner or on another form answers `409 submission_key_used`. If the first attempt is still running after 10 seconds the second answers `409 submission_in_progress`. A create of a `form-record` that is not inside a list, with `own_entries_only` on and an empty `load_record_from`, refuses a second live record of the same owner with `409 record_exists` and `data` `{reason: "record_exists", record_id: "<public id>", version: <n>}`. A guest (`id_users` NULL) is never limited to one record. Named locks are taken before `saveData`; a unique-key error is not caught.
 
 Every write of a form (submit, update, delete, and a list's quick action) also stores which version of the page the server validated against, on the record and on its revision: `page:<page id>@v<n>` for the published version current at the write, `page:<page id>@draft` for an editor's preview or a page that was never published. A participant who opened version 1 and submits after version 2 was published is checked against version 2, and the record names version 2 (D338). The client does not send it and cannot change it. Admins read it as `content_ref` in the data browser, the record history and the exports; see [record-history](../../developer/record-history.md#content-reference).
 
@@ -277,6 +284,8 @@ Return a file uploaded through a form.
 
 - `GET /cms-api/v1/forms/files/{record_id}/{field}/zip`: every file of one multi-file field, as `record_<public id>_<field>.zip`. `{record_id}` is the public id. Same access rule as a single file.
 - `GET /cms-api/v1/admin/data/tables/{tableName}/files?record_ids=1,2,3`: the files of the listed records of a form data table (the rows the admin is looking at), as `<table>_files.zip` with entries `record_<id>/<field>/<file>`. Requires the `admin.data.read` permission and READ on the table.
+- The same route with `scope=all` instead of `record_ids` zips the files of every matching record of the table, not only one page. Optional `user_id`, `include_test` and `include_excluded` are read as on the table export. Another `scope` value is `400 request_invalid`.
+- A caller with the delete grant on the table gets the files of every listed or matching record. Anyone else gets only the files of records whose owners are in the caller's groups; a record outside those groups is left out without a word, as on the data screen. Files of deleted records stay left out. No remaining file is `404 no_files_found`.
 
 Archives are built on demand and deleted after sending; more than 500 MB returns `413`.
 

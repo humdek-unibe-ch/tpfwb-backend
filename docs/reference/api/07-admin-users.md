@@ -3,7 +3,7 @@
 Audience: Developers and integrators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-18 (own id is the public id, D329); 2026-12-17 (group `track_activity`; timeline kind `activity`; clean-data count `activity_events`; D321); 2026-12-17 (clean-data count `devices`; timeline kind `job_opened` at `opened_at`, F421); 2026-12-16 (`GET /admin/users/{userId}/history`, journal kind `user`, D319; list items carry `public_id`, `created_at`, `activated_at` and `last_login` as ISO 8601 UTC or null; sort keys `created_at`, `activated_at`, `last_login`; D314).
+Last verified: 2026-12-22 (clean-data answers `removed` and `detached`, contract C2; erasure takes the user history and the name from transaction texts; F59, F380, F753); 2026-12-22 (blocking refuses sign-in, refresh and later requests, and ends every refresh session); 2026-12-18 (own id is the public id, D329); 2026-12-17 (group `track_activity`; timeline kind `activity`; clean-data count `activity_events`; D321); 2026-12-17 (clean-data count `devices`; timeline kind `job_opened` at `opened_at`, F421); 2026-12-16 (`GET /admin/users/{userId}/history`, journal kind `user`, D319; list items carry `public_id`, `created_at`, `activated_at` and `last_login` as ISO 8601 UTC or null; sort keys `created_at`, `activated_at`, `last_login`; D314).
 Source of truth: Controllers, JSON schemas, route definitions, and exported types in this repository.
 
 ## Overview
@@ -278,6 +278,8 @@ Toggle a user's blocked status.
 ```
 
 **Response:** Updated user data with new blocked status
+
+Blocking sets `users.blocked`, deletes every refresh token of that person, and is checked on login, two-factor, refresh and every later request. A correct password then answers `403 account_blocked`; a wrong password still answers `401 invalid_credentials`. Unblocking does not restore the old sessions.
 
 **Permissions:** `admin.user.block` (blocking and unblocking; `admin.user.unblock` was removed on 2026-11-19)
 
@@ -707,9 +709,10 @@ is left pointing at a user that no longer exists.
 | `ScheduledJobRecipient` | Erased | Also rows on *other users'* jobs that name this user as a recipient — a record of what this user was sent. |
 | `ScheduledJob` about the user, owned by somebody else or by nobody | **Kept, redacted** | A mail to a coordinator or to an external address that quotes the user (found through the user's records, or through `id_subject_users` for a group-join trigger): the row stays with recipient, type, status, dates and action version and loses its texts, values, attachments and record reference; `redacted_at` is set, and a queued one is cancelled (reason `subject_erased`). |
 | `ActionTriggerLog`, `ActionAssignment`, `AttentionItem` | Erased | What the user's triggers planned (with the values the conditions were judged on), the blocks a randomized action drew for them and the needs-attention items about them. The counts and the sequence positions of a randomized action stay. |
-| `ApiRequestLog` | Erased | The request log stores URLs and parameters that can carry personal data. It has no foreign key to users. |
+| `ApiRequestLog` | Erased | The request log stores facts of the call (path, field names, four headers), which can still name a person. It has no foreign key to users. |
 | Form files | Erased | Every file the user uploaded through forms (`var/form-files/user_<id>/`). Deleted after the database transaction commits, because files cannot roll back. |
-| `Transaction` | **Kept, person removed** | The audit trail of what changed: the row stays and `id_users` is set to NULL. The admin Users list "Activity" column drops to 0. |
+| `Transaction` | **Kept, person removed** | The audit trail of what changed: the row stays and `id_users` is set to NULL. Texts about the user and about the jobs the user owned lose the name and the address. The admin Users list "Activity" column drops to 0. |
+| User history | Erased | The revision journal of the user's account fields (`user:<id>`), with memberships and owned records. |
 | `DataAccessAudit` | **Kept, person removed** | The audit trail of who accessed or was refused what: same, `id_users` is set to NULL. |
 | Session/auth state | Not touched | `RefreshToken`, `Users2faCode`, `ValidationCode`, `UserNavigationState` are not user-produced content; they die with the account or expire. |
 | `PageView` / `PageViewReferrer` | n/a | Pseudonymous daily aggregates with no `id_users`; nothing per-user to erase. |
@@ -756,36 +759,33 @@ admin, not to the user), so the erasure itself stays recorded.
       "action_trigger_logs": 5,
       "action_assignments": 1,
       "attention_items": 0,
-      "data_revisions": 4,
-      "data_revision_changes": 11,
-      "data_revision_values": 8,
-      "data_revision_actor_links": 1,
+      "revisions": 4,
+      "revision_changes": 11,
+      "revision_values": 8,
       "data_cells": 18,
       "data_rows": 7,
       "user_navigation_state": 1,
       "devices": 2,
       "activity_events": 4,
-      "transactions": 42,
-      "data_access_audits": 9,
       "api_request_logs": 120,
       "form_files": 5
+    },
+    "detached": {
+      "transactions": 42,
+      "data_access_audits": 9,
+      "revision_actor_links": 1
     }
   }
 }
 ```
 
-`removed` reports a count per kind, every key always present
+`removed` reports a count per kind of row that is gone or lost its content. `detached` reports the rows that stay without the person: `transactions`, `data_access_audits` and `revision_actor_links`. Every key is always present
 ([schema](../../../config/schemas/api/v1/responses/admin/users/clean_user_data.json)).
-`form_files` counts files; for `transactions`, `data_access_audits` and
-`data_revision_actor_links` the count is the rows **detached from the user**
-(they are kept), not deleted. `user_navigation_state` counts the row of the last
+`form_files` counts files. `user_navigation_state` counts the row of the last
 page the user visited (deleted, F137). `devices` counts the push devices of the
 user (deleted, D305, D315). `activity_events` counts the participant's stored
-page views and clicks (deleted, D321). History of the user's own records and the user's own
-membership history is erased
-(`data_revisions`, `data_revision_changes`, `data_revision_values`: the keys
-keep their names and count the rows of the revision journal, `revisions`,
-`revision_changes` and `revision_values`, of the user's record and membership scopes; the
+page views and clicks (deleted, D321). History of the user's own records, memberships and account fields is erased
+(`revisions`, `revision_changes`, `revision_values`; the
 files they named are deleted after the commit). `scheduled_jobs` counts the
 jobs the user owns (deleted). `scheduled_jobs_redacted` counts the jobs about the user that
 belong to somebody else or to nobody (an email to a coordinator or to an external address):
