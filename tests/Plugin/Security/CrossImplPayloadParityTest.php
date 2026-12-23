@@ -99,7 +99,7 @@ final class CrossImplPayloadParityTest extends TestCase
 
     private function locateSignScript(): ?string
     {
-        $candidate = __DIR__ . '/../../../../plugins/tpfwb-registry/scripts/sign.mjs';
+        $candidate = __DIR__ . '/../../../../tpfwb-registry/scripts/sign.mjs';
         $real = realpath($candidate);
         return $real === false ? null : $real;
     }

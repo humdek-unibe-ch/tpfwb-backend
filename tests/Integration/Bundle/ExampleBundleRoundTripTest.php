@@ -45,6 +45,16 @@ final class ExampleBundleRoundTripTest extends QaWebTestCase
     private const ROUTE_PREFIX = '/qa-rt';
     private const SECTION_PAGE = 'qa_rt_section_page';
 
+    private string|false $memoryLimit = false;
+
+    protected function tearDown(): void
+    {
+        if ($this->memoryLimit !== false) {
+            ini_set('memory_limit', $this->memoryLimit);
+        }
+        parent::tearDown();
+    }
+
     /**
      * One case per example file, keyed by its place under `examples/`.
      *
@@ -172,7 +182,7 @@ final class ExampleBundleRoundTripTest extends QaWebTestCase
     #[DataProvider('exampleFiles')]
     public function testAnExampleImportsAndExportsBackToTheSameTexts(string $path): void
     {
-        ini_set('memory_limit', '512M');
+        $this->memoryLimit = ini_set('memory_limit', '512M');
 
         $raw = file_get_contents($path);
         self::assertIsString($raw, $path);

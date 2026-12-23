@@ -391,7 +391,7 @@ final class ActionRandomizationTest extends QaKernelTestCase
             if (self::coerceInt($waiting) >= $waiters) {
                 return;
             }
-            usleep(100_000);
+            usleep(250_000); // slower than 0.1 s: MySQL refreshes innodb_trx only when nobody read it for that long (F711)
         }
         self::fail('The draws never reached the row lock of the sequence.');
     }

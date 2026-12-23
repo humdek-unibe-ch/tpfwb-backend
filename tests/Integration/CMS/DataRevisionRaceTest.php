@@ -190,7 +190,7 @@ final class DataRevisionRaceTest extends QaKernelTestCase
             if ($this->asInt($waiting) >= 1) {
                 return;
             }
-            usleep(100_000);
+            usleep(250_000); // slower than 0.1 s: MySQL refreshes innodb_trx only when nobody read it for that long (F711)
         }
         self::fail('The second writer never reached the record lock.');
     }

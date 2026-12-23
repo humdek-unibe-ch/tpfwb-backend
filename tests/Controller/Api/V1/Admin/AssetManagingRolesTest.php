@@ -476,7 +476,10 @@ final class AssetManagingRolesTest extends QaWebTestCase
         $em = $this->entityManager();
         $em->clear();
 
-        return $em->getRepository(RoleDataAccess::class)->count(['idRoles' => $roleId, 'resourceId' => $assetId]);
+        $assetTypeId = $this->service(LookupService::class)->getLookupIdByCode(LookupService::RESOURCE_TYPES, LookupService::RESOURCE_TYPES_ASSET);
+        self::assertNotNull($assetTypeId);
+
+        return $em->getRepository(RoleDataAccess::class)->count(['idRoles' => $roleId, 'resourceId' => $assetId, 'idResourceTypes' => $assetTypeId]);
     }
 
     private function roleId(string $name): int
