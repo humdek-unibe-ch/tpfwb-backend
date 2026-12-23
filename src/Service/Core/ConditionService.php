@@ -37,6 +37,10 @@ use Psr\Log\LoggerInterface;
  */
 class ConditionService
 {
+    private const ANY_OF = 'tpfwb_any_of';
+
+    private static bool $anyOfRegistered = false;
+
     public function __construct(
         private readonly VariableResolverService $variableResolverService,
         private readonly UserContextAwareService $userContextAwareService,
@@ -44,8 +48,47 @@ class ConditionService
         private readonly ClockBoundaries $clockBoundaries,
         private readonly JsonLogicOperationRegistrar $pluginOperations,
         private readonly UserClock $userClock,
+        private readonly ParticipantTimezone $timezones,
         private readonly ?LoggerInterface $logger = null,
     ) {
+        if (!self::$anyOfRegistered) {
+            \JWadhams\JsonLogic::add_operation(self::ANY_OF, static function (mixed $actual, mixed $wanted): bool {
+                return array_intersect(self::asStringList($actual), self::asStringList($wanted)) !== [];
+            });
+            self::$anyOfRegistered = true;
+        }
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function asStringList(mixed $value): array
+    {
+        if ($value === null) {
+            return [];
+        }
+        if (!is_array($value) || !array_is_list($value)) {
+            return [self::asString($value)];
+        }
+
+        $items = [];
+        foreach ($value as $item) {
+            $items[] = self::asString($item);
+        }
+
+        return $items;
+    }
+
+    private static function asString(mixed $value): string
+    {
+        if (is_bool($value)) {
+            return $value ? '1' : '';
+        }
+        if (is_scalar($value)) {
+            return (string) $value;
+        }
+
+        return '';
     }
 
 
@@ -171,6 +214,7 @@ class ConditionService
                     $now->getTimestamp(),
                     fn (array $node): mixed => $this->applyWithOperations($node, $variables),
                     $this->userClock->offsetSeconds($userId),
+                    $this->timezones->zoneOf($userId),
                 );
             }
 
@@ -184,7 +228,8 @@ class ConditionService
                 'literal_values_detected' => $this->detectLiteralValuesInCondition($condition)
             ];
 
-        } catch (\Exception | \ArgumentCountError $e) {
+        } catch (\Throwable $e) {
+            $result['result'] = false;
             $result['fields'] = "JsonLogic evaluation failed in section '{$section}': " . $e->getMessage();
             $result['error'] = true;
             $this->logger?->warning('Condition could not be evaluated.', ['section' => $section, 'exception' => $e]);
@@ -344,38 +389,18 @@ class ConditionService
             return $condition['var'];
         }
 
+        if (count($condition) === 1) {
+            $onlyKey = array_key_first($condition);
+            $onlyValue = $condition[$onlyKey];
+            if (($onlyKey === 'in' || $onlyKey === 'notIn') && is_array($onlyValue) && count($onlyValue) === 2) {
+                return $this->rewriteMembership($onlyKey, $onlyValue[0], $onlyValue[1]);
+            }
+        }
+
         $result = [];
 
         foreach ($condition as $key => $value) {
-            if (($key === 'in' || $key === 'notIn') && is_array($value) && count($value) === 2) {
-                // React Query Builder generates ["in", [field_value, [selected_value]]]
-                // For array fields like user_group, we want to check if selected_value is in field_value
-                // JsonLogic expects ["in", [selected_value, field_value]]
-
-                $fieldValue = $value[0];      // e.g., {"var": "user_group"}
-                $selectedValues = $value[1];  // e.g., ["admin"]
-
-                // If selectedValues is an array, we need to check if any selected value is in the field
-                // For now, handle the common case where selectedValues is a single-element array
-                if (is_array($selectedValues) && count($selectedValues) === 1) {
-                    $result[$key] = [
-                        is_array($selectedValues[0]) ? $this->fixOperatorParameters($selectedValues[0]) : $selectedValues[0],
-                        is_array($fieldValue) ? $this->fixOperatorParameters($fieldValue) : $fieldValue
-                    ];
-                } elseif (is_string($selectedValues)) {
-                    // If selectedValues is a string, use it directly
-                    $result[$key] = [
-                        $selectedValues,
-                        is_array($fieldValue) ? $this->fixOperatorParameters($fieldValue) : $fieldValue
-                    ];
-                } else {
-                    // Fallback: swap parameters with recursive processing
-                    $result[$key] = [
-                        is_array($value[1]) ? $this->fixOperatorParameters($value[1]) : $value[1],
-                        is_array($value[0]) ? $this->fixOperatorParameters($value[0]) : $value[0]
-                    ];
-                }
-            } elseif ($key === 'var' && is_string($value)) {
+            if ($key === 'var' && is_string($value)) {
                 // Handle var operators - check if this is a literal value that shouldn't be looked up
                 if ($this->isLiteralValue($value)) {
                     // For literal values, return the value directly instead of the var structure
@@ -394,6 +419,43 @@ class ConditionService
         }
 
         return $result;
+    }
+
+    /**
+     * Builder `in` / `notIn` mean "is one of". JsonLogic `in` stays for "contains".
+     *
+     * @return array<string, mixed>
+     */
+    private function rewriteMembership(string $key, mixed $left, mixed $right): array
+    {
+        $leftIsVar = is_array($left) && array_key_exists('var', $left);
+        $rightIsList = is_array($right) && array_is_list($right);
+        $rightIsScalar = !is_array($right);
+        if ($rightIsList || ($rightIsScalar && $leftIsVar)) {
+            $wanted = [];
+            if (is_array($right) && array_is_list($right)) {
+                $wanted = $right;
+            } else {
+                $wanted[] = $right;
+            }
+            $fixedWanted = [];
+            foreach ($wanted as $item) {
+                $fixedWanted[] = is_array($item) ? $this->fixOperatorParameters($item) : $item;
+            }
+            $anyOf = [self::ANY_OF => [
+                is_array($left) ? $this->fixOperatorParameters($left) : $left,
+                $fixedWanted,
+            ]];
+
+            return $key === 'notIn' ? ['!' => [$anyOf]] : $anyOf;
+        }
+
+        $contains = ['in' => [
+            $left,
+            is_array($right) ? $this->fixOperatorParameters($right) : $right,
+        ]];
+
+        return $key === 'notIn' ? ['!' => [$contains]] : $contains;
     }
 
     /**

@@ -226,10 +226,7 @@ class UserRepository extends ServiceEntityRepository
     }
 
     /**
-     * Get user's last login date
-     *
-     * @param int $userId
-     * @return string|null
+     * Last login of the user as `Y-m-d H:i:s` in UTC, or null when there was none.
      */
     public function getUserLastLoginDate(int $userId): ?string
     {
@@ -238,7 +235,7 @@ class UserRepository extends ServiceEntityRepository
             return null;
         }
 
-        return $user->getLastLogin()->format('Y-m-d');
+        return $user->getLastLogin()->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s');
     }
 
 

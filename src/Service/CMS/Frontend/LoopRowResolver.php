@@ -9,6 +9,7 @@ namespace App\Service\CMS\Frontend;
 
 use App\Service\Core\BaseService;
 use App\Service\Core\InterpolationService;
+use App\Service\Core\ParticipantTimezone;
 use App\Service\Core\UserClock;
 use App\Service\Sync\ClockBoundaries;
 
@@ -21,6 +22,7 @@ class LoopRowResolver extends BaseService
         private readonly InterpolationService $interpolationService,
         private readonly ClockBoundaries $clockBoundaries,
         private readonly UserClock $userClock,
+        private readonly ParticipantTimezone $timezones,
     ) {
     }
 
@@ -50,6 +52,7 @@ class LoopRowResolver extends BaseService
                 $raw,
                 $this->userClock->now($userId)->getTimestamp(),
                 $this->userClock->offsetSeconds($userId),
+                $this->timezones->zoneOf($userId),
             );
             $raw = $this->interpolationService->interpolate($raw, $sectionData);
         }

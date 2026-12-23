@@ -35,7 +35,7 @@ use Symfony\Contracts\Service\ResetInterface;
  *    what it shows, but never less than {@see MIN_TEXT_SECONDS} ahead;
  *  - any other use the server cannot bound: now + {@see UNBOUNDED_SECONDS}.
  *
- * Moments are read in the PHP default timezone, the same one the system
+ * Moments are read in the viewer's timezone, the same one the system
  * variables are formatted with, so a boundary and the value it guards agree.
  */
 final class ClockBoundaries implements ResetInterface
@@ -52,13 +52,22 @@ final class ClockBoundaries implements ResetInterface
     /** Viewer's offset while a note is in progress; moments are stored real. */
     private int $offsetSeconds = 0;
 
+    /** Viewer's timezone while a note is in progress. */
+    private \DateTimeZone $zone;
+
     /** @var (callable(array<array-key, mixed>): mixed)|null */
     private $evaluate = null;
+
+    public function __construct()
+    {
+        $this->zone = new \DateTimeZone('UTC');
+    }
 
     public function reset(): void
     {
         $this->scopes = [];
         $this->offsetSeconds = 0;
+        $this->zone = new \DateTimeZone('UTC');
         $this->evaluate = null;
     }
 
@@ -121,13 +130,14 @@ final class ClockBoundaries implements ResetInterface
      * @param array<string, mixed> $variables what it was evaluated with (to read a user's moment)
      * @param callable(array<array-key, mixed>): mixed $evaluate
      */
-    public function noteCondition(array $logic, array $variables, int $now, callable $evaluate, int $offsetSeconds): void
+    public function noteCondition(array $logic, array $variables, int $now, callable $evaluate, int $offsetSeconds, \DateTimeZone $zone): void
     {
         if ($this->scopes === [] || !$this->usesClock($logic)) {
             return;
         }
 
         $this->offsetSeconds = $offsetSeconds;
+        $this->zone = $zone;
         $this->evaluate = $evaluate;
         $this->visit($logic, $variables, $now);
     }
@@ -135,7 +145,7 @@ final class ClockBoundaries implements ResetInterface
     /**
      * A text is about to be interpolated.
      */
-    public function noteText(string $text, int $now, int $offsetSeconds): void
+    public function noteText(string $text, int $now, int $offsetSeconds, \DateTimeZone $zone): void
     {
         if ($this->scopes === [] || !str_contains($text, 'current_')) {
             return;
@@ -145,6 +155,7 @@ final class ClockBoundaries implements ResetInterface
         }
 
         $this->offsetSeconds = $offsetSeconds;
+        $this->zone = $zone;
         $floor = $now + self::MIN_TEXT_SECONDS;
         foreach ($matches[1] as $name) {
             $next = $name === 'current_date' ? $this->nextMidnight($now) : $floor;
@@ -155,19 +166,19 @@ final class ClockBoundaries implements ResetInterface
     /**
      * @param mixed $value any decoded JSON value
      */
-    public function noteTexts(mixed $value, int $now, int $offsetSeconds): void
+    public function noteTexts(mixed $value, int $now, int $offsetSeconds, \DateTimeZone $zone): void
     {
         if ($this->scopes === []) {
             return;
         }
         if (is_string($value)) {
-            $this->noteText($value, $now, $offsetSeconds);
+            $this->noteText($value, $now, $offsetSeconds, $zone);
 
             return;
         }
         if (is_array($value)) {
             foreach ($value as $item) {
-                $this->noteTexts($item, $now, $offsetSeconds);
+                $this->noteTexts($item, $now, $offsetSeconds, $zone);
             }
         }
     }
@@ -318,7 +329,7 @@ final class ClockBoundaries implements ResetInterface
         // A time of day alone ("08:30") has no date: it is today's moment, read below.
         if (preg_match('/^\d{1,2}:\d{2}(:\d{2})?$/', $text) === 1) {
             $today = (new \DateTimeImmutable('@' . $now))
-                ->setTimezone(new \DateTimeZone(date_default_timezone_get()));
+                ->setTimezone($this->zone);
             $parsed = \DateTimeImmutable::createFromFormat(
                 strlen($text) > 5 ? 'H:i:s' : 'H:i',
                 $text,
@@ -332,7 +343,7 @@ final class ClockBoundaries implements ResetInterface
         }
 
         try {
-            $moment = new \DateTimeImmutable($text, new \DateTimeZone('UTC'));
+            $moment = new \DateTimeImmutable($text, $this->zone);
         } catch (\Exception) {
             return null;
         }
@@ -421,11 +432,11 @@ final class ClockBoundaries implements ResetInterface
         return $candidates;
     }
 
-    /** Midnight (default timezone) of the day of `$moment`, `$addDays` days later. */
+    /** Midnight (viewer's timezone) of the day of `$moment`, `$addDays` days later. */
     private function startOfDay(int $moment, int $addDays = 0): int
     {
         $day = (new \DateTimeImmutable('@' . $moment))
-            ->setTimezone(new \DateTimeZone(date_default_timezone_get()))
+            ->setTimezone($this->zone)
             ->setTime(0, 0);
 
         return ($addDays === 0 ? $day : $day->modify('+' . $addDays . ' day'))->getTimestamp();
@@ -434,7 +445,7 @@ final class ClockBoundaries implements ResetInterface
     private function nextMidnight(int $now): int
     {
         return (new \DateTimeImmutable('@' . $now))
-            ->setTimezone(new \DateTimeZone(date_default_timezone_get()))
+            ->setTimezone($this->zone)
             ->modify('tomorrow')
             ->getTimestamp();
     }

@@ -57,6 +57,7 @@ class VariableResolverService
         private readonly MaintenanceModeService $maintenanceMode,
         private readonly LiveLanguages $liveLanguages,
         private readonly UserClock $userClock,
+        private readonly ParticipantTimezone $timezones,
     ) {
     }
 
@@ -81,7 +82,7 @@ class VariableResolverService
             $cached = $this->memoizedAllVariables[$memoKey];
             // Refresh only the cheap/time-sensitive variables on each call so cached
             // values never drift noticeably in long-running requests.
-            $personNow = $this->userClock->now($userId);
+            $personNow = $this->userClock->now($userId)->setTimezone($this->timezones->zoneOf($userId));
             $cached['current_date'] = $personNow->format('Y-m-d');
             $cached['current_datetime'] = $personNow->format('Y-m-d H:i:s');
             $cached['current_time'] = $personNow->format('H:i');
@@ -100,7 +101,7 @@ class VariableResolverService
             $variables['language'] = $raw !== null
                 ? $this->liveLanguages->liveOrDefault($raw)
                 : $languageId;
-            $variables['last_login'] = $this->getUserLastLoginDate($userId) ?? '';
+            $variables['last_login'] = $this->localLastLoginDate($userId);
         } else {
             $variables['user_group'] = [];
             $variables['language'] = $languageId;
@@ -108,7 +109,7 @@ class VariableResolverService
         }
 
         // Date/time variables
-        $personNow = $this->userClock->now($userId);
+        $personNow = $this->userClock->now($userId)->setTimezone($this->timezones->zoneOf($userId));
         $variables['current_date'] = $personNow->format('Y-m-d');
         $variables['current_datetime'] = $personNow->format('Y-m-d H:i:s');
         $variables['current_time'] = $personNow->format('H:i');
@@ -246,6 +247,19 @@ class VariableResolverService
             ->getItem($cacheKey, function () use ($userId) {
                 return $this->userRepository->getUserLastLoginDate($userId);
             });
+    }
+
+    /** Last login as the local calendar date of the person, or `''` when there was none. */
+    private function localLastLoginDate(int $userId): string
+    {
+        $utc = $this->getUserLastLoginDate($userId);
+        if (!is_string($utc) || $utc === '') {
+            return '';
+        }
+
+        return (new \DateTimeImmutable($utc, new \DateTimeZone('UTC')))
+            ->setTimezone($this->timezones->zoneOf($userId))
+            ->format('Y-m-d');
     }
 
     /**

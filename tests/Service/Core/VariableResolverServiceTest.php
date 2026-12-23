@@ -64,7 +64,10 @@ final class VariableResolverServiceTest extends QaKernelTestCase
     {
         $vars = $this->resolver->getAllVariables(null, 1, false);
 
-        self::assertSame(date('Y-m-d'), $vars['current_date']);
+        $zurichToday = (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))
+            ->setTimezone(new \DateTimeZone('Europe/Zurich'))
+            ->format('Y-m-d');
+        self::assertSame($zurichToday, $vars['current_date']);
         self::assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $this->coerceString($vars['current_datetime']));
         self::assertMatchesRegularExpression('/^\d{2}:\d{2}$/', $this->coerceString($vars['current_time']));
     }

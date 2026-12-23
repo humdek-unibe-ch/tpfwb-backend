@@ -73,9 +73,9 @@ final class PageValidUntilRealTimeTest extends QaWebTestCase
 
         $until = $this->validUntil($page, $this->testToken);
 
-        self::assertSame('2027-03-02T00:00:00Z', $until);
-        self::assertNotSame('2027-03-09T00:00:00Z', $until);
-        self::assertNotSame('2027-02-23T00:00:00Z', $until);
+        self::assertSame('2027-03-01T23:00:00Z', $until);
+        self::assertNotSame('2027-03-08T23:00:00Z', $until);
+        self::assertNotSame('2027-02-22T23:00:00Z', $until);
     }
 
     public function testWarmCacheGivesTheSameDeadline(): void
@@ -86,7 +86,7 @@ final class PageValidUntilRealTimeTest extends QaWebTestCase
         $second = $this->validUntil($page, $this->testToken);
 
         self::assertSame($first, $second);
-        self::assertSame('2027-03-02T00:00:00Z', $second);
+        self::assertSame('2027-03-01T23:00:00Z', $second);
     }
 
     public function testNestedSectionCacheAppliesTheOffsetOnce(): void
@@ -98,14 +98,14 @@ final class PageValidUntilRealTimeTest extends QaWebTestCase
         $this->pages->linkSectionToParent($container, $text, 10);
         $this->publish($page);
 
-        self::assertSame('2027-03-02T00:00:00Z', $this->validUntil($page, $this->testToken));
+        self::assertSame('2027-03-01T23:00:00Z', $this->validUntil($page, $this->testToken));
     }
 
     public function testNormalUserIsUnchanged(): void
     {
         $page = $this->publishedPage('normal');
 
-        self::assertSame('2027-03-09T00:00:00Z', $this->validUntil($page, $this->normalToken));
+        self::assertSame('2027-03-08T23:00:00Z', $this->validUntil($page, $this->normalToken));
     }
 
     public function testEarliestDeadlineWins(): void
@@ -116,7 +116,7 @@ final class PageValidUntilRealTimeTest extends QaWebTestCase
         unset($later, $sooner);
         $this->publish($page);
 
-        self::assertSame('2027-03-02T00:00:00Z', $this->validUntil($page, $this->testToken));
+        self::assertSame('2027-03-01T23:00:00Z', $this->validUntil($page, $this->testToken));
     }
 
     private function publishedPage(string $name): Page

@@ -14,6 +14,7 @@ use App\Service\CMS\DataRead\FormRecordReader;
 use App\Service\Core\BaseService;
 use App\Service\Core\ConditionService;
 use App\Service\Core\InterpolationService;
+use App\Service\Core\ParticipantTimezone;
 use App\Service\Core\PublicId;
 use App\Service\Core\UserClock;
 use App\Service\Sync\ClockBoundaries;
@@ -49,6 +50,7 @@ class SectionTreeProcessor extends BaseService
         private readonly SectionDataConfigLoader $dataConfigLoader,
         private readonly LoopRowResolver $loopRows,
         private readonly UserClock $userClock,
+        private readonly ParticipantTimezone $timezones,
     ) {
     }
 
@@ -482,17 +484,18 @@ class SectionTreeProcessor extends BaseService
     {
         $now = $this->userClock->now($userId)->getTimestamp();
         $offset = $this->userClock->offsetSeconds($userId);
+        $zone = $this->timezones->zoneOf($userId);
         foreach (['css', 'css_mobile'] as $field) {
             if (isset($section[$field]) && is_string($section[$field])) {
-                $this->clockBoundaries->noteText($section[$field], $now, $offset);
+                $this->clockBoundaries->noteText($section[$field], $now, $offset, $zone);
             }
         }
         if (isset($section['content'])) {
-            $this->clockBoundaries->noteTexts($section['content'], $now, $offset);
+            $this->clockBoundaries->noteTexts($section['content'], $now, $offset, $zone);
         }
         foreach ($section as $fieldValue) {
             if (is_array($fieldValue) && isset($fieldValue['content']) && is_string($fieldValue['content'])) {
-                $this->clockBoundaries->noteText($fieldValue['content'], $now, $offset);
+                $this->clockBoundaries->noteText($fieldValue['content'], $now, $offset, $zone);
             }
         }
     }

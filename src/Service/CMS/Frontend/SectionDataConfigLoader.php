@@ -12,6 +12,7 @@ use App\Service\CMS\CmsPreferenceService;
 use App\Service\CMS\DataQuery\TimeRange;
 use App\Service\Core\BaseService;
 use App\Service\Core\InterpolationService;
+use App\Service\Core\ParticipantTimezone;
 use App\Service\Core\UserClock;
 use App\Service\Core\UserContextAwareService;
 use App\Service\Sync\ClockBoundaries;
@@ -30,6 +31,7 @@ class SectionDataConfigLoader extends BaseService
         private readonly UserClock $userClock,
         private readonly UserContextAwareService $userContextAwareService,
         private readonly CmsPreferenceService $cmsPreferences,
+        private readonly ParticipantTimezone $timezones,
     ) {
     }
 
@@ -169,6 +171,7 @@ class SectionDataConfigLoader extends BaseService
             $config,
             $this->userClock->now($userId)->getTimestamp(),
             $this->userClock->offsetSeconds($userId),
+            $this->timezones->zoneOf($userId),
         );
 
         $interpolatedConfig = $config;

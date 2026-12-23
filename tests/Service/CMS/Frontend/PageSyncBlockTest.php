@@ -198,7 +198,7 @@ final class PageSyncBlockTest extends QaWebTestCase
         $before = $this->pageOf($page);
         self::assertSame(['Always'], $this->texts($before), 'Before December the second text is not shown.');
         // Served again from the cache while the clock has not reached the moment.
-        $this->at('2026-11-30 23:00:00');
+        $this->at('2026-11-30 22:00:00');
         self::assertSame(['Always'], $this->texts($this->pageOf($page)));
 
         // The clock passes the moment: the cached result must not be served any more.
@@ -231,7 +231,7 @@ final class PageSyncBlockTest extends QaWebTestCase
     }
 
     /**
-     * Freeze the clock at a local wall-clock time (the default timezone the app reads the date in).
+     * Freeze the clock at a local wall-clock time (the CMS timezone a guest reads the date in).
      */
     private function at(string $local): int
     {
@@ -243,7 +243,7 @@ final class PageSyncBlockTest extends QaWebTestCase
 
     private function localMoment(string $local): int
     {
-        return (new \DateTimeImmutable($local, new \DateTimeZone(date_default_timezone_get())))->getTimestamp();
+        return (new \DateTimeImmutable($local, new \DateTimeZone('Europe/Zurich')))->getTimestamp();
     }
 
     private function utc(int $moment): string

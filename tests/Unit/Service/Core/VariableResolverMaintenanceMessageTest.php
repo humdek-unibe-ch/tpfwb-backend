@@ -97,6 +97,10 @@ final class VariableResolverMaintenanceMessageTest extends TestCase
                 $this->createStub(EntityManagerInterface::class),
                 new \Symfony\Component\Clock\NativeClock(),
             ),
+            new \App\Service\Core\ParticipantTimezone(
+                $this->createStub(UserRepository::class),
+                $this->timezonePreferences(),
+            ),
         );
     }
 
@@ -105,7 +109,16 @@ final class VariableResolverMaintenanceMessageTest extends TestCase
         $preferences = $this->createStub(\App\Service\CMS\CmsPreferenceService::class);
         $preferences->method('getEffectiveDefaultLanguageId')->willReturn(1);
         $preferences->method('liveLanguageIds')->willReturn([1]);
+        $preferences->method('getDefaultTimezoneCode')->willReturn('Europe/Zurich');
 
         return new \App\Service\CMS\LiveLanguages($preferences);
+    }
+
+    private function timezonePreferences(): \App\Service\CMS\CmsPreferenceService
+    {
+        $preferences = $this->createStub(\App\Service\CMS\CmsPreferenceService::class);
+        $preferences->method('getDefaultTimezoneCode')->willReturn('Europe/Zurich');
+
+        return $preferences;
     }
 }

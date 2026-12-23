@@ -57,7 +57,7 @@ final class ClockBoundariesPluginOperationTest extends QaKernelTestCase
         $until = $boundaries->end();
 
         self::assertSame(
-            (new \DateTimeImmutable('2027-03-02 00:00:00', new \DateTimeZone('UTC')))->getTimestamp(),
+            (new \DateTimeImmutable('2027-03-02 00:00:00', new \DateTimeZone('Europe/Zurich')))->getTimestamp(),
             $until,
         );
     }

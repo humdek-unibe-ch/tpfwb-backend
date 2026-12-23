@@ -3,7 +3,7 @@
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-16 (`data_config` filters are structured groups; a public file field of a `data_config` row gets `__url` with the form-file URL, F62, D313, D322); 2026-12-15 (`condition`, `condition_debug` and `data_config` only with `debug` on, F11/F102); 2026-12-10 (text store part 3: mail bodies are the system texts `mail.<type>.body`); 2026-12-09 (text store, task `2026-12-04-text-store` part 1: the settings `css`, `css_mobile`, `condition`, `data_config` and `debug` are properties of the section and flat on the node, there is no `css_classes` field; the default language of a condition is never a sentinel row; part 2: the global values are the texts of the owner `global` (owner id 0, the key is the variable name) read and written by `GlobalVariableService`, the `global_values` field of the global-values page is gone); 2026-12-08 (section `data_config` apply is `SectionDataApplicator::applySectionData()`, after the part 9 split of `SectionUtilityService`; the standard columns are `DataColumnAdminService::STANDARD_COLUMNS` and `getColumns()`, and the column labels `FormRecordReader::getColumnDisplayLabels()`, after the split of `DataTableService` and `DataService`; the mail is sent by `EmailJobExecutor` and the execution condition of a job is judged by `ScheduledJobExecutor`, after the split of `JobSchedulerService`; the section pipeline is `SectionTreeProcessor`, `SectionDataConfigLoader` and `LoopRowResolver` after the `PageService` split); 2026-12-07 (mail bodies always fragments; no full-document passthrough).
+Last verified: 2026-12-22 (clock variables are local to the person; `in` / `notIn` mean "is one of", F748, F749); 2026-12-16 (`data_config` filters are structured groups; a public file field of a `data_config` row gets `__url` with the form-file URL, F62, D313, D322); 2026-12-15 (`condition`, `condition_debug` and `data_config` only with `debug` on, F11/F102); 2026-12-10 (text store part 3: mail bodies are the system texts `mail.<type>.body`); 2026-12-09 (text store, task `2026-12-04-text-store` part 1: the settings `css`, `css_mobile`, `condition`, `data_config` and `debug` are properties of the section and flat on the node, there is no `css_classes` field; the default language of a condition is never a sentinel row; part 2: the global values are the texts of the owner `global` (owner id 0, the key is the variable name) read and written by `GlobalVariableService`, the `global_values` field of the global-values page is gone); 2026-12-08 (section `data_config` apply is `SectionDataApplicator::applySectionData()`, after the part 9 split of `SectionUtilityService`; the standard columns are `DataColumnAdminService::STANDARD_COLUMNS` and `getColumns()`, and the column labels `FormRecordReader::getColumnDisplayLabels()`, after the split of `DataTableService` and `DataService`; the mail is sent by `EmailJobExecutor` and the execution condition of a job is judged by `ScheduledJobExecutor`, after the split of `JobSchedulerService`; the section pipeline is `SectionTreeProcessor`, `SectionDataConfigLoader` and `LoopRowResolver` after the `PageService` split); 2026-12-07 (mail bodies always fragments; no full-document passthrough).
 Source of truth: Runtime code, configuration, migrations, and tests in this repository.
 
 **Date:** 2025-10-24  
@@ -312,10 +312,10 @@ System variables contain context about the current request and user session.
 | `system.page_keyword` | string | Current page keyword | `test_test` |
 | `system.platform` | string | Platform (web/mobile) | `web` |
 | `system.language` | int | Current language ID | `3` |
-| `system.last_login` | string | User's last login date | `2025-10-24 10:30:00` |
-| `system.current_date` | string | Current date | `2025-10-24` |
-| `system.current_datetime` | string | Current date and time | `2025-10-24 12:58:24` |
-| `system.current_time` | string | Current time | `12:58` |
+| `system.last_login` | string | User's last login date, in the person's timezone | `2025-10-24` |
+| `system.current_date` | string | Current date in the person's timezone (CMS default for a guest) | `2025-10-24` |
+| `system.current_datetime` | string | Current date and time in the person's timezone | `2025-10-24 12:58:24` |
+| `system.current_time` | string | Current time in the person's timezone | `12:58` |
 | `system.project_name` | string | Project name | `TPF Workbench` |
 
 ### **2. Global Variables (`globals.*`)**
@@ -749,7 +749,10 @@ global-values queries.
 Memoized per request, keyed by `({userId|'anon'}|{languageId}|{includeGlobalVars})`.
 Time-sensitive variables (`current_date`, `current_datetime`, `current_time`)
 are refreshed on every call so they never drift, but everything else is
-served from the in-memory map.
+served from the in-memory map. `UserClock` stays UTC; these three values and
+`last_login` are then converted with `ParticipantTimezone::zoneOf()` (the
+user's timezone, else the CMS default, else UTC). A condition on
+`current_time >= "18:00"` therefore opens at 18:00 for that person.
 
 ```php
 // First call: full resolution (DB + cache layer).
@@ -819,6 +822,13 @@ and a second method of `ConditionService`, which has been
 deleted as dead code). It now lives in
 `ConditionService::buildConditionDebug()` so any future change updates both
 flows automatically.
+
+A builder rule `in` / `notIn` means "is one of": the actual value and the
+listed values are compared as strings, and the rule is true when they share
+one value (one group, several groups, a language id). JsonLogic `in` stays
+"contains" when the left side is text and the right side is a variable
+(`{"in": ["we", {"var": "platform"}]}`). A rule the engine cannot run,
+including inside `!`, answers false with `error`.
 
 The keys `condition`, `condition_debug` and `data_config` (and `retrieved_data`)
 reach a client only for a section with `debug` on. Otherwise
