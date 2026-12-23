@@ -1569,33 +1569,6 @@ texts:
     defaults:
       en-GB: "Your Logo"
       de-CH: "Ihr Logo"
-  - key: web.entry_table_style.empty
-    format: text
-    audience: web
-    group: entry_table_style
-    placeholders: []
-    required_placeholders: []
-    defaults:
-      en-GB: "No entries found."
-      de-CH: "Keine Einträge gefunden."
-  - key: web.entry_table_style.date
-    format: text
-    audience: web
-    group: entry_table_style
-    placeholders: []
-    required_placeholders: []
-    defaults:
-      en-GB: "Date"
-      de-CH: "Datum"
-  - key: web.entry_table_style.sort_by
-    format: text
-    audience: web
-    group: entry_table_style
-    placeholders: [column]
-    required_placeholders: []
-    defaults:
-      en-GB: "Sort by {{column}}"
-      de-CH: "Sortieren nach {{column}}"
   - key: web.entry_table_style.actions
     format: text
     audience: web
@@ -1605,42 +1578,6 @@ texts:
     defaults:
       en-GB: "Actions"
       de-CH: "Aktionen"
-  - key: web.entry_table_style.edit_record
-    format: text
-    audience: web
-    group: entry_table_style
-    placeholders: [id]
-    required_placeholders: []
-    defaults:
-      en-GB: "Edit record {{id}}"
-      de-CH: "Eintrag {{id}} bearbeiten"
-  - key: web.entry_table_style.delete_record
-    format: text
-    audience: web
-    group: entry_table_style
-    placeholders: [id]
-    required_placeholders: []
-    defaults:
-      en-GB: "Delete record {{id}}"
-      de-CH: "Eintrag {{id}} löschen"
-  - key: web.entry_table_style.delete_title
-    format: text
-    audience: web
-    group: entry_table_style
-    placeholders: []
-    required_placeholders: []
-    defaults:
-      en-GB: "Delete entry"
-      de-CH: "Eintrag löschen"
-  - key: web.entry_table_style.delete_body
-    format: text
-    audience: web
-    group: entry_table_style
-    placeholders: []
-    required_placeholders: []
-    defaults:
-      en-GB: "This action cannot be undone."
-      de-CH: "Diese Aktion kann nicht rückgängig gemacht werden."
   - key: web.form_list_style.no_entries
     format: text
     audience: web

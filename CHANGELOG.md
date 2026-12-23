@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Leftovers: six section settings in the plugin manifest schema; unused `entry_table` system texts removed except the two keys the clients still read; image default `SYMFONY_TRUSTED_PROXIES`; Applies to 0.1.0 (F701, F741, F690, F801)
 - Release readiness: GitHub Actions pinned by commit (D374)
 - Release readiness: Redis 8 in every stack and workflow (D375)
 - Release readiness: Symfony 7.4 packages at the newest 7.4 patch, PHPUnit 13 (D372); job mail header is `X-TPF-Workbench-Job` (the previous name had a space, which Symfony mime now refuses)

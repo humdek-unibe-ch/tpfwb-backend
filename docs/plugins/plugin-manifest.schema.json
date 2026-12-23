@@ -423,7 +423,7 @@
                     "group": {"type": "string", "description": "Name of the style group (core or declared under `styleGroups`). Required when the installer creates the style."},
                     "renamedFrom": {"type": "array", "items": {"type": "string", "minLength": 1}, "description": "Earlier names of this plugin's style; the installer renames the row in place."},
                     "fields": {
-                        "description": "The style's fields: the plugin's own fields or core fields such as `own_entries_only`. The five section settings (`condition`, `data_config`, `css`, `css_mobile`, `debug`) are linked by the host to every style; a plugin does not list them. When present, the installer makes the style's field links match this list exactly.",
+                        "description": "The style's fields: the plugin's own fields or core fields such as `own_entries_only`. The six section settings (`condition`, `data_config`, `css`, `css_mobile`, `debug`, `track_clicks`) are linked by the host to every style; a plugin does not list them. When present, the installer makes the style's field links match this list exactly.",
                         "type": "array",
                         "items": {
                             "type": "object",

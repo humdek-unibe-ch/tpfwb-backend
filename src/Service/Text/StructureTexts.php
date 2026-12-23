@@ -27,8 +27,7 @@ use Symfony\Contracts\Service\ResetInterface;
  *
  * - `items` is the path to the items (`[*]` = every member of the list, `name` = a member of an object);
  * - `id` is the member that names an item and keeps its meaning for as long as the item exists (an option's `value`
- *   is the code in participant records; a list column's `field` names the input it shows); `.` = the item is a plain
- *   value that names itself (the field keys of `fields_map`);
+ *   is the code in participant records; a list column's `field` names the input it shows);
  * - `texts` are the members of an item that are texts. The first one is stored under `<property>.<id>`, every other one
  *   under `<property>.<id>.<member>`; with `"named": true` every one carries its member. The id is percent-encoded
  *   ({@see TextKey::segment()});
@@ -40,9 +39,7 @@ use Symfony\Contracts\Service\ResetInterface;
  * This class is the one place that knows the form. It refuses a text inside the stored property on save (`400
  * text_in_structure`: the text goes to the store), says which keys the items have so a save can prune the texts of
  * items that are gone (an item whose id changed is a new item; the server never guesses a rename), and fills the resolved
- * texts back into the items when a page is served. A plain-value item cannot hold its text: its texts are filled into
- * `structure_labels.<property>.<id>` of the node, for the reader that draws them. It reads and writes no texts itself: the
- * caller passes them in.
+ * texts back into the items when a page is served. It reads and writes no texts itself: the caller passes them in.
  *
  * @phpstan-type ChildDeclaration array{items: string, id: string, texts: list<string>, segment: string, named: bool}
  * @phpstan-type Declaration array{items: string, id: string, texts: list<string>, named: bool, children: list<ChildDeclaration>}
@@ -64,12 +61,6 @@ final class StructureTexts implements ResetInterface
 
     /** The answer code of two items with the same id. */
     public const ITEM_ID_DUPLICATE = 'structure_item_id_duplicate';
-
-    /** The `id` of a declaration whose items are plain values that name themselves. */
-    public const SELF_ID = '.';
-
-    /** Where the texts of plain-value items are filled into a node: `structure_labels.<property>.<id>`. */
-    public const LABELS_MEMBER = 'structure_labels';
 
     public function __construct(
         private readonly FieldRepository $fields,
@@ -241,7 +232,7 @@ final class StructureTexts implements ResetInterface
     /**
      * Fill the resolved texts of a node's structured properties into their items (a text missing in every language of
      * the chain is left out of the item). The property is a `{content}` field or a plain string (a section setting such
-     * as `data_config`); the texts of plain-value items go to `structure_labels.<property>.<id>`.
+     * as `data_config`).
      *
      * @param array<string, mixed> $node a section of the page payload
      * @param array<string, string> $texts key => resolved text
@@ -266,18 +257,6 @@ final class StructureTexts implements ResetInterface
                 foreach ($found as &$item) {
                     $id = self::rawId($item, $declaration['id']);
                     if ($id === null) {
-                        continue;
-                    }
-                    if ($declaration['id'] === self::SELF_ID) {
-                        // A plain value cannot hold its text: the reader of the node finds it beside the property
-                        $key = self::keyOf($fieldName, $id, null, null, $declaration['texts'], 0, $declaration['named']);
-                        if (isset($texts[$key])) {
-                            $labels = is_array($node[self::LABELS_MEMBER] ?? null) ? $node[self::LABELS_MEMBER] : [];
-                            $ofField = is_array($labels[$fieldName] ?? null) ? $labels[$fieldName] : [];
-                            $ofField[$id] = $texts[$key];
-                            $labels[$fieldName] = $ofField;
-                            $node[self::LABELS_MEMBER] = $labels;
-                        }
                         continue;
                     }
                     if (!is_array($item)) {
@@ -346,7 +325,7 @@ final class StructureTexts implements ResetInterface
             return $id;
         }
 
-        // A text member inside an item; for a plain-value item, an object in its place that carries the text
+        // A text member inside an item
         if (is_array($item)) {
             foreach ($members as $member) {
                 if (array_key_exists($member, $item)) {
@@ -414,10 +393,10 @@ final class StructureTexts implements ResetInterface
             . TextKey::segment($childId) . ($member === null ? '' : '.' . TextKey::segment($member));
     }
 
-    /** The id of an item: a scalar member, or the item itself for {@see self::SELF_ID}; null when there is none. */
+    /** The id of an item: a scalar member; null when there is none. */
     private static function rawId(mixed $item, string $idMember): ?string
     {
-        $id = $idMember === self::SELF_ID ? $item : (is_array($item) ? ($item[$idMember] ?? null) : null);
+        $id = is_array($item) ? ($item[$idMember] ?? null) : null;
         if (!is_scalar($id) || is_bool($id) || trim((string) $id) === '') {
             return null;
         }

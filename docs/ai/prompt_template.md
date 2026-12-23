@@ -17,18 +17,19 @@
 
 ## Your task
 
-You generate **CMS content for TPF Workbench** as a single JSON **array of
-sections**. The JSON is imported as-is via **Import Sections**
+You generate **CMS content for TPF Workbench** as a single JSON **section
+bundle**: an object that holds the **array of sections** to import. The JSON
+is imported as-is via **Import Sections**
 (`POST /cms-api/v1/admin/pages/{page_id}/sections/import`).
 
 Replace the two placeholders and return **only valid JSON** (no prose, no
 Markdown fences):
 
 - `<LOCALES>` — the **content** languages to author in: comma-separated real
-  locales (never `all`), e.g. `en-GB,de-CH`. The catalog below lists the
-  install's active content languages and marks the **default**. Author every
-  `content` field in **all** of them, and the **default is mandatory** (see
-  rule 5). Property fields are separate and always use locale `all`.
+  locales, e.g. `en-GB,de-CH`. The catalog below lists the install's active
+  content languages and marks the **default**. Author every text in **all**
+  of them, and the **default is mandatory** (see rule 5). Properties have no
+  language.
 - `<DESCRIBE_WHAT_YOU_WANT>` — freeform English description of the page.
 
 Pages render on **three surfaces from the same JSON**: desktop web, narrow /
@@ -39,33 +40,38 @@ three by default (see *Cross-platform authoring*).
 
 ## Output contract (STRICT)
 
-1. The top-level value MUST be a JSON **array** of section objects.
+1. The top-level value MUST be a section **bundle** (an object), never a bare
+   array of sections:
+   `{ "format": "tpfwb/section-bundle", "version": "3.0", "sections": [ … ] }`.
+   Another `format`, another `version` or a bare array is refused.
 2. Every section MUST have a `style_name` that exists in the catalog below.
    `section_name` is optional (the backend auto-names from the style).
 3. **Omit any field equal to its catalog `default`.** The importer restores
    defaults. Smaller is better — a compact page is a correct page.
-4. `fields` is an object keyed by CMS field name. Each field is keyed by
-   **locale**, and each locale holds `{ "content": "…" }` and nothing else
-   (any other key, `meta` included, is refused by the importer).
-5. **Field scope decides the locale key** (the catalog prints the scope of
+4. A section holds its values in two objects, both optional, and nothing
+   else (any other key, `fields` and `global_fields` included, is refused):
+   - `properties` — field name → value, one value for everybody.
+   - `texts` — text key → locale → text, one text per language:
+     `"texts": { "label": { "en-GB": "Save", "de-CH": "Speichern" } }`.
+5. **Field scope decides where a field goes** (the catalog prints the scope of
    every field — never guess it from the name):
-   - `content` → translatable copy. Author **one entry per content language
-     listed in the catalog** (e.g. `en-GB` AND `de-CH`), and you **MUST**
-     include the **default** language. **Never** `all`. A `content` field that
-     omits the default language renders **EMPTY for the default audience** —
-     render-time fallback only fills *non-default* locales from the default,
-     never the default itself. (Repeat the same value across locales when a
-     string is identical, e.g. an asset path, a name, or a product term.)
-   - `common` / `web` / `mobile` → properties. **Always** the single locale
-     key `"all"`, no matter how many content languages you listed.
-   - Mixing is illegal: never put a property under a real locale, never put
-     content under `all`.
-6. `global_fields` holds `condition`, `data_config`, `css`, `css_mobile`,
-   `debug`. Omit empty keys; omit `global_fields` entirely when all empty.
-   `debug` only appears when literally `true`.
+   - `content` → translatable copy, goes into `texts`. The key is the field
+     name. Author **one entry per content language listed in the catalog**
+     (e.g. `en-GB` AND `de-CH`), and you **MUST** include the **default**
+     language. A text that omits the default language renders **EMPTY for the
+     default audience** — render-time fallback only fills *non-default*
+     locales from the default, never the default itself. (Repeat the same
+     value across locales when a string is identical, e.g. an asset path, a
+     name, or a product term.)
+   - `common` / `web` / `mobile` → properties, go into `properties`. The
+     value is plain: no locale, no `content` wrapper.
+   - Mixing is illegal: never put a property under `texts`, never put a
+     content field under `properties`.
+6. The settings `condition`, `data_config`, `css`, `css_mobile` and `debug`
+   are properties of every section: put them in `properties` like any other.
+   Omit empty ones. `debug` only appears when on (`"1"`).
 7. `children` is an array; **omit when empty**.
-8. Booleans stored in a field are **strings** (`"0"` / `"1"`). Real JSON
-   booleans are only allowed in `global_fields.debug`.
+8. Booleans stored in a field are **strings** (`"0"` / `"1"`).
 9. Do NOT include `id`, `position`, `timestamp`, or any ID-like key — the
    backend assigns them.
 10. **Enum values are exact.** When the catalog shows `options: "a" | "b"`,
@@ -77,17 +83,33 @@ three by default (see *Cross-platform authoring*).
 
 ### Field value representation (quick reference)
 
-- Plain text / markdown / number / boolean → the string goes in `content`.
+- Plain text / markdown / number / boolean → the string is the value (in
+  `properties`) or the text of a locale (in `texts`).
 - Enum (`select` / `segment` / `slider` with options) → the exact option
   `value` string.
-- `spacing` type → a **stringified JSON** object of Mantine spacing keys,
-  under locale `all` (it is a `common` field). Keys: `mt mb ms me`
-  (margin top/bottom/inline-start/inline-end) and `pt pb ps pe` (padding).
-  Values: Mantine tokens `"none"|"xs"|"sm"|"md"|"lg"|"xl"` or a px string
-  (`"8"`). Omit keys you do not set. Example:
-  `"spacing": { "all": { "content": "{\"pt\":\"lg\",\"pb\":\"lg\"}" } }`.
-  Never put Tailwind classes here — those go in `global_fields.css`.
-- `json` type → stringified JSON in `content`.
+- `spacing` type → a JSON object of Mantine spacing keys, in `properties`
+  (it is a `common` field). Keys: `mt mb ms me` (margin top/bottom/inline-start/
+  inline-end) and `pt pb ps pe` (padding). Values: Mantine tokens
+  `"none"|"xs"|"sm"|"md"|"lg"|"xl"` or a px string (`"8"`). Omit keys you do
+  not set. Example: `"spacing": { "pt": "lg", "pb": "lg" }`. Never put
+  Tailwind classes here — those go in the `css` property.
+- `json` type → the object or list itself in `properties` (a stringified JSON
+  is accepted too).
+- A structured property whose items carry words (the `options` of a
+  `select`, the `list_columns` of a list) lists the **items without their
+  words**; the word of an item is a **text** under the key
+  `<field>.<item id>`, where the item id is the member that names the item
+  (`value` for an option, `field` for a column):
+  ```json
+  "properties": { "name": "mood", "options": [ { "value": "good" }, { "value": "bad" } ] },
+  "texts": {
+    "label": { "en-GB": "Mood", "de-CH": "Stimmung" },
+    "options.good": { "en-GB": "Good", "de-CH": "Gut" },
+    "options.bad": { "en-GB": "Bad", "de-CH": "Schlecht" }
+  }
+  ```
+  A word inside the structured property, or a text for an item the property
+  does not list, is refused.
 - Image fields (`img_src`, `poster_src`, …) → an asset path. For
   placeholder art use `/assets/image-holder.png` (relative). Native cannot
   fetch `localhost` / `http://`; use HTTPS or relative paths only.
@@ -121,10 +143,10 @@ The same JSON is rendered by Mantine (web) and HeroUI Native + Uniwind
 
 ### `css` vs `css_mobile`
 
-- `global_fields.css` is **web Tailwind**. It may use responsive (`sm:`,
+- The `css` property is **web Tailwind**. It may use responsive (`sm:`,
   `md:`, `lg:`), state (`hover:`, `focus-visible:`) and `dark:` variants.
   This is the default place for web polish.
-- `global_fields.css_mobile` is the **cross-platform mobile** field:
+- The `css_mobile` property is the **cross-platform mobile** field:
   - On **web** every token is auto-prefixed with `max-md:` (applies below
     the `md` breakpoint, <768px).
   - On **native** it is run through the shared Uniwind allow-list / remap
@@ -161,17 +183,18 @@ The same JSON is rendered by Mantine (web) and HeroUI Native + Uniwind
   mobile + native column count; `web_cols_sm` / `web_cols_md` / `web_cols_lg`
   override it per web breakpoint:
   ```json
-  "fields": {
-    "cols": { "all": { "content": "1" } },
-    "web_cols_sm": { "all": { "content": "2" } },
-    "web_cols_lg": { "all": { "content": "3" } }
+  "properties": {
+    "cols": "1",
+    "web_cols_sm": "2",
+    "web_cols_lg": "3"
   }
   ```
   There is **no** responsive-object syntax for columns anymore — use these
   fields, not a stringified `{base,sm,lg}` object.
 - **Buttons** — wrap multiple `button`s in a `group`; it lays them out in a
   row on web and stacks gracefully. Use `web_group_wrap` = `"1"` to allow
-  wrapping; for a vertical stack on mobile add `css_mobile: "flex-col"`.
+  wrapping; for a vertical stack on mobile add the property
+  `css_mobile: "flex-col"`.
 - **Cards** — a `card` (set `border`, `radius`) containing a `card-segment`
   for padded content; put `min-w-0 overflow-hidden` in the card `css` so
   long text wraps instead of overflowing.
@@ -233,177 +256,183 @@ legend at its top — trust it over any naming intuition.
 
 `<LOCALES>` = `en-GB,de-CH` (de-CH is this install's **default** — see the
 catalog). A hero + responsive feature grid + FAQ. Note: **every** content field
-carries BOTH locales (the default is mandatory), property fields stay under
-`all`, defaults omitted.
+carries BOTH locales under `texts` (the default is mandatory), property fields
+sit plain under `properties`, defaults omitted.
 
 ```json
-[
-  {
-    "section_name": "hero",
-    "style_name": "container",
-    "global_fields": { "css": "px-4 py-12 sm:py-16 lg:py-20 max-w-5xl mx-auto" },
-    "children": [
-      {
-        "style_name": "stack",
-        "fields": { "gap": { "all": { "content": "md" } }, "align": { "all": { "content": "center" } } },
-        "children": [
-          {
-            "style_name": "title",
-            "fields": {
-              "content": {
-                "en-GB": { "content": "Build pages once, ship everywhere" },
-                "de-CH": { "content": "Seiten einmal bauen, überall ausspielen" }
+{
+  "format": "tpfwb/section-bundle",
+  "version": "3.0",
+  "sections": [
+    {
+      "section_name": "hero",
+      "style_name": "container",
+      "properties": { "css": "px-4 py-12 sm:py-16 lg:py-20 max-w-5xl mx-auto" },
+      "children": [
+        {
+          "style_name": "stack",
+          "properties": { "gap": "md", "align": "center" },
+          "children": [
+            {
+              "style_name": "title",
+              "properties": {
+                "text_align": "center",
+                "css": "text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-gray-900 dark:text-gray-50"
               },
-              "text_align": { "all": { "content": "center" } }
-            },
-            "global_fields": { "css": "text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-gray-900 dark:text-gray-50" }
-          },
-          {
-            "style_name": "text",
-            "fields": {
-              "text": {
-                "en-GB": { "content": "One import renders on web, mobile web and native." },
-                "de-CH": { "content": "Ein Import rendert im Web, im mobilen Web und nativ." }
-              },
-              "text_align": { "all": { "content": "center" } }
-            },
-            "global_fields": { "css": "text-base text-gray-600 dark:text-gray-300 max-w-2xl break-words" }
-          },
-          {
-            "style_name": "group",
-            "fields": { "justify": { "all": { "content": "center" } } },
-            "global_fields": { "css_mobile": "flex-col" },
-            "children": [
-              {
-                "style_name": "button",
-                "fields": {
-                  "label": {
-                    "en-GB": { "content": "Get started" },
-                    "de-CH": { "content": "Loslegen" }
-                  },
-                  "size": { "all": { "content": "md" } }
-                }
-              },
-              {
-                "style_name": "button",
-                "fields": {
-                  "label": {
-                    "en-GB": { "content": "Learn more" },
-                    "de-CH": { "content": "Mehr erfahren" }
-                  },
-                  "variant": { "all": { "content": "default" } },
-                  "size": { "all": { "content": "md" } }
+              "texts": {
+                "content": {
+                  "en-GB": "Build pages once, ship everywhere",
+                  "de-CH": "Seiten einmal bauen, überall ausspielen"
                 }
               }
-            ]
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "style_name": "simple-grid",
-    "fields": {
-      "cols": { "all": { "content": "1" } },
-      "web_cols_sm": { "all": { "content": "2" } },
-      "web_cols_lg": { "all": { "content": "3" } }
-    },
-    "global_fields": { "css": "px-4 max-w-6xl mx-auto" },
-    "children": [
-      {
-        "style_name": "card",
-        "fields": { "border": { "all": { "content": "1" } }, "radius": { "all": { "content": "lg" } } },
-        "global_fields": { "css": "min-w-0 overflow-hidden" },
-        "children": [
-          {
-            "style_name": "card-segment",
-            "children": [
-              {
-                "style_name": "title",
-                "fields": {
-                  "content": {
-                    "en-GB": { "content": "Fast" },
-                    "de-CH": { "content": "Schnell" }
-                  },
-                  "title_order": { "all": { "content": "3" } }
-                }
+            },
+            {
+              "style_name": "text",
+              "properties": {
+                "text_align": "center",
+                "css": "text-base text-gray-600 dark:text-gray-300 max-w-2xl break-words"
               },
-              {
-                "style_name": "text",
-                "fields": {
-                  "text": {
-                    "en-GB": { "content": "Pre-rendered pages reach users in milliseconds." },
-                    "de-CH": { "content": "Vorgerenderte Seiten erreichen Nutzer in Millisekunden." }
+              "texts": {
+                "text": {
+                  "en-GB": "One import renders on web, mobile web and native.",
+                  "de-CH": "Ein Import rendert im Web, im mobilen Web und nativ."
+                }
+              }
+            },
+            {
+              "style_name": "group",
+              "properties": { "justify": "center", "css_mobile": "flex-col" },
+              "children": [
+                {
+                  "style_name": "button",
+                  "properties": { "size": "md" },
+                  "texts": {
+                    "label": { "en-GB": "Get started", "de-CH": "Loslegen" }
                   }
                 },
-                "global_fields": { "css": "break-words" }
-              }
-            ]
-          }
-        ]
-      }
-    ]
-  },
-  {
-    "style_name": "accordion",
-    "fields": { "accordion_variant": { "all": { "content": "separated" } } },
-    "global_fields": { "css": "px-4 max-w-3xl mx-auto" },
-    "children": [
-      {
-        "style_name": "accordion-item",
-        "fields": {
-          "label": {
-            "en-GB": { "content": "Does it work on native?" },
-            "de-CH": { "content": "Funktioniert es nativ?" }
-          }
-        },
-        "children": [
-          {
-            "style_name": "text",
-            "fields": {
-              "text": {
-                "en-GB": { "content": "Yes — the same JSON renders with HeroUI Native." },
-                "de-CH": { "content": "Ja – dasselbe JSON rendert mit HeroUI Native." }
+                {
+                  "style_name": "button",
+                  "properties": { "variant": "default", "size": "md" },
+                  "texts": {
+                    "label": { "en-GB": "Learn more", "de-CH": "Mehr erfahren" }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "style_name": "simple-grid",
+      "properties": {
+        "cols": "1",
+        "web_cols_sm": "2",
+        "web_cols_lg": "3",
+        "css": "px-4 max-w-6xl mx-auto"
+      },
+      "children": [
+        {
+          "style_name": "card",
+          "properties": { "border": "1", "radius": "lg", "css": "min-w-0 overflow-hidden" },
+          "children": [
+            {
+              "style_name": "card-segment",
+              "children": [
+                {
+                  "style_name": "title",
+                  "properties": { "title_order": "3" },
+                  "texts": {
+                    "content": { "en-GB": "Fast", "de-CH": "Schnell" }
+                  }
+                },
+                {
+                  "style_name": "text",
+                  "properties": { "css": "break-words" },
+                  "texts": {
+                    "text": {
+                      "en-GB": "Pre-rendered pages reach users in milliseconds.",
+                      "de-CH": "Vorgerenderte Seiten erreichen Nutzer in Millisekunden."
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "style_name": "accordion",
+      "properties": { "accordion_variant": "separated", "css": "px-4 max-w-3xl mx-auto" },
+      "children": [
+        {
+          "style_name": "accordion-item",
+          "texts": {
+            "label": { "en-GB": "Does it work on native?", "de-CH": "Funktioniert es nativ?" }
+          },
+          "children": [
+            {
+              "style_name": "text",
+              "texts": {
+                "text": {
+                  "en-GB": "Yes — the same JSON renders with HeroUI Native.",
+                  "de-CH": "Ja – dasselbe JSON rendert mit HeroUI Native."
+                }
               }
             }
-          }
-        ]
-      }
-    ]
-  }
-]
+          ]
+        }
+      ]
+    }
+  ]
+}
 ```
 
-Multi-locale is the norm, not an extra: replicate every `content` entry across
+Multi-locale is the norm, not an extra: replicate every text across
 **all** content languages from the catalog — including the default
-(`"content": { "en-GB": { "content": "…" }, "de-CH": { "content": "…" } }`) —
-while property fields keep the single `all` key. Skipping the default language
-leaves the field blank for the default audience.
+(`"content": { "en-GB": "…", "de-CH": "…" }`) — while properties are written
+once, plain. Skipping the default language leaves the text blank for the
+default audience.
 
 ---
 
 ## CMS app data-view detail pages
 
 For `data-view` sections on parameterized detail routes (for example
-`/news/{record_id}`), scope the loaded row with an explicit `filter` property
-that references the route placeholder, for example
-`AND record_id = {{route.record_id}}`. The removed `url_param` field is not
-part of the live schema -- never emit it. Route placeholders are only visible
-when the caller has page read access to the linked page.
+`/news/{record_id}`), set `load_record_from` to the route parameter name
+(usually `record_id`) — the same field as on `entry-form-list`. Do **not**
+emit an author `filter` or the removed `url_param` field on `data-view`.
+Route placeholders are only visible when the caller has page read access to
+the linked page.
 
 ---
 
 ## Validation you can anticipate
 
-The importer pre-validates the whole tree and returns HTTP **422** with
-`{path, type, detail}` errors before writing anything:
+A body that is not a section bundle of version `3.0` is refused with HTTP
+**400** (`bundle_format`, `bundle_version`) before anything is read. A
+reference (`@section:<name>`, `@table:<name>`) that cannot be resolved is
+refused with HTTP **400** `bundle_reference`.
+
+The importer then pre-validates the whole tree and returns HTTP **422** with
+`{path, code, message}` errors before writing anything:
 
 - `unknown_style` — `style_name` not registered.
 - `unknown_field` — field name not in the `fields` table.
 - `invalid_field_for_style` — field not part of that style's schema.
-- `unknown_locale` — locale not in `languages.locale` (registered: `all`,
-  `en-GB`, `de-CH`).
-- `missing_style` / `missing_content` — required keys missing.
+- `text_in_properties` — a content field was put under `properties`; it
+  belongs under `texts`.
+- `property_in_texts` — a property was put under `texts`; it belongs under
+  `properties`.
+- `text_in_structure` — a word sits inside a structured property (an option's
+  `label`); it belongs under `texts` as `<field>.<item id>`.
+- `unknown_text_key` — a text for an item the structured property does not
+  list.
+- `missing_style` — required key missing.
+
+A locale that is not in `languages.locale` (`unknown_locale`) is not an
+error: that text is skipped and listed in the `warnings` of the answer.
 
 Fix the offending node(s) and re-emit. Return JSON only.
 
@@ -417,20 +446,20 @@ Everything below is regenerated from the live DB schema
 type, default and enum options. Do not edit by hand.
 
 <!-- CATALOG:BEGIN -->
-> Catalog regenerated: 2026-07-09T19:57:10+00:00
+> Catalog regenerated: 2026-12-23T17:59:52+00:00
 
-Content languages — author EVERY content-scope field in EACH of these locales. A content field
+Content languages — author EVERY text (content-scope field) in EACH of these locales. A text
 missing the default language renders EMPTY for the default audience (render-time fallback only
 fills NON-default locales from the default, never the default itself):
 - de-CH (default)
 - en-GB
-Property fields (scope common/web/mobile) are language-independent: always use the locale "all".
+Property fields (scope common/web/mobile) have no language: one plain value under `properties`.
 
-Field scope legend (scope implies the locale + platform — never re-derive it from the name):
-- content — translatable copy; one entry per real locale (e.g. en-GB, de-CH), never "all".
-- common — cross-platform property; locale "all" only; renders on web AND native.
-- web — web-only property (Mantine/browser); locale "all"; the native renderer ignores it.
-- mobile — native-only property (HeroUI Native); locale "all"; the web renderer ignores it.
+Field scope legend (scope implies where the value goes + platform — never re-derive it from the name):
+- content — translatable copy; goes under `texts`, one entry per real locale (e.g. en-GB, de-CH).
+- common — cross-platform property; goes under `properties`, one plain value; renders on web AND native.
+- web — web-only property (Mantine/browser); goes under `properties`; the native renderer ignores it.
+- mobile — native-only property (HeroUI Native); goes under `properties`; the web renderer ignores it.
 Reserved names shared_width / shared_height / shared_icon are common (cross-platform) despite the prefix.
 Each field reads: `- name (scope, type, default=…[, options: …][, hidden][, disabled])`.
 Style headers read: `### name (group, renderTarget=both|web|mobile)[ — can_have_children]`.
@@ -441,9 +470,15 @@ Mantine Accordion component for collapsible content
 
 Fields:
 - accordion_variant (common, select, default="default") — options: "default" | "contained" | "filled" | "separated" — help: Visual variant of the accordion. On web maps to the Mantine variant (default/contained/filled/separated); on mobile, "default" renders a pl…
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - multiple (common, checkbox, default="0") — help: If `multiple` prop is set, multiple panels can be opened simultaneously. For more information check https://mantine.dev/core/accordion
 - radius (common, slider, default="sm") — options: "none" | "sm" | "md" | "lg" | "full" — help: Sets the border radius of the accordion. For more information check https://mantine.dev/core/accordion
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Accordion component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - web_accordion_chevron_position (web, segment, default="right") — options: "left" | "right" — help: Sets the position of the chevron icon. For more information check https://mantine.dev/core/accordion
 - web_accordion_chevron_size (web, select, default="16") — options: "14" | "16" | "18" | "20" | "24" | "32" — help: Sets the size of the chevron icon in pixels. Choose from preset sizes or enter a custom value (e.g., 12, 14, 16, 18, 20, 24, 32). For more… — placeholder: "16"
 - web_accordion_default_value (web, text, default=null) — help: Sets the initially opened item(s). Use comma-separated values for multiple items (e.g., "item-1,item-2"). For more information check https:… — placeholder: "item-1,item-2"
@@ -458,10 +493,16 @@ Allowed children: (any)
 Mantine Accordion.Item component for individual accordion items (accepts all children, panels handled in frontend)
 
 Fields:
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - description (content, textarea, default="") — help: Optional subtitle shown under the item label. Leave empty to hide.
 - disabled (common, checkbox, default="0") — help: If set, the accordion item will be disabled and cannot be opened. For more information check https://mantine.dev/core/accordion
 - label (content, markdown-inline, default=null) — help: Sets the label text displayed in the accordion control. For more information check https://mantine.dev/core/accordion
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the AccordionItem component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - web_accordion_item_icon (web, select-icon, default=null) — help: Sets the icon displayed next to the label in the accordion control. For more information check https://mantine.dev/core/accordion
 - web_accordion_item_value (web, text, default=null) — help: Unique identifier for the accordion item. Either a custom value or falls back to section-${style.id}. This value is used to control which i… — placeholder: "unique-item-value"
 
@@ -475,6 +516,11 @@ Mantine ActionIcon component for interactive icons
 Fields:
 - aria_label (content, text, default=null) — help: Accessible name announced by screen readers for this icon-only control.
 - color (common, color-picker, default="blue") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Sets the color of the action icon. For more information check https://mantine.dev/core/action-icon
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - disabled (common, checkbox, default="0") — help: If `disabled` prop is set ActionIcon will be disabled. For more information check https://mantine.dev/core/action-icon
 - is_link (common, checkbox, default="0") — help: If `isLink` prop is set ActionIcon will be a link. For more information check https://mantine.dev/core/action-icon
 - open_in_new_tab (common, checkbox, default="0") — help: If `openInNewTab` prop is set ActionIcon will open in a new tab. For more information check https://mantine.dev/core/action-icon
@@ -482,6 +528,7 @@ Fields:
 - radius (common, slider, default="sm") — options: "none" | "sm" | "md" | "lg" | "full" — help: Sets the border radius of the action icon. For more information check https://mantine.dev/core/action-icon
 - size (common, slider, default="sm") — options: "sm" | "md" | "lg" — help: Sets the size of the action icon. For more information check https://mantine.dev/core/action-icon
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the ActionIcon component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - web_action_icon_loading (web, checkbox, default="0") — help: If `loading` prop is set, action icon will show loading state. For more information check https://mantine.dev/core/action-icon
 - web_left_icon (web, select-icon, default=null) — help: Sets the icon for the action icon. For more information check https://mantine.dev/core/action-icon
 - web_variant (web, select, default="subtle") — options: "filled" | "light" | "outline" | "subtle" | "default" | "transparent" | "white" — help: Sets the variant of the action icon. For more information check https://mantine.dev/core/action-icon
@@ -494,9 +541,15 @@ Fields:
 - alert_title (content, text, default=null) — help: Sets the title of the alert. For more information check https://mantine.dev/core/alert
 - closable (common, checkbox, default="0") — help: If set, the alert will have a close button. For more information check https://mantine.dev/core/alert
 - color (common, color-picker, default="blue") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Sets the color of the alert. For more information check https://mantine.dev/core/alert
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
 - content (content, textarea, default=null) — help: Sets the main content/message of the alert. For more information check https://mantine.dev/core/alert
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - radius (common, slider, default="sm") — options: "none" | "sm" | "md" | "lg" | "full" — help: Sets the border radius of the alert. For more information check https://mantine.dev/core/alert
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Alert component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - web_left_icon (web, select-icon, default=null) — help: Sets the icon for the alert. For more information check https://mantine.dev/core/alert
 - web_variant (web, select, default="light") — options: "filled" | "light" | "outline" | "subtle" | "default" | "transparent" | "white" — help: Sets the variant of the alert. For more information check https://mantine.dev/core/alert
 
@@ -507,7 +560,13 @@ Allowed children: (any)
 Mantine AspectRatio component for maintaining aspect ratios
 
 Fields:
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the AspectRatio component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - web_aspect_ratio (web, select, default="16/9") — options: "16/9" | "4/3" | "1/1" | "21/9" | "3/2" | "9/16" — help: Sets the aspect ratio of the component. For more information check https://mantine.dev/core/aspect-ratio
 
 Allowed children: (any)
@@ -518,24 +577,36 @@ allows to load and replay an audio source on a page.
 
 Fields:
 - alt (content, text, default=null) — help: The alternative text to be displayed if the audio cannot be loaded.
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - has_controls (common, checkbox, default="1") — help: Show the native playback controls.
 - media_autoplay (common, checkbox, default="0") — help: Start playing automatically.
 - media_loop (common, checkbox, default="0") — help: Restart the audio automatically when it ends.
 - sources (content, json, default=null) — help: This field expects a [JSON](!https://www.json.org/json-en.html) list of source objects where each object has the following keys: - `source`…
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Audio component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 
 ### avatar (mantine, renderTarget=both)
 
 Mantine Avatar component for user profile images
 
 Fields:
-- alt (content, text, default="Avatar") — help: Sets the alt text for the avatar image. For more information check https://mantine.dev/core/avatar
+- alt (content, text, default=null) — help: Sets the alt text for the avatar image. For more information check https://mantine.dev/core/avatar
 - color (common, color-picker, default="blue") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Sets the color of the avatar. For more information check https://mantine.dev/core/avatar
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - img_src (content, select-image, default=null) — help: Sets the image source for the avatar. Has priority over icon and initials fields. Either img_src, icon, or initials can be used. If img_src…
 - name (common, text, default=null) — help: Name of the person. When no image is set it is shown as initials and seeds an auto-generated colour.
 - radius (common, slider, default="full") — options: "none" | "sm" | "md" | "lg" | "full" — help: Sets the border radius of the avatar. For more information check https://mantine.dev/core/avatar
 - size (common, slider, default="sm") — options: "sm" | "md" | "lg" — help: Sets the size of the avatar. For more information check https://mantine.dev/core/avatar
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Avatar component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - web_avatar_initials (web, text, default="U") — help: Sets custom text to generate initials for the avatar. Used only when neither img_src nor icon is set. Enter full names (e.g., "Stefan Kod"… — placeholder: "Enter name to generate initials (e.g., Stefan Kod → SK)"
 - web_left_icon (web, select-icon, default=null) — help: Sets the icon for the avatar. Used only when img_src is empty. Either img_src, icon, or initials can be used. Icon will be displayed as the…
 - web_variant (web, select, default="light") — options: "filled" | "light" | "outline" | "subtle" | "default" | "transparent" | "white" — help: Sets the variant of the avatar. For more information check https://mantine.dev/core/avatar
@@ -545,9 +616,15 @@ Fields:
 Mantine background-image component for background images
 
 Fields:
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - img_src (content, select-image, default=null) — help: Sets the background image source. For more information check https://mantine.dev/core/background-image
 - radius (common, slider, default="sm") — options: "none" | "sm" | "md" | "lg" | "full" — help: Sets the border radius of the background image container. For more information check https://mantine.dev/core/background-image
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the BackgroundImage component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 
 Allowed children: (any)
 
@@ -558,10 +635,16 @@ Mantine Badge component for status indicators and labels
 Fields:
 - circle (common, checkbox, default="0") — help: Render the badge as a circle (equal width and height, no horizontal padding) - ideal for short counts.
 - color (common, color-picker, default="blue") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Sets the color of the badge. For more information check https://mantine.dev/core/badge
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - label (content, markdown-inline, default=null) — help: Sets the label for the badge. For more information check https://mantine.dev/core/badge
 - radius (common, slider, default="lg") — options: "none" | "sm" | "md" | "lg" | "full" — help: Sets the border radius of the badge. For more information check https://mantine.dev/core/badge
 - size (common, slider, default="sm") — options: "sm" | "md" | "lg" — help: Sets the size of the badge. For more information check https://mantine.dev/core/badge
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Badge component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - variant (common, select, default="filled") — options: "filled" | "light" | "outline" | "subtle" | "default" | "transparent" | "white" — help: Visual variant of the badge. Mapped to the Mantine variant on web and HeroUI on mobile.
 - web_auto_contrast (web, checkbox, default="0") — help: If `autoContrast` prop is set Badge will automatically adjust the contrast of the badge to the background color. For more information check…
 - web_left_icon (web, select-icon, default=null) — help: Sets the left section icon for the badge. For more information check https://mantine.dev/core/badge
@@ -576,7 +659,13 @@ Fields:
 - blockquote_content (content, textarea, default=null) — help: Sets the content for the blockquote. For more information check https://mantine.dev/core/blockquote
 - cite (content, text, default=null) — help: Sets the citation for the blockquote. For more information check https://mantine.dev/core/blockquote
 - color (common, color-picker, default="gray") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Sets the color of the blockquote. For more information check https://mantine.dev/core/blockquote
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Blockquote component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - web_icon_size (web, select, default="20") — options: "14" | "16" | "18" | "20" | "24" | "32" — help: Sets the size of the blockquote icon in pixels. Choose from preset sizes or enter a custom value. For more information check https://mantin… — placeholder: "16"
 - web_left_icon (web, select-icon, default=null) — help: Sets the icon for the blockquote. For more information check https://mantine.dev/core/blockquote
 
@@ -585,8 +674,14 @@ Fields:
 Mantine Box component as a base for all Mantine components with style props support
 
 Fields:
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
 - content (content, textarea, default="") — help: Set text content over the children. For more information check https://mantine.dev/core/box
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Box component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 
 Allowed children: (any)
 
@@ -596,9 +691,14 @@ renders a button-style link with several predefined colour schemes.
 
 Fields:
 - color (common, color-picker, default="blue") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Select color for the button. For more information check https://mantine.dev/core/button
-- confirmation_continue (content, text, default="OK") — help: Continue button for the modal when the button is clicked
-- confirmation_message (content, textarea, default="Do you want to continue?") — help: The message shown on the modal
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- confirmation_continue (content, text, default=null) — help: Continue button for the modal when the button is clicked
+- confirmation_message (content, textarea, default=null) — help: The message shown on the modal
 - confirmation_title (content, text, default="") — help: Confirmation title for the modal when the button is clicked
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - disabled (common, checkbox, default="0") — help: If `disabled` prop is set Button will be disabled. For more information check https://mantine.dev/core/button
 - full_width (common, checkbox, default="0") — help: If `fullWidth` prop is set Button will take 100% of parent width
 - is_link (common, checkbox, default="0") — help: If `isLink` prop is set Button will be a link. For more information check https://mantine.dev/core/button
@@ -610,7 +710,8 @@ Fields:
 - radius (common, slider, default="sm") — options: "none" | "sm" | "md" | "lg" | "full" — help: Select border radius for the button. For more information check https://mantine.dev/core/button
 - size (common, slider, default="sm") — options: "sm" | "md" | "lg" — help: Select size for the button. For more information check https://mantine.dev/core/button
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Button component
-- url (common, text, default="") — help: Absolute path (/…) or external URL when Internal page is unset. Used for profile/back links and mailto:.
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
+- url (common, text, default="") — help: Absolute path (/...) or external URL when Internal page is unset. Used for profile/back links and mailto:.
 - variant (common, select, default="filled") — options: "filled" | "light" | "outline" | "subtle" | "default" | "transparent" | "white" — help: Visual variant of the button. Mapped to the Mantine variant on web and HeroUI on mobile.
 - web_auto_contrast (web, checkbox, default="0") — help: If `autoContrast` prop is set Button will automatically adjust the contrast of the button to the background color. For more information che…
 - web_compact (web, checkbox, default="0") — help: If `compact` prop is set Button will be smaller. Button supports xs – xl and compact-xs – compact-xl sizes. compact sizes have the same fon…
@@ -623,10 +724,16 @@ Card container component with Mantine styling
 
 Fields:
 - border (common, checkbox, default="0") — help: Draw a border around the card. Maps to Mantine `withBorder` on web and a themed border on mobile.
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - img_src (content, select-image, default="") — help: Optional image shown at the top of the card. Pick from the asset library; leave empty to hide.
 - radius (common, slider, default="sm") — options: "none" | "sm" | "md" | "lg" | "full" — help: Sets the border radius of the card. For more information check https://mantine.dev/core/card
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Card component
 - title (content, markdown-inline, default="") — help: Optional heading rendered above the card content. Leave empty to hide.
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - web_card_shadow (web, slider, default="sm") — options: "none" | "xs" | "sm" | "md" | "lg" | "xl" — help: Sets the shadow of the card. For more information check https://mantine.dev/core/card
 
 Allowed children: (any)
@@ -637,7 +744,13 @@ Card segment component for organizing card content
 
 Fields:
 - border (common, checkbox, default="0") — help: Draw a separating border for this segment. Maps to Mantine Card.Section `withBorder` on web and a themed divider on mobile.
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the CardSegment component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - web_segment_inherit_padding (web, checkbox, default="0") — help: Web only: make the segment inherit the card's horizontal padding (Mantine `inheritPadding`).
 
 Allowed children: (any)
@@ -648,12 +761,18 @@ Allowed parents: card
 Mantine Carousel component for displaying content in a slideshow format
 
 Fields:
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - drag_free (common, checkbox, default="0") — help: If set, disables slide snap points allowing free dragging. For more information check https://mantine.dev/x/carousel
 - has_controls (common, checkbox, default="1") — help: If set, displays navigation controls (previous/next buttons). For more information check https://mantine.dev/x/carousel
 - has_indicators (common, checkbox, default="1") — help: If set, displays slide indicators at the bottom. For more information check https://mantine.dev/x/carousel
 - orientation (common, segment, default="horizontal") — options: "horizontal" | "vertical" — help: Sets the orientation of the carousel. For more information check https://mantine.dev/x/carousel
 - skip_snaps (common, checkbox, default="0") — help: If set, allows skipping slides without snapping to them. For more information check https://mantine.dev/x/carousel
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Carousel component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - web_carousel_align (web, segment, default="start") — options: "start" | "center" | "end" — help: Sets the alignment of slides. For more information check https://mantine.dev/x/carousel
 - web_carousel_contain_scroll (web, segment, default="trimSnaps") — options: "auto" | "trimSnaps" | "keepSnaps" — help: Sets the contain scroll behavior. For more information check https://mantine.dev/x/carousel
 - web_carousel_controls_offset (web, slider, default="sm") — options: "xs" | "sm" | "md" | "lg" | "xl" — help: Sets the offset of the navigation controls from the carousel edges. Choose from preset sizes or enter a custom value. For more information…
@@ -675,6 +794,11 @@ Allowed children: (any)
 Mantine Center component for centering content
 
 Fields:
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - mah (common, select, default=null) — options: "25%" | "50%" | "75%" | "100%" | "200px" | "300px" | "400px" | "500px" | "600px" | "800px" | "1000px" — help: Sets the maximum height of the Center component. For more information check https://mantine.dev/core/center
 - maw (common, select, default=null) — options: "25%" | "50%" | "75%" | "100%" | "200px" | "300px" | "400px" | "500px" | "600px" | "800px" | "1000px" — help: Sets the maximum width of the Center component. For more information check https://mantine.dev/core/center
 - mih (common, select, default=null) — options: "0" | "25%" | "50%" | "100%" | "200px" | "300px" | "400px" | "500px" — help: Sets the minimum height of the Center component. For more information check https://mantine.dev/core/center
@@ -682,6 +806,7 @@ Fields:
 - shared_height (common, select, default=null) — options: "25%" | "50%" | "75%" | "100%" | "auto" | "200px" | "300px" | "400px" — help: Height of the element (e.g. 100%, 320px, auto). Applies on web and mobile.
 - shared_width (common, select, default=null) — options: "25%" | "50%" | "75%" | "100%" | "auto" | "200px" | "300px" | "400px" — help: Width of the element (e.g. 100%, 320px, auto). Applies on web and mobile.
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Center component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - web_center_inline (web, checkbox, default="0") — help: If `inline` prop is set, Center will use inline-flex instead of flex display. For more information check https://mantine.dev/core/center
 
 Allowed children: (any)
@@ -693,6 +818,11 @@ Mantine Checkbox component for boolean input with customizable styling
 Fields:
 - checkbox_value (common, text, default="1") — help: Sets the checkbox value when checked. For more information check https://mantine.dev/core/checkbox
 - color (common, color-picker, default=null) — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Sets the color of the checkbox. Choose from theme colors or enter a custom color. For more information check https://mantine.dev/core/check…
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - description (content, textarea, default=null) — help: Sets the description text displayed below the label. For more information check https://mantine.dev/core/checkbox
 - disabled (common, checkbox, default="0") — help: If set, the checkbox will be disabled. For more information check https://mantine.dev/core/checkbox
 - is_required (common, checkbox, default="0") — help: If set, the checkbox will be required for form submission. For more information check https://mantine.dev/core/checkbox
@@ -705,6 +835,7 @@ Fields:
 - size (common, slider, default="sm") — options: "sm" | "md" | "lg" — help: Sets the size of the checkbox. Choose from preset sizes (xs, sm, md, lg, xl). For more information check https://mantine.dev/core/checkbox
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Checkbox component
 - toggle_switch (common, checkbox, default="0") — help: If enabled and the `type` of the input is `checkbox`, the input will be presented as a `toggle switch`
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - value (common, text, default=null) — help: Sets the value attribute for the checkbox input. For more information check https://mantine.dev/core/checkbox
 - web_checkbox_checked (web, checkbox, default="0") — help: If `checked` prop is set, checkbox will be in checked state. For more information check https://mantine.dev/core/checkbox
 - web_checkbox_icon (web, select-icon, default=null) — help: Sets a custom icon for the checkbox. For more information check https://mantine.dev/core/checkbox
@@ -721,6 +852,11 @@ Fields:
 - chip_on_value (common, text, default="1") — help: Value to submit when chip is checked/selected. For more information check https://mantine.dev/core/chip — placeholder: "1"
 - chip_variant (common, select, default="filled") — options: "filled" | "outline" | "light" — help: Visual variant of the chip. On web maps to the Mantine variant (filled/outline/light); on mobile maps to the HeroUI Native chip variant.
 - color (common, color-picker, default="blue") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Sets the color of the chip. For more information check https://mantine.dev/core/chip
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - disabled (common, checkbox, default="0") — help: If `disabled` prop is set Chip will be disabled. For more information check https://mantine.dev/core/chip
 - is_required (common, checkbox, default="0") — help: Makes the chip field required for form submission
 - label (content, markdown-inline, default=null) — help: If this field is set, a this text will be rendered inside the chip.
@@ -728,6 +864,7 @@ Fields:
 - radius (common, slider, default="sm") — options: "none" | "sm" | "md" | "lg" | "full" — help: Sets the border radius of the chip. For more information check https://mantine.dev/core/chip
 - size (common, slider, default="sm") — options: "sm" | "md" | "lg" — help: Sets the size of the chip. For more information check https://mantine.dev/core/chip
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Chip component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - value (common, text, default=null) — help: Default value for the chip field
 - web_icon_size (web, select, default="16") — options: "14" | "16" | "18" | "20" | "24" | "32" — help: Sets the size of the chip icon in pixels. Choose from preset sizes or enter a custom value (e.g., 12, 14, 16, 18, 20, 24, 32). For more inf… — placeholder: "16"
 - web_left_icon (web, select-icon, default=null) — help: Sets the icon for the chip. For more information check https://mantine.dev/core/chip
@@ -740,24 +877,36 @@ Mantine Code component for inline code display
 Fields:
 - code_block (common, checkbox, default="0") — help: Render as a block (multi-line) instead of inline code. Applied on web and mobile.
 - color (common, color-picker, default="gray") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Sets the color of the code. For more information check https://mantine.dev/core/code
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
 - content (content, textarea, default=null) — help: Sets the content for the code. For more information check https://mantine.dev/core/code
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - radius (common, slider, default="sm") — options: "none" | "sm" | "md" | "lg" | "full" — help: Corner radius of the code block. Mapped per platform.
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Code component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 
 ### color-input (mantine, renderTarget=both)
 
 Mantine color-input component for color selection
 
 Fields:
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - description (content, textarea, default="") — help: Description text displayed below the input field
 - disabled (common, checkbox, default="0") — help: If `disabled` prop is set color-input will be disabled. For more information check https://mantine.dev/core/color-input
 - is_required (common, checkbox, default="0") — help: If set, the color selection becomes required for form submission
 - label (content, markdown-inline, default="") — help: Sets the label of the input field. For more information check https://mantine.dev/core/color-input
 - name (common, text, default="") — help: Field name for form submission
-- placeholder (content, text, default="Pick a color") — help: Sets the placeholder text for the color input. For more information check https://mantine.dev/core/color-input
+- placeholder (content, text, default=null) — help: Sets the placeholder text for the color input. For more information check https://mantine.dev/core/color-input
 - radius (common, slider, default="sm") — options: "none" | "sm" | "md" | "lg" | "full" — help: Sets the border radius of the color input. For more information check https://mantine.dev/core/color-input
 - size (common, slider, default="sm") — options: "sm" | "md" | "lg" — help: Sets the size of the color input. For more information check https://mantine.dev/core/color-input
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the ColorInput component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - value (common, text, default="") — help: Default color value for the color input. Supports hex, rgba, or hsl formats
 - web_color_format (web, segment, default="hex") — options: "hex" | "rgba" | "hsla" — help: Sets the format of the color input. For more information check https://mantine.dev/core/color-input
 - web_color_input_disallow_input (web, checkbox, default="0") — help: Pick-only: prevent typing a colour value by hand.
@@ -769,9 +918,14 @@ Fields:
 Mantine color-picker component for color selection
 
 Fields:
-- color_picker_alpha_label (content, text, default="Alpha") — help: Accessibility label for the alpha slider. For more information check https://mantine.dev/core/color-picker — placeholder: "Alpha"
-- color_picker_hue_label (content, text, default="Hue") — help: Accessibility label for the hue slider. For more information check https://mantine.dev/core/color-picker — placeholder: "Hue"
-- color_picker_saturation_label (content, text, default="Saturation") — help: Accessibility label for the saturation slider. For more information check https://mantine.dev/core/color-picker — placeholder: "Saturation"
+- color_picker_alpha_label (content, text, default=null) — help: Accessibility label for the alpha slider. For more information check https://mantine.dev/core/color-picker — placeholder: "Alpha"
+- color_picker_hue_label (content, text, default=null) — help: Accessibility label for the hue slider. For more information check https://mantine.dev/core/color-picker — placeholder: "Hue"
+- color_picker_saturation_label (content, text, default=null) — help: Accessibility label for the saturation slider. For more information check https://mantine.dev/core/color-picker — placeholder: "Saturation"
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - description (content, textarea, default="") — help: Description text displayed below the input field
 - full_width (common, checkbox, default="0") — help: If set, the color picker will take the full width of its container. For more information check https://mantine.dev/core/color-picker
 - is_required (common, checkbox, default="0") — help: If set, the color selection becomes required for form submission
@@ -779,6 +933,7 @@ Fields:
 - name (common, text, default="") — help: Field name for form submission
 - size (common, slider, default="sm") — options: "sm" | "md" | "lg" — help: Sets the size of the color picker. For more information check https://mantine.dev/core/color-picker
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the ColorPicker component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - value (common, text, default="") — help: Default color value for the color picker. Supports hex, rgba, or hsl formats
 - web_color_format (web, segment, default="hex") — options: "hex" | "rgba" | "hsla" — help: Sets the format of the color picker. For more information check https://mantine.dev/core/color-picker
 - web_color_picker_swatches (web, json, default="[\"#2e2e2e\", \"#868e96\", \"#fa5252\", \"#e64980\", \"#be4bdb\", \"#7950f2\", \"#4c6ef5\", \"#228be6\"]") — help: Array of predefined color swatches. Enter as JSON array of hex color strings. For more information check https://mantine.dev/core/color-pic…
@@ -790,15 +945,20 @@ Mantine Combobox component for advanced select inputs
 
 Fields:
 - combobox_options (common, json, default="[{\"value\":\"option1\",\"text\":\"Option 1\"},{\"value\":\"option2\",\"text\":\"Option 2\"}]") — help: Define the stable option codes stored in submitted data. Enter translated display labels in the grid for each CMS language. Example catalog… — placeholder: "Enter JSON array of combobox options"
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - description (content, textarea, default="") — help: Description text displayed below the input field
 - disabled (common, checkbox, default="0") — help: If `disabled` prop is set Combobox will be disabled. For more information check https://mantine.dev/core/combobox
 - is_required (common, checkbox, default="0") — help: If set, the selection becomes required for form submission
 - label (content, markdown-inline, default="") — help: Sets the label of the input field. For more information check https://mantine.dev/core/combobox
 - mobile_select_presentation (mobile, select, default="") — options: "bottom-sheet" | "dialog" | "popover" — help: How the option list opens on mobile. Leave empty for the default (bottom sheet).
 - name (common, text, default="") — help: Field name for form submission
-- option_labels (content, json, default="{}") — help: Map each stable code to the translated label for this CMS language. Codes must match the option catalog. Example labels for one language: `…
-- placeholder (content, text, default="Select option") — help: Sets the placeholder text for the combobox. For more information check https://mantine.dev/core/combobox
+- placeholder (content, text, default=null) — help: Sets the placeholder text for the combobox. For more information check https://mantine.dev/core/combobox
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Combobox component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - value (common, text, default="") — help: Default value for the combobox
 - web_combobox_clearable (web, checkbox, default="0") — help: If set, allows clearing the selection in single-select mode.
 - web_combobox_creatable (web, checkbox, default="0") — help: If set, allows users to create new options not in the predefined list.
@@ -812,18 +972,51 @@ Fields:
 Mantine Container component for responsive layout containers
 
 Fields:
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - size (common, slider, default=null) — options: "sm" | "md" | "lg" — help: Sets the maximum width of the Container component. Choose from predefined responsive breakpoints or enter custom pixel values. For more inf…
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Container component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - web_fluid (web, checkbox, default="0") — help: If `fluid` prop is set Container will take 100% of parent width, ignoring size prop. For more information check https://mantine.dev/core/co…
 
 Allowed children: (any)
 
-### container (Wrapper, renderTarget=both) — can_have_children
+### data-view (Form, renderTarget=both) — can_have_children
 
-Data container style which propagate all loaded data to its children.
+A read-only list of the records of a data table for public or signed-in visitors: a table, cards, or your own layout built from sections placed inside it, with search, sort, filters and paging, each record optionally linking to a detail page. It never writes.
 
 Fields:
-- scope (common, text, default="") — help: If the variable `scope` is defined, it serves as a prefix for naming the variables
+- allow_export (common, checkbox, default="0") — help: Shows a button that downloads the entries as a table file (CSV). The file holds the columns and entries this person sees here, with their s…
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- data_table (common, select-data_table, default="") — help: The table the list reads. Leave empty to use the table of the form inside the list.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
+- detail_url (common, text, default="") — help: Site path a record links to, containing `{record_id}` once (e.g. `/events/{record_id}`). Leave empty for no link.
+- label_empty (content, text, default="") — help: Shown when the view has no records.
+- label_export (content, text, default="") — help: Label of the export button.
+- label_not_found (content, text, default="") — help: Shown when the address names no record, or one this page may not show, for example a draft.
+- label_search (content, text, default="") — help: Label of the search box.
+- list_columns (common, json, default="[]") — help: JSON array of the columns to show: {"field","sortable","searchable","format"}. Enter the column titles in the text fields below, per langua… — placeholder: "[{"field":"section_1234","label":"Name","sortable":true,"searchable":true}]"
+- list_controls (common, json, default="[]") — help: JSON array of the filter controls shown above the list: {"id","type","field"} with type text, select, multi_select, boolean, date_range or… — placeholder: "[{"id":"status","type":"select","field":"section_1235"}]"
+- list_fixed_filter (common, json, default="{\"mode\":\"and\",\"children\":[]}") — help: JSON filter that bounds the records the list can ever show, whatever the visitor types: {"mode":"and|or","children":[{"column","operator","… — placeholder: "{"mode":"and","children":[{"column":"section_1235","operator":"eq","value":"pub…"
+- list_key (common, text, default="list") — help: The list's name in the page address: lowercase letters, digits and underscore, starting with a letter (e.g. `tasks` gives `tasks.page`, `ta…
+- list_layout (common, segment, default="table") — options: "table" | "cards" | "custom" — help: Show the records as a table, as cards, or as your own layout: with "Custom" the sections you place inside this view are drawn once per reco…
+- list_row_css (common, text, default="") — help: Classes of the element that holds the records of a custom layout, for example `grid grid-cols-1 md:grid-cols-2 gap-6` for two columns on wi…
+- list_sort (common, json, default="[{\"field\":\"entry_date\",\"direction\":\"desc\"}]") — help: JSON array of up to 3 {"field","direction"} (asc or desc): the order before the visitor picks one. `entry_date` sorts by creation time. — placeholder: "[{"field":"entry_date","direction":"desc"}]"
+- load_record_from (common, text, default="record_id") — help: Which part of the page address holds the number of the record. For the address /news/7 this is record_id. Add the part to the page address…
+- own_entries_only (common, checkbox, default="0") — help: When enabled the view shows only the signed-in visitor's own records. Leave it off for a public view; a public view needs explicit columns.
+- page_size (common, number, default="25") — help: How many records one page shows (1-100).
+- show_language_preview (common, checkbox, default="0") — help: Shows a language choice above the list, to check how translated entries look in another language. It changes only this list.
+- spacing (common, spacing, default="") — help: Outer spacing of the list.
+- text_length (common, number, default="0") — help: How many characters of each text the list shows. 0 shows the complete text. A shortened text ends with an ellipsis (…). An opened entry and…
+- title (content, markdown-inline, default="") — help: Heading shown above the list.
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
+- view_mode (common, select, default="list") — options: "list" | "record" — help: A list shows many records. One record shows a single entry, for example the page of one news article.
 
 Allowed children: (any)
 
@@ -832,13 +1025,19 @@ Allowed children: (any)
 Mantine DatePicker component for date, time, and datetime input with comprehensive formatting options
 
 Fields:
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
 - datepicker_placeholder (content, text, default=null) — help: Sets the placeholder text for the input field. For more information check https://mantine.dev/dates/getting-started
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - description (content, textarea, default=null) — help: Sets the description text displayed below the label. For more information check https://mantine.dev/dates/getting-started
 - disabled (common, checkbox, default="0") — help: If set, the date picker will be disabled. For more information check https://mantine.dev/dates/getting-started
 - is_required (common, checkbox, default="0") — help: If set, the date picker will be required for form submission. For more information check https://mantine.dev/dates/getting-started
 - label (content, markdown-inline, default=null) — help: Sets the label text displayed above the date picker. For more information check https://mantine.dev/dates/getting-started
 - name (common, text, default=null) — help: Sets the name attribute for form submission. For more information check https://mantine.dev/dates/getting-started
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the DatePicker component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - value (common, text, default=null) — help: Sets the initial date/time value. For more information check https://mantine.dev/dates/getting-started
 - web_datepicker_allow_deselect (web, checkbox, default="0") — help: If set, allows deselecting the current date/time. For more information check https://mantine.dev/dates/getting-started
 - web_datepicker_clearable (web, checkbox, default="0") — help: If set, allows clearing the selected date/time. For more information check https://mantine.dev/dates/getting-started
@@ -866,129 +1065,93 @@ Mantine Divider component for visual separation
 
 Fields:
 - color (common, color-picker, default="gray") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Sets the color of the divider. For more information check https://mantine.dev/core/divider
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - divider_label (content, text, default=null) — help: Sets the label text for the divider. For more information check https://mantine.dev/core/divider — placeholder: "Divider label"
 - divider_label_position (common, select, default="center") — options: "left" | "center" | "right" — help: Sets the position of the divider label. For more information check https://mantine.dev/core/divider
 - divider_variant (common, select, default="solid") — options: "solid" | "dashed" | "dotted" — help: Sets the variant of the divider line. For more information check https://mantine.dev/core/divider
 - orientation (common, segment, default="horizontal") — options: "horizontal" | "vertical" — help: Sets the orientation of the divider. For more information check https://mantine.dev/core/divider
 - size (common, slider, default="sm") — options: "sm" | "md" | "lg" — help: Sets the thickness of the divider line. For more information check https://mantine.dev/core/divider
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Divider component
-
-### data-view (Wrapper, renderTarget=both) — can_have_children
-
-Wrap other styles that later visualize list of entries (inserted via `formUserInput`).
-
-Fields:
-- data_table (common, select-data_table, default="") — help: Select a data table which will be linked to the style
-- filter (common, entry-filter, default=null) — help: SQL filter fragment (AND ...). Detail pages must include `AND record_id = {{route.record_id}}` so the current row loads.
-- load_as_table (common, checkbox, default="0") — help: If enabled, the children are loaded inside a table.
-- own_entries_only (common, checkbox, default="1") — help: If selected the entry list will load only the records entered by the user.
-- scope (common, text, default="") — help: If the variable `scope` is defined, it serves as a prefix for naming the variables
-- selected_columns (common, select-data_table_columns, default="") — help: Optional comma-separated list of data columns to load. Leave empty to load all columns.
-
-Allowed children: (any)
-
-### data-view (Wrapper, renderTarget=both) — can_have_children
-
-Wrap other styles that later visualize a record from the entry list
-
-Fields:
-- data_table (common, select-data_table, default="") — help: Select a data table which will be linked to the style
-- filter (common, entry-filter, default=null) — help: SQL filter fragment (AND ...). Must include `AND record_id = {{route.record_id}}` (or the matching route token) so the current row is visible.
-- own_entries_only (common, checkbox, default="1") — help: If selected the entry record will load only when it belongs to the current user.
-- scope (common, text, default="") — help: If the variable `scope` is defined, it serves as a prefix for naming the variables
-
-Allowed children: (any)
-
-### entry-form-list (Wrapper, renderTarget=both)
-
-Style that allows the user to delete entry record
-
-Fields:
-- confirmation_cancel (content, markdown-inline, default="") — help: Cancel button label on the confirmation modal
-- confirmation_continue (content, text, default="OK") — help: Continue button for the modal when the button is clicked
-- confirmation_message (content, textarea, default="Do you want to continue?") — help: The message shown on the modal
-- confirmation_title (content, text, default="") — help: Confirmation title for the modal when the button is clicked
-- label_delete (content, text, default="Delete") — help: The label for the delete button.
-- own_entries_only (common, checkbox, default="1") — help: If enabled the `entryRecordDelete` will be able to delete only entries that belong to the user.
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 
 ### entry-form-list (Form, renderTarget=both) — can_have_children
 
-Route-aware form for CMS and public surfaces: blank route creates a row; a route record id loads that row for edit (permission-gated).
+A list of records with search, sort, filters and paging that is also the form that creates and edits them: put the inputs directly inside it. Leave Data table empty to own the table; set it to another table to only delete and run quick actions.
 
 Fields:
-- alert_error (content, textarea, default="An error occurred while saving the record") — help: Error message displayed when form submission fails
-- alert_error_title (content, text, default="Error") — help: Heading of the error alert shown when a submit fails.
+- alert_error (content, textarea, default=null) — help: Error message displayed when form submission fails
+- alert_error_title (content, text, default=null) — help: Heading of the error alert shown when a submit fails.
 - alert_success (content, text, default="") — help: Success message displayed after form submission
-- alert_success_title (content, text, default="Success") — help: Heading of the success alert shown after a successful submit.
+- alert_success_title (content, text, default=null) — help: Heading of the success alert shown after a successful submit.
+- allow_create (common, checkbox, default="1") — help: Show the button that adds a record.
+- allow_delete (common, checkbox, default="1") — help: Let visitors delete records they may delete.
+- allow_export (common, checkbox, default="0") — help: Shows a button that downloads the entries as a table file (CSV). The file holds the columns and entries this person sees here, with their s…
+- allow_on_behalf (common, checkbox, default="0") — help: When on, a signed-in user who holds the right "form.on_behalf" and manages a participant can pick that participant above the form and fill…
+- allow_update (common, checkbox, default="1") — help: Let visitors edit records they may change.
 - btn_cancel_color (common, color-picker, default="gray") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Color theme for the cancel button
-- btn_cancel_label (content, text, default="Cancel") — help: Text displayed on the cancel button
-- btn_cancel_url (common, select-page-keyword, default=null) — help: URL to navigate to when cancel button is clicked
+- btn_cancel_label (content, text, default=null) — help: Text displayed on the cancel button
 - btn_save_color (common, color-picker, default="blue") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Color theme for the save button
-- btn_save_label (content, text, default="Save") — help: Text displayed on the save button for new records
+- btn_save_label (content, text, default=null) — help: Text displayed on the save button for new records
 - btn_update_color (common, color-picker, default="orange") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Color theme for the update button
-- btn_update_label (content, text, default="Update") — help: Text displayed on the update button for existing records
+- btn_update_label (content, text, default=null) — help: Text displayed on the update button for existing records
 - buttons_order (common, segment, default="save-cancel") — options: "save-cancel" | "cancel-save" — help: Order of buttons (which button appears first)
 - buttons_position (common, select, default="space-between") — options: "space-between" | "center" | "flex-end" | "flex-start" — help: Positioning of the buttons container — placeholder: "space-between"
 - buttons_radius (common, slider, default="sm") — options: "none" | "xs" | "sm" | "md" | "lg" | "xl" — help: Border radius of the form buttons
 - buttons_size (common, slider, default="sm") — options: "xs" | "sm" | "md" | "lg" | "xl" — help: Size of the form buttons
 - buttons_variant (common, select, default="filled") — options: "filled" | "light" | "outline" | "transparent" | "white" | "subtle" | "gradient" — help: Visual style variant for the buttons — placeholder: "filled"
-- close_modal_on_save (common, checkbox, default="0") — help: When enabled, a successful submit closes the surrounding modal (if this form is shown inside one).
-- confirm_message (content, textarea, default="Are you sure you want to submit?") — help: Message shown in the confirmation dialog before submit.
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- confirm_message (content, textarea, default=null) — help: Message shown in the confirmation dialog before submit.
 - confirm_submit (common, checkbox, default="0") — help: When enabled, a confirmation dialog is shown before the form is submitted.
-- data_table (common, select-data_table, default="") — help: Data table for this form. Pick an existing table or leave empty to use the table owned by this section (created automatically).
-- description (content, textarea, default="") — help: Optional sub-heading shown below the title.
-- load_record_from (common, text, default="record_id") — help: Route parameter carrying the record id (e.g. `record_id` on `/cms/team/{record_id}`). When present the form loads that record; when absent…
-- own_entries_only (common, checkbox, default="1") — help: When enabled the form only ever loads and updates the current user's own records. Disable for shared/admin editing: another user's record c…
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- data_table (common, select-data_table, default="") — help: Leave empty so this list owns its table (created on first save). Set to another table to show that table and only delete or run quick actio…
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
+- form_presentation (common, segment, default="modal") — options: "modal" | "page" — help: Open the form in a modal over the list or on its own page (the list stays at the same address; the open record is part of it).
+- label_add (content, text, default="") — help: Label of the add button.
+- label_confirm_delete (content, text, default="") — help: Question asked before a record is deleted.
+- label_empty (content, text, default="") — help: Shown when the list has no records.
+- label_export (content, text, default="") — help: Label of the export button.
+- label_search (content, text, default="") — help: Label of the search box.
+- list_columns (common, json, default="[]") — help: JSON array of the columns to show: {"field","sortable","searchable","format"}. Enter the column titles in the text fields below, per langua… — placeholder: "[{"field":"section_1234","label":"Name","sortable":true,"searchable":true}]"
+- list_controls (common, json, default="[]") — help: JSON array of the filter controls shown above the list: {"id","type","field"} with type text, select, multi_select, boolean, date_range or… — placeholder: "[{"id":"status","type":"select","field":"section_1235"}]"
+- list_fixed_filter (common, json, default="{\"mode\":\"and\",\"children\":[]}") — help: JSON filter that bounds the records the list can ever show, whatever the visitor types: {"mode":"and|or","children":[{"column","operator","… — placeholder: "{"mode":"and","children":[{"column":"section_1235","operator":"eq","value":"pub…"
+- list_key (common, text, default="list") — help: The list's name in the page address: lowercase letters, digits and underscore, starting with a letter (e.g. `tasks` gives `tasks.page`, `ta…
+- list_layout (common, segment, default="table") — options: "table" | "cards" | "custom" — help: Show the records as a table or as cards.
+- list_sort (common, json, default="[{\"field\":\"entry_date\",\"direction\":\"desc\"}]") — help: JSON array of up to 3 {"field","direction"} (asc or desc): the order before the visitor picks one. `entry_date` sorts by creation time. — placeholder: "[{"field":"entry_date","direction":"desc"}]"
+- name (common, text, default="") — help: Human-readable table name slug (the runtime table is still owned by this section id).
+- own_entries_only (common, checkbox, default="1") — help: When enabled the list shows and changes only the signed-in visitor's own records (guests see nothing). Turn it off for a shared list; chang…
+- page_size (common, number, default="25") — help: How many records one page shows (1-100).
+- quick_actions (common, json, default="[]") — help: JSON array of one-click changes to a record: {"id","set":{"field":"value"},"when":{filter}}. Enter the label and the confirm question in th… — placeholder: "[{"id":"approve","set":{"section_1235":"approved"}}]"
 - redirect_at_end (common, select-page-keyword, default=null) — help: URL to redirect to after successful form submission
-- redirect_on_save (common, select-page-keyword, default="") — help: Optional URL to navigate to after a successful submit (the parent list is refreshed). Leave empty to stay/close.
-- spacing (common, spacing, default="") — help: Sets the margin and padding of the FormRecord component
-- title (content, markdown-inline, default="") — help: Optional heading shown above the form. Leave empty to hide.
+- show_history (common, checkbox, default="0") — help: Let visitors see the earlier versions of a record they may edit, compare them and restore one.
+- show_language_preview (common, checkbox, default="0") — help: Shows a language choice above the list, to check how translated entries look in another language. It changes only this list.
+- spacing (common, spacing, default="") — help: Outer spacing of the list.
+- text_length (common, number, default="0") — help: How many characters of each text the list shows. 0 shows the complete text. A shortened text ends with an ellipsis (…). An opened entry and…
+- title (content, markdown-inline, default="") — help: Heading shown above the list.
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 
 Allowed children: (any)
-
-### entry-form-list (Form, renderTarget=both)
-
-Built-in admin data grid for a form's entries: search, sorting, pagination, CSV export and add/edit/delete row actions.
-
-Fields:
-- add_url (common, select-page-keyword, default="") — help: Page or custom URL for the create form. When set, an "Add new" button is shown above the table.
-- csv_export (common, checkbox, default="0") — help: Show a button to export the table as CSV.
-- data_table (common, select-data_table, default="") — help: The data table whose entries to display.
-- delete_entry (common, checkbox, default="1") — help: Show per-row delete buttons (subject to own_entries_only restriction).
-- delete_modal_body (content, textarea, default="Are you sure you want to delete this entry?") — help: Confirmation message shown on the delete modal.
-- delete_modal_title (content, text, default="Delete entry") — help: Title shown on the delete confirmation modal.
-- dt_default_order_column (common, select-data_table_column, default="") — help: Name of the column to sort by default. Leave empty for no default sort.
-- dt_default_order_dir (common, select, default="asc") — options: "asc" | "desc" — help: Direction for the default column sort.
-- dt_info (common, checkbox, default="0") — help: Show "Showing X–Y of Z entries" footer.
-- dt_paginate (common, checkbox, default="0") — help: Group rows into pages.
-- dt_searching (common, checkbox, default="0") — help: Show a search box above the table.
-- dt_sortable (common, checkbox, default="0") — help: Enable sorting on all columns.
-- edit_url (common, select-page-keyword, default="") — help: Page or custom URL template for row edit (use {record_id} as placeholder).
-- empty_text (content, textarea, default="No entries found.") — help: Message shown when there are no entries to display.
-- fields_map (common, fields-map, default="") — help: Ordered list of field_key values to show in the grid. Header labels are configured in Column header labels.
-- fields_map_labels (content, json, default="") — help: Per-language labels keyed by field_key (e.g. {"section_230":"Name"}). The column order comes from Column mapping.
-- own_entries_only (common, checkbox, default="1") — help: When enabled, users see only their own submissions. Disabling allows viewing all entries (subject to data-access permissions).
-- show_language_preview (common, checkbox, default="0") — help: When enabled, the web table shows a language selector above the grid and reloads translatable column values for the chosen locale. Mainly f…
-- show_timestamp (common, checkbox, default="0") — help: When enabled, the leading column shows the submission timestamp instead of the internal record ID.
-- spacing (common, spacing, default="") — help: Controls horizontal and vertical cell spacing (xs / sm / md / lg / xl).
-- title (content, markdown-inline, default="") — help: Optional heading shown above the entries. Leave empty to hide.
-- web_table_caption_side (web, segment, default="") — options: "top" | "bottom" — help: Position of the table caption: top or bottom.
-- web_table_highlight_on_hover (web, checkbox, default="1") — help: Highlight the row the cursor is over.
-- web_table_sticky_header (web, checkbox, default="0") — help: Keep the header row visible while scrolling.
-- web_table_striped (web, checkbox, default="0") — help: Alternate row background colours.
-- web_table_with_column_borders (web, checkbox, default="1") — help: Draw borders between columns.
-- web_table_with_row_borders (web, checkbox, default="0") — help: Draw borders between rows.
-- web_table_with_table_border (web, checkbox, default="1") — help: Draw a border around the entire table.
 
 ### fieldset (mantine, renderTarget=both) — can_have_children
 
 Mantine Fieldset component for grouping form elements
 
 Fields:
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - disabled (common, checkbox, default="0") — help: If set, disables all inputs and buttons inside the fieldset. For more information check https://mantine.dev/core/fieldset
 - label (content, markdown-inline, default=null) — help: Sets the legend/title of the fieldset. For more information check https://mantine.dev/core/fieldset
 - radius (common, slider, default="sm") — options: "none" | "sm" | "md" | "lg" | "full" — help: Sets the border radius of the fieldset. For more information check https://mantine.dev/core/fieldset
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Fieldset component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - web_fieldset_variant (web, select, default="default") — options: "default" | "filled" | "unstyled" — help: Sets the variant of the fieldset. For more information check https://mantine.dev/core/fieldset
 
 Allowed children: (any)
@@ -1001,8 +1164,14 @@ Fields:
 - alt (content, text, default=null) — help: Alternative text for the built-in image (accessibility).
 - caption (content, markdown-inline, default=null) — help: The caption of the figure.
 - caption_title (content, text, default=null) — help: The title to be prepended to the text defined in filed `caption`.
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - img_src (content, select-image, default=null) — help: Optional built-in image. Leave empty to compose the figure from child sections instead.
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Figure component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 
 Allowed children: (any)
 
@@ -1011,15 +1180,22 @@ Allowed children: (any)
 Mantine FileInput component for file uploads
 
 Fields:
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - description (content, textarea, default=null) — help: Sets the description for the file input. For more information check https://mantine.dev/core/file-input
 - disabled (common, checkbox, default="0") — help: If `disabled` prop is set FileInput will be disabled. For more information check https://mantine.dev/core/file-input
+- files_public (common, checkbox, default="0") — help: Make files uploaded through this field readable by anyone, for example images shown on a public page. Off: only the uploader and users who…
 - is_required (common, checkbox, default="0") — help: If `is_required` prop is set FileInput will be required. For more information check https://mantine.dev/core/file-input
 - label (content, markdown-inline, default=null) — help: Sets the label for the file input. For more information check https://mantine.dev/core/file-input
 - name (common, text, default=null) — help: Sets the name attribute for the file input, used for form submission. If not set, falls back to section-${style.id}. For more information c…
-- placeholder (content, text, default="Select files") — help: Sets the placeholder text for the file input. For more information check https://mantine.dev/core/file-input
+- placeholder (content, text, default=null) — help: Sets the placeholder text for the file input. For more information check https://mantine.dev/core/file-input
 - radius (common, slider, default="sm") — options: "none" | "sm" | "md" | "lg" | "full" — help: Sets the border radius of the file input. For more information check https://mantine.dev/core/file-input
 - size (common, slider, default="sm") — options: "sm" | "md" | "lg" — help: Sets the size of the file input. For more information check https://mantine.dev/core/file-input
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the FileInput component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - web_file_input_accept (web, select, default=null) — options: "image/*" | "image/png,image/jpeg,image/gif" | "image/png" | "image/jpeg" | "image/webp" | "audio/*" | "video/*" | ".pdf" | ".doc,.docx" | ".xls,.xlsx" | ".ppt,.pptx" | ".txt" | ".zip,.rar" | "application/json" | "text/csv" — help: Sets the accepted file types for the file input. Choose from presets or enter custom MIME types separated by commas. For more information c… — placeholder: "image/*"
 - web_file_input_clearable (web, checkbox, default="1") — help: If set, displays a clear button when files are selected. For more information check https://mantine.dev/core/file-input
 - web_file_input_drag_drop (web, checkbox, default="0") — help: If set, enables drag and drop functionality for file uploads. For more information check https://mantine.dev/core/file-input
@@ -1035,12 +1211,18 @@ Mantine Flex component for flexible layouts
 
 Fields:
 - align (common, select, default=null) — options: "flex-start" | "center" | "flex-end" | "stretch" | "baseline" — help: Sets the align-items property. For more information check https://mantine.dev/core/flex
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - direction (common, segment, default="row") — options: "row" | "column" | "row-reverse" | "column-reverse" — help: Sets the flex-direction property. For more information check https://mantine.dev/core/flex
 - gap (common, slider, default="sm") — options: "0" | "xs" | "sm" | "md" | "lg" | "xl" — help: Sets the gap between flex items. For more information check https://mantine.dev/core/flex
 - justify (common, select, default=null) — options: "flex-start" | "center" | "flex-end" | "space-between" | "space-around" | "space-evenly" — help: Sets the justify-content property. For more information check https://mantine.dev/core/flex
 - shared_height (common, select, default=null) — options: "25%" | "50%" | "75%" | "100%" | "auto" | "200px" | "300px" | "400px" — help: Height of the element (e.g. 100%, 320px, auto). Applies on web and mobile.
 - shared_width (common, select, default=null) — options: "25%" | "50%" | "75%" | "100%" | "auto" | "200px" | "300px" | "400px" — help: Width of the element (e.g. 100%, 320px, auto). Applies on web and mobile.
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Flex component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - wrap (common, segment, default="nowrap") — options: "wrap" | "nowrap" | "wrap-reverse" — help: Sets the flex-wrap property. For more information check https://mantine.dev/core/flex
 
 Allowed children: (any)
@@ -1050,29 +1232,36 @@ Allowed children: (any)
 Log form component that clears data after successful submission. Supports multiple entries and form validation.
 
 Fields:
-- alert_error (content, textarea, default="An error occurred while submitting the form") — help: Error message displayed when form submission fails
-- alert_error_title (content, text, default="Error") — help: Heading of the error alert shown when a submit fails.
+- alert_error (content, textarea, default=null) — help: Error message displayed when form submission fails
+- alert_error_title (content, text, default=null) — help: Heading of the error alert shown when a submit fails.
 - alert_success (content, text, default="") — help: Success message displayed after form submission
-- alert_success_title (content, text, default="Success") — help: Heading of the success alert shown after a successful submit.
+- alert_success_title (content, text, default=null) — help: Heading of the success alert shown after a successful submit.
+- allow_on_behalf (common, checkbox, default="0") — help: When on, a signed-in user who holds the right "form.on_behalf" and manages a participant can pick that participant above the form and fill…
 - btn_cancel_color (common, color-picker, default="gray") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Color theme for the cancel button
-- btn_cancel_label (content, text, default="Cancel") — help: Text displayed on the cancel button
+- btn_cancel_label (content, text, default=null) — help: Text displayed on the cancel button
 - btn_cancel_url (common, select-page-keyword, default=null) — help: URL to navigate to when cancel button is clicked
 - btn_save_color (common, color-picker, default="blue") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Color theme for the save button
-- btn_save_label (content, text, default="Save") — help: Text displayed on the save button for new records
+- btn_save_label (content, text, default=null) — help: Text displayed on the save button for new records
 - buttons_order (common, segment, default="save-cancel") — options: "save-cancel" | "cancel-save" — help: Order of buttons (which button appears first)
 - buttons_position (common, select, default="space-between") — options: "space-between" | "center" | "flex-end" | "flex-start" — help: Positioning of the buttons container — placeholder: "space-between"
 - buttons_radius (common, slider, default="sm") — options: "none" | "xs" | "sm" | "md" | "lg" | "xl" — help: Border radius of the form buttons
 - buttons_size (common, slider, default="sm") — options: "xs" | "sm" | "md" | "lg" | "xl" — help: Size of the form buttons
 - buttons_variant (common, select, default="filled") — options: "filled" | "light" | "outline" | "transparent" | "white" | "subtle" | "gradient" — help: Visual style variant for the buttons — placeholder: "filled"
 - close_modal_on_save (common, checkbox, default="0") — help: When enabled, a successful submit closes the surrounding modal (if this form is shown inside one).
-- confirm_message (content, textarea, default="Are you sure you want to submit?") — help: Message shown in the confirmation dialog before submit.
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- confirm_message (content, textarea, default=null) — help: Message shown in the confirmation dialog before submit.
 - confirm_submit (common, checkbox, default="0") — help: When enabled, a confirmation dialog is shown before the form is submitted.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
 - data_table (common, select-data_table, default="") — help: Data table that stores submissions for this form section.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - description (content, textarea, default="") — help: Optional sub-heading shown below the title.
 - redirect_at_end (common, select-page-keyword, default=null) — help: URL to redirect to after successful form submission
 - redirect_on_save (common, select-page-keyword, default="") — help: Optional URL to navigate to after a successful submit (the parent list is refreshed). Leave empty to stay/close.
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the FormLog component
 - title (content, markdown-inline, default="") — help: Optional heading shown above the form. Leave empty to hide.
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 
 Allowed children: (any)
 
@@ -1081,25 +1270,31 @@ Allowed children: (any)
 Record form component that preserves data and updates existing records. Pre-populates fields with existing data.
 
 Fields:
-- alert_error (content, textarea, default="An error occurred while saving the record") — help: Error message displayed when form submission fails
-- alert_error_title (content, text, default="Error") — help: Heading of the error alert shown when a submit fails.
+- alert_error (content, textarea, default=null) — help: Error message displayed when form submission fails
+- alert_error_title (content, text, default=null) — help: Heading of the error alert shown when a submit fails.
 - alert_success (content, text, default="") — help: Success message displayed after form submission
-- alert_success_title (content, text, default="Success") — help: Heading of the success alert shown after a successful submit.
+- alert_success_title (content, text, default=null) — help: Heading of the success alert shown after a successful submit.
+- allow_on_behalf (common, checkbox, default="0") — help: When on, a signed-in user who holds the right "form.on_behalf" and manages a participant can pick that participant above the form and fill…
 - btn_cancel_color (common, color-picker, default="gray") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Color theme for the cancel button
-- btn_cancel_label (content, text, default="Cancel") — help: Text displayed on the cancel button
+- btn_cancel_label (content, text, default=null) — help: Text displayed on the cancel button
 - btn_cancel_url (common, select-page-keyword, default=null) — help: URL to navigate to when cancel button is clicked
 - btn_save_color (common, color-picker, default="blue") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Color theme for the save button
-- btn_save_label (content, text, default="Save") — help: Text displayed on the save button for new records
+- btn_save_label (content, text, default=null) — help: Text displayed on the save button for new records
 - btn_update_color (common, color-picker, default="orange") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Color theme for the update button
-- btn_update_label (content, text, default="Update") — help: Text displayed on the update button for existing records
+- btn_update_label (content, text, default=null) — help: Text displayed on the update button for existing records
 - buttons_order (common, segment, default="save-cancel") — options: "save-cancel" | "cancel-save" — help: Order of buttons (which button appears first)
 - buttons_position (common, select, default="space-between") — options: "space-between" | "center" | "flex-end" | "flex-start" — help: Positioning of the buttons container — placeholder: "space-between"
 - buttons_radius (common, slider, default="sm") — options: "none" | "xs" | "sm" | "md" | "lg" | "xl" — help: Border radius of the form buttons
 - buttons_size (common, slider, default="sm") — options: "xs" | "sm" | "md" | "lg" | "xl" — help: Size of the form buttons
 - buttons_variant (common, select, default="filled") — options: "filled" | "light" | "outline" | "transparent" | "white" | "subtle" | "gradient" — help: Visual style variant for the buttons — placeholder: "filled"
 - close_modal_on_save (common, checkbox, default="0") — help: When enabled, a successful submit closes the surrounding modal (if this form is shown inside one).
-- confirm_message (content, textarea, default="Are you sure you want to submit?") — help: Message shown in the confirmation dialog before submit.
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- confirm_message (content, textarea, default=null) — help: Message shown in the confirmation dialog before submit.
 - confirm_submit (common, checkbox, default="0") — help: When enabled, a confirmation dialog is shown before the form is submitted.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - description (content, textarea, default="") — help: Optional sub-heading shown below the title.
 - name (common, text, default="") — help: Human-readable table name slug (the runtime table is still owned by this section id).
 - own_entries_only (common, checkbox, default="1") — help: When enabled the form only ever loads and updates the current user's own records. Disable for shared/admin editing: another user's record c…
@@ -1107,6 +1302,7 @@ Fields:
 - redirect_on_save (common, select-page-keyword, default="") — help: Optional URL to navigate to after a successful submit (the parent list is refreshed). Leave empty to stay/close.
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the FormRecord component
 - title (content, markdown-inline, default="") — help: Optional heading shown above the form. Leave empty to hide.
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 
 Allowed children: (any)
 
@@ -1117,11 +1313,17 @@ Mantine Grid component for responsive 12 columns grid system
 Fields:
 - align (common, select, default=null) — options: "flex-start" | "center" | "flex-end" | "stretch" | "baseline" — help: Sets the align-items CSS property for the grid. For more information check https://mantine.dev/core/grid
 - cols (common, slider, default="12") — options: "1" | "2" | "3" | "4" | "5" | "6" — help: Sets the total number of columns in the grid (default 12). For more information check https://mantine.dev/core/grid
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - gap (common, slider, default="sm") — options: "0" | "xs" | "sm" | "md" | "lg" | "xl" — help: Sets the gutter (spacing) between grid columns. For more information check https://mantine.dev/core/grid
 - justify (common, select, default=null) — options: "flex-start" | "center" | "flex-end" | "space-between" | "space-around" | "space-evenly" — help: Sets the justify-content CSS property for the grid. For more information check https://mantine.dev/core/grid
 - shared_height (common, select, default=null) — options: "25%" | "50%" | "75%" | "100%" | "auto" | "200px" | "300px" | "400px" — help: Height of the element (e.g. 100%, 320px, auto). Applies on web and mobile.
 - shared_width (common, select, default=null) — options: "25%" | "50%" | "75%" | "100%" | "auto" | "200px" | "300px" | "400px" — help: Width of the element (e.g. 100%, 320px, auto). Applies on web and mobile.
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Grid component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - web_grid_overflow (web, segment, default="visible") — options: "visible" | "hidden" — help: Sets the overflow CSS property for the grid container. For more information check https://mantine.dev/core/grid
 
 Allowed children: grid-column
@@ -1131,6 +1333,11 @@ Allowed children: grid-column
 Mantine Grid.Col component for grid column with span, offset, and order controls
 
 Fields:
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - grid_grow (common, checkbox, default="0") — help: If `grow` prop is set, column will grow to fill the remaining space in the row. For more information check https://mantine.dev/core/grid
 - grid_offset (common, slider, default="0") — options: "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" — help: Sets the offset (left margin) of the column. Number from 0-11. For more information check https://mantine.dev/core/grid
 - grid_order (common, slider, default=null) — options: "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" | "11" | "12" — help: Sets the order of the column for reordering. Number from 1-12. For more information check https://mantine.dev/core/grid
@@ -1138,6 +1345,7 @@ Fields:
 - shared_height (common, select, default=null) — options: "25%" | "50%" | "75%" | "100%" | "auto" | "200px" | "300px" | "400px" — help: Height of the element (e.g. 100%, 320px, auto). Applies on web and mobile.
 - shared_width (common, select, default=null) — options: "25%" | "50%" | "75%" | "100%" | "auto" | "200px" | "300px" | "400px" — help: Width of the element (e.g. 100%, 320px, auto). Applies on web and mobile.
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the GridColumn component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 
 Allowed children: (any)
 Allowed parents: grid
@@ -1148,11 +1356,17 @@ Mantine Group component for horizontal layouts
 
 Fields:
 - align (common, select, default=null) — options: "flex-start" | "center" | "flex-end" | "stretch" | "baseline" — help: Sets the align-items property. For more information check https://mantine.dev/core/group
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - gap (common, slider, default="sm") — options: "0" | "xs" | "sm" | "md" | "lg" | "xl" — help: Sets the gap between group items. For more information check https://mantine.dev/core/group
 - justify (common, select, default=null) — options: "flex-start" | "center" | "flex-end" | "space-between" | "space-around" | "space-evenly" — help: Sets the justify-content property. For more information check https://mantine.dev/core/group
 - shared_height (common, select, default=null) — options: "25%" | "50%" | "75%" | "100%" | "auto" | "200px" | "300px" | "400px" — help: Height of the element (e.g. 100%, 320px, auto). Applies on web and mobile.
 - shared_width (common, select, default=null) — options: "25%" | "50%" | "75%" | "100%" | "auto" | "200px" | "300px" | "400px" — help: Width of the element (e.g. 100%, 320px, auto). Applies on web and mobile.
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Group component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - web_group_grow (web, checkbox, default="0") — help: If `grow` prop is set Group will take all available space. For more information check https://mantine.dev/core/group
 - web_group_wrap (web, segment, default="0") — options: "0" | "1" — help: If `wrap` prop is set Group will wrap items to the next line when there is not enough space. For more information check https://mantine.dev…
 
@@ -1164,17 +1378,29 @@ Mantine Highlight component for text highlighting
 
 Fields:
 - color (common, color-picker, default="yellow") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Sets the highlight color. For more information check https://mantine.dev/core/highlight
-- highlight_highlight (content, text, default="highlight") — help: Sets the text to highlight within the content. This is translatable content that can be different in each language.
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
+- highlight_highlight (content, text, default=null) — help: Sets the text to highlight within the content. This is translatable content that can be different in each language.
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Highlight component
-- text (content, textarea, default="Highlight some text in this content") — help: The main text content where highlighting will be applied. This is translatable content.
+- text (content, textarea, default=null) — help: The main text content where highlighting will be applied. This is translatable content.
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 
 ### html-tag (Wrapper, renderTarget=both) — can_have_children
 
 Raw HTML tag component for custom flexible UI designs - allows rendering any HTML element with children
 
 Fields:
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - html_tag (common, select, default="div") — options: "div" | "span" | "p" | "h1" | "h2" | "h3" | "h4" | "h5" | "h6" | "section" | "article" | "aside" | "header" | "footer" | "nav" | "main" | "ul" | "ol" | "li" | "dl" | "dt" | "dd" | "blockquote" | "pre" | "code" | "em" | "strong" | "b" | "i" | "u" | "mark" | "small" | "sup" | "sub" | "cite" | "q" | "abbr" | "dfn" | "time" | "var" | "samp" | "kbd" | "address" | "del" | "ins" | "s" | "figure" | "figcaption" | "table" | "thead" | "tbody" | "tfoot" | "tr" | "th" | "td" | "caption" | "colgroup" | "col" | "fieldset" | "legend" | "label" | "button" | "output" | "meter" | "details" | "summary" | "dialog" | "canvas" | "svg" | "picture" | "img" | "a" — help: Select the HTML tag to render. This provides raw HTML flexibility for custom UI designs. — placeholder: "div"
 - html_tag_content (content, code, default=null) — help: Translatable content to display inside the HTML tag. This field supports multiple languages. — placeholder: "Enter HTML content or text"
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 
 Allowed children: (any)
 
@@ -1183,13 +1409,19 @@ Allowed children: (any)
 allows to render an image on a page.
 
 Fields:
-- alt (content, text, default=null) — help: The alternative text to be shown if the image cannot be loaded.
+- alt (content, text, default=null) — help: Describes the image for screen readers and is shown if the image cannot be loaded. Leave empty to use the default alt text set on the asset…
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - fallback_src (content, select-image, default=null) — help: Image shown if the main source fails to load (Mantine Image fallbackSrc).
-- img_src (content, select-image, default=null) — help: The image source. If the image is an asset simply use the full name of the asset here.
+- img_src (content, select-image, default=null) — help: The image to show. Pick an uploaded asset, or enter an external URL.
 - is_fluid (common, checkbox, default="1") — help: If enabled the image scales responsively.
 - radius (common, slider, default="none") — options: "none" | "sm" | "md" | "lg" | "full" — help: Sets the border radius of the image. For more information check https://mantine.dev/core/image
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Image component
 - title (content, markdown-inline, default=null) — help: The text to be shown when hovering over the image.
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - web_height (web, select, default=null) — options: "25%" | "50%" | "75%" | "100%" | "auto" | "fit-content" | "max-content" | "min-content" — help: Sets the height of the image. Either a custom value or falls back to section-${style.id}
 - web_image_fit (web, select, default="contain") — options: "contain" | "cover" | "fill" | "none" | "scale-down" — help: Sets how the image should fit within its container. For more information check https://mantine.dev/core/image
 - web_width (web, select, default=null) — options: "25%" | "50%" | "75%" | "100%" | "auto" | "fit-content" | "max-content" | "min-content" — help: Sets the width of the image. Either a custom value or falls back to section-${style.id}
@@ -1200,9 +1432,15 @@ Mantine Indicator component for status indicators
 
 Fields:
 - color (common, color-picker, default="red") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Sets the color of the indicator. For more information check https://mantine.dev/core/indicator
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - label (content, markdown-inline, default="") — help: Sets the label text displayed in the indicator. For more information check https://mantine.dev/core/indicator
 - radius (common, slider, default="lg") — options: "none" | "sm" | "md" | "lg" | "full" — help: Sets the border radius of the indicator. For more information check https://mantine.dev/core/indicator
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Indicator component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - web_border (web, checkbox, default="0") — help: If set, adds a white border around the indicator. For more information check https://mantine.dev/core/indicator
 - web_indicator_disabled (web, checkbox, default="0") — help: If `disabled` prop is set, indicator will be disabled. For more information check https://mantine.dev/core/indicator
 - web_indicator_inline (web, checkbox, default="0") — help: If set, the indicator will use inline-block display instead of block. For more information check https://mantine.dev/core/indicator
@@ -1218,6 +1456,11 @@ Allowed children: (any)
 HTML input component for various input types (text, email, password, etc.). Renders as standard HTML input tag.
 
 Fields:
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - disabled (common, checkbox, default="0") — help: If set, the input field will be disabled
 - is_required (common, checkbox, default="0") — help: If set, the input field will be required for form submission
 - label (content, markdown-inline, default=null) — help: If this field is set, a this text will be rendered next to the input.
@@ -1228,6 +1471,7 @@ Fields:
 - placeholder (content, text, default=null) — help: Sets the placeholder text for the input field
 - radius (common, slider, default="sm") — options: "none" | "sm" | "md" | "lg" | "full" — help: Sets the border radius of the input. For more information check https://mantine.dev/core/input
 - size (common, slider, default="sm") — options: "sm" | "md" | "lg" — help: Sets the size of the input. For more information check https://mantine.dev/core/input
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - translatable (common, checkbox, default="0") — help: If enabled, this input field will support multi-language translations. When enabled, users can enter values for different languages using t…
 - type_input (common, select, default="text") — options: "text" | "email" | "password" | "number" | "checkbox" | "color" | "date" | "time" | "tel" | "url" — help: Sets the input type (text, email, password, number, checkbox, color, date, time, tel, url)
 - value (common, text, default=null) — help: Sets the initial value of the input field
@@ -1240,33 +1484,49 @@ Fields:
 Mantine Kbd component for keyboard key display
 
 Fields:
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - label (content, markdown-inline, default="") — help: Sets the label text displayed in the keyboard key. For more information check https://mantine.dev/core/kbd
 - size (common, slider, default="sm") — options: "sm" | "md" | "lg" — help: Sets the size of the keyboard key. For more information check https://mantine.dev/core/kbd
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Kbd component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 
-### link (Link, renderTarget=both) — can_have_children
+### link (Link, renderTarget=both)
 
 renders a standard link but allows to open the target in a new tab.
 
 Fields:
 - color (common, color-picker, default="") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Link color. Leave empty for the theme default link color.
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - label (content, markdown-inline, default=null) — help: Specifies the clickable text. If left empty the URL as specified in the field `url` will be used.
 - open_in_new_tab (common, checkbox, default=null) — help: If checked the link will be opened in a new tab. If unchecked the link will open in the current tab.
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Link component
-- url (common, text, default=null) — help: Links can refer to elements within TPF Workbench Use the following syntax to achieve this: - link to back (browser functionality) `#back` - link…
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
+- url (common, text, default=null) — help: Links can refer to elements within Tpfwb Use the following syntax to achieve this: - link to back (browser functionality) `#back` - link to…
 - web_left_icon (web, select-icon, default=null) — help: Optional icon shown before the link label.
 - web_link_underline (web, segment, default="hover") — options: "always" | "hover" | "never" — help: When the underline is shown (Mantine Anchor underline).
 - web_right_icon (web, select-icon, default=null) — help: Optional icon shown after the link label (e.g. an external-link arrow).
-
-Allowed children: (any)
 
 ### list (mantine, renderTarget=both)
 
 Mantine List component for displaying ordered or unordered lists
 
 Fields:
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - size (common, slider, default="sm") — options: "sm" | "md" | "lg" — help: Sets the size of the list. For more information check https://mantine.dev/core/list
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the List component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - web_list_center (web, checkbox, default="0") — help: If set, centers the list item content with the icon. For more information check https://mantine.dev/core/list
 - web_list_icon (web, select-icon, default=null) — help: Sets the default icon for all list items. For more information check https://mantine.dev/core/list
 - web_list_list_style_type (web, select, default="disc") — options: "disc" | "circle" | "square" | "decimal" | "decimal-leading-zero" | "lower-alpha" | "upper-alpha" | "lower-roman" | "upper-roman" | "none" — help: Sets custom bullet style for the list (e.g., "disc", "circle", "square", "decimal", "lower-alpha"). For more information check https://mant…
@@ -1281,8 +1541,14 @@ Allowed children: list-item
 Mantine List.Item component for individual list items
 
 Fields:
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - list_item_content (content, markdown-inline, default=null) — help: The content text for this list item
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the ListItem component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - web_list_item_icon (web, select-icon, default=null) — help: Sets the icon for this list item, overrides the parent list icon. For more information check https://mantine.dev/core/list
 
 Allowed children: (any)
@@ -1294,23 +1560,36 @@ provides a small form where the user can enter his or her email and password to 
 
 Fields:
 - alert_fail (content, text, default=null) — help: This text is displayed in a danger-alert-box whenever the login fails.
+- alert_rate_limited (content, text, default=null) — help: Message shown when too many failed attempts block sign-in for a while. Use {minutes} for the remaining wait.
 - color (common, color-picker, default="dark") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Select the color for the submit button. For more information check https://mantine.dev/theming/colors/
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - label_login (content, text, default=null) — help: The text on the login button.
 - label_pw (content, text, default=null) — help: The placeholder in the password input field.
 - label_pw_reset (content, text, default=null) — help: The name of the password reset link.
-- label_register (content, text, default="Create account") — help: Label of the link on the login form that opens the registration page.
+- label_register (content, text, default=null) — help: Label of the link on the login form that opens the registration page.
 - label_user (content, text, default=null) — help: The placeholder in the email input field.
 - login_title (content, text, default=null) — help: The text displayed in the login card header.
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Login component
 - subtitle (content, text, default="") — help: Optional subtitle shown under the title. Leave empty to hide.
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 
 ### loop (Wrapper, renderTarget=both) — can_have_children
 
 A style which takes an array object and loop the rows and load its children passing the values of the rows
 
 Fields:
-- loop (common, json, default=null) — help: JSON array where each entry is a row object passed to the child sections; reference a row key with {{key}}. Example: [{"title":"First","val…
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
+- loop (common, json, default=null) — help: The items this section repeats. Use a column in the sections inside as {{column}}.
 - scope (common, text, default="") — help: If the variable `scope` is defined, it serves as a prefix for naming the variables
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 
 Allowed children: (any)
 
@@ -1321,10 +1600,16 @@ Page-not-found surface (200, addressable).
 Fields:
 - button_label (content, text, default="") — help: Label for the primary action button (links back to home).
 - color (common, color-picker, default="gray") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Mantine theme color.
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - message (content, markdown, default="") — help: Supporting text shown below the title.
 - radius (common, slider, default="md") — options: "none" | "sm" | "md" | "lg" | "full" — help: Mantine border radius.
 - show_icon (common, checkbox, default="1") — help: Show the large status icon.
 - title (content, markdown-inline, default="") — help: Main heading shown on the surface.
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - variant (common, select, default="filled") — options: "filled" | "light" | "outline" | "subtle" | "default" | "transparent" | "white" — help: Mantine button variant.
 - web_shadow (web, slider, default="") — options: "none" | "xs" | "sm" | "md" | "lg" | "xl" — help: Mantine shadow size. — placeholder: "none"
 
@@ -1335,12 +1620,18 @@ Access-denied page surface (403).
 Fields:
 - button_label (content, text, default="") — help: Label for the primary action button (links back to home).
 - color (common, color-picker, default="red") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Mantine theme color.
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - login_label (content, text, default="") — help: Label for the sign-in button (shown when "Show login" is on).
 - message (content, markdown, default="") — help: Supporting text shown below the title.
 - radius (common, slider, default="md") — options: "none" | "sm" | "md" | "lg" | "full" — help: Mantine border radius.
 - show_icon (common, checkbox, default="1") — help: Show the large status icon.
 - show_login (common, checkbox, default="0") — help: Show the sign-in button (used for the guest access-denied surface).
 - title (content, markdown-inline, default="") — help: Main heading shown on the surface.
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - variant (common, select, default="light") — options: "filled" | "light" | "outline" | "subtle" | "default" | "transparent" | "white" — help: Mantine button variant.
 - web_shadow (web, slider, default="") — options: "none" | "xs" | "sm" | "md" | "lg" | "xl" — help: Mantine shadow size. — placeholder: "none"
 
@@ -1349,13 +1640,19 @@ Fields:
 Global 404 surface.
 
 Fields:
-- button_label (content, text, default="Back to home") — help: Label for the primary action button (links back to home).
+- button_label (content, text, default=null) — help: Label for the primary action button (links back to home).
 - color (common, color-picker, default="gray") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Mantine theme color.
-- login_label (content, text, default="Sign in") — help: Label for the sign-in button (shown when "Show login" is on).
-- message (content, markdown, default="The page you are looking for does not exist or has been moved.") — help: Supporting text shown below the title.
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
+- login_label (content, text, default=null) — help: Label for the sign-in button (shown when "Show login" is on).
+- message (content, markdown, default=null) — help: Supporting text shown below the title.
 - radius (common, slider, default="md") — options: "none" | "sm" | "md" | "lg" | "full" — help: Mantine border radius.
 - show_icon (common, checkbox, default="1") — help: Show the large status icon.
 - title (content, markdown-inline, default="") — help: Main heading shown on the surface.
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - variant (common, select, default="light") — options: "filled" | "light" | "outline" | "subtle" | "default" | "transparent" | "white" — help: Mantine button variant.
 - web_shadow (web, slider, default="") — options: "none" | "xs" | "sm" | "md" | "lg" | "xl" — help: Mantine shadow size. — placeholder: "none"
 
@@ -1365,11 +1662,17 @@ Mantine Notification component for alerts and messages
 
 Fields:
 - color (common, color-picker, default="blue") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Sets the color of the notification. For more information check https://mantine.dev/core/notification
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
 - content (content, textarea, default=null) — help: Sets the main content/message of the notification. For more information check https://mantine.dev/core/notification
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - radius (common, slider, default="sm") — options: "none" | "sm" | "md" | "lg" | "full" — help: Sets the border radius of the notification. For more information check https://mantine.dev/core/notification
 - shared_icon (common, select-icon, default=null) — help: Sets the icon for the notification. If no icon is selected, a default icon matching the color will be used. For more information check http…
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Notification component
 - title (content, markdown-inline, default=null) — help: Sets the title for the notification. For more information check https://mantine.dev/core/notification
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - web_border (web, checkbox, default="0") — help: If `withBorder` prop is set, notification will have a border. For more information check https://mantine.dev/core/notification
 - web_notification_loading (web, checkbox, default="0") — help: If `loading` prop is set, notification will show loading state. For more information check https://mantine.dev/core/notification
 - with_close_button (common, checkbox, default="1") — help: If `withCloseButton` prop is set, notification will have a close button. For more information check https://mantine.dev/core/notification
@@ -1379,15 +1682,21 @@ Fields:
 Mantine NumberInput component for numeric input
 
 Fields:
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - description (content, textarea, default="") — help: Description text displayed below the input field
 - disabled (common, checkbox, default="0") — help: If `disabled` prop is set NumberInput will be disabled. For more information check https://mantine.dev/core/number-input
 - is_required (common, checkbox, default="0") — help: If set, the number input becomes required for form submission
 - label (content, markdown-inline, default="") — help: Sets the label of the input field. For more information check https://mantine.dev/core/number-input
 - name (common, text, default="") — help: Field name for form submission
-- placeholder (content, text, default="Enter number") — help: Sets the placeholder text for the number input. For more information check https://mantine.dev/core/number-input
+- placeholder (content, text, default=null) — help: Sets the placeholder text for the number input. For more information check https://mantine.dev/core/number-input
 - radius (common, slider, default="sm") — options: "none" | "sm" | "md" | "lg" | "full" — help: Sets the border radius of the number input. For more information check https://mantine.dev/core/number-input
 - size (common, slider, default="sm") — options: "sm" | "md" | "lg" — help: Sets the size of the number input. For more information check https://mantine.dev/core/number-input
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the NumberInput component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - value (common, text, default="") — help: Default numeric value for the number input
 - web_number_input_allow_negative (web, checkbox, default="1") — help: Allow negative values.
 - web_number_input_clamp_behavior (web, segment, default="strict") — options: "strict" | "blur" — help: Sets the clamp behavior for the number input. For more information check https://mantine.dev/core/number-input
@@ -1406,9 +1715,15 @@ Mantine Paper component for elevated surfaces
 
 Fields:
 - border (common, checkbox, default="0") — help: Show a border around the surface (web + mobile).
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - radius (common, slider, default="sm") — options: "none" | "sm" | "md" | "lg" | "full" — help: Sets the border radius of the paper. For more information check https://mantine.dev/core/paper
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Paper component
 - title (content, markdown-inline, default="") — help: Optional heading rendered above the content. Leave empty for a plain surface.
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - web_paper_shadow (web, slider, default="sm") — options: "none" | "xs" | "sm" | "md" | "lg" | "xl" — help: Sets the shadow of the paper. For more information check https://mantine.dev/core/paper
 
 Allowed children: (any)
@@ -1418,77 +1733,85 @@ Allowed children: (any)
 User profile management component with account settings, password reset, and account deletion
 
 Fields:
+- activity_share_description (content, text, default=null) — help: Help under the activity share switch on the profile.
+- activity_share_label (content, text, default=null) — help: Label of the activity share switch on the profile.
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
+- label_logout (content, text, default=null) — help: Label of the log out button on the profile in the mobile app.
 - profile_accordion_default_opened (common, select, default="user_info") — options: "user_info" | "username_change" | "password_reset" | "account_delete" — help: Which accordion sections should be opened by default — placeholder: "Select sections to open by default"
 - profile_accordion_multiple (common, checkbox, default="1") — help: Allow multiple accordion sections to be open simultaneously
-- profile_account_info_title (content, text, default="Account Information") — help: Title for the account information section — placeholder: "Account Information"
+- profile_account_info_title (content, text, default=null) — help: Title for the account information section — placeholder: "Account Information"
 - profile_columns (common, select, default="2") — options: "1" | "2" | "3" | "4" — help: Number of columns for non-accordion layout — placeholder: "1"
-- profile_communication_preferences_button (content, text, default="Update Preferences") — help: Label of the button that saves the communication preferences.
-- profile_communication_preferences_description (content, textarea, default="<p>Choose which messages TPF Workbench may send you. Account and security messages are always delivered.</p>") — help: Intro text shown under the communication-preferences heading. Account and security messages are always delivered regardless of these settin…
-- profile_communication_preferences_error_general (content, text, default="Failed to update communication preferences. Please try again.") — help: Generic error message shown when saving the communication preferences fails.
-- profile_communication_preferences_success (content, text, default="Communication preferences updated successfully!") — help: Success message shown after the communication preferences are saved.
-- profile_communication_preferences_title (content, text, default="Communication Preferences") — help: Heading of the communication-preferences card on the profile page.
-- profile_delete_alert_text (content, text, default="This action cannot be undone. All your data will be permanently deleted.") — help: Warning text in the delete account alert — placeholder: "This action cannot be undone. All your data will be permanently deleted."
-- profile_delete_button (content, text, default="Delete Account") — help: Button text for account deletion — placeholder: "Delete Account"
-- profile_delete_description (content, textarea, default="<p>Permanently delete your account and all associated data. This action cannot be undone.</p>") — help: Warning description for account deletion — placeholder: "<p>Permanently delete your account and all associated data. This action cannot…"
-- profile_delete_error_email_mismatch (content, text, default="Email does not match your account email") — help: Error when email doesn't match — placeholder: "Email does not match your account email"
-- profile_delete_error_email_required (content, text, default="Email confirmation is required") — help: Error when email field is empty — placeholder: "Email confirmation is required"
-- profile_delete_error_general (content, text, default="Failed to delete account. Please try again.") — help: General account deletion error — placeholder: "Failed to delete account. Please try again."
-- profile_delete_label_email (content, text, default="Confirm Email") — help: Label for email confirmation field — placeholder: "Confirm Email"
-- profile_delete_modal_warning (content, textarea, default="<p>Deleting your account will permanently remove all your data, including profile information, preferences, and any content you have created.</p>") — help: Detailed warning text in the delete account modal — placeholder: "Deleting your account will permanently remove all your data, including profile…"
-- profile_delete_placeholder_email (content, text, default="Enter your email to confirm") — help: Placeholder for email confirmation — placeholder: "Enter your email to confirm"
-- profile_delete_success (content, text, default="Account deleted successfully.") — help: Success message after account deletion — placeholder: "Account deleted successfully."
-- profile_delete_title (content, text, default="Delete Account") — help: Section title for account deletion — placeholder: "Delete Account"
+- profile_communication_preferences_button (content, text, default=null) — help: Label of the button that saves the communication preferences.
+- profile_communication_preferences_description (content, textarea, default=null) — help: Intro text shown under the communication-preferences heading. Account and security messages are always delivered regardless of these settin…
+- profile_communication_preferences_error_general (content, text, default=null) — help: Generic error message shown when saving the communication preferences fails.
+- profile_communication_preferences_success (content, text, default=null) — help: Success message shown after the communication preferences are saved.
+- profile_communication_preferences_title (content, text, default=null) — help: Heading of the communication-preferences card on the profile page.
+- profile_delete_alert_text (content, text, default=null) — help: Warning text in the delete account alert — placeholder: "This action cannot be undone. All your data will be permanently deleted."
+- profile_delete_button (content, text, default=null) — help: Button text for account deletion — placeholder: "Delete Account"
+- profile_delete_description (content, textarea, default=null) — help: Warning description for account deletion — placeholder: "<p>Permanently delete your account and all associated data. This action cannot…"
+- profile_delete_error_email_mismatch (content, text, default=null) — help: Error when email doesn't match — placeholder: "Email does not match your account email"
+- profile_delete_error_email_required (content, text, default=null) — help: Error when email field is empty — placeholder: "Email confirmation is required"
+- profile_delete_error_general (content, text, default=null) — help: General account deletion error — placeholder: "Failed to delete account. Please try again."
+- profile_delete_label_email (content, text, default=null) — help: Label for email confirmation field — placeholder: "Confirm Email"
+- profile_delete_modal_warning (content, textarea, default=null) — help: Detailed warning text in the delete account modal — placeholder: "Deleting your account will permanently remove all your data, including profile…"
+- profile_delete_placeholder_email (content, text, default=null) — help: Placeholder for email confirmation — placeholder: "Enter your email to confirm"
+- profile_delete_success (content, text, default=null) — help: Success message after account deletion — placeholder: "Account deleted successfully."
+- profile_delete_title (content, text, default=null) — help: Section title for account deletion — placeholder: "Delete Account"
 - profile_gap (common, select, default="md") — options: "xs" | "sm" | "md" | "lg" | "xl" — help: Spacing between profile sections — placeholder: "md"
-- profile_label_created (content, text, default="Account Created") — help: Label for account creation date — placeholder: "Account Created"
-- profile_label_email (content, text, default="Email") — help: Label for displaying user email — placeholder: "Email"
-- profile_label_last_login (content, text, default="Last Login") — help: Label for last login date — placeholder: "Last Login"
-- profile_label_name (content, text, default="Full Name") — help: Label for displaying full name — placeholder: "Full Name"
-- profile_label_timezone (content, text, default="Timezone") — help: Label for timezone selection — placeholder: "Timezone"
-- profile_label_username (content, text, default="Username") — help: Label for displaying username — placeholder: "Username"
-- profile_name_change_button (content, text, default="Update Display Name") — help: Button text for name change — placeholder: "Update Display Name"
-- profile_name_change_description (content, textarea, default="<p>Update your display name. This will be visible to other users.</p>") — help: Description explaining name change — placeholder: "<p>Update your display name. This will be visible to other users.</p>"
-- profile_name_change_error_general (content, text, default="Failed to update display name. Please try again.") — help: General name change error — placeholder: "Failed to update display name. Please try again."
-- profile_name_change_error_invalid (content, text, default="Display name contains invalid characters") — help: Error for invalid name format — placeholder: "Display name contains invalid characters"
-- profile_name_change_error_required (content, text, default="Display name is required") — help: Error when name field is empty — placeholder: "Display name is required"
-- profile_name_change_label (content, text, default="New Display Name") — help: Label for name input field — placeholder: "New Display Name"
-- profile_name_change_placeholder (content, text, default="Enter new display name") — help: Placeholder for name input — placeholder: "Enter new display name"
-- profile_name_change_success (content, text, default="Display name updated successfully!") — help: Success message after name change — placeholder: "Display name updated successfully!"
-- profile_name_change_title (content, text, default="Change Display Name") — help: Section title for name change — placeholder: "Change Display Name"
-- profile_password_reset_button (content, text, default="Update Password") — help: Button text for password change — placeholder: "Update Password"
-- profile_password_reset_description (content, textarea, default="<p>Set a new password for your account. Make sure it is strong and secure.</p>") — help: Description explaining password change — placeholder: "<p>Set a new password for your account. Make sure it is strong and secure.</p>"
-- profile_password_reset_error_confirm_required (content, text, default="Password confirmation is required") — help: Error when confirmation is empty — placeholder: "Password confirmation is required"
-- profile_password_reset_error_current_required (content, text, default="Current password is required") — help: Error when current password is empty — placeholder: "Current password is required"
-- profile_password_reset_error_current_wrong (content, text, default="Current password is incorrect") — help: Error when current password is wrong — placeholder: "Current password is incorrect"
-- profile_password_reset_error_general (content, text, default="Failed to update password. Please try again.") — help: General password change error — placeholder: "Failed to update password. Please try again."
-- profile_password_reset_error_mismatch (content, text, default="New passwords do not match") — help: Error when passwords don't match — placeholder: "New passwords do not match"
-- profile_password_reset_error_new_required (content, text, default="New password is required") — help: Error when new password is empty — placeholder: "New password is required"
-- profile_password_reset_error_weak (content, text, default="Password is too weak. Please choose a stronger password.") — help: Error for weak password — placeholder: "Password is too weak. Please choose a stronger password."
-- profile_password_reset_label_confirm (content, text, default="Confirm New Password") — help: Label for password confirmation field — placeholder: "Confirm New Password"
-- profile_password_reset_label_current (content, text, default="Current Password") — help: Label for current password field — placeholder: "Current Password"
-- profile_password_reset_label_new (content, text, default="New Password") — help: Label for new password field — placeholder: "New Password"
-- profile_password_reset_placeholder_confirm (content, text, default="Confirm new password") — help: Placeholder for password confirmation — placeholder: "Confirm new password"
-- profile_password_reset_placeholder_current (content, text, default="Enter current password") — help: Placeholder for current password — placeholder: "Enter current password"
-- profile_password_reset_placeholder_new (content, text, default="Enter new password") — help: Placeholder for new password — placeholder: "Enter new password"
-- profile_password_reset_success (content, text, default="Password updated successfully!") — help: Success message after password change — placeholder: "Password updated successfully!"
-- profile_password_reset_title (content, text, default="Change Password") — help: Section title for password change — placeholder: "Change Password"
+- profile_label_created (content, text, default=null) — help: Label for account creation date — placeholder: "Account Created"
+- profile_label_email (content, text, default=null) — help: Label for displaying user email — placeholder: "Email"
+- profile_label_last_login (content, text, default=null) — help: Label for last login date — placeholder: "Last Login"
+- profile_label_name (content, text, default=null) — help: Label for displaying full name — placeholder: "Full Name"
+- profile_label_timezone (content, text, default=null) — help: Label for timezone selection — placeholder: "Timezone"
+- profile_label_username (content, text, default=null) — help: Label for displaying username — placeholder: "Username"
+- profile_name_change_button (content, text, default=null) — help: Button text for name change — placeholder: "Update Display Name"
+- profile_name_change_description (content, textarea, default=null) — help: Description explaining name change — placeholder: "<p>Update your display name. This will be visible to other users.</p>"
+- profile_name_change_error_general (content, text, default=null) — help: General name change error — placeholder: "Failed to update display name. Please try again."
+- profile_name_change_error_invalid (content, text, default=null) — help: Error for invalid name format — placeholder: "Display name contains invalid characters"
+- profile_name_change_error_required (content, text, default=null) — help: Error when name field is empty — placeholder: "Display name is required"
+- profile_name_change_label (content, text, default=null) — help: Label for name input field — placeholder: "New Display Name"
+- profile_name_change_placeholder (content, text, default=null) — help: Placeholder for name input — placeholder: "Enter new display name"
+- profile_name_change_success (content, text, default=null) — help: Success message after name change — placeholder: "Display name updated successfully!"
+- profile_name_change_title (content, text, default=null) — help: Section title for name change — placeholder: "Change Display Name"
+- profile_password_reset_button (content, text, default=null) — help: Button text for password change — placeholder: "Update Password"
+- profile_password_reset_description (content, textarea, default=null) — help: Description explaining password change — placeholder: "<p>Set a new password for your account. Make sure it is strong and secure.</p>"
+- profile_password_reset_error_confirm_required (content, text, default=null) — help: Error when confirmation is empty — placeholder: "Password confirmation is required"
+- profile_password_reset_error_current_required (content, text, default=null) — help: Error when current password is empty — placeholder: "Current password is required"
+- profile_password_reset_error_current_wrong (content, text, default=null) — help: Error when current password is wrong — placeholder: "Current password is incorrect"
+- profile_password_reset_error_general (content, text, default=null) — help: General password change error — placeholder: "Failed to update password. Please try again."
+- profile_password_reset_error_mismatch (content, text, default=null) — help: Error when passwords don't match — placeholder: "New passwords do not match"
+- profile_password_reset_error_new_required (content, text, default=null) — help: Error when new password is empty — placeholder: "New password is required"
+- profile_password_reset_error_weak (content, text, default=null) — help: Error for weak password — placeholder: "Password is too weak. Please choose a stronger password."
+- profile_password_reset_label_confirm (content, text, default=null) — help: Label for password confirmation field — placeholder: "Confirm New Password"
+- profile_password_reset_label_current (content, text, default=null) — help: Label for current password field — placeholder: "Current Password"
+- profile_password_reset_label_new (content, text, default=null) — help: Label for new password field — placeholder: "New Password"
+- profile_password_reset_placeholder_confirm (content, text, default=null) — help: Placeholder for password confirmation — placeholder: "Confirm new password"
+- profile_password_reset_placeholder_current (content, text, default=null) — help: Placeholder for current password — placeholder: "Enter current password"
+- profile_password_reset_placeholder_new (content, text, default=null) — help: Placeholder for new password — placeholder: "Enter new password"
+- profile_password_reset_title (content, text, default=null) — help: Section title for password change — placeholder: "Change Password"
 - profile_radius (common, slider, default="sm") — options: "xs" | "sm" | "md" | "lg" | "xl" — help: Border radius for profile cards — placeholder: "sm"
-- profile_receive_emails_description (content, textarea, default="Allow scheduled (non-essential) emails from TPF Workbench.") — help: Helper text under the "receive emails" toggle.
-- profile_receive_emails_label (content, text, default="Receive emails") — help: Label of the "receive emails" toggle.
-- profile_receive_notifications_description (content, textarea, default="Allow scheduled push notifications from TPF Workbench.") — help: Helper text under the "receive notifications" toggle.
-- profile_receive_notifications_label (content, text, default="Receive notifications") — help: Label of the "receive notifications" toggle.
+- profile_receive_emails_description (content, textarea, default=null) — help: Helper text under the "receive emails" toggle.
+- profile_receive_emails_label (content, text, default=null) — help: Label of the "receive emails" toggle.
+- profile_receive_notifications_description (content, textarea, default=null) — help: Helper text under the "receive notifications" toggle.
+- profile_receive_notifications_label (content, text, default=null) — help: Label of the "receive notifications" toggle.
 - profile_shadow (common, slider, default="sm") — options: "none" | "xs" | "sm" | "md" | "lg" | "xl" — help: Shadow effect for profile cards — placeholder: "none"
-- profile_timezone_change_button (content, text, default="Update Timezone") — help: Label for the update-timezone button.
-- profile_timezone_change_description (content, textarea, default="<p>Select your preferred timezone. This will affect how dates and times are displayed.</p>") — help: Intro text shown above the timezone selector (HTML allowed).
-- profile_timezone_change_error_general (content, text, default="Failed to update timezone. Please try again.") — help: Error message shown when the timezone update fails.
-- profile_timezone_change_error_required (content, text, default="Timezone is required") — help: Validation message shown when no timezone is selected.
-- profile_timezone_change_label (content, text, default="Timezone") — help: Label for the timezone select input.
-- profile_timezone_change_placeholder (content, text, default="Select a timezone") — help: Placeholder for the timezone select input.
-- profile_timezone_change_success (content, text, default="Timezone updated successfully!") — help: Success message shown after the timezone is updated.
-- profile_timezone_change_title (content, text, default="Change Timezone") — help: Heading for the timezone-change section of the profile page.
-- profile_title (content, text, default="My Profile") — help: Main title displayed at the top of the profile page — placeholder: "My Profile"
+- profile_timezone_change_button (content, text, default=null) — help: Label for the update-timezone button.
+- profile_timezone_change_description (content, textarea, default=null) — help: Intro text shown above the timezone selector (HTML allowed).
+- profile_timezone_change_error_general (content, text, default=null) — help: Error message shown when the timezone update fails.
+- profile_timezone_change_error_required (content, text, default=null) — help: Validation message shown when no timezone is selected.
+- profile_timezone_change_label (content, text, default=null) — help: Label for the timezone select input.
+- profile_timezone_change_placeholder (content, text, default=null) — help: Placeholder for the timezone select input.
+- profile_timezone_change_success (content, text, default=null) — help: Success message shown after the timezone is updated.
+- profile_timezone_change_title (content, text, default=null) — help: Heading for the timezone-change section of the profile page.
+- profile_title (content, text, default=null) — help: Main title displayed at the top of the profile page — placeholder: "My Profile"
 - profile_use_accordion (common, checkbox, default="0") — help: Wrap profile sections in accordion for collapsible interface
 - profile_variant (common, select, default="default") — options: "default" | "filled" | "outline" | "light" | "subtle" — help: Visual style variant for the profile cards — placeholder: "default"
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Profile component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 
 ### progress (mantine, renderTarget=both)
 
@@ -1496,9 +1819,15 @@ Mantine Progress component for basic progress bars
 
 Fields:
 - color (common, color-picker, default="blue") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Sets the color of the progress bar. For more information check https://mantine.dev/core/progress
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - radius (common, slider, default="sm") — options: "none" | "sm" | "md" | "lg" | "full" — help: Sets the border radius of the progress bar. For more information check https://mantine.dev/core/progress
 - size (common, slider, default="sm") — options: "sm" | "md" | "lg" — help: Sets the size of the progress bar. Choose from preset sizes or enter a custom value. For more information check https://mantine.dev/core/pr…
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Progress component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - value (common, text, default="0") — help: Sets the progress value (0-100). For more information check https://mantine.dev/core/progress
 - web_progress_animated (web, checkbox, default="0") — help: If set, animates the progress bar stripes. For more information check https://mantine.dev/core/progress
 - web_progress_striped (web, checkbox, default="0") — help: If set, displays stripes on the progress bar. For more information check https://mantine.dev/core/progress
@@ -1509,9 +1838,15 @@ Fields:
 Mantine Progress.Root component for compound progress bars with multiple sections
 
 Fields:
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - radius (common, slider, default="sm") — options: "none" | "sm" | "md" | "lg" | "full" — help: Corner radius of the progress bar (web + mobile).
 - size (common, slider, default="sm") — options: "sm" | "md" | "lg" — help: Sets the size of the progress bar. Choose from preset sizes or enter a custom value. For more information check https://mantine.dev/core/pr…
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the ProgressRoot component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - web_progress_auto_contrast (web, checkbox, default="0") — help: If set, colors will be adjusted for better contrast. For more information check https://mantine.dev/core/progress
 
 Allowed children: progress-section
@@ -1522,33 +1857,44 @@ Mantine Progress.Section component for individual progress sections
 
 Fields:
 - color (common, color-picker, default="blue") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Sets the color of this progress section. For more information check https://mantine.dev/core/progress
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - label (content, markdown-inline, default=null) — help: Sets the label text for this progress section. For more information check https://mantine.dev/core/progress
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the ProgressSection component
 - tooltip_label (content, text, default=null) — help: Sets the tooltip text for this progress section. Leave empty to disable tooltip. For more information check https://mantine.dev/core/tooltip
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - value (common, text, default="0") — help: Sets the value for this progress section (0-100). For more information check https://mantine.dev/core/progress
 - web_progress_animated (web, checkbox, default="0") — help: If set, animates this progress section stripes. For more information check https://mantine.dev/core/progress
 - web_progress_striped (web, checkbox, default="0") — help: If set, displays stripes on this progress section. For more information check https://mantine.dev/core/progress
 - web_tooltip_position (web, select, default="top") — options: "top" | "bottom" | "left" | "right" | "top-start" | "top-end" | "bottom-start" | "bottom-end" | "left-start" | "left-end" | "right-start" | "right-end" — help: Sets the position of the tooltip. For more information check https://mantine.dev/core/tooltip
 Allowed parents: progress-root
 
-### radio (mantine, renderTarget=both) — can_have_children
+### radio (mantine, renderTarget=both)
 
 Unified Radio component that can render as single radio or radio group based on options
 
 Fields:
 - color (common, color-picker, default="blue") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Sets the color of the radio button or radio group. For more information check https://mantine.dev/core/radio
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - description (content, textarea, default=null) — help: Sets the description for the radio button. For more information check https://mantine.dev/core/radio
 - disabled (common, checkbox, default="0") — help: If `disabled` prop is set Radio will be disabled. For more information check https://mantine.dev/core/radio
 - is_required (common, checkbox, default="0") — help: Makes the radio button or radio group required for form submission. For more information check https://mantine.dev/core/radio
 - label (content, markdown-inline, default=null) — help: Sets the label for the radio button or radio group. For more information check https://mantine.dev/core/radio
 - locked_after_submit (common, checkbox, default="0") — help: If selected and if the field is used in a form that is not `is_log`, once the value is set, the field will not be able to be edited anymore.
 - name (common, text, default=null) — help: Sets the form field name for the radio button or radio group. For more information check https://mantine.dev/core/radio
-- option_labels (content, json, default="{}") — help: Map each stable code to the translated label for this CMS language. Codes must match the option catalog. Example labels for one language: `…
 - orientation (common, segment, default="vertical") — options: "horizontal" | "vertical" — help: Sets the orientation of the radio group (when options are provided). For more information check https://mantine.dev/core/radio
 - radio_options (common, json, default="[{\"value\":\"option1\",\"text\":\"Option 1\",\"description\":\"First choice description\"},{\"value\":\"option2\",\"text\":\"Option 2\",\"description\":\"Second choice description\"},{\"value\":\"option3\",\"text\":\"Option 3\",\"description\":\"Third choice description\"}]") — help: Define the stable option codes stored in submitted data. Enter translated display labels in the grid for each CMS language. Example catalog… — placeholder: "Enter JSON array of radio options"
 - size (common, slider, default="sm") — options: "sm" | "md" | "lg" — help: Sets the size of the radio button or radio group. For more information check https://mantine.dev/core/radio
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Radio component
 - tooltip_label (content, text, default=null) — help: Sets the tooltip text for the radio component. Leave empty to disable tooltip. For more information check https://mantine.dev/core/tooltip
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - value (common, text, default=null) — help: Sets the initial selected value for the radio button or radio group. For more information check https://mantine.dev/core/radio
 - web_radio_card (web, checkbox, default="0") — help: If set, renders radio options as card components instead of standard radio buttons. For more information check https://mantine.dev/core/rad…
 - web_radio_label_position (web, select, default="right") — options: "right" | "left" — help: Sets the position of the label relative to the radio button. For more information check https://mantine.dev/core/radio
@@ -1556,23 +1902,27 @@ Fields:
 - web_tooltip_position (web, select, default="top") — options: "top" | "bottom" | "left" | "right" | "top-start" | "top-end" | "bottom-start" | "bottom-end" | "left-start" | "left-end" | "right-start" | "right-end" — help: Sets the position of the tooltip. For more information check https://mantine.dev/core/tooltip
 - web_use_input_wrapper (web, checkbox, default="1") — help: When enabled, uses Input.Wrapper for proper label and description handling. When disabled, renders label and description inline next to the…
 
-Allowed children: (any)
-
 ### range-slider (mantine, renderTarget=both)
 
 Mantine range-slider component for range selection
 
 Fields:
 - color (common, color-picker, default="blue") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Sets the color of the range slider. For more information check https://mantine.dev/core/range-slider
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - description (content, textarea, default="") — help: Sets the description text displayed below the range slider input field
 - disabled (common, checkbox, default="0") — help: If `disabled` prop is set range-slider will be disabled. For more information check https://mantine.dev/core/range-slider
 - label (content, markdown-inline, default="") — help: Sets the label text for the range slider input field
 - mobile_range_slider_show_value (mobile, checkbox, default="1") — help: Show the current range value above the slider on mobile.
 - name (common, text, default="") — help: Sets the name attribute for the range slider input field, used for form integration
 - radius (common, slider, default="sm") — options: "none" | "sm" | "md" | "lg" | "full" — help: Sets the border radius of the range slider. For more information check https://mantine.dev/core/range-slider
-- range_slider_marks_values (content, json, default="") — help: Translatable values for range slider marks in JSON format. Example: [{"value":25,"label":"Low"},{"value":50,"label":"Medium"},{"value":75,"…
+- range_slider_marks_values (common, json, default="") — help: Translatable values for range slider marks in JSON format. Example: [{"value":25},{"value":50},{"value":75}]. Enter the label of each mark…
 - size (common, slider, default="sm") — options: "sm" | "md" | "lg" — help: Sets the size of the range slider. For more information check https://mantine.dev/core/range-slider
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the RangeSlider component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - value (common, text, default="") — help: Sets the value attribute for the range slider input field, used for form integration. Example: [20, 40]
 - web_numeric_max (web, select, default="100") — options: "10" | "100" | "1000" | "10000" — help: Sets the maximum value for the range slider. For more information check https://mantine.dev/core/range-slider
 - web_numeric_min (web, select, default="0") — options: "0" | "1" | "10" | "100" — help: Sets the minimum value for the range slider. For more information check https://mantine.dev/core/range-slider
@@ -1587,6 +1937,11 @@ Mantine Rating component for star ratings
 
 Fields:
 - color (common, color-picker, default="yellow") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Sets the color of the rating. For more information check https://mantine.dev/core/rating
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - description (content, textarea, default=null) — help: Description text for the rating input field
 - disabled (common, checkbox, default="0") — help: If set, the rating will be disabled and cannot be interacted with
 - label (content, markdown-inline, default=null) — help: Label text for the rating input field
@@ -1594,6 +1949,7 @@ Fields:
 - readonly (common, checkbox, default="0") — help: If set, the rating will be read-only and cannot be changed
 - size (common, slider, default="sm") — options: "sm" | "md" | "lg" — help: Sets the size of the rating. For more information check https://mantine.dev/core/rating
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Rating component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - value (common, text, default=null) — help: Initial value for the rating (number between 0 and count)
 - web_rating_count (web, slider, default="5") — options: "3" | "4" | "5" | "6" | "7" | "8" | "9" | "10" — help: Sets the number of stars in the rating. For more information check https://mantine.dev/core/rating
 - web_rating_empty_icon (web, select-icon, default=null) — help: Sets the icon for unselected rating items. For more information check https://mantine.dev/core/rating
@@ -1606,6 +1962,14 @@ Fields:
 
 Structural container for reusable section blocks. Passes children through without adding any visual styling, layout, or presentation of its own. Use this style when a section must be referenced from multiple pages.
 
+Fields:
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
+
 Allowed children: (any)
 
 ### register (Admin, renderTarget=both)
@@ -1615,13 +1979,17 @@ provides a small form to allow a user to register for the WebApp. In order to re
 Fields:
 - alert_fail (content, text, default=null) — help: This text is displayed in a danger-alert-box whenever the registration fails.
 - alert_success (content, text, default=null) — help: Upon successful registration the registration form is replaced with a `jumbotron` which hold this text.
-- anonymous_users_registration (content, textarea, default="Please describe the process to the user") — help: The text is shown for the user when they register an anonymous user. Please use the field to describe the process to the user.
-- code_placeholder (content, text, default="Enter your code") — help: Placeholder shown inside the validation-code input on the registration form.
+- code_placeholder (content, text, default=null) — help: Placeholder shown inside the validation-code input on the registration form.
 - color (common, color-picker, default="success") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Select the color for the submit button. For more information check https://mantine.dev/theming/colors/
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - group (common, select-group, default="3") — help: Select the default group in which evey new user is assigned.
-- label_code (content, text, default="Validation Code") — help: Label shown above the validation-code input on the registration form (code-required mode).
-- label_go_home (content, text, default="Go Home") — help: Label of the button that returns to the home page after a successful registration.
-- label_go_to_login (content, text, default="Go to Login") — help: Label of the button that opens the login page after a successful registration.
+- label_code (content, text, default=null) — help: Label shown above the validation-code input on the registration form (code-required mode).
+- label_go_home (content, text, default=null) — help: Label of the button that returns to the home page after a successful registration.
+- label_go_to_login (content, text, default=null) — help: Label of the button that opens the login page after a successful registration.
 - label_pw (content, text, default=null) — help: The placeholder in the validation code input field.
 - label_submit (content, text, default=null) — help: The text on the registration button.
 - label_user (content, text, default=null) — help: The placeholder in the email input field.
@@ -1629,40 +1997,54 @@ Fields:
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Register component
 - success (content, text, default=null) — help: Upon successful registration the registration form is replaced with a `jumbotron` which holds this text as a heading.
 - title (content, markdown-inline, default=null) — help: The text displayed in the register card header.
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 
 ### reset-password (intern, renderTarget=both)
 
 Fields:
+- alert_rate_limited (content, text, default=null) — help: Message shown when too many password-reset emails were requested for an address. Use {minutes} for the remaining wait.
 - alert_success (content, text, default=null) — help: The success message to be shown when an email address was successfully stored in the database (if enabled) and the automatic emails were se…
 - color (common, color-picker, default=null) — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Select the color for the submit button. For more information check https://mantine.dev/theming/colors/
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - label_pw_reset (content, text, default=null) — help: The label on the submit button.
 - placeholder (content, text, default=null) — help: The placeholder in the email input field.
-- reset_alert_success (content, text, default="Your password has been reset.") — help: Alert body shown after the password has been reset successfully.
-- reset_error_invalid_token (content, text, default="This reset link is invalid or has expired. Please request a new one.") — help: Fallback message shown when the recovery token is invalid or has expired.
-- reset_error_pw_mismatch (content, text, default="The two passwords do not match.") — help: Validation message shown when the two entered passwords do not match.
-- reset_error_pw_short (content, text, default="Your new password must be at least 8 characters long.") — help: Validation message shown when the new password is shorter than the minimum length.
-- reset_label_pw (content, text, default="New password") — help: Label shown above the new-password input on the set-password form.
-- reset_label_pw_confirm (content, text, default="Confirm new password") — help: Label shown above the confirm-password input on the set-password form.
-- reset_label_submit (content, text, default="Set new password") — help: Label of the button that submits the new password.
-- reset_pw_confirm_placeholder (content, text, default="Repeat your new password") — help: Placeholder shown inside the confirm-password input on the set-password form.
-- reset_pw_placeholder (content, text, default="Choose a new password") — help: Placeholder shown inside the new-password input on the set-password form.
-- reset_redirect_text (content, text, default="Redirecting to sign in in {seconds}s...") — help: Shown after a successful password reset while redirecting to login. Use {seconds} as the countdown placeholder.
-- reset_success_title (content, text, default="Password updated") — help: Alert title shown after the password has been reset successfully.
-- reset_title (content, text, default="Set a new password") — help: Heading shown above the set-new-password form after the user opens a valid recovery link.
+- reset_alert_success (content, text, default=null) — help: Alert body shown after the password has been reset successfully.
+- reset_error_invalid_token (content, text, default=null) — help: Fallback message shown when the recovery token is invalid or has expired.
+- reset_error_pw_mismatch (content, text, default=null) — help: Validation message shown when the two entered passwords do not match.
+- reset_error_pw_short (content, text, default=null) — help: Validation message shown when the new password is shorter than the minimum length.
+- reset_label_pw (content, text, default=null) — help: Label shown above the new-password input on the set-password form.
+- reset_label_pw_confirm (content, text, default=null) — help: Label shown above the confirm-password input on the set-password form.
+- reset_label_submit (content, text, default=null) — help: Label of the button that submits the new password.
+- reset_pw_confirm_placeholder (content, text, default=null) — help: Placeholder shown inside the confirm-password input on the set-password form.
+- reset_pw_placeholder (content, text, default=null) — help: Placeholder shown inside the new-password input on the set-password form.
+- reset_redirect_text (content, text, default=null) — help: Shown after a successful password reset while redirecting to login. Use {seconds} as the countdown placeholder.
+- reset_success_title (content, text, default=null) — help: Alert title shown after the password has been reset successfully.
+- reset_title (content, text, default=null) — help: Heading shown above the set-new-password form after the user opens a valid recovery link.
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the ResetPassword component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 
 ### rich-text-editor (mantine, renderTarget=both)
 
 Rich text editor component based on Tiptap with toolbar controls for formatting. It supports controlled input for form submission.
 
 Fields:
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - description (content, textarea, default=null) — help: Sets the description text displayed below the label. For more information check https://mantine.dev/x/tiptap
 - disabled (common, checkbox, default="0") — help: If set, the rich text editor will be disabled.
 - is_required (common, checkbox, default="0") — help: If set, the rich text editor will be required for form submission.
 - label (content, markdown-inline, default=null) — help: Sets the label text displayed above the rich text editor. For more information check https://mantine.dev/x/tiptap
 - name (common, text, default=null) — help: Sets the name attribute for form submission. For more information check https://mantine.dev/x/tiptap
-- rich_text_editor_placeholder (content, text, default="Start writing...") — help: Sets the placeholder text shown when the editor is empty. For more information check https://tiptap.dev/docs/editor/extensions/functionalit…
+- rich_text_editor_placeholder (content, text, default=null) — help: Sets the placeholder text shown when the editor is empty. For more information check https://tiptap.dev/docs/editor/extensions/functionalit…
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the RichTextEditor component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - translatable (common, checkbox, default="0") — help: If enabled, this rich text editor field will support multi-language translations. When enabled, users can enter values for different langua…
 - value (common, text, default=null) — help: Sets the initial HTML content of the rich text editor. For more information check https://mantine.dev/x/tiptap
 - web_rich_text_editor_bubble_menu (web, checkbox, default="0") — help: If set, enables a bubble menu that appears when text is selected for quick formatting. For more information check https://tiptap.dev/docs/e…
@@ -1675,11 +2057,17 @@ Fields:
 Mantine scroll-area component for custom scrollbars
 
 Fields:
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - shared_height (common, select, default=null) — options: "25%" | "50%" | "75%" | "100%" | "auto" | "200px" | "300px" | "400px" — help: Height of the element (e.g. 100%, 320px, auto). Applies on web and mobile.
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the ScrollArea component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - web_scroll_area_offset_scrollbars (web, checkbox, default="0") — help: If `offsetScrollbars` prop is set, scrollbars will be offset from the container edge. For more information check https://mantine.dev/core/s…
-- web_scroll_area_scrollbar_size (web, select, default="8") — options: "6" | "8" | "10" | "12" | "16" — help: Sets the size of the scrollbar. For more information check https://mantine.dev/core/scroll-area
 - web_scroll_area_scroll_hide_delay (web, select, default="1000") — options: "0" | "300" | "500" | "1000" | "1500" | "2000" | "3000" — help: Sets the delay in milliseconds before hiding scrollbars after scrolling stops. Only applies when scrollbar type is hover. For more informat… — placeholder: "1000"
+- web_scroll_area_scrollbar_size (web, select, default="8") — options: "6" | "8" | "10" | "12" | "16" — help: Sets the size of the scrollbar. For more information check https://mantine.dev/core/scroll-area
 - web_scroll_area_type (web, segment, default="hover") — options: "hover" | "always" | "never" — help: Sets when to show the scrollbar. For more information check https://mantine.dev/core/scroll-area
 
 Allowed children: (any)
@@ -1690,18 +2078,23 @@ Mantine segmented-control component for segmented controls
 
 Fields:
 - color (common, color-picker, default="blue") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Sets the color of the segmented control. For more information check https://mantine.dev/core/segmented-control
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - description (content, textarea, default=null) — help: Sets the description text for the segmented control input wrapper. For more information check https://mantine.dev/core/segmented-control
 - disabled (common, checkbox, default="0") — help: If `disabled` prop is set segmented-control will be disabled. For more information check https://mantine.dev/core/segmented-control
 - is_required (common, checkbox, default="0") — help: If set, the segmented control will be required for form validation. For more information check https://mantine.dev/core/segmented-control
 - label (content, markdown-inline, default=null) — help: Sets the label text for the segmented control input wrapper. For more information check https://mantine.dev/core/segmented-control
 - name (common, text, default=null) — help: Sets the name for the segmented control input wrapper. For more information check https://mantine.dev/core/segmented-control
-- option_labels (content, json, default="{}") — help: Map each stable code to the translated label for this CMS language. Codes must match the option catalog. Example labels for one language: `…
 - orientation (common, segment, default="horizontal") — options: "horizontal" | "vertical" — help: Sets the orientation of the segmented control. For more information check https://mantine.dev/core/segmented-control
 - radius (common, slider, default="sm") — options: "none" | "sm" | "md" | "lg" | "full" — help: Sets the border radius of the segmented control. For more information check https://mantine.dev/core/segmented-control
 - readonly (common, checkbox, default="0") — help: If set, the segmented control will be readonly. For more information check https://mantine.dev/core/segmented-control
 - segmented_control_data (common, json, default="[{\"value\":\"option1\",\"label\":\"Option 1\"},{\"value\":\"option2\",\"label\":\"Option 2\"},{\"value\":\"option3\",\"label\":\"Option 3\"}]") — help: Define the stable option codes stored in submitted data. Enter translated display labels in the grid for each CMS language. Example catalog… — placeholder: "Enter JSON array of segmented control options"
 - size (common, slider, default="sm") — options: "sm" | "md" | "lg" — help: Sets the size of the segmented control. For more information check https://mantine.dev/core/segmented-control
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the SegmentedControl component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - value (common, text, default=null) — help: Sets the default selected value for the segmented control. Either a custom value or falls back to section-${style.id}. For more information…
 - web_segmented_control_item_border (web, checkbox, default="0") — help: If set, adds border around each segmented control item. For more information check https://mantine.dev/core/segmented-control
 
@@ -1711,6 +2104,11 @@ HTML select component for dropdown selections. Supports single and multiple sele
 
 Fields:
 - clearable (common, checkbox, default="0") — help: If `clearable` prop is set, user can clear selected value. For more information check https://mantine.dev/core/select
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - disabled (common, checkbox, default="0") — help: If set, the select field will be disabled
 - is_multiple (common, checkbox, default="0") — help: If set, allows multiple selections
 - is_required (common, checkbox, default="0") — help: If set, the select field will be required for form submission
@@ -1720,11 +2118,11 @@ Fields:
 - mobile_select_presentation (mobile, select, default="") — options: "bottom-sheet" | "dialog" | "popover" — help: How the option list opens on mobile. Leave empty for the default (bottom sheet).
 - name (common, text, default=null) — help: Sets the name attribute for form submission
 - options (common, json, default="[{\"value\":\"option1\",\"label\":\"Option 1\"}, {\"value\":\"option2\",\"label\":\"Option 2\"}]") — help: Define the stable option codes stored in submitted data. Enter translated display labels in the grid for each CMS language. Example catalog… — placeholder: "Enter JSON array of select options"
-- option_labels (content, json, default="{}") — help: Map each stable code to the translated label for this CMS language. Codes must match the option catalog. Example labels for one language: `…
-- placeholder (content, text, default="Select an option") — help: Sets the placeholder text for the select field
+- placeholder (content, text, default=null) — help: Sets the placeholder text for the select field
 - radius (common, slider, default="sm") — options: "none" | "sm" | "md" | "lg" | "full" — help: Sets the border radius of the select. For more information check https://mantine.dev/core/select
 - searchable (common, checkbox, default="0") — help: If `searchable` prop is set, user can filter options by typing. For more information check https://mantine.dev/core/select
 - size (common, slider, default="sm") — options: "sm" | "md" | "lg" — help: Sets the size of the select. For more information check https://mantine.dev/core/select
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - value (common, text, default=null) — help: Sets the initial selected value of the select field
 
 ### simple-grid (mantine, renderTarget=both) — can_have_children
@@ -1733,10 +2131,16 @@ Mantine simple-grid component for responsive grid layouts
 
 Fields:
 - cols (common, slider, default="3") — options: "1" | "2" | "3" | "4" | "5" | "6" — help: Sets the number of columns in the grid (1-6). For more information check https://mantine.dev/core/simple-grid
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - gap (common, slider, default="md") — options: "0" | "xs" | "sm" | "md" | "lg" | "xl" — help: Horizontal spacing between columns.
 - shared_height (common, select, default=null) — options: "25%" | "50%" | "75%" | "100%" | "auto" | "200px" | "300px" | "400px" — help: Height of the element (e.g. 100%, 320px, auto). Applies on web and mobile.
 - shared_width (common, select, default=null) — options: "25%" | "50%" | "75%" | "100%" | "auto" | "200px" | "300px" | "400px" — help: Width of the element (e.g. 100%, 320px, auto). Applies on web and mobile.
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the SimpleGrid component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - vertical_spacing (common, slider, default=null) — options: "0" | "xs" | "sm" | "md" | "lg" | "xl" — help: Sets the vertical spacing between grid items. For more information check https://mantine.dev/core/simple-grid
 - web_cols_lg (web, select, default=null) — options: "1" | "2" | "3" | "4" | "5" | "6" — help: Columns on large screens (web responsive). Leave empty to inherit.
 - web_cols_md (web, select, default=null) — options: "1" | "2" | "3" | "4" | "5" | "6" — help: Columns on medium screens (web responsive). Leave empty to inherit.
@@ -1750,6 +2154,11 @@ Mantine slider component for single value selection
 
 Fields:
 - color (common, color-picker, default="blue") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Sets the color of the slider. For more information check https://mantine.dev/core/slider
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - description (content, textarea, default="") — help: Sets the description text displayed below the slider input field
 - disabled (common, checkbox, default="0") — help: If set, the slider will be disabled. For more information check https://mantine.dev/core/slider
 - is_required (common, checkbox, default="0") — help: If enabled the form can only be submitted if the slider has a value
@@ -1759,8 +2168,9 @@ Fields:
 - name (common, text, default="") — help: Sets the name attribute for the slider input field, used for form integration
 - radius (common, slider, default="sm") — options: "none" | "sm" | "md" | "lg" | "full" — help: Sets the border radius of the slider. For more information check https://mantine.dev/core/slider
 - size (common, slider, default="sm") — options: "sm" | "md" | "lg" — help: Sets the size of the slider. For more information check https://mantine.dev/core/slider
-- slider_marks_values (content, json, default="") — help: Translatable values for slider marks in JSON format. Example: [{"value":25,"label":"Low"},{"value":50,"label":"Medium"},{"value":75,"label"…
+- slider_marks_values (common, json, default="") — help: Translatable values for slider marks in JSON format. Example: [{"value":25},{"value":50},{"value":75}]. Enter the label of each mark in the…
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Slider component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - value (common, text, default="") — help: Sets the value attribute for the slider input field, used for form integration. Example: 50
 - web_numeric_max (web, select, default="100") — options: "10" | "100" | "1000" | "10000" — help: Sets the maximum value for the slider. For more information check https://mantine.dev/core/slider
 - web_numeric_min (web, select, default="0") — options: "0" | "1" | "10" | "100" — help: Sets the minimum value for the slider. For more information check https://mantine.dev/core/slider
@@ -1775,9 +2185,15 @@ Fields:
 Mantine Space component for adding spacing
 
 Fields:
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - orientation (common, segment, default="vertical") — options: "horizontal" | "vertical" — help: Direction the empty space is added (vertical or horizontal).
 - size (common, slider, default="sm") — options: "sm" | "md" | "lg" — help: Sets the size of the space. For more information check https://mantine.dev/core/space
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Space component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 
 ### spoiler (mantine, renderTarget=both) — can_have_children
 
@@ -1785,9 +2201,15 @@ Mantine Spoiler component for collapsible text
 
 Fields:
 - color (common, color-picker, default="") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Color of the show/hide control. Leave empty for the theme default.
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Spoiler component
-- spoiler_hide_label (content, text, default="Hide") — help: Sets the label for the hide button. For more information check https://mantine.dev/core/spoiler — placeholder: "Enter hide label"
-- spoiler_show_label (content, text, default="Show more") — help: Sets the label for the show button. For more information check https://mantine.dev/core/spoiler — placeholder: "Enter show label"
+- spoiler_hide_label (content, text, default=null) — help: Sets the label for the hide button. For more information check https://mantine.dev/core/spoiler — placeholder: "Enter hide label"
+- spoiler_show_label (content, text, default=null) — help: Sets the label for the show button. For more information check https://mantine.dev/core/spoiler — placeholder: "Enter show label"
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - web_height (web, select, default="200") — options: "25%" | "50%" | "75%" | "100%" | "auto" | "fit-content" | "max-content" | "min-content" — help: Sets the maximum height before showing the spoiler. For more information check https://mantine.dev/core/spoiler
 
 Allowed children: (any)
@@ -1798,11 +2220,17 @@ Mantine Stack component for vertical layouts
 
 Fields:
 - align (common, select, default=null) — options: "flex-start" | "center" | "flex-end" | "stretch" | "baseline" — help: Sets the align-items property. For more information check https://mantine.dev/core/stack
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - gap (common, slider, default="sm") — options: "0" | "xs" | "sm" | "md" | "lg" | "xl" — help: Sets the gap between stack items. For more information check https://mantine.dev/core/stack
 - justify (common, select, default=null) — options: "flex-start" | "center" | "flex-end" | "space-between" | "space-around" | "space-evenly" — help: Sets the justify-content property. For more information check https://mantine.dev/core/stack
 - shared_height (common, select, default=null) — options: "25%" | "50%" | "75%" | "100%" | "auto" | "200px" | "300px" | "400px" — help: Height of the element (e.g. 100%, 320px, auto). Applies on web and mobile.
 - shared_width (common, select, default=null) — options: "25%" | "50%" | "75%" | "100%" | "auto" | "200px" | "300px" | "400px" — help: Width of the element (e.g. 100%, 320px, auto). Applies on web and mobile.
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Stack component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 
 Allowed children: (any)
 
@@ -1812,6 +2240,11 @@ Mantine Switch component for toggle switches
 
 Fields:
 - color (common, color-picker, default="blue") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Sets the color of the switch. For more information check https://mantine.dev/core/switch
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - description (content, textarea, default=null) — help: Sets the description for the switch. For more information check https://mantine.dev/core/switch
 - disabled (common, checkbox, default="0") — help: If `disabled` prop is set Switch will be disabled. For more information check https://mantine.dev/core/switch
 - is_required (common, checkbox, default="0") — help: If set, the switch will be marked as required for form validation. For more information check https://mantine.dev/core/switch
@@ -1820,8 +2253,9 @@ Fields:
 - radius (common, slider, default="sm") — options: "none" | "sm" | "md" | "lg" | "full" — help: Sets the border radius for the switch. For more information check https://mantine.dev/core/switch
 - size (common, slider, default="sm") — options: "sm" | "md" | "lg" — help: Sets the size of the switch. For more information check https://mantine.dev/core/switch
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Switch component
-- switch_off_label (content, text, default="Off") — help: Sets the label when switch is off. For more information check https://mantine.dev/core/switch — placeholder: "Enter off label"
-- switch_on_label (content, text, default="On") — help: Sets the label when switch is on. For more information check https://mantine.dev/core/switch — placeholder: "Enter on label"
+- switch_off_label (content, text, default=null) — help: Sets the label when switch is off. For more information check https://mantine.dev/core/switch — placeholder: "Enter off label"
+- switch_on_label (content, text, default=null) — help: Sets the label when switch is on. For more information check https://mantine.dev/core/switch — placeholder: "Enter on label"
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - value (common, text, default=null) — help: Sets the current value of the switch for form integration. For more information check https://mantine.dev/core/switch
 - web_label_position (web, segment, default="left") — options: "left" | "right" — help: Sets the position of the label relative to the switch. For more information check https://mantine.dev/core/switch
 - web_switch_on_value (web, text, default="1") — help: Sets the value that represents the on/checked state of the switch. When the current value equals this value, the switch will be checked. Fo… — placeholder: "Enter value for on state (e.g., 1, true, yes)"
@@ -1834,8 +2268,14 @@ Fields:
 Mantine Tabs.Tab component for individual tab items within a tabs component. Can contain child components for tab panel content.
 
 Fields:
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - label (content, markdown-inline, default=null) — help: Sets the label/content of the tab that will be displayed to users. For more information check https://mantine.dev/core/tabs
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Tab component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - web_height (web, select, default=null) — options: "25%" | "50%" | "75%" | "100%" | "auto" | "fit-content" | "max-content" | "min-content" — help: Sets the height of the Tabs.Tab component. For more information check https://mantine.dev/core/tabs
 - web_left_icon (web, select-icon, default=null) — help: Sets the left section (icon) of the tab. For more information check https://mantine.dev/core/tabs
 - web_right_icon (web, select-icon, default=null) — help: Sets the right section (icon) of the tab. For more information check https://mantine.dev/core/tabs
@@ -1851,9 +2291,15 @@ Mantine Tabs component for switching between different views
 
 Fields:
 - color (common, color-picker, default="blue") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Sets the color of the tabs. For more information check https://mantine.dev/core/tabs
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - orientation (common, segment, default="horizontal") — options: "horizontal" | "vertical" — help: Sets the orientation of the tabs. For more information check https://mantine.dev/core/tabs
 - radius (common, slider, default="sm") — options: "none" | "sm" | "md" | "lg" | "full" — help: Sets the border radius of the tabs. For more information check https://mantine.dev/core/tabs
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Tabs component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - web_height (web, select, default=null) — options: "25%" | "50%" | "75%" | "100%" | "auto" | "fit-content" | "max-content" | "min-content" — help: Sets the height of the Tabs component. For more information check https://mantine.dev/core/tabs
 - web_tabs_grow (web, checkbox, default="0") — help: Stretch the tabs to fill the available width.
 - web_tabs_justify (web, select, default="") — options: "flex-start" | "center" | "flex-end" | "space-between" | "space-around" — help: Alignment of the tab list. Leave empty for the default (start).
@@ -1870,10 +2316,16 @@ Mantine Text component for displaying text with various styling options
 
 Fields:
 - color (common, color-picker, default="") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Sets the color of the text. For more information check https://mantine.dev/core/text
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - size (common, slider, default="sm") — options: "sm" | "md" | "lg" — help: Sets the font size of the text. For more information check https://mantine.dev/core/text
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Text component
 - text (content, textarea, default=null) — help: The text content to display. For more information check https://mantine.dev/core/text
 - text_align (common, segment, default="left") — options: "left" | "center" | "right" | "justify" — help: Sets the text alignment. For more information check https://mantine.dev/core/text
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - web_text_font_style (web, segment, default="normal") — options: "normal" | "italic" — help: Sets the font style of the text. For more information check https://mantine.dev/core/text
 - web_text_font_weight (web, select, default=null) — options: "100" | "200" | "300" | "400" | "500" | "600" | "700" | "800" | "900" — help: Sets the font weight of the text. Choose from preset weights or enter a custom value (100-900). For more information check https://mantine.… — placeholder: "400"
 - web_text_gradient (web, json, default=null) — help: Sets the gradient configuration for gradient variant. Only used when variant is "gradient". Format: {"from": "blue", "to": "cyan", "deg": 9…
@@ -1890,6 +2342,11 @@ Fields:
 Mantine TextInput component for controlled text input with validation and sections
 
 Fields:
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - description (content, textarea, default=null) — help: Sets the description text displayed below the label. For more information check https://mantine.dev/core/text-input
 - disabled (common, checkbox, default="0") — help: If set, the input field will be disabled. For more information check https://mantine.dev/core/text-input
 - is_required (common, checkbox, default="0") — help: If set, the input field will be required for form submission. For more information check https://mantine.dev/core/text-input
@@ -1904,6 +2361,7 @@ Fields:
 - radius (common, slider, default="sm") — options: "none" | "sm" | "md" | "lg" | "full" — help: Sets the border radius of the input field. For more information check https://mantine.dev/core/text-input
 - size (common, slider, default="sm") — options: "sm" | "md" | "lg" — help: Sets the size of the input field. For more information check https://mantine.dev/core/text-input
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the TextInput component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - translatable (common, checkbox, default="0") — help: If enabled, this input field will support multi-language translations. When enabled, users can enter values for different languages using t…
 - value (common, text, default=null) — help: Sets the initial value of the input field. For more information check https://mantine.dev/core/text-input
 - web_left_icon (web, select-icon, default=null) — help: Sets the content for the left section (typically an icon). For more information check https://mantine.dev/core/text-input
@@ -1916,6 +2374,11 @@ Textarea component for multi-line text input with autosize and resize options. I
 
 Fields:
 - autosize (common, checkbox, default="1") — help: If set, the textarea will automatically adjust its height based on content. For more information check https://mantine.dev/core/textarea
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - description (content, textarea, default=null) — help: Sets the description text displayed below the label. For more information check https://mantine.dev/core/textarea
 - disabled (common, checkbox, default="0") — help: If set, the textarea field will be disabled. For more information check https://mantine.dev/core/textarea
 - is_required (common, checkbox, default="0") — help: If set, the textarea field will be required for form submission. For more information check https://mantine.dev/core/textarea
@@ -1932,6 +2395,7 @@ Fields:
 - rows (common, select, default="4") — options: "3" | "4" | "5" | "6" | "8" | "10" — help: Sets the number of visible text lines for the textarea control. For more information check https://mantine.dev/core/textarea
 - size (common, slider, default="sm") — options: "sm" | "md" | "lg" — help: Sets the size of the textarea field. For more information check https://mantine.dev/core/textarea
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Textarea component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - translatable (common, checkbox, default="0") — help: If enabled, this textarea field will support multi-language translations. When enabled, users can enter values for different languages usin…
 - value (common, text, default=null) — help: Sets the initial value of the textarea field. For more information check https://mantine.dev/core/textarea
 - web_left_icon (web, select-icon, default=null) — help: Sets the content for the left section (typically an icon). For more information check https://mantine.dev/core/textarea
@@ -1946,9 +2410,15 @@ Mantine ThemeIcon component for themed icon containers
 
 Fields:
 - color (common, color-picker, default="blue") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Sets the color of the theme icon. For more information check https://mantine.dev/core/theme-icon
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - radius (common, slider, default="sm") — options: "none" | "sm" | "md" | "lg" | "full" — help: Sets the border radius of the theme icon. For more information check https://mantine.dev/core/theme-icon
 - size (common, slider, default="sm") — options: "sm" | "md" | "lg" — help: Sets the size of the theme icon. For more information check https://mantine.dev/core/theme-icon
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the ThemeIcon component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - web_left_icon (web, select-icon, default=null) — help: Sets the icon for the theme icon. For more information check https://mantine.dev/core/theme-icon
 - web_variant (web, select, default="filled") — options: "filled" | "light" | "outline" | "subtle" | "default" | "transparent" | "white" — help: Sets the variant of the theme icon. For more information check https://mantine.dev/core/theme-icon
 
@@ -1958,7 +2428,13 @@ Mantine Timeline component for chronological displays
 
 Fields:
 - color (common, color-picker, default="blue") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Sets the color of the timeline. For more information check https://mantine.dev/core/timeline
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Timeline component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - web_timeline_active (web, select, default="0") — options: "-1" | "0" | "1" | "3" | "4" | "5" — help: Index of current active element, all elements before this index will be highlighted with color. For more information check https://mantine.…
 - web_timeline_align (web, segment, default="left") — options: "left" | "right" — help: Defines line and bullets position relative to content, also sets text-align. For more information check https://mantine.dev/core/timeline
 - web_timeline_bullet_size (web, select, default="24") — options: "12" | "16" | "20" | "24" | "32" — help: Sets the size of the timeline bullets. For more information check https://mantine.dev/core/timeline
@@ -1972,7 +2448,13 @@ Mantine Timeline.Item component for individual timeline entries
 
 Fields:
 - color (common, color-picker, default="gray") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Sets the color of the timeline item. For more information check https://mantine.dev/core/timeline
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - title (content, markdown-inline, default=null) — help: Sets the title for the timeline item. For more information check https://mantine.dev/core/timeline
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - web_timeline_item_bullet (web, select-icon, default=null) — help: Sets the bullet icon for the timeline item. For more information check https://mantine.dev/core/timeline
 - web_timeline_item_line_variant (web, select, default="solid") — options: "solid" | "dashed" | "dotted" — help: Sets the line variant for the timeline item. For more information check https://mantine.dev/core/timeline
 
@@ -1985,11 +2467,17 @@ Mantine Title component for headings and titles
 
 Fields:
 - color (common, color-picker, default="") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Text colour of the title from the theme palette. Mapped to web and mobile.
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
 - content (content, textarea, default=null) — help: The text content of the title. This field supports multiple languages.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - line_clamp (common, select, default=null) — options: "1" | "2" | "3" | "4" | "5" — help: Maximum number of lines before truncating with an ellipsis. Web uses lineClamp; mobile uses numberOfLines. — placeholder: "3"
 - size (common, slider, default="lg") — options: "sm" | "md" | "lg" — help: Sets the size of the title. For more information check https://mantine.dev/core/title
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Title component
 - title_order (common, segment, default="1") — options: "1" | "2" | "3" | "4" | "5" | "6" — help: Heading level (H1-H6). Sets the semantic heading + default size on web and the heading scale on mobile.
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - web_title_text_wrap (web, segment, default="wrap") — options: "wrap" | "balance" | "nowrap" — help: Sets the text-wrap CSS property for the title. For more information check https://mantine.dev/core/title
 
 ### two-factor-auth (Admin, renderTarget=both)
@@ -1997,20 +2485,33 @@ Fields:
 Provides a form for two-factor authentication where users can enter their verification code.
 
 Fields:
-- alert_fail (content, text, default="Invalid verification code. Please try again.") — help: The alert text that appears when the user enters invalid code.
-- label_code (content, text, default="Code") — help: Label for the 2FA code input.
-- label_expiration_2fa (content, markdown-inline, default="Code expires in") — help: The text that appears before the timer showing how much time is left before the verification code expires.
-- label_submit (content, text, default="Verify") — help: Label for the verify / submit button.
+- alert_fail (content, text, default=null) — help: The alert text that appears when the user enters invalid code.
+- alert_rate_limited (content, text, default=null) — help: Message shown when too many failed attempts block sign-in for a while. Use {minutes} for the remaining wait.
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
+- label_code (content, text, default=null) — help: Label for the 2FA code input.
+- label_expiration_2fa (content, markdown-inline, default=null) — help: The text that appears before the timer showing how much time is left before the verification code expires.
+- label_submit (content, text, default=null) — help: Label for the verify / submit button.
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the TwoFactorAuth component
-- text_md (content, markdown, default="Please enter the 6-digit code sent to your email") — help: The instruction text shown to users explaining what they need to do to complete the two-factor authentication process.
-- title (content, markdown-inline, default="Two-Factor Authentication") — help: Heading for the two-factor authentication form.
+- text_md (content, markdown, default=null) — help: The instruction text shown to users explaining what they need to do to complete the two-factor authentication process.
+- title (content, markdown-inline, default=null) — help: Heading for the two-factor authentication form.
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 
 ### typography (mantine, renderTarget=both) — can_have_children
 
 Mantine Typography component for consistent typography styles
 
 Fields:
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Typography component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 
 Allowed children: (any)
 
@@ -2019,9 +2520,9 @@ Allowed children: (any)
 User account validation form that accepts user ID and token from URL, validates and activates account. Can have children for additional form fields.
 
 Fields:
-- alert_fail (content, text, default="Validation failed. Please check your information and try again.") — help: Error message displayed when validation fails
-- alert_success (content, text, default="Account validated successfully! Welcome to our platform.") — help: Success message displayed after successful validation
-- anonymous_user_name_description (content, markdown, default="This name will be visible to other users") — help: Description text for anonymous user name field
+- alert_fail (content, text, default=null) — help: Error message displayed when validation fails
+- alert_success (content, text, default=null) — help: Success message displayed after successful validation
+- anonymous_user_name_description (content, markdown, default=null) — help: Description text for anonymous user name field
 - btn_cancel_color (common, color-picker, default="gray") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Color theme for the cancel button
 - btn_cancel_url (common, select-page-keyword, default=null) — help: URL to navigate to when cancel button is clicked
 - btn_save_color (common, color-picker, default="blue") — options: "gray" | "red" | "grape" | "violet" | "blue" | "cyan" | "green" | "lime" | "yellow" | "orange" — help: Color theme for the activate button
@@ -2030,30 +2531,36 @@ Fields:
 - buttons_radius (common, slider, default="sm") — options: "none" | "xs" | "sm" | "md" | "lg" | "xl" — help: Border radius of the form buttons
 - buttons_size (common, slider, default="sm") — options: "xs" | "sm" | "md" | "lg" | "xl" — help: Size of the form buttons
 - buttons_variant (common, select, default="filled") — options: "filled" | "light" | "outline" | "transparent" | "white" | "subtle" | "gradient" — help: Visual style variant for the buttons — placeholder: "filled"
-- error_heading (content, text, default="Account validation failed") — help: Bold heading inside the invalid-activation-link alert.
-- error_text (content, textarea, default="This validation link is invalid or has expired. Please request a new validation email.") — help: Fallback message shown when the activation link cannot be validated.
-- error_title (content, text, default="Invalid Validation Link") — help: Alert title shown when the activation link is invalid or has expired.
-- label_activate (content, text, default="Activate Account") — help: Text for the account activation button
-- label_cancel (content, text, default="Cancel") — help: Text for the cancel button
-- label_name (content, text, default="Name") — help: Label for the name input field
-- label_pw (content, text, default="Password") — help: Label for the password input field
-- label_pw_confirm (content, text, default="Confirm Password") — help: Label for the password confirmation field
-- label_save (content, text, default="Save") — help: Text for the save button (fallback) — placeholder: "Save"
-- label_timezone (content, text, default="Timezone") — help: Label for the timezone selection field — placeholder: "Timezone"
-- label_update (content, text, default="Update") — help: Text for the update button (fallback) — placeholder: "Update"
-- loading_text (content, textarea, default="Please wait while we validate your account activation link...") — help: Body text shown while the account-activation link is being verified.
-- loading_title (content, text, default="Validating Link") — help: Heading shown while the account-activation link is being verified.
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
+- error_heading (content, text, default=null) — help: Bold heading inside the invalid-activation-link alert.
+- error_text (content, textarea, default=null) — help: Fallback message shown when the activation link cannot be validated.
+- error_title (content, text, default=null) — help: Alert title shown when the activation link is invalid or has expired.
+- label_activate (content, text, default=null) — help: Text for the account activation button
+- label_cancel (content, text, default=null) — help: Text for the cancel button
+- label_name (content, text, default=null) — help: Label for the name input field
+- label_pw (content, text, default=null) — help: Label for the password input field
+- label_pw_confirm (content, text, default=null) — help: Label for the password confirmation field
+- label_save (content, text, default=null) — help: Text for the save button (fallback) — placeholder: "Save"
+- label_timezone (content, text, default=null) — help: Label for the timezone selection field — placeholder: "Timezone"
+- label_update (content, text, default=null) — help: Text for the update button (fallback) — placeholder: "Update"
+- loading_text (content, textarea, default=null) — help: Body text shown while the account-activation link is being verified.
+- loading_title (content, text, default=null) — help: Heading shown while the account-activation link is being verified.
 - name (common, text, default="validate_form") — help: Sets the form name for identification and API calls
 - name_description (content, markdown-inline, default=null) — help: Help text displayed below the name field
-- name_placeholder (content, text, default="Enter your full name") — help: Placeholder text for the name input field
-- pw_placeholder (content, text, default="Enter your password") — help: Placeholder text for the password field
+- name_placeholder (content, text, default=null) — help: Placeholder text for the name input field
+- pw_placeholder (content, text, default=null) — help: Placeholder text for the password field
 - radius (common, slider, default="sm") — options: "none" | "sm" | "md" | "lg" | "full" — help: Border radius for the validation card
 - redirect_at_end (common, select-page-keyword, default="login") — help: URL to redirect to after successful account validation
-- redirect_text (content, text, default="Redirecting to login in {seconds}s...") — help: Shown after activation while redirecting to login. Use {seconds} as the countdown placeholder.
+- redirect_text (content, text, default=null) — help: Shown after activation while redirecting to login. Use {seconds} as the countdown placeholder.
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Validate component
-- subtitle (content, text, default="Please complete your account setup to activate your account") — help: Subtitle text displayed below the title
-- success_title (content, text, default="Success") — help: Alert title shown after the account is successfully activated.
-- title (content, markdown-inline, default="Account Validation") — help: Main heading displayed at the top of the validation form
+- subtitle (content, text, default=null) — help: Subtitle text displayed below the title
+- success_title (content, text, default=null) — help: Alert title shown after the account is successfully activated.
+- title (content, markdown-inline, default=null) — help: Main heading displayed at the top of the validation form
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - web_border (web, checkbox, default="1") — help: Show border around the validation card
 - web_card_padding (web, slider, default="lg") — options: "none" | "xs" | "sm" | "md" | "lg" | "xl" — help: Padding inside the validation card
 - web_card_shadow (web, slider, default="sm") — options: "none" | "xs" | "sm" | "md" | "lg" | "xl" — help: Shadow effect for the validation card
@@ -2064,12 +2571,33 @@ Allowed children: (any)
 
 Add information about the DB version and for the git version of TPF Workbench
 
+Fields:
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
+- label_app (content, text, default=null) — help: Heading of the list of libraries the mobile app is built with.
+- label_filter (content, text, default=null) — help: Placeholder and accessible label of the filter box in the about block.
+- label_frameworks (content, text, default=null) — help: Heading of the list of server side frameworks (PHP, Symfony, MySQL, Redis).
+- label_libraries (content, text, default=null) — help: Heading of the list of libraries the backend is built with.
+- label_no_match (content, text, default=null) — help: Shown in a tab when the filter matches no row.
+- label_plugins (content, text, default=null) — help: Heading of the list of installed plugins.
+- label_web (content, text, default=null) — help: Heading of the list of libraries the website is built with.
+- title (content, markdown-inline, default=null) — help: Heading of the "about the platform" block.
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
+
 ### video (Media, renderTarget=both)
 
 allows to load and display a video on a page.
 
 Fields:
 - alt (content, text, default=null) — help: The alternative text to be displayed if the video cannot be loaded.
+- condition (common, condition, default=null) — help: Expression that decides whether the section is shown. Leave empty to always show it.
+- css (common, select-css, default=null) — help: CSS classes added to the section container.
+- css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
+- data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
+- debug (common, checkbox, default=null) — help: Show debug information for this section.
 - has_controls (common, checkbox, default="1") — help: Show the native playback controls.
 - is_fluid (common, checkbox, default="1")
 - media_autoplay (common, checkbox, default="0") — help: Start playing automatically (browsers require muted for autoplay).
@@ -2077,6 +2605,7 @@ Fields:
 - media_muted (common, checkbox, default="0") — help: Start muted.
 - poster_src (content, select-image, default=null) — help: Poster image shown before the video plays.
 - spacing (common, spacing, default="") — help: Sets the margin and padding of the Video component
+- track_clicks (common, checkbox, default=null) — help: Record completed clicks on this section when click tracking is on.
 - video_src (common, select-video, default=null)
 
 <!-- CATALOG:END -->

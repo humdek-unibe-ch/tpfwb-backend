@@ -15,7 +15,7 @@ use Doctrine\ORM\Mapping as ORM;
 
 /**
  * One property of a section: the value of a field with `translatable = false` (a size, a switch, a JSON
- * configuration, and the five section settings `condition`, `data_config`, `css`, `css_mobile`, `debug`).
+ * configuration, and the six section settings `condition`, `data_config`, `css`, `css_mobile`, `debug`, `track_clicks`).
  *
  * A property has no language: it is the same for every visitor. A value that a person reads in a language is a
  * text in `texts`. Clearing a property deletes its row.
