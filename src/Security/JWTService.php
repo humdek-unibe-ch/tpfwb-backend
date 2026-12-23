@@ -74,11 +74,13 @@ class JWTService
     /**
      * Create a JWT token for a user with minimal payload (security best practice).
      * The only project claim is `sub` (the person's public id, UUID v4).
+     * The random jti makes two tokens of one person in one second different, so a log-out blocks only its own token (F788).
      */
     public function createToken(User $user): string
     {
         $payload = [
             'sub' => $user->getPublicId(),
+            'jti' => bin2hex(random_bytes(16)),
         ];
 
         // Note: Token TTL is configured in lexik_jwt_authentication.yaml
@@ -407,6 +409,7 @@ class JWTService
 
         $payload = [
             'sub'           => $targetUser->getPublicId(),
+            'jti'           => bin2hex(random_bytes(16)),
             'act'           => [
                 'sub' => $admin->getPublicId(),
             ],
@@ -471,6 +474,7 @@ class JWTService
 
         $payload = [
             'sub'            => $user->getPublicId(),
+            'jti'            => bin2hex(random_bytes(16)),
             'purpose'        => 'mobile_preview',
             'mobile_preview' => true,
             'mobile_preview_scope' => $scope,

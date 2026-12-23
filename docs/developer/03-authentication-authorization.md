@@ -3,7 +3,7 @@
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-22 (blocked accounts, session end on password change/reset/block, registration limits); 2026-12-18 (own id is the public id, D329); 2026-12-17 (logout optional `device_token` removes that device, D315); 2026-12-16 (two-factor verify keys the limiter on the challenge's user; the public body carries `challenge`, D313); 2026-12-12 (task `2026-12-11-database-fixes` fix 3: logout passes the plain refresh token; refresh looks up `hash('sha256', …)`; ACL from `AclRepository::getUserAcl()`); 2026-12-12 (refresh tokens stored as SHA-256; expired rows removed on issue, task `2026-12-11-database-fixes` P3); 2026-12-08.
+Last verified: 2026-12-23 (access tokens carry a random `jti`, F788); 2026-12-22 (blocked accounts, session end on password change/reset/block, registration limits); 2026-12-18 (own id is the public id, D329); 2026-12-17 (logout optional `device_token` removes that device, D315); 2026-12-16 (two-factor verify keys the limiter on the challenge's user; the public body carries `challenge`, D313); 2026-12-12 (task `2026-12-11-database-fixes` fix 3: logout passes the plain refresh token; refresh looks up `hash('sha256', …)`; ACL from `AclRepository::getUserAcl()`); 2026-12-12 (refresh tokens stored as SHA-256; expired rows removed on issue, task `2026-12-11-database-fixes` P3); 2026-12-08.
 Source of truth: Runtime code, configuration, migrations, and tests in this repository.
 
 ## Security Architecture Overview
@@ -60,13 +60,14 @@ graph TD
   "payload": {
     "iat": 1642680000,
     "exp": 1642683600,
-    "sub": "3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00"
+    "sub": "3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00",
+    "jti": "5f0c2a9be4d14c0f8a7f3d2b1c6e9a10"
   },
   "signature": "..."
 }
 ```
 
-**Security Note**: JWT tokens contain only the person's public id (`sub`, UUID v4) for security best practices. User roles, permissions, and other context are fetched from the database on each request rather than being embedded in the token.
+**Security Note**: JWT tokens contain the person's public id (`sub`, UUID v4) and a random token id (`jti`) for security best practices. User roles, permissions, and other context are fetched from the database on each request rather than being embedded in the token.
 
 ### User Data Endpoint
 
@@ -270,16 +271,14 @@ class JWTService
 {
     public function createToken(User $user): string
     {
-        // Create payload with minimal claims - no roles/permissions for security
         $payload = [
             'sub' => $user->getPublicId(),
+            'jti' => bin2hex(random_bytes(16)),
         ];
 
         // Note: Token TTL is configured in lexik_jwt_authentication.yaml
         // using the JWT_TOKEN_TTL environment variable
 
-        // Create token with minimal payload
-        $user->setUserName($user->getEmail());
         return $this->jwtManager->createFromPayload($user, $payload);
     }
 
@@ -598,6 +597,7 @@ in three respects:
    ```json
    {
      "sub": "3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00",
+     "jti": "5f0c2a9be4d14c0f8a7f3d2b1c6e9a10",
      "act": { "sub": "4a2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b01" },
      "purpose": "impersonation",
      "impersonation": true,

@@ -78,6 +78,53 @@ final class JWTServiceTest extends QaKernelTestCase
         $this->forgetBlacklistEntry($token);
     }
 
+    public function testTwoTokensOfOneSecondAreDifferentAndOnlyTheBlockedOneIsRefused(): void
+    {
+        self::mockTime(new \DateTimeImmutable('now'));
+        $user = $this->qaUser();
+
+        $first = $this->jwt->createToken($user);
+        $second = $this->jwt->createToken($user);
+        $this->jwt->blacklistAccessToken($first);
+
+        self::assertNotSame($first, $second);
+        self::assertSame($user->getPublicId(), $this->jwt->verifyAndDecodeAccessToken($second)['sub'] ?? null);
+
+        $rejected = false;
+        try {
+            $this->jwt->verifyAndDecodeAccessToken($first);
+        } catch (AuthenticationException) {
+            $rejected = true;
+        }
+        self::assertTrue($rejected, 'A blacklisted token must be rejected.');
+
+        $this->forgetBlacklistEntry($first);
+    }
+
+    public function testEveryAccessTokenCarriesARandomId(): void
+    {
+        $user = $this->qaUser();
+        $admin = $this->user(QaBaselineFixture::QA_ADMIN_EMAIL);
+
+        $accessPayload = $this->jwt->verifyAndDecodeAccessToken($this->jwt->createToken($user));
+        $impersonation = $this->jwt->createImpersonationToken($user, $admin);
+        $preview = $this->jwt->createMobilePreviewToken($admin);
+
+        $jtiAccess = $accessPayload['jti'] ?? null;
+        $jtiImpersonation = $this->jwt->verifyAndDecodeAccessToken($this->asString($impersonation['access_token']))['jti'] ?? null;
+        $jtiPreview = $this->jwt->verifyAndDecodeAccessToken($this->asString($preview['access_token']))['jti'] ?? null;
+
+        self::assertIsString($jtiAccess);
+        self::assertIsString($jtiImpersonation);
+        self::assertIsString($jtiPreview);
+        self::assertMatchesRegularExpression('/^[0-9a-f]{32}$/', $jtiAccess);
+        self::assertMatchesRegularExpression('/^[0-9a-f]{32}$/', $jtiImpersonation);
+        self::assertMatchesRegularExpression('/^[0-9a-f]{32}$/', $jtiPreview);
+        self::assertNotSame($jtiAccess, $jtiImpersonation);
+        self::assertNotSame($jtiAccess, $jtiPreview);
+        self::assertNotSame($jtiImpersonation, $jtiPreview);
+    }
+
     public function testRefreshTokenIsPersistedWithFutureExpiry(): void
     {
         $user = $this->qaUser();
