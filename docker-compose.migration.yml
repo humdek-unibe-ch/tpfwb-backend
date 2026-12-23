@@ -27,6 +27,9 @@
 #   docker compose -f docker-compose.migration.yml up -d --wait
 #   docker compose -f docker-compose.migration.yml down
 
+# Its own project: without a name, "down --remove-orphans" also removed the development stack (F790).
+name: tpfwb_migration
+
 x-migration-mysql: &migration-mysql
   image: mysql:8.4
   command: --skip-log-bin
