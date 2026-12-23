@@ -2703,6 +2703,15 @@ texts:
     defaults:
       en-GB: "This entry was changed by someone else. Reload the page and try again."
       de-CH: "Dieser Eintrag wurde von jemand anderem geändert. Laden Sie die Seite neu und versuchen Sie es erneut."
+  - key: mobile.form_user_input_hooks.record_exists
+    format: text
+    audience: mobile
+    group: form_user_input_hooks
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "You already have an entry here, saved on another device or in another tab. Your input is kept. Save again to change that entry."
+      de-CH: "Sie haben hier bereits einen Eintrag, der auf einem anderen Gerät oder in einem anderen Tab gespeichert wurde. Ihre Eingaben bleiben erhalten. Speichern Sie noch einmal, um diesen Eintrag zu ändern."
   - key: mobile.form_user_input_hooks.please_review_highlighted_fields
     format: text
     audience: mobile
@@ -2937,6 +2946,15 @@ texts:
     defaults:
       en-GB: "This page could not be loaded."
       de-CH: "Diese Seite konnte nicht geladen werden."
+  - key: mobile.profile.password_changed_sign_in
+    format: text
+    audience: mobile
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Your password was changed. Please sign in again."
+      de-CH: "Ihr Passwort wurde geändert. Bitte melden Sie sich neu an."
   - key: mobile.profile.logout
     format: text
     audience: mobile

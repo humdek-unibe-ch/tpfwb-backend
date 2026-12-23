@@ -1263,6 +1263,15 @@ texts:
     defaults:
       en-GB: "Are you sure you want to submit?"
       de-CH: "Möchten Sie das Formular wirklich senden?"
+  - key: web.form_style.record_exists
+    format: text
+    audience: web
+    group: form_style
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "You already have an entry here, saved on another device or in another tab. Your input is kept. Save again to change that entry."
+      de-CH: "Sie haben hier bereits einen Eintrag, der auf einem anderen Gerät oder in einem anderen Tab gespeichert wurde. Ihre Eingaben bleiben erhalten. Speichern Sie noch einmal, um diesen Eintrag zu ändern."
   - key: web.form_style.save
     format: text
     audience: web
@@ -3117,6 +3126,15 @@ texts:
     defaults:
       en-GB: "Password is too weak. Please choose a stronger password."
       de-CH: "Das Passwort ist zu schwach. Bitte wählen Sie ein stärkeres Passwort."
+  - key: web.profile.password_changed_sign_in
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Your password was changed. Please sign in again."
+      de-CH: "Ihr Passwort wurde geändert. Bitte melden Sie sich neu an."
   - key: web.profile.password_updated_successfully
     format: text
     audience: web

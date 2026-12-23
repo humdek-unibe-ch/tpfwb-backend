@@ -75,6 +75,15 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Invalid credentials"
+  - key: server.auth.account_blocked
+    format: text
+    audience: server
+    group: auth
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "This account is blocked. Please contact the study team."
+      de-CH: "Dieses Konto ist gesperrt. Bitte wenden Sie sich an das Studienteam."
   - key: server.form.not_available
     format: text
     audience: server
@@ -331,6 +340,15 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Too many reset requests. Please try again later."
+  - key: server.auth.too_many_registrations
+    format: text
+    audience: server
+    group: auth
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Too many registrations. Please try again later."
+      de-CH: "Zu viele Registrierungen. Bitte versuchen Sie es später noch einmal."
   - key: server.auth.user_not_found
     format: text
     audience: server
@@ -459,6 +477,15 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "The field \"{{field}}\" is not a value a form can set."
+  - key: server.form.record_exists
+    format: text
+    audience: server
+    group: form
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "You already have an entry in this form."
+      de-CH: "Sie haben in diesem Formular bereits einen Eintrag."
   - key: server.form.record_not_found
     format: text
     audience: server
@@ -499,6 +526,24 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "The entry was changed by someone else. Reload it and try again."
+  - key: server.form.submission_in_progress
+    format: text
+    audience: server
+    group: form
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Your entry is still being saved. Please try again in a moment."
+      de-CH: "Ihr Eintrag wird noch gespeichert. Bitte versuchen Sie es gleich noch einmal."
+  - key: server.form.submission_key_used
+    format: text
+    audience: server
+    group: form
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "This entry could not be saved. Please reload the page."
+      de-CH: "Dieser Eintrag konnte nicht gespeichert werden. Bitte laden Sie die Seite neu."
   - key: server.form.unknown_field
     format: text
     audience: server
@@ -859,14 +904,6 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Registration code has no group assigned."
-  - key: server.registration.email_taken
-    format: text
-    audience: server
-    group: registration
-    placeholders: []
-    required_placeholders: []
-    defaults:
-      en-GB: "An account with this email address already exists."
   - key: server.registration.group_missing
     format: text
     audience: server
@@ -923,6 +960,15 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "The request is not valid."
+  - key: server.validation.invalid_section
+    format: text
+    audience: server
+    group: validation
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "This section is not a validation form."
+      de-CH: "Dieser Abschnitt ist kein Validierungsformular."
   - key: server.validation.invalid_route_parameters
     format: text
     audience: server

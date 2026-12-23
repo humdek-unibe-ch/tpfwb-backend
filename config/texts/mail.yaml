@@ -188,3 +188,21 @@ texts:
         <p style="text-align: center"><a href="{{system.special.platform_link}}" class="email-button">Zur Plattform</a></p>
         <hr>
         <p class="email-muted">Vielen Dank, Ihr TPF Workbench-Team.</p>
+  - key: mail.already_registered.subject
+    format: text
+    audience: mail
+    group: already_registered
+    placeholders: [system.user_name, system.special.platform_link]
+    required_placeholders: []
+    defaults:
+      en-GB: "You already have an account"
+      de-CH: "Sie haben bereits ein Konto"
+  - key: mail.already_registered.body
+    format: html
+    audience: mail
+    group: already_registered
+    placeholders: [system.user_name, system.special.platform_link]
+    required_placeholders: []
+    defaults:
+      en-GB: "Hello {{system.user_name}}, someone tried to register with your e-mail address. You already have an account: sign in at {{system.special.platform_link}} or reset your password there. If this was not you, you can ignore this mail."
+      de-CH: "Guten Tag {{system.user_name}}, jemand wollte sich mit Ihrer E-Mail-Adresse registrieren. Sie haben bereits ein Konto: Melden Sie sich unter {{system.special.platform_link}} an oder setzen Sie dort Ihr Passwort zurück. Waren Sie das nicht, können Sie diese Nachricht ignorieren."

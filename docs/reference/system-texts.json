@@ -34,6 +34,36 @@
             }
         },
         {
+            "key": "mail.already_registered.body",
+            "format": "html",
+            "audience": "mail",
+            "group": "already_registered",
+            "placeholders": [
+                "system.user_name",
+                "system.special.platform_link"
+            ],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "Hello {{system.user_name}}, someone tried to register with your e-mail address. You already have an account: sign in at {{system.special.platform_link}} or reset your password there. If this was not you, you can ignore this mail.",
+                "de-CH": "Guten Tag {{system.user_name}}, jemand wollte sich mit Ihrer E-Mail-Adresse registrieren. Sie haben bereits ein Konto: Melden Sie sich unter {{system.special.platform_link}} an oder setzen Sie dort Ihr Passwort zurück. Waren Sie das nicht, können Sie diese Nachricht ignorieren."
+            }
+        },
+        {
+            "key": "mail.already_registered.subject",
+            "format": "text",
+            "audience": "mail",
+            "group": "already_registered",
+            "placeholders": [
+                "system.user_name",
+                "system.special.platform_link"
+            ],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "You already have an account",
+                "de-CH": "Sie haben bereits ein Konto"
+            }
+        },
+        {
             "key": "mail.confirm.body",
             "format": "html",
             "audience": "mail",
@@ -77,7 +107,7 @@
             "required_placeholders": [],
             "defaults": {
                 "en-GB": "<h2>Your password was changed</h2>\n<p>Hello {{system.user_name}},</p>\n<p>This is a confirmation that the password for your TPF Workbench account was changed successfully.</p>\n<p>If you made this change, no further action is needed.</p>\n<p>If you did not change your password, please reset it again immediately and contact support.</p>\n<p>You can return to the platform here:</p>\n<p style=\"text-align: center\"><a href=\"{{system.special.platform_link}}\" class=\"email-button\">Go to the platform</a></p>\n<hr>\n<p class=\"email-muted\">Thank you, the TPF Workbench team.</p>\n",
-                "de-CH": "<h2>Ihr Passwort wurde geändert</h2>\n<p>Hallo {{system.user_name}},</p>\n<p>Dies ist eine Bestätigung, dass das Passwort Ihres TPF Workbench-Kontos erfolgreich geändert wurde.</p>\n<p>Falls Sie diese Änderung selbst vorgenommen haben, ist keine weitere Aktion erforderlich.</p>\n<p>Falls Sie Ihr Passwort nicht selbst geändert haben, setzen Sie es bitte sofort erneut zurück und kontaktieren Sie den Support.</p>\n<p>Hier gelangen Sie zur Plattform:</p>\n<p style=\"text-align: center\"><a href=\"{{system.special.platform_link}}\" class=\"email-button\">Zur Plattform</a></p>\n<hr>\n<p class=\"email-muted\">Vielen Dank, Ihr TPF Workbench-Team.</p>\n"
+                "de-CH": "<h2>Ihr Passwort wurde geändert</h2>\n<p>Hallo {{system.user_name}},</p>\n<p>Dies ist eine Bestätigung, dass das Passwort Ihres TPF Workbench-Kontos erfolgreich geändert wurde.</p>\n<p>Falls Sie diese Änderung selbst vorgenommen haben, ist keine weitere Aktion erforderlich.</p>\n<p>Falls Sie Ihr Passwort nicht selbst geändert haben, setzen Sie es bitte sofort erneut zurück und kontaktieren Sie den Support.</p>\n<p>Hier gelangen Sie zur Plattform:</p>\n<p style=\"text-align: center\"><a href=\"{{system.special.platform_link}}\" class=\"email-button\">Zur Plattform</a></p>\n<hr>\n<p class=\"email-muted\">Vielen Dank, Ihr TPF Workbench-Team.</p>"
             }
         },
         {
@@ -2898,6 +2928,18 @@
             }
         },
         {
+            "key": "mobile.form_user_input_hooks.record_exists",
+            "format": "text",
+            "audience": "mobile",
+            "group": "form_user_input_hooks",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "You already have an entry here, saved on another device or in another tab. Your input is kept. Save again to change that entry.",
+                "de-CH": "Sie haben hier bereits einen Eintrag, der auf einem anderen Gerät oder in einem anderen Tab gespeichert wurde. Ihre Eingaben bleiben erhalten. Speichern Sie noch einmal, um diesen Eintrag zu ändern."
+            }
+        },
+        {
             "key": "mobile.form_user_input_hooks.saved",
             "format": "text",
             "audience": "mobile",
@@ -3778,6 +3820,18 @@
             }
         },
         {
+            "key": "mobile.profile.password_changed_sign_in",
+            "format": "text",
+            "audience": "mobile",
+            "group": "profile",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "Your password was changed. Please sign in again.",
+                "de-CH": "Ihr Passwort wurde geändert. Bitte melden Sie sich neu an."
+            }
+        },
+        {
             "key": "mobile.profile.share_my_activity",
             "format": "text",
             "audience": "mobile",
@@ -4481,6 +4535,18 @@
             }
         },
         {
+            "key": "server.auth.account_blocked",
+            "format": "text",
+            "audience": "server",
+            "group": "auth",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "This account is blocked. Please contact the study team.",
+                "de-CH": "Dieses Konto ist gesperrt. Bitte wenden Sie sich an das Studienteam."
+            }
+        },
+        {
             "key": "server.auth.authentication_required",
             "format": "text",
             "audience": "server",
@@ -4577,6 +4643,18 @@
             "required_placeholders": [],
             "defaults": {
                 "en-GB": "Too many failed attempts. Please try again later."
+            }
+        },
+        {
+            "key": "server.auth.too_many_registrations",
+            "format": "text",
+            "audience": "server",
+            "group": "auth",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "Too many registrations. Please try again later.",
+                "de-CH": "Zu viele Registrierungen. Bitte versuchen Sie es später noch einmal."
             }
         },
         {
@@ -5012,6 +5090,18 @@
             }
         },
         {
+            "key": "server.form.record_exists",
+            "format": "text",
+            "audience": "server",
+            "group": "form",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "You already have an entry in this form.",
+                "de-CH": "Sie haben in diesem Formular bereits einen Eintrag."
+            }
+        },
+        {
             "key": "server.form.record_not_found",
             "format": "text",
             "audience": "server",
@@ -5086,6 +5176,30 @@
             "required_placeholders": [],
             "defaults": {
                 "en-GB": "The entry was changed by someone else. Reload it and try again."
+            }
+        },
+        {
+            "key": "server.form.submission_in_progress",
+            "format": "text",
+            "audience": "server",
+            "group": "form",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "Your entry is still being saved. Please try again in a moment.",
+                "de-CH": "Ihr Eintrag wird noch gespeichert. Bitte versuchen Sie es gleich noch einmal."
+            }
+        },
+        {
+            "key": "server.form.submission_key_used",
+            "format": "text",
+            "audience": "server",
+            "group": "form",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "This entry could not be saved. Please reload the page.",
+                "de-CH": "Dieser Eintrag konnte nicht gespeichert werden. Bitte laden Sie die Seite neu."
             }
         },
         {
@@ -5692,17 +5806,6 @@
             }
         },
         {
-            "key": "server.registration.email_taken",
-            "format": "text",
-            "audience": "server",
-            "group": "registration",
-            "placeholders": [],
-            "required_placeholders": [],
-            "defaults": {
-                "en-GB": "An account with this email address already exists."
-            }
-        },
-        {
             "key": "server.registration.group_missing",
             "format": "text",
             "audience": "server",
@@ -5788,6 +5891,18 @@
             "required_placeholders": [],
             "defaults": {
                 "en-GB": "Invalid route parameters"
+            }
+        },
+        {
+            "key": "server.validation.invalid_section",
+            "format": "text",
+            "audience": "server",
+            "group": "validation",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "This section is not a validation form.",
+                "de-CH": "Dieser Abschnitt ist kein Validierungsformular."
             }
         },
         {
@@ -8568,6 +8683,18 @@
             }
         },
         {
+            "key": "web.form_style.record_exists",
+            "format": "text",
+            "audience": "web",
+            "group": "form_style",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "You already have an entry here, saved on another device or in another tab. Your input is kept. Save again to change that entry.",
+                "de-CH": "Sie haben hier bereits einen Eintrag, der auf einem anderen Gerät oder in einem anderen Tab gespeichert wurde. Ihre Eingaben bleiben erhalten. Speichern Sie noch einmal, um diesen Eintrag zu ändern."
+            }
+        },
+        {
             "key": "web.form_style.reload_page",
             "format": "text",
             "audience": "web",
@@ -9956,6 +10083,18 @@
             "defaults": {
                 "en-GB": "<p>Update your display name. This will be visible to other users.</p>",
                 "de-CH": "<p>Aktualisieren Sie Ihren Anzeigenamen. Er ist für andere Benutzer sichtbar.</p>"
+            }
+        },
+        {
+            "key": "web.profile.password_changed_sign_in",
+            "format": "text",
+            "audience": "web",
+            "group": "profile",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "Your password was changed. Please sign in again.",
+                "de-CH": "Ihr Passwort wurde geändert. Bitte melden Sie sich neu an."
             }
         },
         {
