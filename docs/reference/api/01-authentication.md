@@ -3,7 +3,7 @@
 Audience: Developers and integrators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-18 (own id is the public id, D329); 2026-12-17 (user-data `activity`, `PUT /auth/user/activity-preference`; D321); 2026-12-17 (`POST /auth/devices`, logout `device_token`, `/auth/events` `topics`, D315, D318); 2026-12-16 (two-factor login answers an opaque `challenge`; reset links and `POST /auth/reset-password` carry only the token, D313); 2026-12-08 (the code paths that bump `acl_version`, named after the split of `AdminUserService`, `AdminGroupService` and `AdminRoleService`); 2026-12-04 (`/auth/events` without the `topic` field and the `acl-changed` event; request bodies of timezone, password, account delete and validation checked against the schemas on 2026-11-30).
+Last verified: 2026-12-22 (blocked accounts, sessions after a password change or reset, registration answer and limits); 2026-12-18 (own id is the public id, D329); 2026-12-17 (user-data `activity`, `PUT /auth/user/activity-preference`; D321); 2026-12-17 (`POST /auth/devices`, logout `device_token`, `/auth/events` `topics`, D315, D318); 2026-12-16 (two-factor login answers an opaque `challenge`; reset links and `POST /auth/reset-password` carry only the token, D313); 2026-12-08 (the code paths that bump `acl_version`, named after the split of `AdminUserService`, `AdminGroupService` and `AdminRoleService`); 2026-12-04 (`/auth/events` without the `topic` field and the `acl-changed` event; request bodies of timezone, password, account delete and validation checked against the schemas on 2026-11-30).
 Source of truth: Controllers, JSON schemas, route definitions, and exported types in this repository (auth-events: `src/Controller/Api/V1/Auth/AuthEventsController.php`, `src/Service/Mercure/MercureTopicResolver.php`, `src/EventListener/SystemUpdateMercurePublisher.php`, `config/schemas/api/v1/responses/auth/events.json`).
 
 ## Overview
@@ -22,6 +22,11 @@ The refresh endpoint **rotates** the refresh token: each successful call
 deletes the old `refresh_tokens` row and returns a fresh pair. Holding a
 long-lived session therefore advances the refresh expiry by another full
 window every hour (or every access-token lifetime you configure).
+
+A password change, a password reset and a block delete every `refresh_tokens`
+row of that person, including the session that made the change. An access
+token already issued stays valid until it expires (at most one hour), except
+that a blocked account is refused on the next request.
 
 The impersonation token is intentionally non-rotating and short-lived —
 see [Admin Users → Impersonate User](./07-admin-users.md#impersonate-user)
@@ -133,7 +138,8 @@ Authenticate a user and receive JWT tokens.
 ```
 
 **Error Responses:**
-- `401 Unauthorized`: Invalid credentials
+- `401 Unauthorized`: Invalid credentials. A wrong password of a blocked account answers the same `invalid_credentials`.
+- `403 Forbidden`: `account_blocked` after a correct password, when `users.blocked` is true. No token is issued.
 - `429 Too Many Requests`: too many failed attempts for this account, or from this visitor address (see [Brute-force limits](../../developer/03-authentication-authorization.md#brute-force-rate-limiting)). The wait is in the `Retry-After` header and in `data.retry_after` (seconds); even the correct password is refused until then
 - `400 Bad Request`: Missing or invalid fields
 - `422 Unprocessable Entity`: Validation errors
@@ -182,6 +188,7 @@ Complete the login process when 2FA is enabled.
 
 **Error Responses:**
 - `401 Unauthorized`: `two_factor_invalid` (unknown, used, expired or wrong challenge or code)
+- `403 Forbidden`: `account_blocked` after a correct code, when the account is blocked
 - `429 Too Many Requests`: too many wrong codes for this challenge's user, or from this visitor address; wait `Retry-After` seconds (also in `data.retry_after`)
 - `400 Bad Request`: Missing or invalid fields
 
@@ -220,7 +227,7 @@ Obtain new JWT tokens using a refresh token.
 ```
 
 **Error Responses:**
-- `401 Unauthorized`: Invalid or expired refresh token
+- `401 Unauthorized`: Invalid or expired refresh token. A refresh of a blocked account deletes that token row and answers the same `401`.
 - `400 Bad Request`: Missing refresh token
 
 **Permissions:** None (public endpoint)
@@ -303,7 +310,7 @@ Answer `data`: `{ "removed": true }` when that token was the caller's device; `{
 
 ### Self-Registration
 
-Create a new user account from a public register page. The new account is created blocked and an email-validation link is sent — the user activates the account through the validation flow (see [User Validation APIs](./03-user-validation.md)).
+Create a new user account from a public register page. The new account is invited (not blocked) and an email-validation link is sent — the user activates the account through the validation flow (see [User Validation APIs](./03-user-validation.md)). A known address gets the same `201` as a new one: the owner is mailed, and a registration code is not consumed.
 
 **Endpoint:** `POST /cms-api/v1/auth/register`
 
@@ -318,8 +325,8 @@ Create a new user account from a public register page. The new account is create
 ```
 
 - `page_id` (int, required): ID of the CMS register page. The backend locates the `register`-style section under this page and reads `open_registration` and `group` server-side. The client is never trusted to send the policy.
-- `email` (string, required): User's email address. Must not already be taken.
-- `code` (string, optional): Registration code. **Required** when the register section has `open_registration = 0`. Each code is single-use — it is marked consumed when the account is created and cannot be reused.
+- `email` (string, required): User's email address. A known address still answers `201 {"registered": true}`.
+- `code` (string, optional): Registration code. **Required** when the register section has `open_registration = 0`. Each code is single-use — it is marked consumed when a new account is created and cannot be reused. An invalid code is refused whether or not the address is known.
 
 **Success Response (`201 Created`):**
 ```json
@@ -332,22 +339,24 @@ Create a new user account from a public register page. The new account is create
     "version": "v1",
     "timestamp": "2026-06-01T10:30:00Z"
   },
-  "data": []
+  "data": { "registered": true }
 }
 ```
 
 **Error Responses:**
-- `400 Bad Request`: `"An account with this email address already exists."`
 - `400 Bad Request`: `"No register section found for this page."`
 - `400 Bad Request`: `"A registration code is required."`
 - `400 Bad Request`: `"Invalid registration code."`
 - `400 Bad Request`: `"This registration code has already been used."`
+- `429 Too Many Requests`: more than 5 registrations of one address in an hour, or more than 100 from one visitor address (`too_many_registrations`).
 
 **Permissions:** None (public endpoint)
 
 **Notes:**
 - The user is assigned to the group associated with the registration code (when `open_registration = 0`) or to the section's configured group (when `open_registration = 1`).
 - A validation email is dispatched asynchronously via the job scheduler.
+- When the address already has an invited account, the validation mail is sent again. An active account gets `mail_already_registered`. A blocked account gets nothing.
+- Registration is limited to 5 attempts per email and 100 per visitor address per hour (`AUTH_REGISTER_*`).
 - Registration codes are managed via the [Admin Registration Codes APIs](./19-admin-registration-codes.md).
 
 ### Forgot Password (request a reset link)
@@ -386,7 +395,7 @@ Request a password-recovery email for an account. The response is **always a gen
 
 ### Reset Password (set a new password)
 
-Consume the one-time recovery token from the reset email and set a new password. The token is single-use, is cleared on success, and triggers an immediate password-changed confirmation email (`mail_password_changed`).
+Consume the one-time recovery token from the reset email and set a new password. The token is single-use, is cleared on success, every refresh session of that person ends, and an immediate password-changed confirmation email (`mail_password_changed`) is sent. A blocked account answers `reset_token_invalid` and receives no reset mail.
 
 **Endpoint:** `POST /cms-api/v1/auth/reset-password`
 

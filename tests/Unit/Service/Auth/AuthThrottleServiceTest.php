@@ -256,7 +256,7 @@ final class AuthThrottleServiceTest extends TestCase
      */
     private function service(): AuthThrottleService
     {
-        foreach (['auth_login', 'auth_login_ip', 'auth_two_factor', 'auth_two_factor_ip', 'auth_forgot_password', 'auth_forgot_password_ip'] as $name) {
+        foreach (['auth_login', 'auth_login_ip', 'auth_two_factor', 'auth_two_factor_ip', 'auth_forgot_password', 'auth_forgot_password_ip', 'auth_register', 'auth_register_ip'] as $name) {
             $this->factories[$name] = new RateLimiterFactory(
                 ['id' => $name, 'policy' => 'sliding_window', 'limit' => self::LIMIT, 'interval' => '1 hour'],
                 new InMemoryStorage()
@@ -270,6 +270,8 @@ final class AuthThrottleServiceTest extends TestCase
             $this->factories['auth_two_factor_ip'],
             $this->factories['auth_forgot_password'],
             $this->factories['auth_forgot_password_ip'],
+            $this->factories['auth_register'],
+            $this->factories['auth_register_ip'],
         );
     }
 

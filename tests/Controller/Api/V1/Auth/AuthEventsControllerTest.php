@@ -130,8 +130,8 @@ final class AuthEventsControllerTest extends QaWebTestCase
         foreach ($data['topics'] as $entry) {
             self::assertIsArray($entry);
             $topic = $this->coerceString($entry['topic'] ?? '');
-            self::assertStringNotContainsString('/users/' . $userId, $topic);
-            self::assertStringNotContainsString('/userId/' . $userId, $topic);
+            // The whole path segment: a public id may start with the same digits.
+            self::assertDoesNotMatchRegularExpression('#/(users|userId)/' . $userId . '(/|$)#', $topic);
         }
         self::assertIsArray($data['syncTopics'] ?? null);
         self::assertNotSame([], $data['syncTopics']);

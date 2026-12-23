@@ -27,6 +27,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 use App\Exception\ServiceException;
+use App\Security\JWTService;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -46,6 +47,7 @@ class ProfileService extends BaseService
         private readonly RevisionRecorder $recorder,
         private readonly UserRevisionAdapter $userAdapter,
         private readonly ActivitySettingsService $activitySettings,
+        private readonly JWTService $jwtService,
     ) {
     }
 
@@ -294,6 +296,7 @@ class ProfileService extends BaseService
             $hashedPassword = $this->passwordHasher->hashPassword($managedUser, $newPassword);
             $managedUser->setPassword($hashedPassword);
             $this->entityManager->flush();
+            $this->jwtService->revokeAllForUser((int) $managedUser->getId());
 
             // Log the transaction
             $this->transactionService->logTransaction(

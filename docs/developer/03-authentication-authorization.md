@@ -3,7 +3,7 @@
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-18 (own id is the public id, D329); 2026-12-17 (logout optional `device_token` removes that device, D315); 2026-12-16 (two-factor verify keys the limiter on the challenge's user; the public body carries `challenge`, D313); 2026-12-12 (task `2026-12-11-database-fixes` fix 3: logout passes the plain refresh token; refresh looks up `hash('sha256', …)`; ACL from `AclRepository::getUserAcl()`); 2026-12-12 (refresh tokens stored as SHA-256; expired rows removed on issue, task `2026-12-11-database-fixes` P3); 2026-12-08.
+Last verified: 2026-12-22 (blocked accounts, session end on password change/reset/block, registration limits); 2026-12-18 (own id is the public id, D329); 2026-12-17 (logout optional `device_token` removes that device, D315); 2026-12-16 (two-factor verify keys the limiter on the challenge's user; the public body carries `challenge`, D313); 2026-12-12 (task `2026-12-11-database-fixes` fix 3: logout passes the plain refresh token; refresh looks up `hash('sha256', …)`; ACL from `AclRepository::getUserAcl()`); 2026-12-12 (refresh tokens stored as SHA-256; expired rows removed on issue, task `2026-12-11-database-fixes` P3); 2026-12-08.
 Source of truth: Runtime code, configuration, migrations, and tests in this repository.
 
 ## Security Architecture Overview
@@ -202,6 +202,7 @@ tries many accounts from one source).
 | `POST /auth/login` | lowercased email; failed attempts only; a successful password check resets it. 15 / 15 minutes | failed attempts only; a success does **not** reset it. 100 / 15 minutes | `429` + `Retry-After` header + `data.retry_after` (seconds), even for the correct password |
 | `POST /auth/two-factor-verify` | the user of the `challenge`; wrong codes only; a valid code resets it. 15 / 15 minutes | wrong codes only; a success does not reset it. 100 / 15 minutes | `429` + `Retry-After` + `data.retry_after` |
 | `POST /auth/forgot-password` | lowercased email; every request, known account or not. 3 / 1 hour | every request, whatever the email. 20 / 1 hour | no email is sent and it answers `429` + `Retry-After` + `data.retry_after`; below the limits the answer stays the generic `200 {requested: true}`. Unknown addresses are counted the same way, so the `429` cannot be used to enumerate accounts |
+| `POST /auth/register` | lowercased email; every request, known address or not. 5 / 1 hour | every request. 100 / 1 hour | `429 too_many_registrations` + `Retry-After` + `data.retry_after` |
 
 There is no permanent lockout: a window frees up on its own, and other
 accounts and other visitors are never affected. A blocked address does not
@@ -223,6 +224,10 @@ instance. Unset variables fall back to the defaults in `config/services.yaml`
 | `AUTH_IP_WINDOW` | `15minutes` |
 | `AUTH_RECOVERY_IP_MAX_REQUESTS` | `20` |
 | `AUTH_RECOVERY_IP_WINDOW` | `1hour` |
+| `AUTH_REGISTER_MAX_REQUESTS` | `5` |
+| `AUTH_REGISTER_WINDOW` | `1hour` |
+| `AUTH_REGISTER_IP_MAX_REQUESTS` | `100` |
+| `AUTH_REGISTER_IP_WINDOW` | `1hour` |
 
 Windows are relative time strings without spaces (`15minutes`, `1hour`):
 generated instance `.env` files are unquoted, and the dotenv parser rejects an
@@ -542,7 +547,12 @@ public function processRefreshToken(string $refreshTokenString): array
     }
 
     $user = $tokenEntity->getUser();
-    
+    if ($user->isBlocked() === true) {
+        $this->entityManager->remove($tokenEntity);
+        $this->entityManager->flush();
+        throw new AuthenticationException('Invalid or expired refresh token.');
+    }
+
     // Generate new tokens
     $newAccessToken = $this->createToken($user);
     $this->entityManager->remove($tokenEntity); // Invalidate old refresh token
@@ -824,8 +834,11 @@ Then run `php bin/console app:access:export` and commit `docs/reference/permissi
 
 ### Password and Sign-in Security
 - Passwords hashed by Symfony's password hasher
-- Login, two-factor and password recovery are rate limited per account and per visitor address (see above)
+- Login, two-factor, password recovery and registration are rate limited per account and per visitor address (see above)
 - Password reset and account validation use single-use emailed links
+- A blocked account is refused at login and two-factor (`403 account_blocked` after a correct secret), at refresh (`401`), and on every later request. The authenticator reads `users.blocked` from the database, not from the cached profile
+- A password change, a password reset and a block delete every refresh token of that person
+- Registration of a known address answers the same `201` as a new one and does not consume the code
 
 ### Access Security
 - Default deny: no group row, no page; no permission, no route; no grant, no edit

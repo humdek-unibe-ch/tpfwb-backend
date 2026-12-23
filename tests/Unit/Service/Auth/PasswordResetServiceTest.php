@@ -14,6 +14,7 @@ use App\Entity\ScheduledJob;
 use App\Entity\User;
 use App\Service\Auth\MailTemplateDefaults;
 use App\Service\Auth\MailTemplateService;
+use App\Security\JWTService;
 use App\Service\Auth\PasswordResetService;
 use App\Service\Auth\UserValidationService;
 use App\Service\Core\JobSchedulerService;
@@ -129,6 +130,7 @@ final class PasswordResetServiceTest extends TestCase
             $this->languageRepositoryReturning($language),
             new \Symfony\Component\Clock\NativeClock(),
             $userRepository,
+            $this->createStub(JWTService::class),
         );
 
         self::assertTrue($service->resetPassword('token-123', 'NewSecret123'));

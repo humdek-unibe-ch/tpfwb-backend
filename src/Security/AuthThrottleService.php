@@ -38,6 +38,8 @@ final class AuthThrottleService
         private readonly RateLimiterFactoryInterface $authTwoFactorIpLimiter,
         private readonly RateLimiterFactoryInterface $authForgotPasswordLimiter,
         private readonly RateLimiterFactoryInterface $authForgotPasswordIpLimiter,
+        private readonly RateLimiterFactoryInterface $authRegisterLimiter,
+        private readonly RateLimiterFactoryInterface $authRegisterIpLimiter,
     ) {
     }
 
@@ -103,6 +105,28 @@ final class AuthThrottleService
 
         $limit = $this->authForgotPasswordLimiter
             ->create('forgot:' . mb_strtolower(trim($email)))
+            ->consume(1);
+
+        return $limit->isAccepted() ? null : $limit;
+    }
+
+    /**
+     * Counts one registration and returns the full window to answer 429 with,
+     * or null when the request may go on. Every request is counted, known
+     * address or not, so the answer reveals nothing about which emails exist.
+     */
+    public function registrationBlockedBy(Request $request, string $email): ?RateLimit
+    {
+        $addressLimiter = $this->addressLimiter($this->authRegisterIpLimiter, 'register-ip:', $request);
+        if ($addressLimiter !== null) {
+            $limit = $addressLimiter->consume(1);
+            if (!$limit->isAccepted()) {
+                return $limit;
+            }
+        }
+
+        $limit = $this->authRegisterLimiter
+            ->create('register:' . mb_strtolower(trim($email)))
             ->consume(1);
 
         return $limit->isAccepted() ? null : $limit;

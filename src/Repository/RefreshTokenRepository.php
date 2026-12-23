@@ -43,4 +43,23 @@ class RefreshTokenRepository extends ServiceEntityRepository
             ]
         );
     }
+
+    /**
+     * Remove every refresh-token row of one user, so a password change, a reset
+     * or a block ends every session (F751, F745).
+     *
+     * @return int how many rows were deleted
+     */
+    public function deleteAllForUser(int $userId): int
+    {
+        return (int) $this->getEntityManager()->getConnection()->executeStatement(
+            'DELETE FROM refresh_tokens WHERE id_users = :user',
+            [
+                'user' => $userId,
+            ],
+            [
+                'user' => ParameterType::INTEGER,
+            ]
+        );
+    }
 }

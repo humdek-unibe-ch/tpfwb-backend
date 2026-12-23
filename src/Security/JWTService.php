@@ -10,6 +10,7 @@ namespace App\Security;
 
 use App\Entity\RefreshToken;
 use App\Entity\User;
+use App\Repository\RefreshTokenRepository;
 use App\Service\Core\PublicId;
 use Doctrine\ORM\EntityManagerInterface;
 use Lexik\Bundle\JWTAuthenticationBundle\Exception\JWTDecodeFailureException;
@@ -66,6 +67,7 @@ class JWTService
         private readonly LoggerInterface $logger,
         private readonly ParameterBagInterface $params,
         private readonly ClockInterface $clock,
+        private readonly RefreshTokenRepository $refreshTokens,
     ) {
     }
 
@@ -203,6 +205,15 @@ class JWTService
     }
 
     /**
+     * End every session of a person: delete all of their refresh-token rows.
+     * An access token already issued still works until it expires.
+     */
+    public function revokeAllForUser(int $userId): void
+    {
+        $this->refreshTokens->deleteAllForUser($userId);
+    }
+
+    /**
      * End the session of a refresh token: delete the stored row for the SHA-256 of
      * the plain token the client sent (a logout). An unknown token is ignored.
      */
@@ -254,6 +265,12 @@ class JWTService
             $this->entityManager->remove($tokenEntity);
             $this->entityManager->flush();
             throw new AuthenticationException('Refresh token is not associated with a user.');
+        }
+
+        if ($user->isBlocked() === true) {
+            $this->entityManager->remove($tokenEntity);
+            $this->entityManager->flush();
+            throw new AuthenticationException('Invalid or expired refresh token.');
         }
 
         $newAccessToken = $this->createToken($user);
@@ -324,6 +341,9 @@ class JWTService
         }
         $user = $replacement->getUser();
         if (!$user) {
+            return null;
+        }
+        if ($user->isBlocked() === true) {
             return null;
         }
 

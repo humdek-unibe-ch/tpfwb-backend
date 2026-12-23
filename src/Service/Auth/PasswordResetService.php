@@ -13,6 +13,7 @@ use App\Entity\User;
 use App\Exception\ServiceException;
 use App\Repository\LanguageRepository;
 use App\Repository\UserRepository;
+use App\Security\JWTService;
 use Symfony\Component\HttpFoundation\Response;
 use App\Service\CMS\LiveLanguages;
 use App\Service\Core\BaseService;
@@ -66,6 +67,7 @@ class PasswordResetService extends BaseService
         private readonly LanguageRepository $languageRepository,
         private readonly ClockInterface $clock,
         private readonly UserRepository $userRepository,
+        private readonly JWTService $jwtService,
     ) {
     }
 
@@ -90,6 +92,9 @@ class PasswordResetService extends BaseService
 
         $user = $this->entityManager->getRepository(User::class)->findOneBy(['email' => $email]);
         if (!$user instanceof User) {
+            return;
+        }
+        if ($user->isBlocked() === true) {
             return;
         }
 
@@ -202,6 +207,10 @@ class PasswordResetService extends BaseService
                 $this->entityManager->rollback();
                 throw ServiceException::keyed('reset_token_invalid', 'server.password_reset.invalid_link', Response::HTTP_BAD_REQUEST);
             }
+            if ($user->isBlocked() === true) {
+                $this->entityManager->rollback();
+                throw ServiceException::keyed('reset_token_invalid', 'server.password_reset.invalid_link', Response::HTTP_BAD_REQUEST);
+            }
 
             $expiresAt = $user->getPasswordResetExpiresAt();
             $now = $this->utcNow();
@@ -216,6 +225,7 @@ class PasswordResetService extends BaseService
             $user->setPasswordResetToken(null);
             $user->setPasswordResetExpiresAt(null);
             $this->entityManager->flush();
+            $this->jwtService->revokeAllForUser($userId);
 
             $this->transactionService->logTransaction(
                 'update',

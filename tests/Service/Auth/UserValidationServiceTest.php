@@ -21,7 +21,7 @@ use PHPUnit\Framework\Attributes\Group;
 /**
  * Service-level coverage for {@see UserValidationService::validateToken()},
  * focused on the side effects the controller test does not assert:
- *   - the validated account is unblocked and its token consumed (DB side effect),
+ *   - the validated account keeps its block flag and its token is consumed (DB side effect),
  *   - a welcome-email ScheduledJob is created (scheduled, never sent — the test
  *     mailer is the null/recording transport, so there is no real outbound),
  *   - the negative branches return the documented error result (no exception).
@@ -64,7 +64,7 @@ final class UserValidationServiceTest extends QaKernelTestCase
         $user = $this->em->getRepository(User::class)->find($userId);
         self::assertInstanceOf(User::class, $user);
         self::assertNull($user->getToken(), 'Validation must consume the token.');
-        self::assertFalse($user->isBlocked(), 'Validated account must be unblocked.');
+        self::assertFalse($user->isBlocked(), 'Validation does not change the block flag.');
     }
 
     public function testValidateTokenRejectsWrongTokenWithoutMutating(): void
@@ -82,7 +82,7 @@ final class UserValidationServiceTest extends QaKernelTestCase
         $user = $this->em->getRepository(User::class)->find($userId);
         self::assertInstanceOf(User::class, $user);
         self::assertSame(hash('sha256', self::TOKEN), $user->getToken(), 'A wrong token must not consume the stored token.');
-        self::assertTrue($user->isBlocked(), 'A wrong token must leave the account blocked.');
+        self::assertFalse($user->isBlocked(), 'A wrong token must leave the account unblocked.');
     }
 
     public function testValidateTokenReturnsErrorForUnknownUser(): void
@@ -100,7 +100,7 @@ final class UserValidationServiceTest extends QaKernelTestCase
         $user = $this->em->getRepository(User::class)->findOneBy(['email' => QaBaselineFixture::QA_GUEST_EMAIL]);
         self::assertInstanceOf(User::class, $user);
         $user->setToken(hash('sha256', self::TOKEN));
-        $user->setBlocked(true);
+        $user->setBlocked(false);
         // The seeded personas are ACTIVE; validateToken() (correctly) refuses to
         // re-validate an active account, so seed the realistic pre-validation
         // state (invited) the activation flow actually operates on.

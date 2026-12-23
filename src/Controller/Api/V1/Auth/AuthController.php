@@ -123,6 +123,9 @@ class AuthController extends AbstractController
                 $attempt->failed();
                 return $this->responseFormatter->formatError('invalid_credentials', Response::HTTP_UNAUTHORIZED, messageKey: 'server.auth.invalid_credentials');
             }
+            if ($user->isBlocked() === true) {
+                return $this->responseFormatter->formatError('account_blocked', Response::HTTP_FORBIDDEN, messageKey: 'server.auth.account_blocked');
+            }
             $attempt->succeeded();
 
             // If the user is found check if 2FA is required
@@ -201,6 +204,9 @@ class AuthController extends AbstractController
             if (!$user) {
                 $attempt->failed();
                 throw ServiceException::keyed('two_factor_invalid', 'server.auth.invalid_verification_code', Response::HTTP_UNAUTHORIZED);
+            }
+            if ($user->isBlocked() === true) {
+                return $this->responseFormatter->formatError('account_blocked', Response::HTTP_FORBIDDEN, messageKey: 'server.auth.account_blocked');
             }
             $attempt->succeeded();
 
@@ -365,6 +371,11 @@ class AuthController extends AbstractController
             $pageId = is_int($data['page_id']) ? $data['page_id'] : 0;
             $email  = is_string($data['email'])  ? $data['email']  : '';
             $code   = is_string($data['code'] ?? null) ? (string) $data['code'] : null;
+
+            $blocked = $this->authThrottle->registrationBlockedBy($request, $email);
+            if ($blocked !== null) {
+                return $this->tooManyAttempts($blocked, 'server.auth.too_many_registrations');
+            }
 
             $this->registrationService->register(
                 pageId: $pageId,

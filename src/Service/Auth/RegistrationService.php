@@ -16,10 +16,14 @@ use App\Entity\ValidationCode;
 use App\Entity\ValidationCodeGroup;
 use App\Plugin\Event\Domain\PluginDomainEventDispatcher;
 use App\Plugin\Event\Domain\UserCreatedEvent;
+use App\Repository\LanguageRepository;
 use App\Service\Cache\Core\CacheService;
+use App\Service\CMS\LiveLanguages;
 use App\Service\Core\BaseService;
+use App\Service\Core\JobSchedulerService;
 use App\Service\Core\LookupService;
 use App\Service\Core\PublicId;
+use App\Service\Core\ScheduledJobExecutor;
 use App\Service\Core\TransactionService;
 use App\Service\Membership\MembershipRecorder;
 use App\Service\Revision\Kind\RegistrationCodeRevisionAdapter;
@@ -28,6 +32,7 @@ use App\Service\Revision\RevisionWrite;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
+use Psr\Log\LoggerInterface;
 use App\Exception\ServiceException;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -70,6 +75,13 @@ class RegistrationService extends BaseService
         private readonly ClockInterface $clock,
         private readonly RevisionRecorder $recorder,
         private readonly RegistrationCodeRevisionAdapter $registrationCodeAdapter,
+        private readonly MailTemplateService $mailTemplateService,
+        private readonly JobSchedulerService $jobSchedulerService,
+        private readonly ScheduledJobExecutor $jobExecutor,
+        private readonly LoggerInterface $logger,
+        private readonly string $frontendBaseUrl,
+        private readonly LiveLanguages $liveLanguages,
+        private readonly LanguageRepository $languageRepository,
     ) {
     }
 
@@ -81,15 +93,15 @@ class RegistrationService extends BaseService
      * @param string|null $code   Registration code (required when open_registration = 0; ignored when open_registration = 1).
      * @throws \App\Exception\ServiceException 400 on validation failure (a keyed visitor message).
      * @throws \RuntimeException On system failure.
+     *
+     * @return string `existing` when the address already has an account, otherwise `created`
      */
     public function register(
         int $pageId,
         string $email,
         ?string $code = null,
-    ): void {
+    ): string {
         $email = mb_strtolower(trim($email));
-
-        $this->assertEmailNotTaken($email);
 
         ['open_registration' => $openRegistration, 'group_ids' => $groupIds] =
             $this->resolveSectionPolicy($pageId);
@@ -99,7 +111,7 @@ class RegistrationService extends BaseService
         // Everything that decides "is this code still valid?" and "is the user
         // created?" runs in ONE transaction so the code is consumed only after
         // the user exists and a rollback leaves validation_codes untouched.
-        $jobId = $this->entityManager->wrapInTransaction(function () use ($email, $openRegistration, $groupIds, $normalizedCode): int {
+        $outcome = $this->entityManager->wrapInTransaction(function () use ($email, $openRegistration, $groupIds, $normalizedCode): array {
             // The register section always configures at least one group; both
             // modes enrol the user into those section groups. They come from
             // the admin-configured section, never from the request body.
@@ -129,6 +141,17 @@ class RegistrationService extends BaseService
                 // groups (e.g. "subject" + a custom study group).
                 $vc     = null;
                 $groups = $sectionGroups;
+            }
+
+            $existing = $this->entityManager->getRepository(User::class)->findOneBy(['email' => $email]);
+            if ($existing instanceof User) {
+                return [
+                    'marker' => 'existing',
+                    'job_id' => 0,
+                    'user_id' => (int) $existing->getId(),
+                    'status' => $existing->getStatus()?->getLookupCode(),
+                    'blocked' => $existing->isBlocked() === true,
+                ];
             }
 
             $user = new User(\DateTimeImmutable::createFromInterface($this->clock->now())->setTimezone(new \DateTimeZone('UTC')), PublicId::generate());
@@ -216,14 +239,28 @@ class RegistrationService extends BaseService
             // invited; validating the address later creates no second user.
             $this->pluginEvents->dispatchAfterCommit(new UserCreatedEvent((int) $user->getId()));
 
-            return is_numeric($validationResult['job_id']) ? (int) $validationResult['job_id'] : 0;
+            return [
+                'marker' => 'created',
+                'job_id' => is_numeric($validationResult['job_id']) ? (int) $validationResult['job_id'] : 0,
+                'user_id' => (int) $user->getId(),
+                'status' => null,
+                'blocked' => false,
+            ];
         });
+
+        if ($outcome['marker'] === 'existing') {
+            $this->notifyExistingAccount($outcome);
+            return 'existing';
+        }
 
         // Send the validation email only after the user + code consumption have
         // been committed.
+        $jobId = $outcome['job_id'];
         if ($jobId > 0) {
             $this->userValidationService->executeScheduledValidationEmail($jobId);
         }
+
+        return 'created';
     }
 
     /**
@@ -337,12 +374,73 @@ class RegistrationService extends BaseService
         return is_string($default) && $default !== '' ? $default : null;
     }
 
-    private function assertEmailNotTaken(string $email): void
+    /**
+     * @param array{marker: 'created'|'existing', job_id: int, user_id: int, status: string|null, blocked: bool} $outcome
+     */
+    private function notifyExistingAccount(array $outcome): void
     {
-        $existing = $this->entityManager->getRepository(User::class)->findOneBy(['email' => $email]);
-        if ($existing !== null) {
-            throw ServiceException::keyed('email_taken', 'server.registration.email_taken', Response::HTTP_BAD_REQUEST);
+        if ($outcome['blocked'] === true) {
+            return;
         }
+        $userId = $outcome['user_id'];
+        if ($userId < 1) {
+            return;
+        }
+        $status = $outcome['status'];
+
+        try {
+            if ($status === LookupService::USER_STATUS_INVITED) {
+                $this->userValidationService->resendValidationEmail($userId);
+                return;
+            }
+            if ($status !== LookupService::USER_STATUS_ACTIVE) {
+                return;
+            }
+
+            $user = $this->entityManager->getRepository(User::class)->find($userId);
+            if (!$user instanceof User) {
+                return;
+            }
+
+            $resolved = $this->mailTemplateService->buildEmailConfig(
+                MailTemplateDefaults::TYPE_ALREADY_REGISTERED,
+                [
+                    'user_name' => $user->getName() ?: $user->getEmail(),
+                    'platform_url' => rtrim($this->frontendBaseUrl, '/') . '/',
+                ],
+                ['recipient_emails' => $user->getEmail()],
+                $this->resolveUserMailLocale($user)
+            );
+            $jobId = $this->jobSchedulerService->scheduleDirectEmailJob(
+                $resolved,
+                \DateTime::createFromInterface($this->clock->now())->setTimezone(new \DateTimeZone('UTC')),
+                $userId
+            );
+            if (!$jobId) {
+                $this->logger->error('Failed to schedule already-registered email', ['userId' => $userId]);
+                return;
+            }
+            $this->jobExecutor->executeJob($jobId, LookupService::TRANSACTION_BY_BY_SYSTEM);
+        } catch (\Throwable $e) {
+            $this->logger->error('Failed to send already-registered email', [
+                'userId' => $userId,
+                'error' => $e->getMessage(),
+            ]);
+        }
+    }
+
+    private function resolveUserMailLocale(User $user): ?string
+    {
+        $language = $this->languageRepository->findLive(
+            $this->liveLanguages->liveOrDefault($user->getLanguage()?->getId())
+        );
+        $locale = $language?->getLocale();
+        if (!is_string($locale)) {
+            return null;
+        }
+        $locale = trim($locale);
+
+        return $locale !== '' ? $locale : null;
     }
 
     private function resolveGroup(int $groupId): Group

@@ -35,3 +35,13 @@ framework:
             policy: sliding_window
             limit: '%env(default:auth_recovery_ip_max_requests_default:int:AUTH_RECOVERY_IP_MAX_REQUESTS)%'
             interval: '%env(default:auth_recovery_ip_window_default:AUTH_RECOVERY_IP_WINDOW)%'
+        # Registration attempts per address.
+        auth_register:
+            policy: sliding_window
+            limit: '%env(default:auth_register_max_requests_default:int:AUTH_REGISTER_MAX_REQUESTS)%'
+            interval: '%env(default:auth_register_window_default:AUTH_REGISTER_WINDOW)%'
+        # Registration attempts per visitor address, over all accounts.
+        auth_register_ip:
+            policy: sliding_window
+            limit: '%env(default:auth_register_ip_max_requests_default:int:AUTH_REGISTER_IP_MAX_REQUESTS)%'
+            interval: '%env(default:auth_register_ip_window_default:AUTH_REGISTER_IP_WINDOW)%'
