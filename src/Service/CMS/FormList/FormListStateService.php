@@ -173,7 +173,7 @@ class FormListStateService extends BaseService
                 'query' => (object) $effective->toQuery($config->key),
             ],
             'capabilities' => [
-                'create' => $config->allowCreate && ($ctx->userId !== null || !$config->ownEntriesOnly),
+                'create' => $config->allowCreate,
                 'search' => $config->searchableFields() !== [],
                 'history' => $config->showHistory,
                 'quick_actions' => array_map(static fn (FormListQuickAction $action): array => [

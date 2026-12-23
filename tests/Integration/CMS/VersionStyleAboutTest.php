@@ -343,7 +343,6 @@ final class VersionStyleAboutTest extends QaWebTestCase
                 ]);
             }
         }
-        self::assertNotNull($cardId);
         $conn->insert('sections', ['id_styles' => $styleId, 'name' => 'impressum-sys-stack-card-child-edited']);
         $childId = $this->coerceInt($conn->lastInsertId(), 'Inserted child id must be numeric.');
         $conn->insert('rel_sections_hierarchy', [

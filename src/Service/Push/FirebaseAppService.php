@@ -126,7 +126,7 @@ final class FirebaseAppService
                 if ($label !== null) {
                     $app->setLabel($label);
                 }
-                if ($serviceAccountJson !== null && $parsed !== null) {
+                if ($serviceAccountJson !== null) {
                     $app->setServiceAccount($this->crypto->encrypt($serviceAccountJson));
                     $app->setKeyHint($parsed['key_hint']);
                     $app->setProjectId($parsed['project_id']);

@@ -823,10 +823,11 @@ final class FormListQueryTest extends QaKernelTestCase
     public function testExplicitInvalidationOfTheTableScopeRefreshesTheCache(): void
     {
         $query = $this->query(limit: null, withTotal: true);
-        self::assertSame(7, $this->engine->run($query)->total);
+        $cachedTotal = $this->engine->run($query)->total;
+        self::assertSame(7, $cachedTotal);
 
         $this->grid->row($this->tableId, $this->ownerOne, ['title' => 'extra']);
-        self::assertSame(7, $this->engine->run($query)->total);
+        self::assertSame($cachedTotal, $this->engine->run($query)->total);
 
         $this->service(CacheService::class)
             ->withCategory(CacheService::CATEGORY_DATA_TABLES)

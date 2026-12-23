@@ -440,7 +440,7 @@ final class ActionErasureTest extends QaKernelTestCase
     {
         $count = 0;
         foreach (self::getMailerEvents() as $event) {
-            if (!$event->isQueued() && $event->getMessage() instanceof Email && $event->getMessage()->getHeaders()->has('X-TPF Workbench-Job')) {
+            if (!$event->isQueued() && $event->getMessage() instanceof Email && $event->getMessage()->getHeaders()->has('X-TPF-Workbench-Job')) {
                 ++$count;
             }
         }

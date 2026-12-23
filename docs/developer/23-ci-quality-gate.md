@@ -8,7 +8,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-23 (MySQL 8.4, D345); 2026-12-08 (Deptrac step added to `core-backend-check`; this doc's plugin-host steps unchanged).
+Last verified: 2026-12-23 (composer audit after the Symfony 7.4 update); 2026-12-23 (MySQL 8.4, D345); 2026-12-08 (Deptrac step added to `core-backend-check`; this doc's plugin-host steps unchanged).
 Source of truth: Runtime code, configuration, migrations, and tests in this repository.
 
 The workflow at `.github/workflows/plugin-host-check.yml` is the backend
@@ -91,11 +91,12 @@ Mercure hub reachability probe (no hub runs in CI).
 
 - **Strict** steps fail the build. There is no `|| true` anywhere in the
   workflow.
-- **Advisory**: only `composer audit` (`continue-on-error: true`). It
-  currently reports transitive `twig/twig` advisories that are not
-  host-exploitable from this API backend and are out of scope to bump in
-  this change. Promote it to strict once the dependency tree can resolve
-  clean. Everything the audit prints is still visible in the logs.
+- **Advisory**: only `composer audit` (`continue-on-error: true`). After
+  the Symfony 7.4 package update of 2026-12-23, `composer audit --locked`
+  reports no advisory. The step stays advisory on this gate; a later
+  security-gate part of the release-readiness task may make a failing
+  audit block a pull request (D373). Everything the audit prints is still
+  visible in the logs.
 
 ## Plugin doctor CI contract
 

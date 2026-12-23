@@ -231,7 +231,7 @@ final class PluginCatalogueSynchronizerTest extends QaKernelTestCase
             self::assertNotNull($ids[$table]);
         }
         $lookupId = $this->resourceTypeLookupId();
-        $roleId = $this->roleHoldingTheCatalogueRows($ids['permissions'] ?? 0, $lookupId);
+        $roleId = $this->roleHoldingTheCatalogueRows($ids['permissions'], $lookupId);
 
         $this->uninstall();
 

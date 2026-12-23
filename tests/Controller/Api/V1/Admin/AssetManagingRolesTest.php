@@ -260,7 +260,7 @@ final class AssetManagingRolesTest extends QaWebTestCase
         $this->client->request('DELETE', '/cms-api/v1/admin/assets/' . $id, [], [], $this->bearer($admin));
         self::assertSame(200, $this->client->getResponse()->getStatusCode(), (string) $this->client->getResponse()->getContent());
         $this->client->request('DELETE', '/cms-api/v1/admin/assets/' . $this->asInt($adminOnly['id']), [], [], $this->bearer($admin));
-        self::assertSame(200, $this->client->getResponse()->getStatusCode(), (string) $this->client->getResponse()->getContent());
+        $this->assertResponseStatusCode(200, (string) $this->client->getResponse()->getContent());
     }
 
     public function testGrantChangesAreLoggedLikeAnyOtherGrantChange(): void

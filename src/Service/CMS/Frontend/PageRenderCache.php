@@ -37,26 +37,25 @@ class PageRenderCache extends BaseService
      */
     public function rememberUntilClockChanges(CacheService $cache, string $key, callable $compute): mixed
     {
-        $value = null;
-        for ($attempt = 0; $attempt < 2; $attempt++) {
-            $envelope = $cache->getItem($key, function () use ($compute): array {
+        $read = function () use ($cache, $key, $compute): array {
+            return $cache->getItem($key, function () use ($compute): array {
                 $built = $this->clockBoundaries->collect($compute);
 
                 return ['value' => $built['value'], 'valid_until' => $built['valid_until']];
             });
+        };
 
+        $envelope = $read();
+        $until = $envelope['valid_until'];
+        if ($until !== null && $until <= $this->clock->now()->getTimestamp()) {
+            $cache->invalidateItem($key);
+            $envelope = $read();
             $until = $envelope['valid_until'];
-            if ($attempt === 0 && $until !== null && $until <= $this->clock->now()->getTimestamp()) {
-                $cache->invalidateItem($key);
-                continue;
-            }
-
-            $this->clockBoundaries->note($until);
-            $value = $envelope['value'];
-            break;
         }
 
-        return $value;
+        $this->clockBoundaries->note($until);
+
+        return $envelope['value'];
     }
 
     /**

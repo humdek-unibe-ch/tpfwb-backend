@@ -89,14 +89,13 @@ final class TranslationReader implements ResetInterface
      */
     public function readableUnits(?string $kind = null, ?int $targetLanguageId = null): array
     {
-        $defaultLanguageId = $targetLanguageId === null ? null : $this->resolver->effectiveDefaultLanguageId();
         $caller = $this->access->caller();
         $units = [];
         foreach ($this->adapters->all() as $adapterKind => $adapter) {
             if ($kind !== null && $kind !== $adapterKind) {
                 continue;
             }
-            if ($targetLanguageId !== null && $defaultLanguageId !== null && !self::isTarget($adapterKind, $targetLanguageId, $defaultLanguageId)) {
+            if ($targetLanguageId !== null && !self::isTarget($adapterKind, $targetLanguageId, $this->resolver->effectiveDefaultLanguageId())) {
                 continue;
             }
             foreach ($adapter->units($caller, null) as $unit) {

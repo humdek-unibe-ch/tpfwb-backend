@@ -32,12 +32,12 @@ class PluginRepository extends ServiceEntityRepository
     /** @return list<Plugin> */
     public function findEnabled(): array
     {
-        return array_values($this->findBy(['enabled' => true]));
+        return $this->findBy(['enabled' => true]);
     }
 
     /** @return list<Plugin> */
     public function findAllOrderedByName(): array
     {
-        return array_values($this->findBy([], ['name' => 'ASC']));
+        return $this->findBy([], ['name' => 'ASC']);
     }
 }

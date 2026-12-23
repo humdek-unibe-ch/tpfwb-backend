@@ -20,7 +20,7 @@ use App\Service\Core\UnfinishedJobService;
 use App\Tests\Support\FailingPersistListener;
 use App\Tests\Support\InteractsWithActionPlanning;
 use App\Tests\Support\QaKernelTestCase;
-use Doctrine\Common\EventManager;
+use Doctrine\Common\EventManagerInterface;
 
 /**
  * The planning job is the one place where a trigger becomes jobs (contract C5, C16): one transaction that claims the
@@ -38,7 +38,7 @@ final class ActionPlanningJobTest extends QaKernelTestCase
 {
     use InteractsWithActionPlanning;
 
-    private function events(): EventManager
+    private function events(): EventManagerInterface
     {
         return $this->em->getEventManager();
     }

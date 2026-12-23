@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Release readiness: Symfony 7.4 packages at the newest 7.4 patch, PHPUnit 13 (D372); job mail header is `X-TPF-Workbench-Job` (the previous name had a space, which Symfony mime now refuses)
 - F788: every access token carries a random id (jti), so a log-out blocks only that token
 - F786: the profile style no longer has the field profile_password_reset_success; the text after a password change is a system text (D369)
 - Fixed: an export that fails halfway leaves no archive with participant data in the server's temporary folder

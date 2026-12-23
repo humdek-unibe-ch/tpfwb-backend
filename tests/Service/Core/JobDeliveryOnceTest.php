@@ -62,7 +62,7 @@ final class JobDeliveryOnceTest extends QaKernelTestCase
             if ($event->isQueued() || !$message instanceof Email) {
                 continue;
             }
-            $header = $message->getHeaders()->get('X-TPF Workbench-Job');
+            $header = $message->getHeaders()->get('X-TPF-Workbench-Job');
             if ($header !== null && str_starts_with($header->getBodyAsString(), $jobId . '/')) {
                 ++$count;
             }

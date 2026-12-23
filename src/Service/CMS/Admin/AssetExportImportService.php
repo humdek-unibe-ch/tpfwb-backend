@@ -343,7 +343,7 @@ class AssetExportImportService extends BaseService
                 }
             }
 
-            if (!$failed && $folderPath !== null) {
+            if (!$failed) {
                 // Stored files have no extension; the entry's `extension` (else
                 // the one of its mime type, for bundles made before it existed)
                 // gives the client name the extension createAsset validates.

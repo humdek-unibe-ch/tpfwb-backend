@@ -122,6 +122,15 @@ class BaseControllerTest extends WebTestCase
     }
 
     /**
+     * The last response status. Read through a helper so a later request is not
+     * treated as still holding the status an earlier assertion already checked.
+     */
+    protected function assertResponseStatusCode(int $expected, string $message = ''): void
+    {
+        $this->assertSame($expected, $this->client->getResponse()->getStatusCode(), $message);
+    }
+
+    /**
      * @group smoke
      */
     public function testSmokeTest(): void
