@@ -3,7 +3,7 @@
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-14 (PHP 8.5 / Node 26 pins, task 6-12-14-runtime-and-brand\ P2); 2026-12-12 (task `2026-12-11-database-fixes` fix 3: ACL from `AclRepository::getUserAcl()`); 2026-12-08.
+Last verified: 2026-12-23 (MySQL 8.4; no stored procedure; D270, D345); 2026-12-17 (activity tracking doc linked; D321); 2026-12-17 (push notifications doc linked); 2026-12-16 (filter safety is structured groups, D304); 2026-12-14 (PHP 8.5 / Node 26 pins, task 2026-12-14-runtime-and-brand P2); 2026-12-12 (task `2026-12-11-database-fixes` fix 3: ACL from `AclRepository::getUserAcl()`); 2026-12-08.
 Source of truth: Runtime code, configuration, migrations, and tests in this repository.
 
 Technical documentation for the TPF Workbench Symfony backend: architecture, patterns, and conventions. This is the developer-area index; see [../README.md](../README.md) for the whole-repo docs map.
@@ -36,7 +36,7 @@ Technical documentation for the TPF Workbench Symfony backend: architecture, pat
 - [form-lists.md](form-lists.md) - Entry lists with forms (`entry-form-list`, `data-view`): dataset boundary, request flow, writes, quick actions, portability.
 - [data-query-engine.md](data-query-engine.md) - The one structured reader of the generic data store, its semantics and limits, and the reader inventory.
 - [record-history.md](record-history.md) - Record versions, revisions, restore and explicit erasure.
-- [data-table-filter-safety.md](data-table-filter-safety.md) - How author filter fragments are checked and translated.
+- [data-table-filter-safety.md](data-table-filter-safety.md) - How structured author filters are checked before the engine.
 - [section.md](section.md) - Section internals and rendering.
 - [section-export-import.md](section-export-import.md) - Section export/import format.
 - [09-asset-management.md](09-asset-management.md) - File upload and asset handling.
@@ -48,6 +48,8 @@ Technical documentation for the TPF Workbench Symfony backend: architecture, pat
 - [style-schema-endpoint.md](style-schema-endpoint.md) - Style schema endpoint and the AI prompt catalog.
 - [30-user-owned-enum-options.md](30-user-owned-enum-options.md) - Stable option codes, language-bound labels, runtime hydration, and reserved template keys.
 - [31-live-sync-change-notices.md](31-live-sync-change-notices.md) - Change notices (Mercure `changed`), topics and audiences, the `X-Acl-Stamp` header, the page `sync` block, page views.
+- [push-notifications.md](push-notifications.md) - Devices, Firebase apps per app id, sending, opened, `prompt_ref`, erase.
+- [activity-tracking.md](activity-tracking.md) - Participant page time and marked clicks: five layers, ingest, admin read, retention.
 
 ## System services
 
@@ -82,7 +84,7 @@ Technical documentation for the TPF Workbench Symfony backend: architecture, pat
 ## Key principles
 
 1. Database-driven configuration: API routes and their permissions live in the database (`api_routes`, `rel_api_routes_permissions`), loaded at runtime by `ApiRouteLoader`.
-2. Schema changes go through Doctrine migrations only. The baseline plus seed migrations are the canonical schema; the seed migrations load their rows from the TPF Workbench seed files in `db/seed/` (`SeedFilesTrait`); no SelfHelp 1 dump is read.
+2. Schema changes go through Doctrine migrations only. The schema migration `Version20261222090234`, the seed migration `Version20261222090237` and every later migration are the canonical schema; the seed migration loads its rows from the TPF Workbench seed files in `db/seed/` (`SeedFilesTrait`); no SelfHelp 1 dump is read.
 3. Comprehensive validation: requests validate against JSON schemas; response-envelope validation is opt-in via `VALIDATE_RESPONSE_SCHEMA`.
 4. Transaction integrity: multi-step create/update/delete operations are wrapped in transactions and logged through `TransactionService`.
 5. Consistent responses: all endpoints return the `ApiResponseFormatter` envelope (`status`, `message`, `error`, `logged_in`, `meta`, `data`).
@@ -92,7 +94,7 @@ Technical documentation for the TPF Workbench Symfony backend: architecture, pat
 - Framework: Symfony 7.4, PHP >= 8.5.
 - ORM: Doctrine ORM 3 / DBAL 4 with Doctrine Migrations.
 - Authentication: Lexik JWT Authentication.
-- Database: MySQL 8 (page ACL rows come from `AclRepository::getUserAcl()`, a query; no stored procedure since `Version20261211235651`, D270); Redis for caching; Mercure for push.
+- Database: MySQL 8.4, the supported version; 9.1 is also tested (D345). Page ACL rows come from `AclRepository::getUserAcl()`, a query. No stored procedure exists (D270). Redis for caching; Mercure for push.
 
 ## Related references
 

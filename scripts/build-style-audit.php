@@ -174,7 +174,7 @@ $report = [];
 $scopeTotals = ['content' => 0, 'common' => 0, 'web' => 0, 'mobile' => 0];
 $fieldUse = [];
 // Mirrors StyleRepository::deriveFieldScope: no prefix = `common` (both
-// platforms); the `shared_` prefix was retired in Version20260622165615, so the
+// platforms); the `shared_` prefix was retired, so the
 // three reserved-name fields (shared_height/width/icon) classify as `common`.
 $deriveScope = static function (string $name, int $translatable): string {
     if ($translatable === 1) {

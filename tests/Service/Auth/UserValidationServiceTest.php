@@ -21,7 +21,7 @@ use PHPUnit\Framework\Attributes\Group;
 /**
  * Service-level coverage for {@see UserValidationService::validateToken()},
  * focused on the side effects the controller test does not assert:
- *   - the validated account is unblocked and its token consumed (DB side effect),
+ *   - the validated account keeps its block flag and its token is consumed (DB side effect),
  *   - a welcome-email ScheduledJob is created (scheduled, never sent — the test
  *     mailer is the null/recording transport, so there is no real outbound),
  *   - the negative branches return the documented error result (no exception).
@@ -45,7 +45,7 @@ final class UserValidationServiceTest extends QaKernelTestCase
     {
         $userId = $this->seedTokenOnGuest();
 
-        $result = $this->service->validateToken($userId, self::TOKEN);
+        $result = $this->service->validateToken(self::TOKEN);
 
         self::assertTrue($result['success'], 'A correct token must validate the account.');
         self::assertSame($userId, $result['user_id']);
@@ -64,39 +64,43 @@ final class UserValidationServiceTest extends QaKernelTestCase
         $user = $this->em->getRepository(User::class)->find($userId);
         self::assertInstanceOf(User::class, $user);
         self::assertNull($user->getToken(), 'Validation must consume the token.');
-        self::assertFalse($user->isBlocked(), 'Validated account must be unblocked.');
+        self::assertFalse($user->isBlocked(), 'Validation does not change the block flag.');
     }
 
     public function testValidateTokenRejectsWrongTokenWithoutMutating(): void
     {
         $userId = $this->seedTokenOnGuest();
 
-        $result = $this->service->validateToken($userId, '0123456789abcdef0123456789abcdef');
-
-        self::assertFalse($result['success']);
-        self::assertSame('Invalid validation token', $result['error']);
+        try {
+            $this->service->validateToken('0123456789abcdef0123456789abcdef');
+            self::fail('A wrong token must be refused.');
+        } catch (\App\Exception\ServiceException $e) {
+            self::assertSame('validation_token_invalid', $e->getMessage());
+        }
 
         $this->em->clear();
         $user = $this->em->getRepository(User::class)->find($userId);
         self::assertInstanceOf(User::class, $user);
-        self::assertSame(self::TOKEN, $user->getToken(), 'A wrong token must not consume the stored token.');
-        self::assertTrue($user->isBlocked(), 'A wrong token must leave the account blocked.');
+        self::assertSame(hash('sha256', self::TOKEN), $user->getToken(), 'A wrong token must not consume the stored token.');
+        self::assertFalse($user->isBlocked(), 'A wrong token must leave the account unblocked.');
     }
 
     public function testValidateTokenReturnsErrorForUnknownUser(): void
     {
-        $result = $this->service->validateToken(2147483646, self::TOKEN);
-
-        self::assertFalse($result['success']);
-        self::assertSame('User not found', $result['error']);
+        try {
+            $this->service->validateToken(self::TOKEN);
+            self::fail('An unknown token must be refused.');
+        } catch (\App\Exception\ServiceException $e) {
+            self::assertSame('validation_token_invalid', $e->getMessage());
+        }
     }
 
     private function seedTokenOnGuest(): int
     {
         $user = $this->em->getRepository(User::class)->findOneBy(['email' => QaBaselineFixture::QA_GUEST_EMAIL]);
         self::assertInstanceOf(User::class, $user);
-        $user->setToken(self::TOKEN);
-        $user->setBlocked(true);
+        $user->setToken(hash('sha256', self::TOKEN));
+        $user->setBlocked(false);
         // The seeded personas are ACTIVE; validateToken() (correctly) refuses to
         // re-validate an active account, so seed the realistic pre-validation
         // state (invited) the activation flow actually operates on.

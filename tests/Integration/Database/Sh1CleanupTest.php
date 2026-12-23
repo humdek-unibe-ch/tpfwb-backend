@@ -14,8 +14,7 @@ use Doctrine\DBAL\Connection;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
- * State of a fully migrated database after the SH1 cleanup
- * (`Version20261112163406`): the dead SelfHelp 1 leftovers are gone and what
+ * State of a fully migrated database: the dead SelfHelp 1 leftovers are gone and what
  * `docs/reference/database-inventory.md` marks as kept is still there.
  *
  * Reads `information_schema` only, so it is safe under the DAMA transaction.

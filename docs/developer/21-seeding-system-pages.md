@@ -3,7 +3,7 @@
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Symfony backend 0.2.0.
-Last verified: 2026-12-12 (task `2026-12-11-database-fixes` fix 3: open-access pages via `AclRepository::getUserAcl()`); 2026-12-11 (the `down()` sample deletes texts by the `textOwnerKinds` lookup `id_text_owner_kinds`, task `2026-12-11-text-store-history` part 1); 2026-12-10 (`tpfwb-mobile-config` and its page type `mobile_config` stay without fields and `tpfwb-mail-config` keeps only its four sender properties: the mail and mobile app texts are system texts, shown in place by the configuration editor, `Version20261210100452`, `Version20261210101012`); 2026-12-09 (the words of a page are rows of `texts` and its other field values rows of `page_properties` / `section_properties`; `Version20261209075307` converts what the earlier seeds wrote; `down()` deletes the texts of a page or section itself); 2026-12-04 (seed files in `db/seed/`, no SelfHelp 1 dump; page type kind `system` / `settings`; `pages.is_system` removed; route parameters are `{param}` only).
+Last verified: 2026-12-23 (system pages are seeded from the page seed files and published after the run; D344); 2026-12-17 (`tpfwb-activity-tracking`, page type `activity_tracking`; D321); 2026-12-16 (validate and reset page routes carry only the token, D313); 2026-12-12 (task `2026-12-11-database-fixes` fix 3: open-access pages via `AclRepository::getUserAcl()`); 2026-12-11 (the `down()` sample deletes texts by the `textOwnerKinds` lookup `id_text_owner_kinds`, task `2026-12-11-text-store-history` part 1); 2026-12-10 (`tpfwb-mobile-config` and its page type `mobile_config` stay without fields and `tpfwb-mail-config` keeps only its four sender properties: the mail and mobile app texts are system texts, shown in place by the configuration editor); 2026-12-09 (the words of a page are rows of `texts` and its other field values rows of `page_properties` / `section_properties`; `down()` deletes the texts of a page or section itself); 2026-12-04 (seed files in `db/seed/`, no SelfHelp 1 dump; page type kind `system` / `settings`; `pages.is_system` removed; route parameters are `{param}` only).
 Source of truth: Runtime code, configuration, migrations, and tests in this repository.
 
 > **Audience:** backend developers + DevOps. Anyone who needs to add a new
@@ -30,7 +30,7 @@ A system page is a CMS-managed page that
   in the frontend) like any other CMS page.
 
 **Settings pages** (kind `settings`: `tpfwb-cms-preferences`, `tpfwb-global-values`,
-`tpfwb-global-css`, `tpfwb-mail-config`, `tpfwb-mobile-config`) are also never deleted
+`tpfwb-global-css`, `tpfwb-mail-config`, `tpfwb-mobile-config`, `tpfwb-activity-tracking`) are also never deleted
 (`rights.can_delete` false) and are read live without publish. Each has its own
 page type with `kind = settings` and its fields in `rel_fields_page_types`
 (`tpfwb-mobile-config` has none: the configuration editor shows the `mobile.update_*`
@@ -45,8 +45,8 @@ The shipped catalogue is:
 | `home`                      | landing page                    | open access (`is_open_access = 1`) |
 | `login`                     | login form                      | open access; uses `login` style component |
 | `two-factor-authentication` | 2FA verification                | open access; uses `two-factor-auth` style |
-| `reset_password`            | password-reset flow             | open access; uses `reset-password` style for both `/reset` and `/reset/{user_id}/{token}` |
-| `validate`                  | account-activation form         | open access; uses `validate` style. URL pattern is `/validate/{user_id}/{token}`, the page's seeded canonical route (`page_routes`): `GET /pages/resolve` maps the path to keyword `validate` and `ValidateStyle` reads `user_id` + `token` from the resolved `route_params`. |
+| `reset_password`            | password-reset flow             | open access; uses `reset-password` style for `/reset` and `/reset/{token}` (`token` `[a-f0-9]{64}`) |
+| `validate`                  | account-activation form         | open access; uses `validate` style. URL pattern is `/validate/{token}` (`token` `[a-f0-9]{32}`), the page's seeded canonical route (`page_routes`): `GET /pages/resolve` maps the path to keyword `validate` and the style reads `token` from the resolved `route_params`. |
 | `profile`                   | full profile management         | authenticated; uses `profile` style |
 | `missing`                   | friendly 404                    | open access; **headless**; rich content |
 | `no_access`                 | "access denied" for signed-in   | open access; **headless**; rich content + button. URL `/no-access`; the page's route (`page_routes`) maps the URL to the page. |
@@ -56,27 +56,23 @@ The shipped catalogue is:
 | `disclaimer`                | Disclaimer                      | operator-specific text; default scaffolding shipped |
 | `privacy`                   | GDPR privacy notice             | open access; full GDPR-compliant content |
 
-As of the pre-release DB cutover, system pages are seeded entirely by
-`migrations/Version20260501000400.php` — the page rows, the page-level
-field translations (privacy notice URL, title, headless flag, …), the
-sections, the per-locale section translations, and the page ACL rows are
-all inserted by that single seed migration. It calls
-`SeedFilesTrait::seedTable()` (`migrations/SeedFilesTrait.php`) once per
-table, which loads the TPF Workbench seed files `db/seed/pages.sql`,
-`sections.sql`, `rel_pages_sections.sql`, `sections_fields_translation.sql`,
-`pages_fields_translation.sql` and `page_acl_groups.sql`. Seed files use
-TPF Workbench table and column names only: one `INSERT` per file, one row per
-line, ids written out. No SelfHelp 1 dump is read, and rows nothing in
-TPF Workbench uses are not seeded. Before 1.0 a seeded row changes by editing
-its line in the file; the later migrations (`Version20260501000500..000900`
-and every follow-up) apply on top of the seeded state.
+A fresh install runs `migrations/Version20261222090234.php` (schema) and
+`migrations/Version20261222090237.php` (rows from `db/seed/<table>.sql`),
+then every later migration. After the run, `PublishSystemPagesAfterMigrationsListener`
+publishes the system pages.
 
-The seed files `sections_fields_translation.sql` and `pages_fields_translation.sql`
-and the migrations `Version20260501000400..000900` write the two translation
-tables that existed when they were written. `Version20261209075307` (the text
-store) copies those rows into `texts`, `section_properties` and
-`page_properties` and drops the old tables, so a migration written after it
-writes the new tables (section 3.1).
+The seed files of a page are `pages.sql`, `page_properties.sql`,
+`page_routes.sql`, `page_acl_groups.sql`, `sections.sql`,
+`rel_pages_sections.sql`, `rel_sections_hierarchy.sql`,
+`section_properties.sql` and `texts.sql`. The seed migration calls
+`SeedFilesTrait::seedTable()` (`migrations/SeedFilesTrait.php`) once per
+table. Seed files use TPF Workbench table and column names only: one `INSERT`
+per file, one row per line, ids written out. No SelfHelp 1 dump is read,
+and rows nothing in TPF Workbench uses are not seeded. System pages are seeded
+as drafts and published after the run. Before release 0.1.0 a seeded row
+changes by editing its line in the file; after it, only by a new generated
+migration. An existing database from before 2026-12 is created again
+(`composer fresh-test-install`; it drops the database).
 
 ## 2. The components in play
 
@@ -173,10 +169,10 @@ Some shipped pages keep a kebab-case URL but a snake-case CMS keyword:
 No client keeps a map for this: each page owns the routes that point at it
 (`page_routes`, see [27-db-driven-public-routing.md](./27-db-driven-public-routing.md)),
 and the slug catch-all resolves the path with `GET /pages/resolve`. The
-parameterised auth pages are the routes `/validate/{user_id}/{token}`
-(the `validate` page) and `/reset/{user_id}/{token}` (the reset-password page);
+parameterised auth pages are the routes `/validate/{token}`
+(the `validate` page) and `/reset/{token}` (the reset-password page);
 a route pattern names a parameter `{param}`, and the SelfHelp 1 tokens such as
-`[i:uid]` are refused with a 400. The style renderers read `user_id` and
+`[i:uid]` are refused with a 400. The style renderers read
 `token` from the resolved `route_params` to switch into activation /
 set-password mode.
 
@@ -190,11 +186,11 @@ pages (`login`, `two-factor-authentication`) are also headless for the
 same reason. Polishing these pages further is fine, but do not remove
 the headless flag.
 
-## 3. Anatomy of a seeding migration
+## 3. Anatomy of a later seeding migration
 
-The canonical reference is `migrations/Version20260501000500.php` (the
-privacy migration). Every other system-page migration follows the exact
-same skeleton.
+After release 0.1.0 a new system page is a new generated migration that
+writes the text store tables `texts` and `page_properties`. Before 0.1.0
+the same rows may be added to the seed files of section 1.
 
 ### 3.1 What `up()` writes
 
@@ -222,13 +218,11 @@ A single migration touches up to four tables:
 
    Admins need no row: the admin role bypasses page ACLs. Since core 0.1.43
    `subject` is the one built-in group on a fresh install, and it is flagged
-   `add_to_new_pages`; every other group is custom and never seeded. (Older
-   seed migrations still write rows for the former `admin` and `therapist`
-   groups; `Version20261103112133` removes both groups and their ACL rows go
-   with them.) A seeding migration writes the `subject` row itself; a page
-   created later in the CMS gets `select` for every group that has
-   `add_to_new_pages` set, with no code involved. Anonymous visitors are
-   handled by the `is_open_access` flag, not by ACL rows.
+   `add_to_new_pages`; every other group is custom and never seeded. A seeding
+   migration writes the `subject` row itself; a page created later in the CMS
+   gets `select` for every group that has `add_to_new_pages` set, with no code
+   involved. Anonymous visitors are handled by the `is_open_access` flag, not
+   by ACL rows.
 
 4. **`sections` + `rel_pages_sections` + `rel_sections_hierarchy` + `section_properties` + `texts`**:
    - one row per section
@@ -246,8 +240,8 @@ A single migration touches up to four tables:
 `texts` has no foreign key to its owner (the owner is a page or a section, as
 its `textOwnerKinds` lookup `id_text_owner_kinds` says), so a migration that creates pages or sections must delete
 their texts itself, before it deletes the owner. `sections.id` cascades into
-`section_properties`. A migration written after the text store does it through
-a name-prefix pattern:
+`section_properties`. A migration that writes the text store tables does it
+through a name-prefix pattern:
 
 ```php
 public function down(Schema $schema): void
@@ -278,10 +272,10 @@ page row itself — so the catalogue stays consistent across rollbacks.
 
 ### 3.4 SQL escaping
 
-The migrations interpolate strings directly into SQL because every value
-is a literal known at migration-author time. The `escape()` helper in the
-privacy migration handles the only two characters that can break a
-single-quoted SQL literal:
+Pass values as parameters of `addSql()`, as in Step 3 of section 4. A
+migration that writes a literal into the SQL text itself (the value is known
+when the migration is written) escapes the only two characters that can break
+a single-quoted SQL literal with a private helper:
 
 ```php
 private function escape(string $value): string
@@ -341,10 +335,9 @@ locale.
 
 For pages like `privacy`, `missing`, or `home` you assemble a tree out of
 the generic styles. The convention used in this codebase is a flat list
-of section descriptors that the migration walks once — see
-`Version20260501000500::SECTIONS`. Each entry is either a top-level
-section (`rel_pages_sections` row) or a nested child (`rel_sections_hierarchy`
-row keyed by its parent's `key`).
+of section descriptors that the migration walks once. Each entry is either a
+top-level section (`rel_pages_sections` row) or a nested child
+(`rel_sections_hierarchy` row keyed by its parent's `key`).
 
 A typical "friendly status page" pattern (404, no-access, etc.):
 
@@ -373,18 +366,22 @@ A typical "rich content" pattern (privacy, agb, …):
 
 ### Step 3 — Create the migration file
 
-Filename: `migrations/Version<timestamp>.php`. Copy the structure of
-`Version20260501000500.php`:
+Filename: `migrations/Version<timestamp>.php`. Write a new migration with
+the text store tables `texts` and `page_properties`. The columns of `texts`
+are those of `db/seed/texts.sql`:
+
+```php
+$this->addSql("INSERT INTO `texts` (`owner_id`, `text_key`, `content`, `updated_at`, `id_languages`, `id_text_owner_kinds`) VALUES (?, 'title', ?, UTC_TIMESTAMP(), ?, (SELECT `id` FROM `lookups` WHERE `type_code` = 'textOwnerKinds' AND `lookup_code` = 'page'))", [$pageId, $title, $languageId]);
+$this->addSql("INSERT INTO `page_properties` (`content`, `id_pages`, `id_fields`) VALUES (?, ?, ?)", [$value, $pageId, $fieldId]);
+```
 
 1. Constants for the page keyword, URL, footer position, and the page meta
    per locale.
 2. A `SECTIONS` constant array describing every section in display order.
    Each entry: `key`, `style`, optional `parent`, `fields`, `translations`.
-3. `up()` calls helper methods: `insertPageRow()` (skip if the page row
-   already ships in `db/seed/pages.sql`), `insertPageTranslations()` (rows of
-   `texts`), `insertAclRows()`, `insertSections()` (rows of `sections`,
-   `section_properties` and `texts`). Copy the structure, not the table names:
-   `Version20260501000500` wrote the two translation tables of its day.
+3. `up()` writes the page row (skip if it already ships in `db/seed/pages.sql`),
+   the page texts, the ACL rows, and the sections with their
+   `section_properties` and `texts`.
 4. `down()` deletes sections by `name LIKE '<prefix>-%'` and (when the
    migration also created the page row) deletes the page by keyword.
 
@@ -439,16 +436,7 @@ php bin/console doctrine:query:sql \
 curl -s "http://localhost:8000/cms-api/v1/pages/by-keyword/<keyword>" | jq '.data.page.keyword'
 ```
 
-## 5. Catalogue of shipped seeding migrations
-
-| Migration | Pages seeded | Why one migration vs many |
-|---|---|---|
-| `Version20260501000500` | `privacy` | First migration in this family; demonstrates the pattern in isolation. |
-| `Version20260501000600` | `login`, `two-factor-authentication`, `reset_password`, `validate`, `profile`, `home`, `missing`, `no_access`, `no_access_guest`, `agb`, `impressum`, `disclaimer` | All grouped because they ship together as the "out-of-the-box system surface". Splitting into 12 migrations would multiply the cache-clear step and add nothing testable. |
-| `Version20260501000700` | privacy CSS polish | Layers a `css` value on top of the privacy sections (written to `sections_fields_translation`; `Version20261209075307` turned it into the `css` property of the section). Kept distinct so cosmetic tweaks can be reverted without touching the GDPR copy. |
-| `Version20260501000800` | publishing flags + cleanup + section CSS polish | Publishes the auth / status pages by setting `is_open_access = 1`; flags `missing` / `no_access` / `no_access_guest` as `is_headless = 1`; physically deletes `profile-link` and `logout` (pure-action pages with no body content); writes Tailwind utility classes onto `sections.css` for every system page so the rendered layout is centred, padded, and visually grouped. |
-
-## 6. Common pitfalls
+## 5. Common pitfalls
 
 1. **Page not published.** A seeded page is a draft until it is published.
    The migration listener publishes system pages after the run (Step 5); a
@@ -464,8 +452,8 @@ curl -s "http://localhost:8000/cms-api/v1/pages/by-keyword/<keyword>" | jq '.dat
    2FA, reset-password, validate, no-access-guest, privacy, agb,
    impressum, disclaimer, and missing are reachable without a session,
    so they MUST set `is_open_access = 1`. The
-   `AclRepository::getUserAcl()` query (no stored procedure since
-   `Version20261211235651`, D270) has a `UNION ALL` branch that exposes
+   `AclRepository::getUserAcl()` query (no stored procedure exists, D270)
+   has a `UNION ALL` branch that exposes
    open-access pages to anonymous visitors; without the flag the page is
    invisible to logged-out users.
 
@@ -483,18 +471,14 @@ curl -s "http://localhost:8000/cms-api/v1/pages/by-keyword/<keyword>" | jq '.dat
    helpers (parent lookup, `down()` clean-up). Use a per-page prefix —
    e.g. `<keyword>-<key>` — to guarantee no two migrations collide.
 
-6. **Editing an applied migration.** Don't. Add a follow-up migration
-   that does an `UPDATE` (or a `DELETE` + `INSERT` pair) instead. The
-   `Version20260501000700` privacy-polish migration is an example of a
-   non-destructive follow-up that adds CSS classes to existing sections
-   rather than rewriting them.
+6. **Editing an applied migration.** After release 0.1.0, don't. Add a
+   follow-up migration that does an `UPDATE` (or a `DELETE` + `INSERT` pair)
+   instead. Before 0.1.0 a seeded row may still change in its seed file.
 
-## 7. Reference
+## 6. Reference
 
-- `migrations/Version20260501000500.php` — the privacy seeding migration
-- `migrations/Version20260501000600.php` — the system-page bulk seeding
-- `migrations/Version20260501000700.php` — privacy CSS polish (non-destructive follow-up)
-- `migrations/Version20260501000800.php` — publishing flags + cleanup + section CSS polish
+- `migrations/Version20261222090234.php` — the schema of a fresh install
+- `migrations/Version20261222090237.php` — the rows of a fresh install (`db/seed`)
 - `AdminPageService::deletePage()` (`src/Service/CMS/Admin/AdminPageService.php`) — kind `system` / `settings` refusal
 - `src/EventListener/PublishSystemPagesAfterMigrationsListener.php` — publishes system pages after a migration run
 - `src/app/[[...slug]]/page.tsx` (frontend) — slug catch-all + fallback redirect + URL aliasing

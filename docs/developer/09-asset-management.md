@@ -3,8 +3,8 @@
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Symfony backend, core 0.1.43 and later.
-Last verified: 2026-12-10 (the upload checks moved to `AssetUploadInspector`, fix 1 of `2026-12-04-text-store`); 2026-12-09 (text store, task `2026-12-04-text-store` part 2: the alt of an asset is a text of the store (owner `asset`, key `alt`, one per real language, `AssetTexts`), not a column; the bundle is `tpfwb/asset-bundle` `3.0` in the one envelope of every bundle, an entry carries `texts` and `@group:` references, and the import is all or nothing in one transaction with the result `{ imported, warnings }`; migration `Version20261209182708`); 2026-12-08 (asset upload/replace is `AdminAssetWriter`, folders are `AdminAssetFolderService`, after the part 9 split of `AdminAssetService`; the mail attachment is resolved by `EmailJobExecutor::resolveAssetAttachment()` and pinned by `JobSchedulerService::pinAttachments()`, after the split of `JobSchedulerService`; the controller asks `AssetAccessService::findForDelivery()`; the default alt is added by `PageServeTimeAdditions` after the `PageService` split); 2026-12-04 (bytes are read under the hash name only, a file named by the uuid is not found; the rest as verified on 2026-11-30).
-Source of truth: `src/Entity/{Asset,AssetFolder}.php`, `src/Service/CMS/AssetTexts.php`, `src/Service/CMS/Admin/{AdminAssetService,AdminAssetReader,AdminAssetWriter,AssetUploadInspector,AdminAssetFolderService,AssetAccessService,AssetStorageService,AssetVersionService,AssetFileTypes,AssetExportImportService,ActionAttachmentValidator}.php`, `src/Service/Revision/Kind/AssetRevisionAdapter.php`, `src/Controller/Api/V1/{AssetController,Admin/AdminAssetController}.php`, migrations `Version20261103112133` and `Version20261112103337`, and the tests named below.
+Last verified: 2026-12-10 (the upload checks moved to `AssetUploadInspector`, fix 1 of `2026-12-04-text-store`); 2026-12-09 (text store, task `2026-12-04-text-store` part 2: the alt of an asset is a text of the store (owner `asset`, key `alt`, one per real language, `AssetTexts`), not a column; the bundle is `tpfwb/asset-bundle` `3.0` in the one envelope of every bundle, an entry carries `texts` and `@group:` references, and the import is all or nothing in one transaction with the result `{ imported, warnings }`); 2026-12-08 (asset upload/replace is `AdminAssetWriter`, folders are `AdminAssetFolderService`, after the part 9 split of `AdminAssetService`; the mail attachment is resolved by `EmailJobExecutor::resolveAssetAttachment()` and pinned by `JobSchedulerService::pinAttachments()`, after the split of `JobSchedulerService`; the controller asks `AssetAccessService::findForDelivery()`; the default alt is added by `PageServeTimeAdditions` after the `PageService` split); 2026-12-04 (bytes are read under the hash name only, a file named by the uuid is not found; the rest as verified on 2026-11-30).
+Source of truth: `src/Entity/{Asset,AssetFolder}.php`, `src/Service/CMS/AssetTexts.php`, `src/Service/CMS/Admin/{AdminAssetService,AdminAssetReader,AdminAssetWriter,AssetUploadInspector,AdminAssetFolderService,AssetAccessService,AssetStorageService,AssetVersionService,AssetFileTypes,AssetExportImportService,ActionAttachmentValidator}.php`, `src/Service/Revision/Kind/AssetRevisionAdapter.php`, `src/Controller/Api/V1/{AssetController,Admin/AdminAssetController}.php`, `migrations/Version20261222090234.php`, and the tests named below.
 
 The endpoint-by-endpoint contract is in
 [`docs/reference/api/06-admin-assets.md`](../reference/api/06-admin-assets.md).
@@ -143,8 +143,7 @@ Two separate questions, two mechanisms:
   its grant is never written (`AssetAccessService::withoutAdminRole()` drops
   it from every list of roles, found by name), never listed (`managingRoles()`
   skips it) and never offered as a default (`defaultManagingRoleIds()`).
-  Migration `Version20261112103337` removed the grants older versions stored
-  for it. Sending the admin role id in `role_ids` is accepted and stores
+  Sending the admin role id in `role_ids` is accepted and stores
   nothing; a list that holds only the admin role counts as an empty list.
 - New uploads are public and managed by the uploader's roles **that hold
   `admin.asset.create`** (full CRUD; the same rule as the creator's grants on a
@@ -368,34 +367,9 @@ An uploaded bundle is **untrusted**:
 The limits are class constants (`AssetExportImportService::MAX_*`) and
 constructor arguments, so tests (`AssetExportImportLimitsTest`) can lower them.
 
-## Migration
+## Schema
 
-`Version20261103112133` goes straight from the baseline `assets` table to this
-model (the platform is unreleased, so there is no data backfill):
-
-1. Drops the `admin` and `therapist` groups (and the `role_data_access` rows
-   that pointed at them): admin rights come from the admin role, and `subject`
-   is the one built-in group, flagged `add_to_new_pages`. Memberships and page
-   and asset ACL rows of a removed group go with it (FK cascade).
-2. Creates the `assets_folders` tree and `rel_assets_groups`.
-3. Replaces `folder`, `file_name` and `file_path` on `assets` with `uuid`,
-   `name`, `mime_type`, `size`, `alt`, timestamps and `id_assets_folders`.
-4. Adds the `asset` resource type, the `admin.asset.update` permission (granted
-   to every role that can upload) and the asset routes (edit, bulk groups, bulk
-   move, bulk delete, export, import, folder CRUD and uuid delivery).
-5. Titles the image style's fields (Image Source, Alt, Title, Fluid) and
-   explains the alt fallback.
-
-`Version20261112103337` (generated) adds `assets.extension` and
-`assets.content_hash` with its index, makes the `assets_folders.id_parent` FK
-`RESTRICT`, adds the route `POST /admin/asset-folders/{folderId}/access`
-(permission `admin.asset.update`) and deletes the `role_data_access` rows of the
-admin role on assets. `down()` reverses the schema and the route; the admin
-grants are not restored, which is harmless because the admin role short-circuits.
-Existing assets keep a NULL extension and hash.
-
-`Version20261209182708` (text store, part 2) moves `assets.alt` to the text store (owner `asset`, key `alt`, in the
-effective default language) and drops the column; `down()` puts the default-language text back.
+`migrations/Version20261222090234.php` creates the asset tables of a fresh install: the `assets_folders` tree, `rel_assets_groups`, and `assets` with `uuid`, `name`, `mime_type`, `size`, `extension`, `content_hash`, timestamps and `id_assets_folders`. The `assets_folders.id_parent` FK is `RESTRICT`. The alt of an asset is a text of the store (owner `asset`, key `alt`). Seed rows of the `asset` resource type, the `admin.asset.update` permission and the asset routes are in `db/seed`.
 
 ## Tests
 
@@ -418,8 +392,6 @@ effective default language) and drops the column; `down()` puts the default-lang
 | `tests/Controller/Api/V1/Admin/AdminAssetPermissionTest.php` | route permission matrix incl. bulk move, bulk delete and folder routes |
 | `tests/Controller/Api/V1/Frontend/PageImageAltFallbackTest.php` | default alt fallback in the page payload |
 | `tests/Service/Core/JobSchedulerServiceTest.php` | asset URL attachments are attached |
-| `tests/Integration/Migrations/Version20261103112133RoundTripTest.php` | migration up/down/up (migration tier) |
-| `tests/Integration/Migrations/Version20261112103337RoundTripTest.php` | the same for the extension / hash / folder RESTRICT / access route migration |
 | `tests/Controller/Api/V1/Admin/AssetFileTypeTest.php` | CSV, Office files and images keep their type and download name; inline vs attachment; a script or HTML named `.png`, a wrong extension and a disallowed extension are refused and leave no row and no file |
 | `tests/Controller/Api/V1/Admin/AssetDuplicateTest.php` | the same bytes twice report the first asset; an identical asset the caller may not manage is not listed |
 | `tests/Controller/Api/V1/Admin/AssetFolderTreeTest.php` | sibling names (any case), empty name, depth 20, delete only when empty (also with an asset the caller cannot see), moves, `subtree_asset_count`, constant query count |

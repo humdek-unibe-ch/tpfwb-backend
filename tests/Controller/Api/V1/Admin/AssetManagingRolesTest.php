@@ -62,7 +62,7 @@ final class AssetManagingRolesTest extends QaWebTestCase
 
         $em = $this->entityManager();
         $roles = new RoleFactory($em);
-        $users = new UserFactory($em, $this->service(UserPasswordHasherInterface::class), $this->service(LookupService::class));
+        $users = new UserFactory($em, $this->service(UserPasswordHasherInterface::class), $this->service(LookupService::class), $this->service(\Psr\Clock\ClockInterface::class));
 
         $creator = $roles->createRole(self::CREATOR_ROLE);
         $reader = $roles->createRole(self::READER_ROLE);
@@ -476,7 +476,10 @@ final class AssetManagingRolesTest extends QaWebTestCase
         $em = $this->entityManager();
         $em->clear();
 
-        return $em->getRepository(RoleDataAccess::class)->count(['idRoles' => $roleId, 'resourceId' => $assetId]);
+        $assetTypeId = $this->service(LookupService::class)->getLookupIdByCode(LookupService::RESOURCE_TYPES, LookupService::RESOURCE_TYPES_ASSET);
+        self::assertNotNull($assetTypeId);
+
+        return $em->getRepository(RoleDataAccess::class)->count(['idRoles' => $roleId, 'resourceId' => $assetId, 'idResourceTypes' => $assetTypeId]);
     }
 
     private function roleId(string $name): int

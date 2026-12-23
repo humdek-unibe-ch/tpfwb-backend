@@ -2,6 +2,59 @@
 
 ## Unreleased
 
+- F788: every access token carries a random id (jti), so a log-out blocks only that token
+- F786: the profile style no longer has the field profile_password_reset_success; the text after a password change is a system text (D369)
+- Fixed: an export that fails halfway leaves no archive with participant data in the server's temporary folder
+- F790: the throwaway test servers have their own Compose project, tpfwb_migration
+- Fixed: the local scheduler container starts on Windows again; its image is Debian-based, because Alpine PHP missed source files on a Windows folder mount
+- The 193 migrations are two: the schema and the rows of a fresh install (`db/seed`); an existing database is created again (D343, D344)
+- Changed: a second record of a one-record form answers `409 record_exists` with the stored record; publishing a page with two inputs of one form that share a name answers `409 duplicate_input_name`; registration of a known address answers the same as a new one; a password change or reset ends every session of that person; the request log keeps no contents, only the facts; `POST /admin/users/{userId}/clean-data` answers `removed` and `detached` (contract C2)
+- F744: a daily prompt stays at the person's local time across a clock change
+- F745: a blocked account cannot sign in, finish two-factor, refresh, or use a token issued before the block
+- F746: the job list and detail no longer return the body of account mails
+- F747: staff see jobs about people they may read; a job with no person is for the admin role
+- F748: date and time conditions follow the participant's timezone
+- F749: a group rule with several groups means any of them, and a rule the engine cannot run is false
+- F750: export file and column names stay unique; publishing refuses two inputs of one form with the same name
+- F751: a password change or reset ends every session of that person
+- F752: even presentation gives every participant the configured number of blocks
+- F753: erasing a person leaves no name or e-mail in the remaining rows
+- F754: a form sent twice with one submission key stores one record and plans once
+- F755: a mail that could not be sent is not tried again
+- F756: the account-setup form stores only the inputs it declares
+- F757: registration of a known address answers the same as a new one
+- F759: a CSV export stays raw unless `spreadsheet_safe` is on
+- F760: opening a validation link writes nothing; `activated_at` is set when the account is completed
+- F764: a chosen participant narrows the group scope of the data browser and the exports
+- F51: the data screen offers the files of the shown records and the files of every record
+- F59: the clean-data answer names what was removed and what was detached
+- F380: the clean-data counts match the rows that were erased
+- F592: a failed export leaves no temporary file
+- F665: Scheduled Jobs starts with the browser's local day
+- F768: an export can leave out the name, access code and user number and keep the public id
+- F769: the files zip follows the same group scope as the data screen
+- F709: a plugin listener that throws no longer stops the page refresh
+- F758: the web app sends the simple security headers
+- F761: the manager backup and restore rules of November are in the working tree
+- F762: the web keeps activity queued during a flush
+- F763: a survey draft the server has not confirmed is kept in the browser
+- F765: a guest keeps the survey version they started on
+- F766: an update keeps the site closed from the backup to the health check
+- F767: the data screen names the columns a search covers, and the export dialog names the ignored search
+- F94: a cut-off update undoes only when that is safe
+- F381: the scheduler refuses a concurrency it cannot run
+- No core style has an English text default any more (`Version20261222080000`): a text field left empty arrives as `null` and the client draws its system text in the visitor's language
+- The public history of a list names fields by the list's column label and adds the option labels beside the codes (D341); a refused restore has its text in the visitor's language
+- An unexpected error answers one translated text (D340); list rows carry option labels beside the codes (D339)
+- The page answer carries `can_edit` for this caller, added after the page cache (F279, D334)
+- `GET /auth/user-data` carries `created_at` and `last_login`, read fresh after the cache (F724, D335)
+- The profile section `profile-sys-profile` has its texts in English and German, including `label_logout` for the app (F725, D336)
+- The data source preview reads the first 25 records the page would read, with sample route values; a caller without the delete right sees only records of people in their groups (D332)
+- `GET /admin/data/tables/{tableName}/columns` names each column's `valueType` (F721)
+- `GET /admin/activity/settings/history` reads the history of the activity settings with `admin.activity.read` (D319)
+- The German profile has German texts for the activity switch (F720)
+- A registration code that belongs to a user counts as used in the list, the filter, the statistics and the export (F714)
+- The login token, the login and user-data answers and the personal live topics name the signed-in person by public id (UUID v4); the token claim id_users and the ids in impersonation-status are gone (D329)
 - CMS apps and templates use `data-view` (list + one-record) and `entry-form-list` only; removed styles `entry-list`, `entry-record`, `entry-table`, `entry-record-delete`, `entry-record-form`, `data-container` (`Version20261216090000`)
 - A list column without a header text is named after its input; a saved record no longer rebuilds the cached page of a list; the Events template shows the location on its detail page
 - One-record mode, CSV export, language preview and `text_length` on `data-view` / `entry-form-list`; loop table shape with text columns (`Version20261216080000`)
@@ -1800,7 +1853,7 @@ development builds.
 ### Manager probe and release floors
 
 - `tpfwb:maintenance --format=json` prints one JSON line of the maintenance
-  state (`enabled`, `forced_by_env`, `message`, `since`, `updated_by`) for the
+  state (`enabled`, `message`, `since`, `updated_by`) for the
   TPF Workbench Manager backup probe; the default text output is unchanged.
 - `release-manifest.json` floors: `supports.frontend` `>=0.1.70 <0.2.0`,
   `supports.manager` `>=1.7.0`.

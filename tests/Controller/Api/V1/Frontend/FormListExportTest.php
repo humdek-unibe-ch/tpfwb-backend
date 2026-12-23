@@ -150,7 +150,7 @@ final class FormListExportTest extends QaWebTestCase
         self::assertIsString($message);
         self::assertStringStartsNotWith('server.', $message, 'The visitor reads a text, not its key.');
         if ($case === 'export_off') {
-            self::assertSame('This list does not offer an export.', $message);
+            self::assertSame('Diese Liste bietet keinen Export an.', $message);
         }
     }
 

@@ -11,6 +11,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Update required"
+      de-CH: "Aktualisierung erforderlich"
   - key: mobile.update_required.text
     format: text
     audience: mobile
@@ -19,6 +20,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Please update the app to continue."
+      de-CH: "Bitte aktualisieren Sie die App, um fortzufahren."
   - key: mobile.update_required.checking
     format: text
     audience: mobile
@@ -27,6 +29,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Checking for an update…"
+      de-CH: "Aktualisierung wird geprüft…"
   - key: mobile.update_required.store_button
     format: text
     audience: mobile
@@ -35,6 +38,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Open store"
+      de-CH: "Store öffnen"
   - key: mobile.update_required.try_again_button
     format: text
     audience: mobile
@@ -43,6 +47,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Try again"
+      de-CH: "Erneut versuchen"
   - key: mobile.update_available.title
     format: text
     audience: mobile
@@ -51,6 +56,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Update available"
+      de-CH: "Aktualisierung verfügbar"
   - key: mobile.update_available.text
     format: text
     audience: mobile
@@ -59,6 +65,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "A new version of the app is available."
+      de-CH: "Eine neue Version der App ist verfügbar."
   - key: mobile.update_available.store_button
     format: text
     audience: mobile
@@ -67,6 +74,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Open store"
+      de-CH: "Store öffnen"
   - key: mobile.update_available.dismiss_button
     format: text
     audience: mobile
@@ -75,6 +83,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Dismiss for this session"
+      de-CH: "Für diese Sitzung ausblenden"
   - key: mobile.form_list.add
     format: text
     audience: mobile
@@ -83,6 +92,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Add entry"
+      de-CH: "Eintrag hinzufügen"
   - key: mobile.form_list.empty
     format: text
     audience: mobile
@@ -91,6 +101,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "No entries yet."
+      de-CH: "Noch keine Einträge."
   - key: mobile.form_list.empty_filtered
     format: text
     audience: mobile
@@ -99,6 +110,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "No entries match your search or filters."
+      de-CH: "Keine Einträge entsprechen Ihrer Suche oder Ihren Filtern."
   - key: mobile.form_list.search
     format: text
     audience: mobile
@@ -107,6 +119,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Search"
+      de-CH: "Suchen"
   - key: mobile.form_list.search_short
     format: text
     audience: mobile
@@ -115,6 +128,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Type at least 2 characters to search."
+      de-CH: "Geben Sie mindestens 2 Zeichen ein, um zu suchen."
   - key: mobile.form_list.clear_search
     format: text
     audience: mobile
@@ -123,6 +137,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Clear search"
+      de-CH: "Suche löschen"
   - key: mobile.form_list.reset_filters
     format: text
     audience: mobile
@@ -131,6 +146,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Reset search and filters"
+      de-CH: "Suche und Filter zurücksetzen"
   - key: mobile.form_list.filters
     format: text
     audience: mobile
@@ -139,6 +155,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Filters"
+      de-CH: "Filter"
   - key: mobile.form_list.any_value
     format: text
     audience: mobile
@@ -147,6 +164,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Any"
+      de-CH: "Beliebig"
   - key: mobile.form_list.yes
     format: text
     audience: mobile
@@ -155,6 +173,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Yes"
+      de-CH: "Ja"
   - key: mobile.form_list.no
     format: text
     audience: mobile
@@ -163,6 +182,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "No"
+      de-CH: "Nein"
   - key: mobile.form_list.from
     format: text
     audience: mobile
@@ -171,6 +191,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "from"
+      de-CH: "von"
   - key: mobile.form_list.to
     format: text
     audience: mobile
@@ -179,6 +200,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "to"
+      de-CH: "bis"
   - key: mobile.form_list.confirm_delete
     format: text
     audience: mobile
@@ -187,6 +209,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Delete this entry? This cannot be undone."
+      de-CH: "Diesen Eintrag löschen? Das kann nicht rückgängig gemacht werden."
   - key: mobile.form_list.loading
     format: text
     audience: mobile
@@ -195,6 +218,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Loading entries"
+      de-CH: "Einträge werden geladen"
   - key: mobile.form_list.load_failed
     format: text
     audience: mobile
@@ -203,6 +227,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "The list could not be loaded."
+      de-CH: "Die Liste konnte nicht geladen werden."
   - key: mobile.form_list.refresh_failed
     format: text
     audience: mobile
@@ -211,6 +236,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "The list could not be refreshed. The entries shown may be out of date."
+      de-CH: "Die Liste konnte nicht aktualisiert werden. Die angezeigten Einträge sind möglicherweise veraltet."
   - key: mobile.form_list.updating
     format: text
     audience: mobile
@@ -219,6 +245,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Updating"
+      de-CH: "Wird aktualisiert"
   - key: mobile.form_list.refresh
     format: text
     audience: mobile
@@ -227,6 +254,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Refresh"
+      de-CH: "Aktualisieren"
   - key: mobile.form_list.retry
     format: text
     audience: mobile
@@ -235,6 +263,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Try again"
+      de-CH: "Erneut versuchen"
   - key: mobile.form_list.back_to_list
     format: text
     audience: mobile
@@ -243,6 +272,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Back to the list"
+      de-CH: "Zurück zur Liste"
   - key: mobile.form_list.view
     format: text
     audience: mobile
@@ -251,6 +281,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "View"
+      de-CH: "Anzeigen"
   - key: mobile.form_list.edit
     format: text
     audience: mobile
@@ -259,6 +290,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Edit"
+      de-CH: "Bearbeiten"
   - key: mobile.form_list.delete
     format: text
     audience: mobile
@@ -267,6 +299,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Delete"
+      de-CH: "Löschen"
   - key: mobile.form_list.history
     format: text
     audience: mobile
@@ -275,6 +308,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "History"
+      de-CH: "Verlauf"
   - key: mobile.form_list.details
     format: text
     audience: mobile
@@ -283,6 +317,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Details"
+      de-CH: "Details"
   - key: mobile.form_list.cancel
     format: text
     audience: mobile
@@ -291,6 +326,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Cancel"
+      de-CH: "Abbrechen"
   - key: mobile.form_list.close
     format: text
     audience: mobile
@@ -299,6 +335,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Close"
+      de-CH: "Schliessen"
   - key: mobile.form_list.done
     format: text
     audience: mobile
@@ -307,6 +344,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Done"
+      de-CH: "Fertig"
   - key: mobile.form_list.entry
     format: text
     audience: mobile
@@ -315,6 +353,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Entry"
+      de-CH: "Eintrag"
   - key: mobile.form_list.edit_title
     format: text
     audience: mobile
@@ -323,6 +362,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Edit entry"
+      de-CH: "Eintrag bearbeiten"
   - key: mobile.form_list.saved
     format: text
     audience: mobile
@@ -331,6 +371,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Entry saved."
+      de-CH: "Eintrag gespeichert."
   - key: mobile.form_list.created
     format: text
     audience: mobile
@@ -339,6 +380,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Entry created."
+      de-CH: "Eintrag erstellt."
   - key: mobile.form_list.deleted
     format: text
     audience: mobile
@@ -347,6 +389,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Entry deleted."
+      de-CH: "Eintrag gelöscht."
   - key: mobile.form_list.action_done
     format: text
     audience: mobile
@@ -355,6 +398,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Done."
+      de-CH: "Fertig."
   - key: mobile.form_list.restored
     format: text
     audience: mobile
@@ -363,6 +407,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Version restored."
+      de-CH: "Version wiederhergestellt."
   - key: mobile.form_list.discard_title
     format: text
     audience: mobile
@@ -371,6 +416,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Discard your changes?"
+      de-CH: "Ihre Änderungen verwerfen?"
   - key: mobile.form_list.discard_body
     format: text
     audience: mobile
@@ -379,6 +425,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "You have changes that are not saved. If you leave now they are lost."
+      de-CH: "Sie haben Änderungen, die nicht gespeichert sind. Wenn Sie jetzt gehen, gehen sie verloren."
   - key: mobile.form_list.discard_confirm
     format: text
     audience: mobile
@@ -387,6 +434,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Discard changes"
+      de-CH: "Änderungen verwerfen"
   - key: mobile.form_list.keep_editing
     format: text
     audience: mobile
@@ -395,6 +443,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Keep editing"
+      de-CH: "Weiterbearbeiten"
   - key: mobile.form_list.not_found
     format: text
     audience: mobile
@@ -403,6 +452,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "This entry no longer exists or you may not open it."
+      de-CH: "Dieser Eintrag existiert nicht mehr, oder Sie dürfen ihn nicht öffnen."
   - key: mobile.form_list.no_form
     format: text
     audience: mobile
@@ -411,6 +461,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "This list has no form to create or edit entries."
+      de-CH: "Diese Liste hat kein Formular, um Einträge zu erstellen oder zu bearbeiten."
   - key: mobile.form_list.not_configured
     format: text
     audience: mobile
@@ -419,6 +470,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "This list is not configured yet."
+      de-CH: "Diese Liste ist noch nicht eingerichtet."
   - key: mobile.form_list.cannot_edit
     format: text
     audience: mobile
@@ -427,6 +479,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "You may not edit this entry."
+      de-CH: "Sie dürfen diesen Eintrag nicht bearbeiten."
   - key: mobile.form_list.conflict_title
     format: text
     audience: mobile
@@ -435,6 +488,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Someone else changed this entry"
+      de-CH: "Jemand anderes hat diesen Eintrag geändert"
   - key: mobile.form_list.conflict_body
     format: text
     audience: mobile
@@ -443,6 +497,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Your changes were not saved, and what you typed is still in the form."
+      de-CH: "Ihre Änderungen wurden nicht gespeichert, und was Sie eingegeben haben, steht noch im Formular."
   - key: mobile.form_list.conflict_review
     format: text
     audience: mobile
@@ -451,6 +506,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Review what changed"
+      de-CH: "Änderungen prüfen"
   - key: mobile.form_list.conflict_keep
     format: text
     audience: mobile
@@ -459,6 +515,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Keep my changes and save over theirs"
+      de-CH: "Meine Änderungen behalten und über die anderen speichern"
   - key: mobile.form_list.conflict_reload
     format: text
     audience: mobile
@@ -467,6 +524,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Load the latest version"
+      de-CH: "Die neueste Version laden"
   - key: mobile.form_list.conflict_keep_hint
     format: text
     audience: mobile
@@ -475,6 +533,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Your changes will replace the newer version when you save."
+      de-CH: "Ihre Änderungen ersetzen die neuere Version, wenn Sie speichern."
   - key: mobile.form_list.conflict_delete_body
     format: text
     audience: mobile
@@ -483,6 +542,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "This entry was changed by someone else, so it was not changed. Reload the list to see the latest version."
+      de-CH: "Dieser Eintrag wurde von jemand anderem geändert und deshalb nicht geändert. Laden Sie die Liste neu, um die aktuelle Version zu sehen."
   - key: mobile.form_list.conflict_reload_list
     format: text
     audience: mobile
@@ -491,6 +551,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Reload the list"
+      de-CH: "Liste neu laden"
   - key: mobile.form_list.login_required
     format: text
     audience: mobile
@@ -499,6 +560,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Sign in to see your entries."
+      de-CH: "Melden Sie sich an, um Ihre Einträge zu sehen."
   - key: mobile.form_list.forbidden
     format: text
     audience: mobile
@@ -507,6 +569,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "You may not use this list."
+      de-CH: "Sie dürfen diese Liste nicht verwenden."
   - key: mobile.form_list.invalid_link
     format: text
     audience: mobile
@@ -515,6 +578,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "This link does not describe a valid list state."
+      de-CH: "Dieser Link beschreibt keinen gültigen Listenzustand."
   - key: mobile.form_list.show_all
     format: text
     audience: mobile
@@ -523,6 +587,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Show the whole list"
+      de-CH: "Die ganze Liste zeigen"
   - key: mobile.form_list.sort_by
     format: text
     audience: mobile
@@ -531,6 +596,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Sort by"
+      de-CH: "Sortieren nach"
   - key: mobile.form_list.previous
     format: text
     audience: mobile
@@ -539,6 +605,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Previous"
+      de-CH: "Zurück"
   - key: mobile.form_list.next
     format: text
     audience: mobile
@@ -547,6 +614,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Next"
+      de-CH: "Weiter"
   - key: mobile.form_list.history_empty
     format: text
     audience: mobile
@@ -555,6 +623,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "No earlier versions are available."
+      de-CH: "Es sind keine früheren Versionen verfügbar."
   - key: mobile.form_list.history_current
     format: text
     audience: mobile
@@ -563,6 +632,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Current version"
+      de-CH: "Aktuelle Version"
   - key: mobile.form_list.history_compare
     format: text
     audience: mobile
@@ -571,6 +641,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Compare selected"
+      de-CH: "Auswahl vergleichen"
   - key: mobile.form_list.history_compare_current
     format: text
     audience: mobile
@@ -579,6 +650,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Compare with current"
+      de-CH: "Mit der aktuellen Version vergleichen"
   - key: mobile.form_list.history_restore
     format: text
     audience: mobile
@@ -587,6 +659,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Restore this version"
+      de-CH: "Diese Version wiederherstellen"
   - key: mobile.form_list.history_restore_preview
     format: text
     audience: mobile
@@ -595,6 +668,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "What a restore would change"
+      de-CH: "Was eine Wiederherstellung ändern würde"
   - key: mobile.form_list.history_restore_confirm
     format: text
     audience: mobile
@@ -603,6 +677,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Restore"
+      de-CH: "Wiederherstellen"
   - key: mobile.form_list.history_restore_only_possible
     format: text
     audience: mobile
@@ -611,6 +686,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Restore only what can be restored"
+      de-CH: "Nur wiederherstellen, was wiederhergestellt werden kann"
   - key: mobile.form_list.history_blocked_title
     format: text
     audience: mobile
@@ -619,6 +695,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Some fields cannot be restored"
+      de-CH: "Einige Felder können nicht wiederhergestellt werden"
   - key: mobile.form_list.history_nothing_to_restore
     format: text
     audience: mobile
@@ -627,6 +704,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "The entry already matches this version."
+      de-CH: "Der Eintrag entspricht dieser Version bereits."
   - key: mobile.form_list.history_checks
     format: text
     audience: mobile
@@ -635,6 +713,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Select two versions to compare"
+      de-CH: "Wählen Sie zwei Versionen zum Vergleichen"
   - key: mobile.form_list.history_available_no
     format: text
     audience: mobile
@@ -643,6 +722,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "file no longer available"
+      de-CH: "Datei nicht mehr verfügbar"
   - key: mobile.form_list.history_download
     format: text
     audience: mobile
@@ -651,6 +731,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Download"
+      de-CH: "Herunterladen"
   - key: mobile.form_list.history_download_failed
     format: text
     audience: mobile
@@ -659,6 +740,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "This file could not be downloaded. Try again."
+      de-CH: "Diese Datei konnte nicht heruntergeladen werden. Versuchen Sie es erneut."
   - key: mobile.form_list.history_download_denied
     format: text
     audience: mobile
@@ -667,6 +749,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "You may not download this file."
+      de-CH: "Sie dürfen diese Datei nicht herunterladen."
   - key: mobile.form_list.history_download_gone
     format: text
     audience: mobile
@@ -675,6 +758,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "This file is no longer available."
+      de-CH: "Diese Datei ist nicht mehr verfügbar."
   - key: mobile.form_list.history_download_saved
     format: text
     audience: mobile
@@ -683,6 +767,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "The file is in the app storage; this phone has no way to open it from here."
+      de-CH: "Die Datei liegt im App-Speicher; dieses Telefon kann sie von hier aus nicht öffnen."
   - key: mobile.form_list.history_denied
     format: text
     audience: mobile
@@ -691,6 +776,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "The history of this entry is not available to you."
+      de-CH: "Der Verlauf dieses Eintrags ist für Sie nicht verfügbar."
   - key: mobile.form_list.history_op_create
     format: text
     audience: mobile
@@ -699,6 +785,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Created"
+      de-CH: "Erstellt"
   - key: mobile.form_list.history_op_update
     format: text
     audience: mobile
@@ -707,6 +794,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Updated"
+      de-CH: "Aktualisiert"
   - key: mobile.form_list.history_op_delete
     format: text
     audience: mobile
@@ -715,6 +803,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Deleted"
+      de-CH: "Gelöscht"
   - key: mobile.form_list.history_op_restore
     format: text
     audience: mobile
@@ -723,6 +812,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Restored"
+      de-CH: "Wiederhergestellt"
   - key: mobile.form_list.history_op_baseline
     format: text
     audience: mobile
@@ -731,6 +821,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Earlier state"
+      de-CH: "Früherer Stand"
   - key: mobile.form_list.history_op_exclude
     format: text
     audience: mobile
@@ -739,6 +830,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Excluded from analysis"
+      de-CH: "Von der Analyse ausgeschlossen"
   - key: mobile.form_list.history_op_include
     format: text
     audience: mobile
@@ -747,6 +839,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Included again"
+      de-CH: "Wieder eingeschlossen"
   - key: mobile.form_list.history_door_form
     format: text
     audience: mobile
@@ -755,6 +848,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "form"
+      de-CH: "Formular"
   - key: mobile.form_list.history_door_admin
     format: text
     audience: mobile
@@ -763,6 +857,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "administration"
+      de-CH: "Administration"
   - key: mobile.form_list.history_door_quick_action
     format: text
     audience: mobile
@@ -771,6 +866,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "quick action"
+      de-CH: "Schnellaktion"
   - key: mobile.form_list.history_door_job
     format: text
     audience: mobile
@@ -779,6 +875,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "scheduled job"
+      de-CH: "geplanter Auftrag"
   - key: mobile.form_list.history_door_import
     format: text
     audience: mobile
@@ -787,6 +884,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "import"
+      de-CH: "Import"
   - key: mobile.form_list.history_door_system
     format: text
     audience: mobile
@@ -795,6 +893,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "system"
+      de-CH: "System"
   - key: mobile.form_list.history_door_plugin
     format: text
     audience: mobile
@@ -803,6 +902,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "plugin"
+      de-CH: "Plugin"
   - key: mobile.form_list.history_actor_user
     format: text
     audience: mobile
@@ -811,6 +911,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "user"
+      de-CH: "Benutzer"
   - key: mobile.form_list.history_actor_visitor
     format: text
     audience: mobile
@@ -819,6 +920,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "visitor"
+      de-CH: "Besucher"
   - key: mobile.form_list.history_actor_system
     format: text
     audience: mobile
@@ -827,6 +929,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "system"
+      de-CH: "System"
   - key: mobile.form_list.history_actor_job
     format: text
     audience: mobile
@@ -835,6 +938,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "job"
+      de-CH: "Auftrag"
   - key: mobile.form_list.history_actor_on_behalf
     format: text
     audience: mobile
@@ -843,6 +947,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "on behalf"
+      de-CH: "im Namen"
   - key: mobile.form_list.history_on_behalf_by
     format: text
     audience: mobile
@@ -851,6 +956,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "on behalf by"
+      de-CH: "stellvertretend durch"
   - key: mobile.form_list.history_unknown_actor
     format: text
     audience: mobile
@@ -859,6 +965,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "unknown"
+      de-CH: "unbekannt"
   - key: mobile.form_list.history_user_fallback
     format: text
     audience: mobile
@@ -867,6 +974,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "user {{id}}"
+      de-CH: "Benutzer {{id}}"
   - key: mobile.form_list.history_from_version
     format: text
     audience: mobile
@@ -875,6 +983,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "from version {{version}}"
+      de-CH: "aus Version {{version}}"
   - key: mobile.form_list.history_via
     format: text
     audience: mobile
@@ -883,6 +992,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "via"
+      de-CH: "über"
   - key: mobile.form_list.history_by
     format: text
     audience: mobile
@@ -891,6 +1001,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "by"
+      de-CH: "von"
   - key: mobile.form_list.nothing_changed
     format: text
     audience: mobile
@@ -899,6 +1010,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Nothing changed."
+      de-CH: "Nichts geändert."
   - key: mobile.form_list.empty_cell
     format: text
     audience: mobile
@@ -907,6 +1019,97 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Empty"
+      de-CH: "Leer"
+  - key: mobile.form_list.entries
+    format: text
+    audience: mobile
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "entries"
+      de-CH: "Einträge"
+  - key: mobile.form_list.entry_2
+    format: text
+    audience: mobile
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "entry"
+      de-CH: "Eintrag"
+  - key: mobile.form_list.export
+    format: text
+    audience: mobile
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Export CSV"
+      de-CH: "CSV exportieren"
+  - key: mobile.form_list.field_no_longer_exists
+    format: text
+    audience: mobile
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "the field no longer exists"
+      de-CH: "das Feld existiert nicht mehr"
+  - key: mobile.form_list.file_no_longer_available
+    format: text
+    audience: mobile
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "the file is no longer available"
+      de-CH: "die Datei ist nicht mehr verfügbar"
+  - key: mobile.form_list.language_no_longer_exists
+    format: text
+    audience: mobile
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "the language no longer exists"
+      de-CH: "die Sprache existiert nicht mehr"
+  - key: mobile.form_list.no_entries
+    format: text
+    audience: mobile
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "No entries."
+      de-CH: "Keine Einträge."
+  - key: mobile.form_list.of
+    format: text
+    audience: mobile
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "of"
+      de-CH: "von"
+  - key: mobile.form_list.page
+    format: text
+    audience: mobile
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: ", page"
+      de-CH: ", Seite"
+  - key: mobile.form_list.value_no_longer_valid
+    format: text
+    audience: mobile
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "the value is no longer valid"
+      de-CH: "der Wert ist nicht mehr gültig"
   - key: mobile.form_user_input.on_behalf_title
     format: text
     audience: mobile
@@ -915,6 +1118,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Fill in for"
+      de-CH: "Ausfüllen für"
   - key: mobile.form_user_input.on_behalf_search
     format: text
     audience: mobile
@@ -923,6 +1127,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Search participants"
+      de-CH: "Teilnehmer suchen"
   - key: mobile.form_user_input.on_behalf_clear
     format: text
     audience: mobile
@@ -931,6 +1136,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Clear selection"
+      de-CH: "Auswahl löschen"
   - key: mobile.form_user_input.on_behalf_self
     format: text
     audience: mobile
@@ -939,6 +1145,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Myself"
+      de-CH: "Ich selbst"
   - key: mobile.form_user_input.on_behalf_empty
     format: text
     audience: mobile
@@ -947,6 +1154,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "No managed participants match."
+      de-CH: "Keine verwalteten Teilnehmer entsprechen der Suche."
   - key: mobile.form_user_input.on_behalf_load_failed
     format: text
     audience: mobile
@@ -955,6 +1163,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "The participant list could not be loaded."
+      de-CH: "Die Teilnehmerliste konnte nicht geladen werden."
   - key: mobile.form_user_input.on_behalf_previous
     format: text
     audience: mobile
@@ -963,6 +1172,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Previous"
+      de-CH: "Zurück"
   - key: mobile.form_user_input.on_behalf_next
     format: text
     audience: mobile
@@ -971,6 +1181,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Next"
+      de-CH: "Weiter"
   - key: mobile.form_user_input.on_behalf_close
     format: text
     audience: mobile
@@ -979,6 +1190,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Close"
+      de-CH: "Schliessen"
   - key: mobile.form_user_input.on_behalf_pick
     format: text
     audience: mobile
@@ -987,6 +1199,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Choose a participant"
+      de-CH: "Teilnehmer wählen"
   - key: mobile.form_user_input.submit
     format: text
     audience: mobile
@@ -995,6 +1208,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Submit"
+      de-CH: "Senden"
   - key: mobile.form_user_input.alert_success_title
     format: text
     audience: mobile
@@ -1003,6 +1217,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Success"
+      de-CH: "Erfolg"
   - key: mobile.form_user_input.alert_error_title
     format: text
     audience: mobile
@@ -1011,6 +1226,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Error"
+      de-CH: "Fehler"
   - key: mobile.form_user_input.confirm_message
     format: text
     audience: mobile
@@ -1019,6 +1235,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Are you sure you want to submit?"
+      de-CH: "Möchten Sie das Formular wirklich senden?"
   - key: mobile.form_user_input.cancel
     format: text
     audience: mobile
@@ -1027,6 +1244,25 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Cancel"
+      de-CH: "Abbrechen"
+  - key: mobile.form_user_input.save
+    format: text
+    audience: mobile
+    group: form_user_input
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Save"
+      de-CH: "Speichern"
+  - key: mobile.form_user_input.update
+    format: text
+    audience: mobile
+    group: form_user_input
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Update"
+      de-CH: "Aktualisieren"
   - key: mobile.validate.label_password
     format: text
     audience: mobile
@@ -1035,6 +1271,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Password"
+      de-CH: "Passwort"
   - key: mobile.validate.label_password_confirm
     format: text
     audience: mobile
@@ -1043,6 +1280,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Confirm password"
+      de-CH: "Passwort bestätigen"
   - key: mobile.validate.label_submit
     format: text
     audience: mobile
@@ -1051,6 +1289,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Activate account"
+      de-CH: "Konto aktivieren"
   - key: mobile.validate.error_title
     format: text
     audience: mobile
@@ -1059,6 +1298,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Error"
+      de-CH: "Fehler"
   - key: mobile.validate.passwords_mismatch
     format: text
     audience: mobile
@@ -1067,6 +1307,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Passwords do not match"
+      de-CH: "Die Passwörter stimmen nicht überein"
   - key: mobile.validate.invalid_link
     format: text
     audience: mobile
@@ -1075,6 +1316,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Invalid validation link"
+      de-CH: "Ungültiger Bestätigungslink"
   - key: mobile.validate.activated_title
     format: text
     audience: mobile
@@ -1083,6 +1325,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Account activated"
+      de-CH: "Konto aktiviert"
   - key: mobile.validate.activated_message
     format: text
     audience: mobile
@@ -1091,6 +1334,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "You can now log in."
+      de-CH: "Sie können sich jetzt anmelden."
   - key: mobile.validate.failed_title
     format: text
     audience: mobile
@@ -1099,6 +1343,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Activation failed"
+      de-CH: "Aktivierung fehlgeschlagen"
   - key: mobile.reset_password.label_email
     format: text
     audience: mobile
@@ -1107,6 +1352,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Email"
+      de-CH: "E-Mail"
   - key: mobile.reset_password.label_submit
     format: text
     audience: mobile
@@ -1115,6 +1361,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Send reset link"
+      de-CH: "Link zum Zurücksetzen senden"
   - key: mobile.reset_password.sent_title
     format: text
     audience: mobile
@@ -1123,6 +1370,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Reset link sent"
+      de-CH: "Link zum Zurücksetzen gesendet"
   - key: mobile.reset_password.sent_message
     format: text
     audience: mobile
@@ -1131,6 +1379,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Check your email."
+      de-CH: "Prüfen Sie Ihre E-Mail."
   - key: mobile.reset_password.failed_title
     format: text
     audience: mobile
@@ -1139,6 +1388,16 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Request failed"
+      de-CH: "Anfrage fehlgeschlagen"
+  - key: mobile.reset_password.alert_rate_limited
+    format: text
+    audience: mobile
+    group: reset_password
+    placeholders: [minutes]
+    required_placeholders: [minutes]
+    defaults:
+      en-GB: "Too many reset requests. Please try again in {{minutes}} min."
+      de-CH: "Zu viele Anfragen zum Zurücksetzen. Bitte versuchen Sie es in {{minutes}} Min. noch einmal."
   - key: mobile.error_screen.title
     format: text
     audience: mobile
@@ -1147,6 +1406,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Something went wrong"
+      de-CH: "Etwas ist schiefgelaufen"
   - key: mobile.error_screen.retry
     format: text
     audience: mobile
@@ -1155,6 +1415,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Retry"
+      de-CH: "Erneut versuchen"
   - key: mobile.error_screen.continue
     format: text
     audience: mobile
@@ -1163,6 +1424,106 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Continue"
+      de-CH: "Weiter"
+  - key: mobile.error_screen.code
+    format: text
+    audience: mobile
+    group: error_screen
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Code"
+      de-CH: "Code"
+  - key: mobile.error_screen.create_account
+    format: text
+    audience: mobile
+    group: error_screen
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Create account"
+      de-CH: "Konto erstellen"
+  - key: mobile.error_screen.enter_code
+    format: text
+    audience: mobile
+    group: error_screen
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Enter your code"
+      de-CH: "Geben Sie Ihren Code ein"
+  - key: mobile.error_screen.forgot_password
+    format: text
+    audience: mobile
+    group: error_screen
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Forgot password?"
+      de-CH: "Passwort vergessen?"
+  - key: mobile.error_screen.invalid_email_validation_code
+    format: text
+    audience: mobile
+    group: error_screen
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Invalid email or validation code."
+      de-CH: "Ungültige E-Mail oder ungültiger Bestätigungscode."
+  - key: mobile.error_screen.login
+    format: text
+    audience: mobile
+    group: error_screen
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Login"
+      de-CH: "Anmelden"
+  - key: mobile.error_screen.register
+    format: text
+    audience: mobile
+    group: error_screen
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Register"
+      de-CH: "Registrieren"
+  - key: mobile.error_screen.registration
+    format: text
+    audience: mobile
+    group: error_screen
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Registration"
+      de-CH: "Registrierung"
+  - key: mobile.error_screen.registration_successful_please_check
+    format: text
+    audience: mobile
+    group: error_screen
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Registration successful! Please check your email for the activation link."
+      de-CH: "Registrierung erfolgreich! Bitte prüfen Sie Ihre E-Mail auf den Aktivierungslink."
+  - key: mobile.error_screen.validation_code
+    format: text
+    audience: mobile
+    group: error_screen
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Validation Code"
+      de-CH: "Bestätigungscode"
+  - key: mobile.error_screen.verify
+    format: text
+    audience: mobile
+    group: error_screen
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Verify"
+      de-CH: "Bestätigen"
   - key: mobile.plugin_version_mismatch_banner.hint_host_newer
     format: text
     audience: mobile
@@ -1171,6 +1532,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Ship a new EAS build so the app picks up the new plugin code."
+      de-CH: "Erstellen Sie einen neuen EAS-Build, damit die App den neuen Plugin-Code übernimmt."
   - key: mobile.plugin_version_mismatch_banner.hint_app_newer
     format: text
     audience: mobile
@@ -1179,6 +1541,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Update the host plugin so its version matches the app."
+      de-CH: "Aktualisieren Sie das Host-Plugin, damit seine Version zur App passt."
   - key: mobile.plugin_version_mismatch_banner.hint_not_bundled
     format: text
     audience: mobile
@@ -1187,6 +1550,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "This plugin has no mobile package in the current EAS profile. The web app will continue to work via the \"open on web\" fallback."
+      de-CH: "Dieses Plugin hat kein Mobilpaket im aktuellen EAS-Profil. Die Web-App funktioniert weiter über die Ausweichlösung «Im Web öffnen»."
   - key: mobile.plugin_version_mismatch_banner.title_one
     format: text
     audience: mobile
@@ -1195,6 +1559,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "{{count}} plugin out of sync"
+      de-CH: "{{count}} Plugin nicht synchron"
   - key: mobile.plugin_version_mismatch_banner.title_many
     format: text
     audience: mobile
@@ -1203,6 +1568,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "{{count}} plugins out of sync"
+      de-CH: "{{count}} Plugins nicht synchron"
   - key: mobile.plugin_version_mismatch_banner.dismiss
     format: text
     audience: mobile
@@ -1211,6 +1577,25 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Dismiss for this session"
+      de-CH: "Für diese Sitzung ausblenden"
+  - key: mobile.plugin_version_mismatch_banner.app_v
+    format: text
+    audience: mobile
+    group: plugin_version_mismatch_banner
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "app v"
+      de-CH: "App v"
+  - key: mobile.plugin_version_mismatch_banner.host_v
+    format: text
+    audience: mobile
+    group: plugin_version_mismatch_banner
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "host v"
+      de-CH: "Host v"
   - key: mobile.page_list.empty
     format: text
     audience: mobile
@@ -1219,6 +1604,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "No pages available"
+      de-CH: "Keine Seiten verfügbar"
   - key: mobile.entry_table.empty
     format: text
     audience: mobile
@@ -1227,6 +1613,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "No entries found."
+      de-CH: "Keine Einträge gefunden."
   - key: mobile.entry_table.delete_title
     format: text
     audience: mobile
@@ -1235,6 +1622,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Delete entry"
+      de-CH: "Eintrag löschen"
   - key: mobile.entry_table.delete_body
     format: text
     audience: mobile
@@ -1243,6 +1631,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "This action cannot be undone."
+      de-CH: "Diese Aktion kann nicht rückgängig gemacht werden."
   - key: mobile.entry_table.error_title
     format: text
     audience: mobile
@@ -1251,6 +1640,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Error"
+      de-CH: "Fehler"
   - key: mobile.entry_table.delete_failed
     format: text
     audience: mobile
@@ -1259,6 +1649,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Failed to delete entry."
+      de-CH: "Der Eintrag konnte nicht gelöscht werden."
   - key: mobile.entry_table.cancel
     format: text
     audience: mobile
@@ -1267,6 +1658,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Cancel"
+      de-CH: "Abbrechen"
   - key: mobile.entry_table.delete
     format: text
     audience: mobile
@@ -1275,6 +1667,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Delete"
+      de-CH: "Löschen"
   - key: mobile.entry_table.add_new_label
     format: text
     audience: mobile
@@ -1283,6 +1676,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Add new entry"
+      de-CH: "Neuen Eintrag hinzufügen"
   - key: mobile.entry_table.add_new
     format: text
     audience: mobile
@@ -1291,6 +1685,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Add new"
+      de-CH: "Neu hinzufügen"
   - key: mobile.entry_table.edit_entry
     format: text
     audience: mobile
@@ -1299,6 +1694,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Edit entry {{id}}"
+      de-CH: "Eintrag {{id}} bearbeiten"
   - key: mobile.entry_table.edit
     format: text
     audience: mobile
@@ -1307,6 +1703,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Edit"
+      de-CH: "Bearbeiten"
   - key: mobile.entry_table.delete_entry
     format: text
     audience: mobile
@@ -1315,6 +1712,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Delete entry {{id}}"
+      de-CH: "Eintrag {{id}} löschen"
   - key: mobile.system_surfaces.no_access_title
     format: text
     audience: mobile
@@ -1323,6 +1721,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Access denied"
+      de-CH: "Zugriff verweigert"
   - key: mobile.system_surfaces.not_found_title
     format: text
     audience: mobile
@@ -1331,6 +1730,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Page not found"
+      de-CH: "Seite nicht gefunden"
   - key: mobile.system_surfaces.missing_title
     format: text
     audience: mobile
@@ -1339,3 +1739,1471 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Content unavailable"
+      de-CH: "Inhalt nicht verfügbar"
+  - key: mobile.page.missing_keyword
+    format: text
+    audience: mobile
+    group: page
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Missing keyword"
+      de-CH: "Fehlendes Stichwort"
+  - key: mobile.server.unreachable
+    format: text
+    audience: mobile
+    group: server
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Cannot reach the selected server"
+      de-CH: "Der gewählte Server ist nicht erreichbar"
+  - key: mobile.server.change_server
+    format: text
+    audience: mobile
+    group: server
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Change server"
+      de-CH: "Server wechseln"
+  - key: mobile.server.starting_up
+    format: text
+    audience: mobile
+    group: server
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Starting up…"
+      de-CH: "Wird gestartet…"
+  - key: mobile.preview.draft_banner
+    format: text
+    audience: mobile
+    group: preview
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Preview mode. This page shows draft content."
+      de-CH: "Vorschaumodus. Diese Seite zeigt Entwurfsinhalt."
+  - key: mobile.page.open_on_web
+    format: text
+    audience: mobile
+    group: page
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Open on web"
+      de-CH: "Im Web öffnen"
+  - key: mobile.menu.open
+    format: text
+    audience: mobile
+    group: menu
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Open menu"
+      de-CH: "Menü öffnen"
+  - key: mobile.menu.empty
+    format: text
+    audience: mobile
+    group: menu
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "No menu pages."
+      de-CH: "Keine Menüseiten."
+  - key: mobile.menu.account_menu
+    format: text
+    audience: mobile
+    group: menu
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Account menu"
+      de-CH: "Kontomenü"
+  - key: mobile.menu.settings_sign
+    format: text
+    audience: mobile
+    group: menu
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Settings and sign in"
+      de-CH: "Einstellungen und Anmeldung"
+  - key: mobile.page.close
+    format: text
+    audience: mobile
+    group: page
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Close page"
+      de-CH: "Seite schliessen"
+  - key: mobile.page.available_web_version
+    format: text
+    audience: mobile
+    group: page
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Available on the web version"
+      de-CH: "In der Webversion verfügbar"
+  - key: mobile.page.web_base_url_not
+    format: text
+    audience: mobile
+    group: page
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Web base URL is not configured for this build."
+      de-CH: "Die Web-Basisadresse ist für diesen Build nicht eingerichtet."
+  - key: mobile.page.section_from_plugin
+    format: text
+    audience: mobile
+    group: page
+    placeholders: [plugin]
+    required_placeholders: [plugin]
+    defaults:
+      en-GB: "This section is provided by the \"{{plugin}}\" plugin and is not bundled in the current mobile build. Open the web app to continue."
+      de-CH: "Dieser Abschnitt wird vom Plugin «{{plugin}}» bereitgestellt und ist in diesem App-Build nicht enthalten. Öffnen Sie die Web-App, um fortzufahren."
+  - key: mobile.common.close
+    format: text
+    audience: mobile
+    group: common
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Close"
+      de-CH: "Schliessen"
+  - key: mobile.common.loading
+    format: text
+    audience: mobile
+    group: common
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Loading"
+      de-CH: "Laden"
+  - key: mobile.common.dismiss
+    format: text
+    audience: mobile
+    group: common
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Dismiss"
+      de-CH: "Ausblenden"
+  - key: mobile.common.collapse
+    format: text
+    audience: mobile
+    group: common
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Collapse"
+      de-CH: "Einklappen"
+  - key: mobile.common.expand
+    format: text
+    audience: mobile
+    group: common
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Expand"
+      de-CH: "Ausklappen"
+  - key: mobile.common.menu
+    format: text
+    audience: mobile
+    group: common
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Menu"
+      de-CH: "Menü"
+  - key: mobile.common.page_not_marked_headless
+    format: text
+    audience: mobile
+    group: common
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "This page is not marked headless; mark it headless in the CMS for a clean embedded view."
+      de-CH: "Diese Seite ist nicht als headless markiert; markieren Sie sie im CMS als headless für eine saubere eingebettete Ansicht."
+  - key: mobile.common.page_unavailable
+    format: text
+    audience: mobile
+    group: common
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Page unavailable"
+      de-CH: "Seite nicht verfügbar"
+  - key: mobile.common.could_not_load_page
+    format: text
+    audience: mobile
+    group: common
+    placeholders: [page]
+    required_placeholders: [page]
+    defaults:
+      en-GB: "Could not load \"{{page}}\"."
+      de-CH: "«{{page}}» konnte nicht geladen werden."
+  - key: mobile.list.before
+    format: text
+    audience: mobile
+    group: list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Before"
+      de-CH: "Vorher"
+  - key: mobile.list.after
+    format: text
+    audience: mobile
+    group: list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "After"
+      de-CH: "Nachher"
+  - key: mobile.list.value_shortened
+    format: text
+    audience: mobile
+    group: list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "The value is shown shortened."
+      de-CH: "Der Wert wird gekürzt angezeigt."
+  - key: mobile.list.version_changes
+    format: text
+    audience: mobile
+    group: list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "What this version changed"
+      de-CH: "Was diese Version geändert hat"
+  - key: mobile.list.entry_after_version
+    format: text
+    audience: mobile
+    group: list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "The entry after this version"
+      de-CH: "Der Eintrag nach dieser Version"
+  - key: mobile.list.files
+    format: text
+    audience: mobile
+    group: list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Files"
+      de-CH: "Dateien"
+  - key: mobile.list.entry_date
+    format: text
+    audience: mobile
+    group: list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Entry date"
+      de-CH: "Eintragsdatum"
+  - key: mobile.list.added
+    format: text
+    audience: mobile
+    group: list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Added"
+      de-CH: "Hinzugefügt"
+  - key: mobile.list.changed
+    format: text
+    audience: mobile
+    group: list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Changed"
+      de-CH: "Geändert"
+  - key: mobile.list.checkpoint
+    format: text
+    audience: mobile
+    group: list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "checkpoint"
+      de-CH: "Kontrollpunkt"
+  - key: mobile.list.empty
+    format: text
+    audience: mobile
+    group: list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "empty"
+      de-CH: "leer"
+  - key: mobile.list.language
+    format: text
+    audience: mobile
+    group: list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "language"
+      de-CH: "Sprache"
+  - key: mobile.list.no_file
+    format: text
+    audience: mobile
+    group: list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "no file"
+      de-CH: "keine Datei"
+  - key: mobile.list.removed
+    format: text
+    audience: mobile
+    group: list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Removed"
+      de-CH: "Entfernt"
+  - key: mobile.list.started_version_entry_now
+    format: text
+    audience: mobile
+    group: list
+    placeholders: [expected, current]
+    required_placeholders: [expected, current]
+    defaults:
+      en-GB: "You started from version {{expected}}; the entry is now at version {{current}}."
+      de-CH: "Sie sind von Version {{expected}} ausgegangen; der Eintrag steht jetzt bei Version {{current}}."
+  - key: mobile.list.version
+    format: text
+    audience: mobile
+    group: list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "version"
+      de-CH: "Version"
+  - key: mobile.list.fields_changed_one
+    format: text
+    audience: mobile
+    group: list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: ", 1 field changed"
+      de-CH: ", 1 Feld geändert"
+  - key: mobile.list.fields_changed_many
+    format: text
+    audience: mobile
+    group: list
+    placeholders: [count]
+    required_placeholders: [count]
+    defaults:
+      en-GB: ", {{count}} fields changed"
+      de-CH: ", {{count}} Felder geändert"
+  - key: mobile.list.version_2
+    format: text
+    audience: mobile
+    group: list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Version"
+      de-CH: "Version"
+  - key: mobile.list.version_3
+    format: text
+    audience: mobile
+    group: list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "of version"
+      de-CH: "der Version"
+  - key: mobile.list.version_compared_version
+    format: text
+    audience: mobile
+    group: list
+    placeholders: [from, to]
+    required_placeholders: [from, to]
+    defaults:
+      en-GB: "Version {{from}} compared with version {{to}}"
+      de-CH: "Version {{from}} verglichen mit Version {{to}}"
+  - key: mobile.list.will_removed
+    format: text
+    audience: mobile
+    group: list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Will be removed"
+      de-CH: "Wird entfernt"
+  - key: mobile.list.will_set
+    format: text
+    audience: mobile
+    group: list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Will be set to:"
+      de-CH: "Wird gesetzt auf:"
+  - key: mobile.file.remove
+    format: text
+    audience: mobile
+    group: file
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Remove file"
+      de-CH: "Datei entfernen"
+  - key: mobile.file.choose_file
+    format: text
+    audience: mobile
+    group: file
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Choose a file…"
+      de-CH: "Datei wählen…"
+  - key: mobile.file.current_tap_replace
+    format: text
+    audience: mobile
+    group: file
+    placeholders: [name]
+    required_placeholders: [name]
+    defaults:
+      en-GB: "Current: {{name}} (tap to replace)"
+      de-CH: "Aktuell: {{name}} (tippen zum Ersetzen)"
+  - key: mobile.file.file
+    format: text
+    audience: mobile
+    group: file
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "file"
+      de-CH: "Datei"
+  - key: mobile.file.file_not_allowed
+    format: text
+    audience: mobile
+    group: file
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "This file is not allowed."
+      de-CH: "Diese Datei ist nicht erlaubt."
+  - key: mobile.file.permission_access_files_was
+    format: text
+    audience: mobile
+    group: file
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Permission to access files was denied."
+      de-CH: "Der Zugriff auf Dateien wurde verweigert."
+  - key: mobile.editor.nothing_to_preview
+    format: text
+    audience: mobile
+    group: editor
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Nothing to preview yet."
+      de-CH: "Noch nichts für die Vorschau."
+  - key: mobile.editor.bold
+    format: text
+    audience: mobile
+    group: editor
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Bold"
+      de-CH: "Fett"
+  - key: mobile.editor.hide_preview
+    format: text
+    audience: mobile
+    group: editor
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Hide preview"
+      de-CH: "Vorschau ausblenden"
+  - key: mobile.editor.insert_link
+    format: text
+    audience: mobile
+    group: editor
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Insert link"
+      de-CH: "Link einfügen"
+  - key: mobile.editor.italic
+    format: text
+    audience: mobile
+    group: editor
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Italic"
+      de-CH: "Kursiv"
+  - key: mobile.editor.link
+    format: text
+    audience: mobile
+    group: editor
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Link"
+      de-CH: "Link"
+  - key: mobile.editor.show_preview
+    format: text
+    audience: mobile
+    group: editor
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Show preview"
+      de-CH: "Vorschau zeigen"
+  - key: mobile.editor.underline
+    format: text
+    audience: mobile
+    group: editor
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Underline"
+      de-CH: "Unterstreichen"
+  - key: mobile.video.no_source
+    format: text
+    audience: mobile
+    group: video
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "No video source"
+      de-CH: "Keine Videoquelle"
+  - key: mobile.error.generic
+    format: text
+    audience: mobile
+    group: error
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Something went wrong"
+      de-CH: "Etwas ist schiefgelaufen"
+  - key: mobile.accordion_item.item
+    format: text
+    audience: mobile
+    group: accordion_item
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Item"
+      de-CH: "Eintrag"
+  - key: mobile.account_menu.appearance
+    format: text
+    audience: mobile
+    group: account_menu
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Appearance"
+      de-CH: "Erscheinungsbild"
+  - key: mobile.account_menu.auto
+    format: text
+    audience: mobile
+    group: account_menu
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Auto"
+      de-CH: "Automatisch"
+  - key: mobile.account_menu.dark
+    format: text
+    audience: mobile
+    group: account_menu
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Dark"
+      de-CH: "Dunkel"
+  - key: mobile.account_menu.guest
+    format: text
+    audience: mobile
+    group: account_menu
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Guest"
+      de-CH: "Gast"
+  - key: mobile.account_menu.language
+    format: text
+    audience: mobile
+    group: account_menu
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Language"
+      de-CH: "Sprache"
+  - key: mobile.account_menu.light
+    format: text
+    audience: mobile
+    group: account_menu
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Light"
+      de-CH: "Hell"
+  - key: mobile.account_menu.log
+    format: text
+    audience: mobile
+    group: account_menu
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Log in"
+      de-CH: "Anmelden"
+  - key: mobile.account_menu.log_out
+    format: text
+    audience: mobile
+    group: account_menu
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Log out"
+      de-CH: "Abmelden"
+  - key: mobile.account_menu.not_signed
+    format: text
+    audience: mobile
+    group: account_menu
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Not signed in"
+      de-CH: "Nicht angemeldet"
+  - key: mobile.account_menu.switch_server
+    format: text
+    audience: mobile
+    group: account_menu
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Switch server"
+      de-CH: "Server wechseln"
+  - key: mobile.account_menu.view_profile
+    format: text
+    audience: mobile
+    group: account_menu
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "View profile"
+      de-CH: "Profil anzeigen"
+  - key: mobile.audio.pause
+    format: text
+    audience: mobile
+    group: audio
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Pause"
+      de-CH: "Pause"
+  - key: mobile.audio.play
+    format: text
+    audience: mobile
+    group: audio
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Play"
+      de-CH: "Abspielen"
+  - key: mobile.badge.badge
+    format: text
+    audience: mobile
+    group: badge
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Badge"
+      de-CH: "Abzeichen"
+  - key: mobile.cms_page_screen.access_changed_page_stays
+    format: text
+    audience: mobile
+    group: cms_page_screen
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Your access changed. The page stays here until you leave it."
+      de-CH: "Ihr Zugriff hat sich geändert. Die Seite bleibt, bis Sie sie verlassen."
+  - key: mobile.cms_page_screen.back_home
+    format: text
+    audience: mobile
+    group: cms_page_screen
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Back to home"
+      de-CH: "Zurück zur Startseite"
+  - key: mobile.cms_page_screen.can_no_longer_view
+    format: text
+    audience: mobile
+    group: cms_page_screen
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "You can no longer view this page"
+      de-CH: "Sie können diese Seite nicht mehr sehen"
+  - key: mobile.cms_page_screen.don_t_have_permission
+    format: text
+    audience: mobile
+    group: cms_page_screen
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "You don't have permission to view this page."
+      de-CH: "Sie haben keine Berechtigung, diese Seite zu sehen."
+  - key: mobile.cms_page_screen.login
+    format: text
+    audience: mobile
+    group: cms_page_screen
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Login"
+      de-CH: "Anmelden"
+  - key: mobile.cms_page_screen.page_looking_does_not
+    format: text
+    audience: mobile
+    group: cms_page_screen
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "The page you are looking for does not exist or has been moved."
+      de-CH: "Die gesuchte Seite existiert nicht oder wurde verschoben."
+  - key: mobile.cms_page_screen.please_sign_view_page
+    format: text
+    audience: mobile
+    group: cms_page_screen
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Please sign in to view this page."
+      de-CH: "Bitte melden Sie sich an, um diese Seite zu sehen."
+  - key: mobile.cms_page_screen.sign_required
+    format: text
+    audience: mobile
+    group: cms_page_screen
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Sign in required"
+      de-CH: "Anmeldung erforderlich"
+  - key: mobile.color_input.colour
+    format: text
+    audience: mobile
+    group: color_input
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Colour"
+      de-CH: "Farbe"
+  - key: mobile.color_input.picker
+    format: text
+    audience: mobile
+    group: color_input
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "picker"
+      de-CH: "Auswahl"
+  - key: mobile.communication_preferences.choose_which_messages_receive
+    format: text
+    audience: mobile
+    group: communication_preferences
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Choose which messages you receive. Account and security messages are always delivered."
+      de-CH: "Wählen Sie, welche Nachrichten Sie erhalten. Konto- und Sicherheitsnachrichten werden immer zugestellt."
+  - key: mobile.communication_preferences.communication_preferences
+    format: text
+    audience: mobile
+    group: communication_preferences
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Communication preferences"
+      de-CH: "Kommunikationseinstellungen"
+  - key: mobile.communication_preferences.could_not_update_preferences
+    format: text
+    audience: mobile
+    group: communication_preferences
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Could not update preferences. Please try again."
+      de-CH: "Die Einstellungen konnten nicht aktualisiert werden. Bitte versuchen Sie es erneut."
+  - key: mobile.communication_preferences.receive_emails
+    format: text
+    audience: mobile
+    group: communication_preferences
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Receive emails"
+      de-CH: "E-Mails erhalten"
+  - key: mobile.communication_preferences.receive_notifications
+    format: text
+    audience: mobile
+    group: communication_preferences
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Receive notifications"
+      de-CH: "Benachrichtigungen erhalten"
+  - key: mobile.communication_preferences.saving
+    format: text
+    audience: mobile
+    group: communication_preferences
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Saving"
+      de-CH: "Wird gespeichert"
+  - key: mobile.data_view.empty
+    format: text
+    audience: mobile
+    group: data_view
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Nothing to show yet."
+      de-CH: "Noch nichts anzuzeigen."
+  - key: mobile.data_view.not_found
+    format: text
+    audience: mobile
+    group: data_view
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "This entry is not available."
+      de-CH: "Dieser Eintrag ist nicht verfügbar."
+  - key: mobile.file_validation.file_too_large
+    format: text
+    audience: mobile
+    group: file_validation
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "This file is too large."
+      de-CH: "Diese Datei ist zu gross."
+  - key: mobile.file_validation.file_type_not_allowed
+    format: text
+    audience: mobile
+    group: file_validation
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "This file type is not allowed."
+      de-CH: "Dieser Dateityp ist nicht erlaubt."
+  - key: mobile.form_fields.field_required
+    format: text
+    audience: mobile
+    group: form_fields
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "This field is required."
+      de-CH: "Dieses Feld ist erforderlich."
+  - key: mobile.form_fields.please_fill_following_required
+    format: text
+    audience: mobile
+    group: form_fields
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Please fill in the following required fields:"
+      de-CH: "Bitte füllen Sie die folgenden Pflichtfelder aus:"
+  - key: mobile.form_list_cell.file
+    format: text
+    audience: mobile
+    group: form_list_cell
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "File"
+      de-CH: "Datei"
+  - key: mobile.form_list_cell.image
+    format: text
+    audience: mobile
+    group: form_list_cell
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Image"
+      de-CH: "Bild"
+  - key: mobile.form_list_primitives.note
+    format: text
+    audience: mobile
+    group: form_list_primitives
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Note"
+      de-CH: "Hinweis"
+  - key: mobile.form_list_primitives.warning
+    format: text
+    audience: mobile
+    group: form_list_primitives
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Warning"
+      de-CH: "Warnung"
+  - key: mobile.form_list_rows.ascending
+    format: text
+    audience: mobile
+    group: form_list_rows
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "ascending"
+      de-CH: "aufsteigend"
+  - key: mobile.form_list_rows.descending
+    format: text
+    audience: mobile
+    group: form_list_rows
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "descending"
+      de-CH: "absteigend"
+  - key: mobile.form_user_input_hooks.entry_cannot_saved_because
+    format: text
+    audience: mobile
+    group: form_user_input_hooks
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "This entry cannot be saved because the page did not say which version of it you are editing. Reload the page and try again."
+      de-CH: "Dieser Eintrag kann nicht gespeichert werden, weil die Seite nicht angegeben hat, welche Version Sie bearbeiten. Laden Sie die Seite neu und versuchen Sie es erneut."
+  - key: mobile.form_user_input_hooks.entry_was_changed_someone
+    format: text
+    audience: mobile
+    group: form_user_input_hooks
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "This entry was changed by someone else. Reload the page and try again."
+      de-CH: "Dieser Eintrag wurde von jemand anderem geändert. Laden Sie die Seite neu und versuchen Sie es erneut."
+  - key: mobile.form_user_input_hooks.record_exists
+    format: text
+    audience: mobile
+    group: form_user_input_hooks
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "You already have an entry here, saved on another device or in another tab. Your input is kept. Save again to change that entry."
+      de-CH: "Sie haben hier bereits einen Eintrag, der auf einem anderen Gerät oder in einem anderen Tab gespeichert wurde. Ihre Eingaben bleiben erhalten. Speichern Sie noch einmal, um diesen Eintrag zu ändern."
+  - key: mobile.form_user_input_hooks.please_review_highlighted_fields
+    format: text
+    audience: mobile
+    group: form_user_input_hooks
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Please review the highlighted fields."
+      de-CH: "Bitte prüfen Sie die markierten Felder."
+  - key: mobile.form_user_input_hooks.saved
+    format: text
+    audience: mobile
+    group: form_user_input_hooks
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Saved"
+      de-CH: "Gespeichert"
+  - key: mobile.i18n_provider.appearance
+    format: text
+    audience: mobile
+    group: i18n_provider
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Appearance"
+      de-CH: "Erscheinungsbild"
+  - key: mobile.i18n_provider.auto
+    format: text
+    audience: mobile
+    group: i18n_provider
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Auto"
+      de-CH: "Automatisch"
+  - key: mobile.i18n_provider.dark
+    format: text
+    audience: mobile
+    group: i18n_provider
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Dark"
+      de-CH: "Dunkel"
+  - key: mobile.i18n_provider.guest
+    format: text
+    audience: mobile
+    group: i18n_provider
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Guest"
+      de-CH: "Gast"
+  - key: mobile.i18n_provider.language
+    format: text
+    audience: mobile
+    group: i18n_provider
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Language"
+      de-CH: "Sprache"
+  - key: mobile.i18n_provider.light
+    format: text
+    audience: mobile
+    group: i18n_provider
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Light"
+      de-CH: "Hell"
+  - key: mobile.i18n_provider.loading
+    format: text
+    audience: mobile
+    group: i18n_provider
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Loading…"
+      de-CH: "Laden…"
+  - key: mobile.i18n_provider.log
+    format: text
+    audience: mobile
+    group: i18n_provider
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Log in"
+      de-CH: "Anmelden"
+  - key: mobile.i18n_provider.log_out
+    format: text
+    audience: mobile
+    group: i18n_provider
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Log out"
+      de-CH: "Abmelden"
+  - key: mobile.i18n_provider.not_signed
+    format: text
+    audience: mobile
+    group: i18n_provider
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Not signed in"
+      de-CH: "Nicht angemeldet"
+  - key: mobile.i18n_provider.profile
+    format: text
+    audience: mobile
+    group: i18n_provider
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Profile"
+      de-CH: "Profil"
+  - key: mobile.i18n_provider.register
+    format: text
+    audience: mobile
+    group: i18n_provider
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Register"
+      de-CH: "Registrieren"
+  - key: mobile.i18n_provider.switch_server
+    format: text
+    audience: mobile
+    group: i18n_provider
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Switch server"
+      de-CH: "Server wechseln"
+  - key: mobile.i18n_provider.username
+    format: text
+    audience: mobile
+    group: i18n_provider
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Username"
+      de-CH: "Benutzername"
+  - key: mobile.i18n_provider.view_profile
+    format: text
+    audience: mobile
+    group: i18n_provider
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "View profile"
+      de-CH: "Profil anzeigen"
+  - key: mobile.inline_text.file
+    format: text
+    audience: mobile
+    group: inline_text
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "file"
+      de-CH: "Datei"
+  - key: mobile.language_switcher.controlled_web_preview
+    format: text
+    audience: mobile
+    group: language_switcher
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Controlled by the web preview"
+      de-CH: "Von der Webvorschau gesteuert"
+  - key: mobile.language_switcher.controlled_web_preview_2
+    format: text
+    audience: mobile
+    group: language_switcher
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: ", controlled by the web preview"
+      de-CH: ", von der Webvorschau gesteuert"
+  - key: mobile.layout.home
+    format: text
+    audience: mobile
+    group: layout
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Home"
+      de-CH: "Start"
+  - key: mobile.layout.profile
+    format: text
+    audience: mobile
+    group: layout
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Profile"
+      de-CH: "Profil"
+  - key: mobile.mobile_select.select
+    format: text
+    audience: mobile
+    group: mobile_select
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Select…"
+      de-CH: "Wählen…"
+  - key: mobile.navigation_service.navigation_payload_missing
+    format: text
+    audience: mobile
+    group: navigation_service
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Navigation payload missing"
+      de-CH: "Navigationsdaten fehlen"
+  - key: mobile.notifications.default
+    format: text
+    audience: mobile
+    group: notifications
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "default"
+      de-CH: "Standard"
+  - key: mobile.page_navigation.page_could_not_loaded
+    format: text
+    audience: mobile
+    group: page_navigation
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "This page could not be loaded."
+      de-CH: "Diese Seite konnte nicht geladen werden."
+  - key: mobile.profile.password_changed_sign_in
+    format: text
+    audience: mobile
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Your password was changed. Please sign in again."
+      de-CH: "Ihr Passwort wurde geändert. Bitte melden Sie sich neu an."
+  - key: mobile.profile.logout
+    format: text
+    audience: mobile
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Logout"
+      de-CH: "Abmelden"
+  - key: mobile.profile.share_my_activity
+    format: text
+    audience: mobile
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Share my activity with the study team"
+      de-CH: "Meine Aktivität mit dem Studienteam teilen"
+  - key: mobile.profile.share_my_activity_description
+    format: text
+    audience: mobile
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Which pages you open and how long you stay. You can change this at any time."
+      de-CH: "Welche Seiten Sie öffnen und wie lange Sie dort bleiben. Sie können das jederzeit ändern."
+  - key: mobile.profile_content.profile
+    format: text
+    audience: mobile
+    group: profile_content
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Profile"
+      de-CH: "Profil"
+  - key: mobile.profile_content.username
+    format: text
+    audience: mobile
+    group: profile_content
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Username"
+      de-CH: "Benutzername"
+  - key: mobile.profile_modal.profile
+    format: text
+    audience: mobile
+    group: profile_modal
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Profile"
+      de-CH: "Profil"
+  - key: mobile.select.select
+    format: text
+    audience: mobile
+    group: select
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Select…"
+      de-CH: "Wählen…"
+  - key: mobile.spoiler.hide
+    format: text
+    audience: mobile
+    group: spoiler
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Hide"
+      de-CH: "Ausblenden"
+  - key: mobile.spoiler.show
+    format: text
+    audience: mobile
+    group: spoiler
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Show"
+      de-CH: "Anzeigen"
+  - key: mobile.tabs.tab
+    format: text
+    audience: mobile
+    group: tabs
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Tab"
+      de-CH: "Register"
+  - key: mobile.title.title
+    format: text
+    audience: mobile
+    group: title
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Title"
+      de-CH: "Titel"
+  - key: mobile.use_page_content.cms_surface_pages_not
+    format: text
+    audience: mobile
+    group: use_page_content
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "CMS-surface pages are not available in the mobile public shell"
+      de-CH: "CMS-Oberflächenseiten sind in der öffentlichen Mobilhülle nicht verfügbar"
+  - key: mobile.use_plugin_version_warnings.app_build_ships_v
+    format: text
+    audience: mobile
+    group: use_plugin_version_warnings
+    placeholders: [name, host, app]
+    required_placeholders: [name, host, app]
+    defaults:
+      en-GB: "This app build ships {{name}} v{{app}}, newer than the host (v{{host}}). Update the host plugin (the mobile build is ahead of the backend)."
+      de-CH: "Dieser App-Build enthält {{name}} v{{app}}, neuer als der Host (v{{host}}). Aktualisieren Sie das Host-Plugin (der Mobil-Build ist dem Backend voraus)."
+  - key: mobile.use_plugin_version_warnings.host_runs_v_but
+    format: text
+    audience: mobile
+    group: use_plugin_version_warnings
+    placeholders: [name, host, app]
+    required_placeholders: [name, host, app]
+    defaults:
+      en-GB: "The host runs {{name}} v{{host}}, but this app build ships v{{app}}. Ship a new EAS build (or roll the host back) before relying on the plugin on mobile."
+      de-CH: "Der Host führt {{name}} v{{host}} aus, aber dieser App-Build enthält v{{app}}. Erstellen Sie einen neuen EAS-Build (oder setzen Sie den Host zurück), bevor Sie sich auf das Plugin in der App verlassen."
+  - key: mobile.vanished_sections.form_were_filling_no
+    format: text
+    audience: mobile
+    group: vanished_sections
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "A form you were filling in is no longer part of this page. What you entered there was not saved."
+      de-CH: "Ein Formular, das Sie ausgefüllt haben, gehört nicht mehr zu dieser Seite. Was Sie dort eingegeben haben, wurde nicht gespeichert."
+  - key: mobile.vanished_sections.part_page_was_removed
+    format: text
+    audience: mobile
+    group: vanished_sections
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "A part of this page was removed"
+      de-CH: "Ein Teil dieser Seite wurde entfernt"
+  - key: mobile.version.about_data_missing_version
+    format: text
+    audience: mobile
+    group: version
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "About data is missing from this version section."
+      de-CH: "In diesem Versionsabschnitt fehlen die Angaben zu den Daten."
+  - key: mobile.version.title
+    format: text
+    audience: mobile
+    group: version
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "About this platform"
+      de-CH: "Über diese Plattform"
+  - key: mobile.version.frameworks
+    format: text
+    audience: mobile
+    group: version
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Frameworks"
+      de-CH: "Frameworks"
+  - key: mobile.version.plugins
+    format: text
+    audience: mobile
+    group: version
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Plugins"
+      de-CH: "Plugins"
+  - key: mobile.version.libraries
+    format: text
+    audience: mobile
+    group: version
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Libraries"
+      de-CH: "Bibliotheken"
+  - key: mobile.version.filter
+    format: text
+    audience: mobile
+    group: version
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Filter"
+      de-CH: "Filtern"
+  - key: mobile.version.no_match
+    format: text
+    audience: mobile
+    group: version
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Nothing matches the filter."
+      de-CH: "Nichts entspricht dem Filter."
+  - key: mobile.version.app
+    format: text
+    audience: mobile
+    group: version
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Mobile app"
+      de-CH: "Mobile App"
+  - key: mobile.login.alert_rate_limited
+    format: text
+    audience: mobile
+    group: login
+    placeholders: [minutes]
+    required_placeholders: [minutes]
+    defaults:
+      en-GB: "Too many failed attempts. Please try again in {{minutes}} min."
+      de-CH: "Zu viele fehlgeschlagene Versuche. Bitte versuchen Sie es in {{minutes}} Min. noch einmal."
+  - key: mobile.two_factor.title
+    format: text
+    audience: mobile
+    group: two_factor
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Two-Factor Authentication"
+      de-CH: "Zwei-Faktor-Authentifizierung"
+  - key: mobile.two_factor.alert_fail
+    format: text
+    audience: mobile
+    group: two_factor
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Invalid verification code. Please try again."
+      de-CH: "Ungültiger Bestätigungscode. Bitte versuchen Sie es noch einmal."
+  - key: mobile.number_input.enter_number
+    format: text
+    audience: mobile
+    group: number_input
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Enter a number"
+      de-CH: "Zahl eingeben"

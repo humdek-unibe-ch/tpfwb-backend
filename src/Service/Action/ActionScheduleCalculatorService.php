@@ -16,9 +16,13 @@ use App\Util\ActionConfig;
  *
  * Date calculation supports immediate jobs, fixed datetimes, after-period jobs,
  * day/time scheduling, repeating schedules, and diary-style reminder validity windows.
+ * Every calculation takes the planning time; the calculator does not read the clock.
  */
 class ActionScheduleCalculatorService extends BaseService
 {
+    private const MAX_DAYS = 3660;
+
+
     /**
      * Coerce a mixed JSON-config section into a string-keyed array.
      *
@@ -44,9 +48,9 @@ class ActionScheduleCalculatorService extends BaseService
      * @return \DateTimeImmutable[]
      *   One or more execution dates (UTC) for the supplied job configuration.
      */
-    public function calculateDates(array $actionConfig, array $job, ?ActionScheduleContext $context = null): array
+    public function calculateDates(array $actionConfig, array $job, \DateTimeImmutable $now, ?ActionScheduleContext $context = null): array
     {
-        $context ??= ActionScheduleContext::forTimezone(null);
+        $context ??= ActionScheduleContext::forTimezone('UTC', $now);
 
         if (($actionConfig[ActionConfig::REPEAT] ?? false) === true) {
             return $this->calculateRepeaterDates($this->toConfigArray($actionConfig[ActionConfig::REPEATER] ?? null), $job, $context);
@@ -56,7 +60,7 @@ class ActionScheduleCalculatorService extends BaseService
             return $this->calculateRepeaterUntilDates($this->toConfigArray($actionConfig[ActionConfig::REPEATER_UNTIL_DATE] ?? null), $context);
         }
 
-        return [$this->calculateBaseDate($this->toConfigArray($job[ActionConfig::SCHEDULE_TIME] ?? null), $context)];
+        return [$this->calculateBaseDate($this->toConfigArray($job[ActionConfig::SCHEDULE_TIME] ?? null), $now, $context)];
     }
 
     /**
@@ -68,9 +72,15 @@ class ActionScheduleCalculatorService extends BaseService
      *
      * @param array<string, mixed> $schedule
      *   The schedule-time section of a job config.
+     * @param array<string, mixed> $actionConfig
+     *   The action runtime config; a repeat-until-date action is wall-clock even when the job's own schedule is not.
      */
-    public function isWallClockSchedule(array $schedule): bool
+    public function isWallClockSchedule(array $schedule, array $actionConfig = []): bool
     {
+        if (($actionConfig[ActionConfig::REPEAT_UNTIL_DATE] ?? false) === true) {
+            return true;
+        }
+
         $scheduleType = $schedule[ActionConfig::JOB_SCHEDULE_TYPES] ?? LookupService::ACTION_SCHEDULE_TYPES_IMMEDIATELY;
 
         return match ($scheduleType) {
@@ -92,9 +102,9 @@ class ActionScheduleCalculatorService extends BaseService
      * @return \DateTimeImmutable
      *   The base execution date (UTC) for a non-repeating job.
      */
-    public function calculateBaseDate(array $schedule, ?ActionScheduleContext $context = null): \DateTimeImmutable
+    public function calculateBaseDate(array $schedule, \DateTimeImmutable $now, ?ActionScheduleContext $context = null): \DateTimeImmutable
     {
-        $context ??= ActionScheduleContext::forTimezone(null);
+        $context ??= ActionScheduleContext::forTimezone('UTC', $now);
         $now = $context->now;
         $scheduleType = $schedule[ActionConfig::JOB_SCHEDULE_TYPES] ?? LookupService::ACTION_SCHEDULE_TYPES_IMMEDIATELY;
 
@@ -160,13 +170,14 @@ class ActionScheduleCalculatorService extends BaseService
         $daysOfMonth = array_values($this->asArray($repeater[ActionConfig::DAYS_OF_MONTH] ?? null));
 
         $dates = [];
-        $baseDate = $this->calculateBaseDate($this->toConfigArray($job[ActionConfig::SCHEDULE_TIME] ?? null), $context);
+        $baseDate = $this->calculateBaseDate($this->toConfigArray($job[ActionConfig::SCHEDULE_TIME] ?? null), $context->now, $context);
         // Iterate in the recipient timezone so the wall-clock time is preserved
         // across DST transitions, converting each occurrence back to UTC.
         $utc = new \DateTimeZone('UTC');
         $cursor = $baseDate->setTimezone($context->timezone);
+        $steps = 0;
 
-        while (count($dates) < $occurrences) {
+        while (count($dates) < $occurrences && $steps < self::MAX_DAYS) {
             if (
                 $frequency === 'day' ||
                 ($frequency === 'week' && $this->matchesWeekday($cursor, $daysOfWeek)) ||
@@ -176,6 +187,7 @@ class ActionScheduleCalculatorService extends BaseService
             }
 
             $cursor = $cursor->modify('+1 day');
+            ++$steps;
         }
 
         return $dates;
@@ -190,35 +202,105 @@ class ActionScheduleCalculatorService extends BaseService
     {
         $deadline = $this->createFixedDateTime($repeaterUntil[ActionConfig::DEADLINE] ?? null, $context);
         if ($deadline === null) {
-            return [$context->now];
+            return [];
         }
 
-        $frequency = $this->asString($repeaterUntil[ActionConfig::FREQUENCY] ?? 'day');
-        $repeatEvery = max(1, $this->asInt($repeaterUntil[ActionConfig::REPEAT_EVERY] ?? 1));
-        $daysOfWeek = array_values($this->asArray($repeaterUntil[ActionConfig::DAYS_OF_WEEK] ?? null));
-        $daysOfMonth = array_values($this->asArray($repeaterUntil[ActionConfig::DAYS_OF_MONTH] ?? null));
+        $zone = $context->timezone;
+        $start = $context->now->setTimezone($zone);
         $scheduleAt = $this->asString($repeaterUntil[ActionConfig::SCHEDULE_AT] ?? '');
+        $time = $scheduleAt !== '' ? $scheduleAt : $start->format('H:i');
+        $first = $this->setLocalTime($start, $time);
+        // Without a time of its own the first date is now: the dropped seconds must not move it to tomorrow.
+        if ($scheduleAt !== '' && $first < $start) {
+            $first = $this->setLocalTime($start->modify('+1 day'), $time);
+        }
 
-        $current = $this->applyLocalTimeToDate($context->now, $scheduleAt, $context->timezone);
+        $every = max(1, $this->asInt($repeaterUntil[ActionConfig::REPEAT_EVERY] ?? 1));
+        $frequency = $this->asString($repeaterUntil[ActionConfig::FREQUENCY] ?? 'day');
+        $weekdays = array_values($this->asArray($repeaterUntil[ActionConfig::DAYS_OF_WEEK] ?? null));
+        if ($weekdays === []) {
+            $weekdays = [$first->format('l')];
+        }
+        $monthDays = array_values($this->asArray($repeaterUntil[ActionConfig::DAYS_OF_MONTH] ?? null));
+        if ($monthDays === []) {
+            $monthDays = [(int) $first->format('j')];
+        }
+
+        $anchor = null;
         $dates = [];
+        $utc = new \DateTimeZone('UTC');
 
-        while ($current <= $deadline) {
-            if (
-                $frequency === 'day' ||
-                ($frequency === 'week' && $this->matchesWeekday($current, $daysOfWeek)) ||
-                ($frequency === 'month' && $this->matchesMonthDay($current, $daysOfMonth))
-            ) {
-                $dates[] = $current;
+        for ($i = 0; $i <= self::MAX_DAYS; ++$i) {
+            // Build each day from the calendar date so a missing hour does not drift the time.
+            $day = $this->setLocalTime($first->setTime(0, 0)->modify('+' . $i . ' day'), $time);
+            if ($day > $deadline) {
+                break;
             }
 
-            $current = match ($frequency) {
-                'month' => $current->modify(sprintf('+%d month', $repeatEvery)),
-                'week' => $current->modify('+1 day'),
-                default => $current->modify(sprintf('+%d day', $repeatEvery)),
+            $match = match ($frequency) {
+                'week' => $this->weekMatchesEvery($day, $weekdays, $every, $anchor),
+                'month' => $this->monthMatchesEvery($day, $monthDays, $every, $anchor),
+                default => $i % $every === 0,
             };
+            if ($match) {
+                $dates[] = $day->setTimezone($utc);
+            }
         }
 
-        return $dates === [] ? [$context->now] : $dates;
+        return $dates;
+    }
+
+    /**
+     * @param array<int, mixed> $weekdays
+     * @param \DateTimeImmutable|null $anchor Monday of the first matching week, set on the first match
+     */
+    private function weekMatchesEvery(\DateTimeImmutable $day, array $weekdays, int $every, ?\DateTimeImmutable &$anchor): bool
+    {
+        if (!$this->matchesWeekday($day, $weekdays)) {
+            return false;
+        }
+        $monday = $this->mondayOfWeek($day);
+        $anchor ??= $monday;
+        $weeks = intdiv($this->calendarDaysBetween($anchor, $monday), 7);
+
+        return $weeks % $every === 0;
+    }
+
+    /**
+     * @param array<int, mixed> $monthDays
+     * @param \DateTimeImmutable|null $anchor first matching day, set on the first match
+     */
+    private function monthMatchesEvery(\DateTimeImmutable $day, array $monthDays, int $every, ?\DateTimeImmutable &$anchor): bool
+    {
+        if (!$this->matchesMonthDay($day, $monthDays)) {
+            return false;
+        }
+        $anchor ??= $day;
+        $delta = $this->monthIndex($day) - $this->monthIndex($anchor);
+
+        return $delta % $every === 0;
+    }
+
+    private function mondayOfWeek(\DateTimeImmutable $day): \DateTimeImmutable
+    {
+        $offset = (int) $day->format('N') - 1;
+
+        return $day->setTime(0, 0)->modify('-' . $offset . ' day');
+    }
+
+    /** Days between two calendar dates, counted at 00:00 UTC so a clock change does not shift them. */
+    private function calendarDaysBetween(\DateTimeImmutable $from, \DateTimeImmutable $to): int
+    {
+        $utc = new \DateTimeZone('UTC');
+        $start = new \DateTimeImmutable($from->format('Y-m-d') . ' 00:00:00', $utc);
+        $end = new \DateTimeImmutable($to->format('Y-m-d') . ' 00:00:00', $utc);
+
+        return (int) $start->diff($end)->format('%r%a');
+    }
+
+    private function monthIndex(\DateTimeImmutable $day): int
+    {
+        return ((int) $day->format('Y')) * 12 + (int) $day->format('n');
     }
 
     /**

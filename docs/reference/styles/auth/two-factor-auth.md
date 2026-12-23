@@ -51,7 +51,7 @@ live in the DB / `admin/styles/schema` endpoint.
 | `label_submit` | text | 1 | Submit-button label. |
 | `alert_fail` | text | 1 | Shown when the code is wrong/expired. |
 | `label_expiration_2fa` | text | 1 | Tells the user how long the code is valid. |
-| `alert_rate_limited` | text | 1 | Shown when too many wrong codes block verification (backend `429`); `{minutes}` = remaining wait. Seeded en-GB/de-CH on `twofa-sys-form` (`Version20261027085407`). |
+| `alert_rate_limited` | text | 1 | Shown when too many wrong codes block verification (backend `429`); `{minutes}` = remaining wait. Seeded en-GB/de-CH on `twofa-sys-form` (`db/seed/texts.sql`). |
 | spacing fields | various | 0 | Inherited from `IStyleWithSpacing`. |
 
 ## Related files

@@ -3,7 +3,7 @@
 Audience: Developers and integrators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-08 (the job runs through `ScheduledJobExecutor`, after the split of `JobSchedulerService`; the routes and payloads are unchanged); 2026-11-28.
+Last verified: 2026-12-22 (staff see jobs about people they may read; account mails show no body; F746, F747); 2026-12-17 (a failed push names `no_device` / `no_key`; the recipient's devices and the Firebase app of each device, D315); 2026-12-08 (the job runs through `ScheduledJobExecutor`, after the split of `JobSchedulerService`; the routes and payloads are unchanged); 2026-11-28.
 Source of truth: Controllers, JSON schemas, route definitions, and exported types in this repository.
 
 ## Overview
@@ -58,6 +58,10 @@ Jobs created from action execution keep links to:
 - where in the action it comes from (`position`: block, job and reminder keys and indexes, and the iteration)
 - the arm the participant drew, for a randomized action (`arm`)
 - parent scheduled job for reminders
+
+## Who sees a job
+
+The person of a job is its subject, else its user. A caller who is not the superuser sees only jobs about people they may read. A job with no person is for the superuser only. A job the caller may not see answers `404`. An account mail shows its subject; `config.email.body` is `Account mail: the content is not shown`. Search does not match the body of an account mail. Resending an account mail answers `409 job_redacted`.
 
 ## Get Scheduled Jobs
 
@@ -123,7 +127,7 @@ no block key or index in `position`, and the texts replaced by `Hidden (randomiz
 
 **Endpoint:** `GET /cms-api/v1/admin/scheduled-jobs/stats` (permission `admin.scheduled_job.read`)
 
-Returns `{ total, queued, done, failed, deleted }` for all jobs, from one grouped
+Returns `{ total, queued, done, failed, deleted }` for the jobs the caller may see, from one grouped
 query. It ignores the list filters. The status counts are independent (deleted
 jobs still count toward `total`), so they do not have to sum to `total`.
 
@@ -254,8 +258,8 @@ Task job:
 Check:
 
 - email recipients exist
-- notification target user has `device_token`
-- Firebase config exists in CMS preferences
+- notification target user has a row in `devices`
+- a live Firebase app exists for that device's `app_id` ([push.md](push.md); keys are not CMS preferences)
 - task groups exist
 - on-execute condition still evaluates to true
 

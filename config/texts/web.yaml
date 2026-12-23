@@ -11,6 +11,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Add entry"
+      de-CH: "Eintrag hinzufügen"
   - key: web.form_list.empty
     format: text
     audience: web
@@ -19,6 +20,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "No entries yet."
+      de-CH: "Noch keine Einträge."
   - key: web.form_list.empty_filtered
     format: text
     audience: web
@@ -27,6 +29,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "No entries match your search or filters."
+      de-CH: "Keine Einträge entsprechen Ihrer Suche oder Ihren Filtern."
   - key: web.form_list.search
     format: text
     audience: web
@@ -35,6 +38,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Search"
+      de-CH: "Suchen"
   - key: web.form_list.search_short
     format: text
     audience: web
@@ -43,6 +47,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Type at least 2 characters to search."
+      de-CH: "Geben Sie mindestens 2 Zeichen ein, um zu suchen."
   - key: web.form_list.clear_search
     format: text
     audience: web
@@ -51,6 +56,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Clear search"
+      de-CH: "Suche löschen"
   - key: web.form_list.filter_any
     format: text
     audience: web
@@ -59,6 +65,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Any"
+      de-CH: "Beliebig"
   - key: web.form_list.reset_filters
     format: text
     audience: web
@@ -67,6 +74,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Reset search and filters"
+      de-CH: "Suche und Filter zurücksetzen"
   - key: web.form_list.confirm_delete
     format: text
     audience: web
@@ -75,6 +83,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Delete this entry? This cannot be undone."
+      de-CH: "Diesen Eintrag löschen? Das kann nicht rückgängig gemacht werden."
   - key: web.form_list.loading
     format: text
     audience: web
@@ -83,6 +92,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Loading entries"
+      de-CH: "Einträge werden geladen"
   - key: web.form_list.load_failed
     format: text
     audience: web
@@ -91,6 +101,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "The list could not be loaded."
+      de-CH: "Die Liste konnte nicht geladen werden."
   - key: web.form_list.refresh_failed
     format: text
     audience: web
@@ -99,6 +110,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "The list could not be refreshed. The entries shown may be out of date."
+      de-CH: "Die Liste konnte nicht aktualisiert werden. Die angezeigten Einträge sind möglicherweise veraltet."
   - key: web.form_list.retry
     format: text
     audience: web
@@ -107,6 +119,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Try again"
+      de-CH: "Erneut versuchen"
   - key: web.form_list.back_to_list
     format: text
     audience: web
@@ -115,6 +128,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Back to the list"
+      de-CH: "Zurück zur Liste"
   - key: web.form_list.view
     format: text
     audience: web
@@ -123,6 +137,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "View"
+      de-CH: "Anzeigen"
   - key: web.form_list.edit
     format: text
     audience: web
@@ -131,6 +146,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Edit"
+      de-CH: "Bearbeiten"
   - key: web.form_list.delete
     format: text
     audience: web
@@ -139,6 +155,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Delete"
+      de-CH: "Löschen"
   - key: web.form_list.history
     format: text
     audience: web
@@ -147,6 +164,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "History"
+      de-CH: "Verlauf"
   - key: web.form_list.details
     format: text
     audience: web
@@ -155,6 +173,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Details"
+      de-CH: "Details"
   - key: web.form_list.cancel
     format: text
     audience: web
@@ -163,6 +182,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Cancel"
+      de-CH: "Abbrechen"
   - key: web.form_list.close
     format: text
     audience: web
@@ -171,6 +191,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Close"
+      de-CH: "Schliessen"
   - key: web.form_list.entry
     format: text
     audience: web
@@ -179,6 +200,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Entry"
+      de-CH: "Eintrag"
   - key: web.form_list.edit_title
     format: text
     audience: web
@@ -187,6 +209,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Edit entry"
+      de-CH: "Eintrag bearbeiten"
   - key: web.form_list.view_title
     format: text
     audience: web
@@ -195,6 +218,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Entry"
+      de-CH: "Eintrag"
   - key: web.form_list.saved
     format: text
     audience: web
@@ -203,6 +227,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Entry saved."
+      de-CH: "Eintrag gespeichert."
   - key: web.form_list.created
     format: text
     audience: web
@@ -211,6 +236,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Entry created."
+      de-CH: "Eintrag erstellt."
   - key: web.form_list.deleted
     format: text
     audience: web
@@ -219,6 +245,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Entry deleted."
+      de-CH: "Eintrag gelöscht."
   - key: web.form_list.action_done
     format: text
     audience: web
@@ -227,6 +254,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Done."
+      de-CH: "Fertig."
   - key: web.form_list.discard_title
     format: text
     audience: web
@@ -235,6 +263,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Discard your changes?"
+      de-CH: "Ihre Änderungen verwerfen?"
   - key: web.form_list.discard_body
     format: text
     audience: web
@@ -243,6 +272,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "You have changes that are not saved. If you leave now they are lost."
+      de-CH: "Sie haben Änderungen, die nicht gespeichert sind. Wenn Sie jetzt gehen, gehen sie verloren."
   - key: web.form_list.discard_confirm
     format: text
     audience: web
@@ -251,6 +281,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Discard changes"
+      de-CH: "Änderungen verwerfen"
   - key: web.form_list.keep_editing
     format: text
     audience: web
@@ -259,6 +290,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Keep editing"
+      de-CH: "Weiterbearbeiten"
   - key: web.form_list.not_found
     format: text
     audience: web
@@ -267,6 +299,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "This entry no longer exists or you may not open it."
+      de-CH: "Dieser Eintrag existiert nicht mehr, oder Sie dürfen ihn nicht öffnen."
   - key: web.form_list.no_form
     format: text
     audience: web
@@ -275,6 +308,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "This list has no form to create or edit entries."
+      de-CH: "Diese Liste hat kein Formular, um Einträge zu erstellen oder zu bearbeiten."
   - key: web.form_list.not_configured
     format: text
     audience: web
@@ -283,6 +317,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "This list is not configured yet."
+      de-CH: "Diese Liste ist noch nicht eingerichtet."
   - key: web.form_list.cannot_edit
     format: text
     audience: web
@@ -291,6 +326,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "You may not edit this entry."
+      de-CH: "Sie dürfen diesen Eintrag nicht bearbeiten."
   - key: web.form_list.conflict_title
     format: text
     audience: web
@@ -299,6 +335,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Someone else changed this entry"
+      de-CH: "Jemand anderes hat diesen Eintrag geändert"
   - key: web.form_list.conflict_body
     format: text
     audience: web
@@ -307,6 +344,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Your changes were not saved, and what you typed is still in the form."
+      de-CH: "Ihre Änderungen wurden nicht gespeichert, und was Sie eingegeben haben, steht noch im Formular."
   - key: web.form_list.conflict_review
     format: text
     audience: web
@@ -315,6 +353,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Review what changed"
+      de-CH: "Änderungen prüfen"
   - key: web.form_list.conflict_keep
     format: text
     audience: web
@@ -323,6 +362,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Keep my changes and save over theirs"
+      de-CH: "Meine Änderungen behalten und über die anderen speichern"
   - key: web.form_list.conflict_reload
     format: text
     audience: web
@@ -331,6 +371,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Load the latest version"
+      de-CH: "Die neueste Version laden"
   - key: web.form_list.conflict_keep_hint
     format: text
     audience: web
@@ -339,6 +380,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Your changes will replace the newer version when you press save."
+      de-CH: "Ihre Änderungen ersetzen die neuere Version, wenn Sie auf Speichern drücken."
   - key: web.form_list.conflict_delete_body
     format: text
     audience: web
@@ -347,6 +389,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "This entry was changed by someone else, so it was not deleted. Reload the list to see the latest version."
+      de-CH: "Dieser Eintrag wurde von jemand anderem geändert und deshalb nicht gelöscht. Laden Sie die Liste neu, um die aktuelle Version zu sehen."
   - key: web.form_list.conflict_reload_list
     format: text
     audience: web
@@ -355,6 +398,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Reload the list"
+      de-CH: "Liste neu laden"
   - key: web.form_list.login_required
     format: text
     audience: web
@@ -363,6 +407,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Sign in to see your entries."
+      de-CH: "Melden Sie sich an, um Ihre Einträge zu sehen."
   - key: web.form_list.forbidden
     format: text
     audience: web
@@ -371,6 +416,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "You may not use this list."
+      de-CH: "Sie dürfen diese Liste nicht verwenden."
   - key: web.form_list.invalid_link
     format: text
     audience: web
@@ -379,6 +425,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "This link does not describe a valid list state."
+      de-CH: "Dieser Link beschreibt keinen gültigen Listenzustand."
   - key: web.form_list.show_all
     format: text
     audience: web
@@ -387,6 +434,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Show the whole list"
+      de-CH: "Die ganze Liste zeigen"
   - key: web.form_list.sort_by
     format: text
     audience: web
@@ -395,6 +443,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Sort by"
+      de-CH: "Sortieren nach"
   - key: web.form_list.previous
     format: text
     audience: web
@@ -403,6 +452,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Previous"
+      de-CH: "Zurück"
   - key: web.form_list.next
     format: text
     audience: web
@@ -411,6 +461,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Next"
+      de-CH: "Weiter"
   - key: web.form_list.history_empty
     format: text
     audience: web
@@ -419,6 +470,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "No earlier versions are available."
+      de-CH: "Es sind keine früheren Versionen verfügbar."
   - key: web.form_list.history_current
     format: text
     audience: web
@@ -427,6 +479,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Current version"
+      de-CH: "Aktuelle Version"
   - key: web.form_list.history_compare
     format: text
     audience: web
@@ -435,6 +488,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Compare selected"
+      de-CH: "Auswahl vergleichen"
   - key: web.form_list.history_compare_current
     format: text
     audience: web
@@ -443,6 +497,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Compare with current"
+      de-CH: "Mit der aktuellen Version vergleichen"
   - key: web.form_list.history_restore
     format: text
     audience: web
@@ -451,6 +506,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Restore this version"
+      de-CH: "Diese Version wiederherstellen"
   - key: web.form_list.history_restore_preview
     format: text
     audience: web
@@ -459,6 +515,304 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "What a restore would change"
+      de-CH: "Was eine Wiederherstellung ändern würde"
+  - key: web.form_list.history_op_create
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Created"
+      de-CH: "Erstellt"
+  - key: web.form_list.history_op_update
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Updated"
+      de-CH: "Aktualisiert"
+  - key: web.form_list.history_op_delete
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Deleted"
+      de-CH: "Gelöscht"
+  - key: web.form_list.history_op_restore
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Restored"
+      de-CH: "Wiederhergestellt"
+  - key: web.form_list.history_op_baseline
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Earlier state"
+      de-CH: "Früherer Stand"
+  - key: web.form_list.history_op_exclude
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Excluded from analysis"
+      de-CH: "Von der Analyse ausgeschlossen"
+  - key: web.form_list.history_op_include
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Included again"
+      de-CH: "Wieder eingeschlossen"
+  - key: web.form_list.history_door_form
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "form"
+      de-CH: "Formular"
+  - key: web.form_list.history_door_admin
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "administration"
+      de-CH: "Administration"
+  - key: web.form_list.history_door_quick_action
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "quick action"
+      de-CH: "Schnellaktion"
+  - key: web.form_list.history_door_job
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "scheduled job"
+      de-CH: "geplanter Auftrag"
+  - key: web.form_list.history_door_import
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "import"
+      de-CH: "Import"
+  - key: web.form_list.history_door_system
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "system"
+      de-CH: "System"
+  - key: web.form_list.history_door_plugin
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "plugin"
+      de-CH: "Plugin"
+  - key: web.form_list.history_actor_visitor
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "a visitor"
+      de-CH: "einem Gast"
+  - key: web.form_list.history_actor_system
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "the system"
+      de-CH: "dem System"
+  - key: web.form_list.history_actor_job
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "a scheduled job"
+      de-CH: "einem geplanten Auftrag"
+  - key: web.form_list.history_unknown_actor
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "unknown"
+      de-CH: "unbekannt"
+  - key: web.form_list.history_by
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "by"
+      de-CH: "von"
+  - key: web.form_list.history_on_behalf_by
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "on behalf by"
+      de-CH: "stellvertretend durch"
+  - key: web.form_list.history_from_version
+    format: text
+    audience: web
+    group: form_list
+    placeholders: [version]
+    required_placeholders: [version]
+    defaults:
+      en-GB: "from version {{version}}"
+      de-CH: "aus Version {{version}}"
+  - key: web.form_list.history_via
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "via"
+      de-CH: "über"
+  - key: web.form_list.fields_changed_one
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: ", 1 field changed"
+      de-CH: ", 1 Feld geändert"
+  - key: web.form_list.fields_changed_many
+    format: text
+    audience: web
+    group: form_list
+    placeholders: [count]
+    required_placeholders: [count]
+    defaults:
+      en-GB: ", {{count}} fields changed"
+      de-CH: ", {{count}} Felder geändert"
+  - key: web.form_list.results_one
+    format: text
+    audience: web
+    group: form_list
+    placeholders: [page, pages]
+    required_placeholders: [page, pages]
+    defaults:
+      en-GB: "1 entry, page {{page}} of {{pages}}."
+      de-CH: "1 Eintrag, Seite {{page}} von {{pages}}."
+  - key: web.form_list.results_many
+    format: text
+    audience: web
+    group: form_list
+    placeholders: [total, page, pages]
+    required_placeholders: [total, page, pages]
+    defaults:
+      en-GB: "{{total}} entries, page {{page}} of {{pages}}."
+      de-CH: "{{total}} Einträge, Seite {{page}} von {{pages}}."
+  - key: web.form_list.entry_fallback
+    format: text
+    audience: web
+    group: form_list
+    placeholders: [id]
+    required_placeholders: [id]
+    defaults:
+      en-GB: "Entry {{id}}"
+      de-CH: "Eintrag {{id}}"
+  - key: web.form_list.restore_set
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Set"
+      de-CH: "Setzen"
+  - key: web.form_list.restore_remove
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Remove"
+      de-CH: "Entfernen"
+  - key: web.form_list.restore_field_missing
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "the field no longer exists"
+      de-CH: "das Feld existiert nicht mehr"
+  - key: web.form_list.restore_language_missing
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "the language no longer exists"
+      de-CH: "die Sprache existiert nicht mehr"
+  - key: web.form_list.restore_file_unavailable
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "the file is no longer available"
+      de-CH: "die Datei ist nicht mehr verfügbar"
+  - key: web.form_list.restore_invalid_value
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "the value is no longer valid"
+      de-CH: "der Wert ist nicht mehr gültig"
   - key: web.form_list.history_restore_confirm
     format: text
     audience: web
@@ -467,6 +821,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Restore"
+      de-CH: "Wiederherstellen"
   - key: web.form_list.history_restore_only_possible
     format: text
     audience: web
@@ -475,6 +830,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Restore only what can be restored"
+      de-CH: "Nur wiederherstellen, was wiederhergestellt werden kann"
   - key: web.form_list.history_blocked_title
     format: text
     audience: web
@@ -483,6 +839,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Some fields cannot be restored"
+      de-CH: "Einige Felder können nicht wiederhergestellt werden"
   - key: web.form_list.history_nothing_to_restore
     format: text
     audience: web
@@ -491,6 +848,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "The entry already matches this version."
+      de-CH: "Der Eintrag entspricht dieser Version bereits."
   - key: web.form_list.history_checks
     format: text
     audience: web
@@ -499,6 +857,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Select two versions to compare"
+      de-CH: "Wählen Sie zwei Versionen zum Vergleichen"
   - key: web.form_list.history_available_no
     format: text
     audience: web
@@ -507,6 +866,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "file no longer available"
+      de-CH: "Datei nicht mehr verfügbar"
   - key: web.form_list.history_denied
     format: text
     audience: web
@@ -515,6 +875,277 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "The history of this entry is not available to you."
+      de-CH: "Der Verlauf dieses Eintrags ist für Sie nicht verfügbar."
+  - key: web.form_list.added
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Added"
+      de-CH: "Hinzugefügt"
+  - key: web.form_list.after
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "After:"
+      de-CH: "Nachher:"
+  - key: web.form_list.before
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Before:"
+      de-CH: "Vorher:"
+  - key: web.form_list.changed
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Changed"
+      de-CH: "Geändert"
+  - key: web.form_list.checkpoint
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "checkpoint"
+      de-CH: "Kontrollpunkt"
+  - key: web.form_list.content_language
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Content language"
+      de-CH: "Inhaltssprache"
+  - key: web.form_list.content_version
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Content version:"
+      de-CH: "Inhaltsversion:"
+  - key: web.form_list.empty_2
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "empty"
+      de-CH: "leer"
+  - key: web.form_list.entry_after_version
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "The entry after this version"
+      de-CH: "Der Eintrag nach dieser Version"
+  - key: web.form_list.export
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Export CSV"
+      de-CH: "CSV exportieren"
+  - key: web.form_list.from
+    format: text
+    audience: web
+    group: form_list
+    placeholders: [label]
+    required_placeholders: [label]
+    defaults:
+      en-GB: "{{label}} from"
+      de-CH: "{{label}} von"
+  - key: web.form_list.language
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "language"
+      de-CH: "Sprache"
+  - key: web.form_list.no
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "No"
+      de-CH: "Nein"
+  - key: web.form_list.no_file
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "no file"
+      de-CH: "keine Datei"
+  - key: web.form_list.nothing_changed
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Nothing changed."
+      de-CH: "Nichts geändert."
+  - key: web.form_list.of
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "of"
+      de-CH: "von"
+  - key: web.form_list.preview_translatable_columns
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Preview translatable columns"
+      de-CH: "Übersetzbare Spalten in der Vorschau"
+  - key: web.form_list.removed
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Removed"
+      de-CH: "Entfernt"
+  - key: web.form_list.started_version_entry_now
+    format: text
+    audience: web
+    group: form_list
+    placeholders: [expected, current]
+    required_placeholders: [expected, current]
+    defaults:
+      en-GB: "You started from version {{expected}}; the entry is now at version {{current}}."
+      de-CH: "Sie sind von Version {{expected}} ausgegangen; der Eintrag steht jetzt bei Version {{current}}."
+  - key: web.form_list.to
+    format: text
+    audience: web
+    group: form_list
+    placeholders: [label]
+    required_placeholders: [label]
+    defaults:
+      en-GB: "{{label}} to"
+      de-CH: "{{label}} bis"
+  - key: web.form_list.value_shown_shortened
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "The value is shown shortened."
+      de-CH: "Der Wert wird gekürzt angezeigt."
+  - key: web.form_list.version
+    format: text
+    audience: web
+    group: form_list
+    placeholders: [version, checks]
+    required_placeholders: [version, checks]
+    defaults:
+      en-GB: "{{checks}}: version {{version}}"
+      de-CH: "{{checks}}: Version {{version}}"
+  - key: web.form_list.version_2
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Version"
+      de-CH: "Version"
+  - key: web.form_list.version_3
+    format: text
+    audience: web
+    group: form_list
+    placeholders: [version, details]
+    required_placeholders: [version, details]
+    defaults:
+      en-GB: "{{details}} of version {{version}}"
+      de-CH: "{{details}} der Version {{version}}"
+  - key: web.form_list.version_4
+    format: text
+    audience: web
+    group: form_list
+    placeholders: [version, compare]
+    required_placeholders: [version, compare]
+    defaults:
+      en-GB: "{{compare}}: version {{version}}"
+      de-CH: "{{compare}}: Version {{version}}"
+  - key: web.form_list.version_5
+    format: text
+    audience: web
+    group: form_list
+    placeholders: [version, restore]
+    required_placeholders: [version, restore]
+    defaults:
+      en-GB: "{{restore}}: version {{version}}"
+      de-CH: "{{restore}}: Version {{version}}"
+  - key: web.form_list.version_compared_version
+    format: text
+    audience: web
+    group: form_list
+    placeholders: [from, to]
+    required_placeholders: [from, to]
+    defaults:
+      en-GB: "Version {{from}} compared with version {{to}}"
+      de-CH: "Version {{from}} verglichen mit Version {{to}}"
+  - key: web.form_list.what_version_changed
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "What this version changed"
+      de-CH: "Was diese Version geändert hat"
+  - key: web.form_list.yes
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Yes"
+      de-CH: "Ja"
+  - key: web.form_list.you
+    format: text
+    audience: web
+    group: form_list
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "you"
+      de-CH: "Sie"
   - key: web.on_behalf.label
     format: text
     audience: web
@@ -523,6 +1154,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Enter for a participant"
+      de-CH: "Für einen Teilnehmer eingeben"
   - key: web.on_behalf.myself
     format: text
     audience: web
@@ -531,6 +1163,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Myself"
+      de-CH: "Ich selbst"
   - key: web.on_behalf.saving_for
     format: text
     audience: web
@@ -539,6 +1172,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Saving for {{name}}"
+      de-CH: "Speichern für {{name}}"
   - key: web.on_behalf.saved_for
     format: text
     audience: web
@@ -547,6 +1181,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Saved for {{name}}."
+      de-CH: "Gespeichert für {{name}}."
   - key: web.on_behalf.empty
     format: text
     audience: web
@@ -555,6 +1190,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "No participants found"
+      de-CH: "Keine Teilnehmer gefunden"
   - key: web.on_behalf.load_more
     format: text
     audience: web
@@ -563,6 +1199,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Load more"
+      de-CH: "Mehr laden"
   - key: web.on_behalf.choose_again
     format: text
     audience: web
@@ -571,6 +1208,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Choose again"
+      de-CH: "Erneut wählen"
   - key: web.on_behalf.result_count
     format: text
     audience: web
@@ -579,6 +1217,25 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "{{shown}} of {{total}} participants"
+      de-CH: "{{shown}} von {{total}} Teilnehmern"
+  - key: web.on_behalf.loading
+    format: text
+    audience: web
+    group: on_behalf
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Loading…"
+      de-CH: "Laden…"
+  - key: web.on_behalf.search
+    format: text
+    audience: web
+    group: on_behalf
+    placeholders: [label]
+    required_placeholders: [label]
+    defaults:
+      en-GB: "{{label}} search"
+      de-CH: "{{label}} suchen"
   - key: web.form_style.alert_success_title
     format: text
     audience: web
@@ -587,6 +1244,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Success"
+      de-CH: "Erfolg"
   - key: web.form_style.alert_error_title
     format: text
     audience: web
@@ -595,6 +1253,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Error"
+      de-CH: "Fehler"
   - key: web.form_style.confirm_message
     format: text
     audience: web
@@ -603,6 +1262,16 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Are you sure you want to submit?"
+      de-CH: "Möchten Sie das Formular wirklich senden?"
+  - key: web.form_style.record_exists
+    format: text
+    audience: web
+    group: form_style
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "You already have an entry here, saved on another device or in another tab. Your input is kept. Save again to change that entry."
+      de-CH: "Sie haben hier bereits einen Eintrag, der auf einem anderen Gerät oder in einem anderen Tab gespeichert wurde. Ihre Eingaben bleiben erhalten. Speichern Sie noch einmal, um diesen Eintrag zu ändern."
   - key: web.form_style.save
     format: text
     audience: web
@@ -611,6 +1280,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Save"
+      de-CH: "Speichern"
   - key: web.form_style.update
     format: text
     audience: web
@@ -619,6 +1289,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Update"
+      de-CH: "Aktualisieren"
   - key: web.form_style.cancel
     format: text
     audience: web
@@ -627,6 +1298,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Cancel"
+      de-CH: "Abbrechen"
   - key: web.form_style.field
     format: text
     audience: web
@@ -635,6 +1307,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Field"
+      de-CH: "Feld"
   - key: web.form_style.missing_required
     format: text
     audience: web
@@ -643,6 +1316,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Please fill in the following required fields: {{fields}}"
+      de-CH: "Bitte füllen Sie die folgenden Pflichtfelder aus: {{fields}}"
   - key: web.form_style.invalid_emails
     format: text
     audience: web
@@ -651,6 +1325,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Please enter valid email addresses for: {{fields}}"
+      de-CH: "Bitte geben Sie gültige E-Mail-Adressen ein für: {{fields}}"
   - key: web.form_style.page_id_required
     format: text
     audience: web
@@ -659,6 +1334,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Page ID is required for form submission"
+      de-CH: "Für das Senden des Formulars ist eine Seiten-ID erforderlich"
   - key: web.form_style.version_missing
     format: text
     audience: web
@@ -667,6 +1343,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "This entry cannot be saved because the page did not say which version of it you are editing. Reload the page and try again."
+      de-CH: "Dieser Eintrag kann nicht gespeichert werden, weil die Seite nicht angegeben hat, welche Version Sie bearbeiten. Laden Sie die Seite neu und versuchen Sie es erneut."
   - key: web.form_style.participant_not_saved
     format: text
     audience: web
@@ -675,6 +1352,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "The participant could not be saved."
+      de-CH: "Der Teilnehmer konnte nicht gespeichert werden."
   - key: web.form_style.submit_failed
     format: text
     audience: web
@@ -683,6 +1361,52 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Failed to submit form. Please try again."
+      de-CH: "Das Formular konnte nicht gesendet werden. Bitte versuchen Sie es erneut."
+  - key: web.form_style.email
+    format: text
+    audience: web
+    group: form_style
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Email"
+      de-CH: "E-Mail"
+  - key: web.form_style.entry_was_changed
+    format: text
+    audience: web
+    group: form_style
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "This entry was changed"
+      de-CH: "Dieser Eintrag wurde geändert"
+  - key: web.form_style.reload_page
+    format: text
+    audience: web
+    group: form_style
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Reload the page"
+      de-CH: "Seite neu laden"
+  - key: web.form_style.someone_else_changed_entry
+    format: text
+    audience: web
+    group: form_style
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Someone else changed this entry after you opened it, so your changes were not saved. What you typed is"
+      de-CH: "Jemand anderes hat diesen Eintrag geändert, nachdem Sie ihn geöffnet haben. Ihre Änderungen wurden deshalb nicht gespeichert. Was Sie eingegeben haben, steht"
+  - key: web.form_style.still_form_copy_want
+    format: text
+    audience: web
+    group: form_style
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "still in the form. Copy it if you want to keep it, then reload the page to see the current version."
+      de-CH: "noch im Formular. Kopieren Sie es, wenn Sie es behalten möchten, und laden Sie die Seite neu, um die aktuelle Version zu sehen."
   - key: web.login_style.label_user
     format: text
     audience: web
@@ -691,6 +1415,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Email/Username"
+      de-CH: "E-Mail/Benutzername"
   - key: web.login_style.label_password
     format: text
     audience: web
@@ -699,6 +1424,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Password"
+      de-CH: "Passwort"
   - key: web.login_style.label_login
     format: text
     audience: web
@@ -707,6 +1433,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Sign in"
+      de-CH: "Anmelden"
   - key: web.login_style.label_password_reset
     format: text
     audience: web
@@ -715,6 +1442,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Forgot password?"
+      de-CH: "Passwort vergessen?"
   - key: web.login_style.label_register
     format: text
     audience: web
@@ -723,6 +1451,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Create account"
+      de-CH: "Konto erstellen"
   - key: web.login_style.alert_fail
     format: text
     audience: web
@@ -731,6 +1460,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Invalid email or password."
+      de-CH: "Ungültige E-Mail oder ungültiges Passwort."
   - key: web.login_style.title
     format: text
     audience: web
@@ -739,6 +1469,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Welcome back!"
+      de-CH: "Willkommen zurück!"
   - key: web.login_style.two_factor_title
     format: text
     audience: web
@@ -747,6 +1478,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Two-Factor Authentication"
+      de-CH: "Zwei-Faktor-Authentifizierung"
   - key: web.login_style.two_factor_message
     format: text
     audience: web
@@ -755,6 +1487,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Please verify your identity"
+      de-CH: "Bitte bestätigen Sie Ihre Identität"
   - key: web.login_style.success_title
     format: text
     audience: web
@@ -763,6 +1496,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Success"
+      de-CH: "Erfolg"
   - key: web.login_style.success_message
     format: text
     audience: web
@@ -771,6 +1505,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Successfully logged in"
+      de-CH: "Erfolgreich angemeldet"
   - key: web.login_style.error_title
     format: text
     audience: web
@@ -779,6 +1514,16 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Error"
+      de-CH: "Fehler"
+  - key: web.login_style.alert_rate_limited
+    format: text
+    audience: web
+    group: login_style
+    placeholders: [minutes]
+    required_placeholders: [minutes]
+    defaults:
+      en-GB: "Too many failed attempts. Please try again in {{minutes}} min."
+      de-CH: "Zu viele fehlgeschlagene Versuche. Bitte versuchen Sie es in {{minutes}} Min. noch einmal."
   - key: web.not_found_style.title
     format: text
     audience: web
@@ -787,6 +1532,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Page not found"
+      de-CH: "Seite nicht gefunden"
   - key: web.not_found_style.message
     format: text
     audience: web
@@ -795,6 +1541,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "The page you are looking for does not exist or has been moved."
+      de-CH: "Die gesuchte Seite existiert nicht oder wurde verschoben."
   - key: web.not_found_style.button_label
     format: text
     audience: web
@@ -803,6 +1550,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Back to home"
+      de-CH: "Zurück zur Startseite"
   - key: web.not_found_style.login_label
     format: text
     audience: web
@@ -811,6 +1559,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Sign in"
+      de-CH: "Anmelden"
   - key: web.header_brand.logo_alt
     format: text
     audience: web
@@ -819,6 +1568,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Your Logo"
+      de-CH: "Ihr Logo"
   - key: web.entry_table_style.empty
     format: text
     audience: web
@@ -827,6 +1577,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "No entries found."
+      de-CH: "Keine Einträge gefunden."
   - key: web.entry_table_style.date
     format: text
     audience: web
@@ -835,6 +1586,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Date"
+      de-CH: "Datum"
   - key: web.entry_table_style.sort_by
     format: text
     audience: web
@@ -843,6 +1595,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Sort by {{column}}"
+      de-CH: "Sortieren nach {{column}}"
   - key: web.entry_table_style.actions
     format: text
     audience: web
@@ -851,6 +1604,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Actions"
+      de-CH: "Aktionen"
   - key: web.entry_table_style.edit_record
     format: text
     audience: web
@@ -859,6 +1613,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Edit record {{id}}"
+      de-CH: "Eintrag {{id}} bearbeiten"
   - key: web.entry_table_style.delete_record
     format: text
     audience: web
@@ -867,6 +1622,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Delete record {{id}}"
+      de-CH: "Eintrag {{id}} löschen"
   - key: web.entry_table_style.delete_title
     format: text
     audience: web
@@ -875,6 +1631,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Delete entry"
+      de-CH: "Eintrag löschen"
   - key: web.entry_table_style.delete_body
     format: text
     audience: web
@@ -883,6 +1640,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "This action cannot be undone."
+      de-CH: "Diese Aktion kann nicht rückgängig gemacht werden."
   - key: web.form_list_style.no_entries
     format: text
     audience: web
@@ -891,6 +1649,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "No entries."
+      de-CH: "Keine Einträge."
   - key: web.form_list_style.version_restored
     format: text
     audience: web
@@ -899,6 +1658,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Version restored."
+      de-CH: "Version wiederhergestellt."
   - key: web.form_list_style.page
     format: text
     audience: web
@@ -907,6 +1667,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Page {{page}}"
+      de-CH: "Seite {{page}}"
   - key: web.form_list_style.first_page
     format: text
     audience: web
@@ -915,6 +1676,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "First page"
+      de-CH: "Erste Seite"
   - key: web.form_list_style.last_page
     format: text
     audience: web
@@ -923,6 +1685,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Last page"
+      de-CH: "Letzte Seite"
   - key: web.reset_password_style.label_pw_reset
     format: text
     audience: web
@@ -931,6 +1694,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Send reset link"
+      de-CH: "Link zum Zurücksetzen senden"
   - key: web.reset_password_style.alert_success
     format: text
     audience: web
@@ -939,6 +1703,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "If an account exists for that email, a reset link is on its way. Check your inbox (and your spam folder)."
+      de-CH: "Wenn ein Konto zu dieser E-Mail existiert, ist ein Link zum Zurücksetzen unterwegs. Prüfen Sie Ihren Posteingang (und den Spam-Ordner)."
   - key: web.reset_password_style.placeholder
     format: text
     audience: web
@@ -947,6 +1712,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Enter your email address"
+      de-CH: "Geben Sie Ihre E-Mail-Adresse ein"
   - key: web.reset_password_style.reset_title
     format: text
     audience: web
@@ -955,6 +1721,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Set a new password"
+      de-CH: "Neues Passwort festlegen"
   - key: web.reset_password_style.reset_label_pw
     format: text
     audience: web
@@ -963,6 +1730,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "New password"
+      de-CH: "Neues Passwort"
   - key: web.reset_password_style.reset_pw_placeholder
     format: text
     audience: web
@@ -971,6 +1739,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Choose a new password"
+      de-CH: "Wählen Sie ein neues Passwort"
   - key: web.reset_password_style.reset_label_pw_confirm
     format: text
     audience: web
@@ -979,6 +1748,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Confirm new password"
+      de-CH: "Neues Passwort bestätigen"
   - key: web.reset_password_style.reset_pw_confirm_placeholder
     format: text
     audience: web
@@ -987,6 +1757,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Repeat your new password"
+      de-CH: "Wiederholen Sie Ihr neues Passwort"
   - key: web.reset_password_style.reset_label_submit
     format: text
     audience: web
@@ -995,6 +1766,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Set new password"
+      de-CH: "Neues Passwort festlegen"
   - key: web.reset_password_style.reset_success_title
     format: text
     audience: web
@@ -1003,6 +1775,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Password updated"
+      de-CH: "Passwort aktualisiert"
   - key: web.reset_password_style.reset_alert_success
     format: text
     audience: web
@@ -1011,6 +1784,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Your password has been reset."
+      de-CH: "Ihr Passwort wurde zurückgesetzt."
   - key: web.reset_password_style.reset_redirect_text
     format: text
     audience: web
@@ -1019,6 +1793,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Redirecting to sign in in {{seconds}}s..."
+      de-CH: "Weiterleitung zur Anmeldung in {{seconds}} s..."
   - key: web.reset_password_style.reset_error_invalid_token
     format: text
     audience: web
@@ -1027,6 +1802,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "This reset link is invalid or has expired. Please request a new one."
+      de-CH: "Dieser Link zum Zurücksetzen ist ungültig oder abgelaufen. Bitte fordern Sie einen neuen an."
   - key: web.reset_password_style.reset_error_pw_short
     format: text
     audience: web
@@ -1035,6 +1811,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Your new password must be at least 8 characters long."
+      de-CH: "Ihr neues Passwort muss mindestens 8 Zeichen lang sein."
   - key: web.reset_password_style.reset_error_pw_mismatch
     format: text
     audience: web
@@ -1043,6 +1820,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "The two passwords do not match."
+      de-CH: "Die beiden Passwörter stimmen nicht überein."
   - key: web.reset_password_style.request_title
     format: text
     audience: web
@@ -1051,6 +1829,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Reset password"
+      de-CH: "Passwort zurücksetzen"
   - key: web.reset_password_style.request_subtitle
     format: text
     audience: web
@@ -1059,6 +1838,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Enter your email address and we will send you a reset link."
+      de-CH: "Geben Sie Ihre E-Mail-Adresse ein, und wir senden Ihnen einen Link zum Zurücksetzen."
   - key: web.reset_password_style.request_label_email
     format: text
     audience: web
@@ -1067,6 +1847,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Email Address"
+      de-CH: "E-Mail-Adresse"
   - key: web.reset_password_style.request_success_title
     format: text
     audience: web
@@ -1075,6 +1856,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Email Sent"
+      de-CH: "E-Mail gesendet"
   - key: web.reset_password_style.label_back_home
     format: text
     audience: web
@@ -1083,6 +1865,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Back to home"
+      de-CH: "Zurück zur Startseite"
   - key: web.reset_password_style.label_back_to_login
     format: text
     audience: web
@@ -1091,3 +1874,2146 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Back to sign in"
+      de-CH: "Zurück zur Anmeldung"
+  - key: web.reset_password_style.alert_rate_limited
+    format: text
+    audience: web
+    group: reset_password_style
+    placeholders: [minutes]
+    required_placeholders: [minutes]
+    defaults:
+      en-GB: "Too many reset requests. Please try again in {{minutes}} min."
+      de-CH: "Zu viele Anfragen zum Zurücksetzen. Bitte versuchen Sie es in {{minutes}} Min. noch einmal."
+  - key: web.accordion_item.item
+    format: text
+    audience: web
+    group: accordion_item
+    placeholders: [id]
+    required_placeholders: [id]
+    defaults:
+      en-GB: "Item {{id}}"
+      de-CH: "Eintrag {{id}}"
+  - key: web.audio.browser_does_not_support
+    format: text
+    audience: web
+    group: audio
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Your browser does not support the audio element."
+      de-CH: "Ihr Browser unterstützt das Audio-Element nicht."
+  - key: web.avatar.avatar
+    format: text
+    audience: web
+    group: avatar
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Avatar"
+      de-CH: "Avatar"
+  - key: web.badge.badge
+    format: text
+    audience: web
+    group: badge
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Badge"
+      de-CH: "Abzeichen"
+  - key: web.blockquote.blockquote_some_quoted_text
+    format: text
+    audience: web
+    group: blockquote
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "This is a blockquote with some quoted text content."
+      de-CH: "Dies ist ein Zitat mit etwas zitiertem Text."
+  - key: web.branch_navigation.next
+    format: text
+    audience: web
+    group: branch_navigation
+    placeholders: [label]
+    required_placeholders: [label]
+    defaults:
+      en-GB: "Next: {{label}}"
+      de-CH: "Weiter: {{label}}"
+  - key: web.branch_navigation.previous
+    format: text
+    audience: web
+    group: branch_navigation
+    placeholders: [label]
+    required_placeholders: [label]
+    defaults:
+      en-GB: "Previous: {{label}}"
+      de-CH: "Zurück: {{label}}"
+  - key: web.burger_menu_client.menu
+    format: text
+    audience: web
+    group: burger_menu_client
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Menu"
+      de-CH: "Menü"
+  - key: web.burger_menu_client.open_navigation_menu
+    format: text
+    audience: web
+    group: burger_menu_client
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Open navigation menu"
+      de-CH: "Navigationsmenü öffnen"
+  - key: web.button.continue
+    format: text
+    audience: web
+    group: button
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Continue"
+      de-CH: "Weiter"
+  - key: web.button.confirmation_message
+    format: text
+    audience: web
+    group: button
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Do you want to continue?"
+      de-CH: "Möchten Sie fortfahren?"
+  - key: web.chip.chip
+    format: text
+    audience: web
+    group: chip
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Chip"
+      de-CH: "Chip"
+  - key: web.color_input.pick_color
+    format: text
+    audience: web
+    group: color_input
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Pick a color"
+      de-CH: "Farbe wählen"
+  - key: web.color_picker.alpha
+    format: text
+    audience: web
+    group: color_picker
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Alpha"
+      de-CH: "Alpha"
+  - key: web.color_picker.hue
+    format: text
+    audience: web
+    group: color_picker
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Hue"
+      de-CH: "Farbton"
+  - key: web.color_picker.saturation
+    format: text
+    audience: web
+    group: color_picker
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Saturation"
+      de-CH: "Sättigung"
+  - key: web.combobox.add_custom_value
+    format: text
+    audience: web
+    group: combobox
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Add custom value"
+      de-CH: "Eigenen Wert hinzufügen"
+  - key: web.combobox.add_multiple_values
+    format: text
+    audience: web
+    group: combobox
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Add multiple values"
+      de-CH: "Mehrere Werte hinzufügen"
+  - key: web.combobox.add_value
+    format: text
+    audience: web
+    group: combobox
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Add value"
+      de-CH: "Wert hinzufügen"
+  - key: web.combobox.add_values
+    format: text
+    audience: web
+    group: combobox
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Add Values"
+      de-CH: "Werte hinzufügen"
+  - key: web.combobox.custom_value
+    format: text
+    audience: web
+    group: combobox
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Custom value"
+      de-CH: "Eigener Wert"
+  - key: web.combobox.custom_values
+    format: text
+    audience: web
+    group: combobox
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Custom values"
+      de-CH: "Eigene Werte"
+  - key: web.combobox.enter_custom_value
+    format: text
+    audience: web
+    group: combobox
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Enter custom value"
+      de-CH: "Eigenen Wert eingeben"
+  - key: web.combobox.enter_multiple_values_one
+    format: text
+    audience: web
+    group: combobox
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Enter multiple values (one per line or space-separated)"
+      de-CH: "Mehrere Werte eingeben (einer pro Zeile oder durch Leerzeichen getrennt)"
+  - key: web.combobox.invalid_value
+    format: text
+    audience: web
+    group: combobox
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Invalid value"
+      de-CH: "Ungültiger Wert"
+  - key: web.combobox.invalid_values
+    format: text
+    audience: web
+    group: combobox
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Invalid values"
+      de-CH: "Ungültige Werte"
+  - key: web.combobox.no_options_found
+    format: text
+    audience: web
+    group: combobox
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "No options found"
+      de-CH: "Keine Optionen gefunden"
+  - key: web.combobox.search_options
+    format: text
+    audience: web
+    group: combobox
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Search options"
+      de-CH: "Optionen suchen"
+  - key: web.combobox.search_options_2
+    format: text
+    audience: web
+    group: combobox
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Search options..."
+      de-CH: "Optionen suchen..."
+  - key: web.combobox.select_option
+    format: text
+    audience: web
+    group: combobox
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Select option..."
+      de-CH: "Option wählen..."
+  - key: web.data_view.empty
+    format: text
+    audience: web
+    group: data_view
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Nothing to show yet."
+      de-CH: "Noch nichts anzuzeigen."
+  - key: web.data_view.not_found
+    format: text
+    audience: web
+    group: data_view
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "This entry is not available."
+      de-CH: "Dieser Eintrag ist nicht verfügbar."
+  - key: web.dynamic_page_client.no_content_found
+    format: text
+    audience: web
+    group: dynamic_page_client
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "No content found"
+      de-CH: "Kein Inhalt gefunden"
+  - key: web.file_input.clear
+    format: text
+    audience: web
+    group: file_input
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Clear"
+      de-CH: "Löschen"
+  - key: web.file_input.clear_all
+    format: text
+    audience: web
+    group: file_input
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Clear All"
+      de-CH: "Alle löschen"
+  - key: web.file_input.current_file
+    format: text
+    audience: web
+    group: file_input
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Current file"
+      de-CH: "Aktuelle Datei"
+  - key: web.file_input.current_files
+    format: text
+    audience: web
+    group: file_input
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Current files"
+      de-CH: "Aktuelle Dateien"
+  - key: web.file_input.drag_drop_files_here
+    format: text
+    audience: web
+    group: file_input
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Drag and drop files here, or click to select"
+      de-CH: "Dateien hierher ziehen oder klicken, um sie zu wählen"
+  - key: web.file_input.drop_files_here
+    format: text
+    audience: web
+    group: file_input
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Drop files here..."
+      de-CH: "Dateien hier ablegen..."
+  - key: web.file_input.duplicate_files
+    format: text
+    audience: web
+    group: file_input
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Duplicate Files"
+      de-CH: "Doppelte Dateien"
+  - key: web.file_input.file_s_added
+    format: text
+    audience: web
+    group: file_input
+    placeholders: [names, count]
+    required_placeholders: [names, count]
+    defaults:
+      en-GB: "{{count}} file(s) added: {{names}}"
+      de-CH: "{{count}} Datei(en) hinzugefügt: {{names}}"
+  - key: web.file_input.file_s_selected_drag
+    format: text
+    audience: web
+    group: file_input
+    placeholders: [count]
+    required_placeholders: [count]
+    defaults:
+      en-GB: "{{count}} file(s) selected - drag more or click to add"
+      de-CH: "{{count}} Datei(en) ausgewählt – weitere ziehen oder klicken, um hinzuzufügen"
+  - key: web.file_input.file_s_too_large
+    format: text
+    audience: web
+    group: file_input
+    placeholders: [max]
+    required_placeholders: [max]
+    defaults:
+      en-GB: "File(s) too large. Maximum size allowed: {{max}} MB"
+      de-CH: "Datei(en) zu gross. Höchstgrösse: {{max}} MB"
+  - key: web.file_input.file_selected
+    format: text
+    audience: web
+    group: file_input
+    placeholders: [names]
+    required_placeholders: [names]
+    defaults:
+      en-GB: "File selected: {{names}}"
+      de-CH: "Datei ausgewählt: {{names}}"
+  - key: web.file_input.file_upload_error
+    format: text
+    audience: web
+    group: file_input
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "File Upload Error"
+      de-CH: "Fehler beim Hochladen"
+  - key: web.file_input.file_validation_error
+    format: text
+    audience: web
+    group: file_input
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "File Validation Error"
+      de-CH: "Fehler bei der Dateiprüfung"
+  - key: web.file_input.files_added
+    format: text
+    audience: web
+    group: file_input
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Files Added"
+      de-CH: "Dateien hinzugefügt"
+  - key: web.file_input.invalid_file_type_s
+    format: text
+    audience: web
+    group: file_input
+    placeholders: [types]
+    required_placeholders: [types]
+    defaults:
+      en-GB: "Invalid file type(s). Accepted types: {{types}}"
+      de-CH: "Ungültige Dateityp(en). Erlaubt: {{types}}"
+  - key: web.file_input.pick_file_replace_remove
+    format: text
+    audience: web
+    group: file_input
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Pick a file to replace, or remove the current one."
+      de-CH: "Wählen Sie eine Datei zum Ersetzen, oder entfernen Sie die aktuelle."
+  - key: web.file_input.pick_files_add_remove
+    format: text
+    audience: web
+    group: file_input
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Pick files to add, or remove current ones."
+      de-CH: "Wählen Sie Dateien zum Hinzufügen, oder entfernen Sie aktuelle."
+  - key: web.file_input.rejected_files
+    format: text
+    audience: web
+    group: file_input
+    placeholders: [errors]
+    required_placeholders: [errors]
+    defaults:
+      en-GB: "Rejected files: {{errors}}"
+      de-CH: "Abgelehnte Dateien: {{errors}}"
+  - key: web.file_input.remove
+    format: text
+    audience: web
+    group: file_input
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Remove"
+      de-CH: "Entfernen"
+  - key: web.file_input.remove_2
+    format: text
+    audience: web
+    group: file_input
+    placeholders: [name]
+    required_placeholders: [name]
+    defaults:
+      en-GB: "Remove {{name}}"
+      de-CH: "{{name}} entfernen"
+  - key: web.file_input.required
+    format: text
+    audience: web
+    group: file_input
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "* Required"
+      de-CH: "* Pflichtfeld"
+  - key: web.file_input.select_files
+    format: text
+    audience: web
+    group: file_input
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Select files"
+      de-CH: "Dateien wählen"
+  - key: web.file_input.selected_files
+    format: text
+    audience: web
+    group: file_input
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Selected Files"
+      de-CH: "Ausgewählte Dateien"
+  - key: web.file_input.some_selected_files_already
+    format: text
+    audience: web
+    group: file_input
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Some selected files are already in the list"
+      de-CH: "Einige ausgewählte Dateien sind bereits in der Liste"
+  - key: web.file_input.too_many_files_selected
+    format: text
+    audience: web
+    group: file_input
+    placeholders: [max]
+    required_placeholders: [max]
+    defaults:
+      en-GB: "Too many files selected. Maximum allowed: {{max}}"
+      de-CH: "Zu viele Dateien ausgewählt. Höchstens erlaubt: {{max}}"
+  - key: web.file_input.unknown
+    format: text
+    audience: web
+    group: file_input
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Unknown"
+      de-CH: "Unbekannt"
+  - key: web.file_input.validation_error
+    format: text
+    audience: web
+    group: file_input
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Validation Error"
+      de-CH: "Prüffehler"
+  - key: web.form_list_cell.empty
+    format: text
+    audience: web
+    group: form_list_cell
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Empty"
+      de-CH: "Leer"
+  - key: web.form_list_record_view.entry_date
+    format: text
+    audience: web
+    group: form_list_record_view
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Entry date"
+      de-CH: "Eintragsdatum"
+  - key: web.header_search.no_results
+    format: text
+    audience: web
+    group: header_search
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "No results"
+      de-CH: "Keine Ergebnisse"
+  - key: web.header_search.nothing_matches
+    format: text
+    audience: web
+    group: header_search
+    placeholders: [query]
+    required_placeholders: [query]
+    defaults:
+      en-GB: "Nothing matches \"{{query}}\""
+      de-CH: "Nichts entspricht «{{query}}»"
+  - key: web.header_search.result
+    format: text
+    audience: web
+    group: header_search
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "result"
+      de-CH: "Ergebnis"
+  - key: web.header_search.results
+    format: text
+    audience: web
+    group: header_search
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "results"
+      de-CH: "Ergebnisse"
+  - key: web.header_search.results_2
+    format: text
+    audience: web
+    group: header_search
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Results"
+      de-CH: "Ergebnisse"
+  - key: web.header_search.search_results
+    format: text
+    audience: web
+    group: header_search
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Search results"
+      de-CH: "Suchergebnisse"
+  - key: web.header_search.search_site
+    format: text
+    audience: web
+    group: header_search
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Search the site"
+      de-CH: "Website durchsuchen"
+  - key: web.header_search.searching
+    format: text
+    audience: web
+    group: header_search
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Searching…"
+      de-CH: "Suche…"
+  - key: web.highlight.highlight
+    format: text
+    audience: web
+    group: highlight
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "highlight"
+      de-CH: "hervorheben"
+  - key: web.highlight.highlight_some_text_content
+    format: text
+    audience: web
+    group: highlight
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Highlight some text in this content"
+      de-CH: "Heben Sie etwas Text in diesem Inhalt hervor"
+  - key: web.language_selector.select_language_current
+    format: text
+    audience: web
+    group: language_selector
+    placeholders: [language]
+    required_placeholders: [language]
+    defaults:
+      en-GB: "Select language (current: {{language}})"
+      de-CH: "Sprache wählen (aktuell: {{language}})"
+  - key: web.language_tabs_wrapper.content_language
+    format: text
+    audience: web
+    group: language_tabs_wrapper
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Content language"
+      de-CH: "Inhaltssprache"
+  - key: web.language_tabs_wrapper.loading_languages
+    format: text
+    audience: web
+    group: language_tabs_wrapper
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Loading languages..."
+      de-CH: "Sprachen werden geladen..."
+  - key: web.language_tabs_wrapper.no_languages_available
+    format: text
+    audience: web
+    group: language_tabs_wrapper
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "No languages available"
+      de-CH: "Keine Sprachen verfügbar"
+  - key: web.live_sync_notices.form_was_changed
+    format: text
+    audience: web
+    group: live_sync_notices
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "A form was changed"
+      de-CH: "Ein Formular wurde geändert"
+  - key: web.live_sync_notices.form_were_filling_was
+    format: text
+    audience: web
+    group: live_sync_notices
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "A form you were filling in was changed or removed, so what you typed there is no longer part of this"
+      de-CH: "Ein Formular, das Sie ausgefüllt haben, wurde geändert oder entfernt. Was Sie dort eingegeben haben, gehört nicht mehr zu dieser"
+  - key: web.live_sync_notices.no_longer_have_access
+    format: text
+    audience: web
+    group: live_sync_notices
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "You no longer have access to this page, or it was removed. What you see is the last version you could"
+      de-CH: "Sie haben keinen Zugriff mehr auf diese Seite, oder sie wurde entfernt. Was Sie sehen, ist die letzte Version, die Sie"
+  - key: web.live_sync_notices.open_stays_until_go
+    format: text
+    audience: web
+    group: live_sync_notices
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "open. It stays until you go to another page."
+      de-CH: "öffnen konnten. Sie bleibt, bis Sie zu einer anderen Seite gehen."
+  - key: web.live_sync_notices.page_changed
+    format: text
+    audience: web
+    group: live_sync_notices
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "This page changed for you"
+      de-CH: "Diese Seite hat sich für Sie geändert"
+  - key: web.live_sync_notices.page_was_not_saved
+    format: text
+    audience: web
+    group: live_sync_notices
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "page and was not saved."
+      de-CH: "Seite und wurde nicht gespeichert."
+  - key: web.missing.page_looking_does_not
+    format: text
+    audience: web
+    group: missing
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "The page you are looking for does not exist or has been moved. Please check the URL or head back to the home page."
+      de-CH: "Die gesuchte Seite existiert nicht oder wurde verschoben. Prüfen Sie die Adresse oder gehen Sie zurück zur Startseite."
+  - key: web.no_access.access_denied
+    format: text
+    audience: web
+    group: no_access
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Access denied"
+      de-CH: "Zugriff verweigert"
+  - key: web.no_access.account_does_not_have
+    format: text
+    audience: web
+    group: no_access
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Your account does not have permission to view this page. If you think this is a mistake, please contact the research team or your administrator."
+      de-CH: "Ihr Konto hat keine Berechtigung, diese Seite zu sehen. Wenn Sie glauben, dass das ein Fehler ist, wenden Sie sich an das Forschungsteam oder Ihre Administration."
+  - key: web.notification.notification_message
+    format: text
+    audience: web
+    group: notification
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Notification message"
+      de-CH: "Benachrichtigungstext"
+  - key: web.number_input.enter_number
+    format: text
+    audience: web
+    group: number_input
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Enter a number"
+      de-CH: "Zahl eingeben"
+  - key: web.profile.account_created
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Account Created"
+      de-CH: "Konto erstellt"
+  - key: web.profile.account_deleted_successfully
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Account deleted successfully."
+      de-CH: "Konto erfolgreich gelöscht."
+  - key: web.profile.account_information
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Account Information"
+      de-CH: "Kontoinformationen"
+  - key: web.profile.action_cannot_undone_all
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "This action cannot be undone. All your data will be permanently deleted."
+      de-CH: "Diese Aktion kann nicht rückgängig gemacht werden. Alle Ihre Daten werden dauerhaft gelöscht."
+  - key: web.profile.allow_researchers_see_which
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Allow researchers to see which pages you open and how long you spend on them."
+      de-CH: "Forschenden erlauben zu sehen, welche Seiten Sie öffnen und wie lange Sie darauf bleiben."
+  - key: web.profile.allow_scheduled_non_essential
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Allow scheduled (non-essential) emails from TPF Workbench."
+      de-CH: "Geplante (nicht notwendige) E-Mails von TPF Workbench zulassen."
+  - key: web.profile.allow_scheduled_push_notifications
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Allow scheduled push notifications from TPF Workbench."
+      de-CH: "Geplante Push-Benachrichtigungen von TPF Workbench zulassen."
+  - key: web.profile.authentication_required
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Authentication Required"
+      de-CH: "Anmeldung erforderlich"
+  - key: web.profile.change_display_name
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Change Display Name"
+      de-CH: "Anzeigenamen ändern"
+  - key: web.profile.change_password
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Change Password"
+      de-CH: "Passwort ändern"
+  - key: web.profile.change_timezone
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Change Timezone"
+      de-CH: "Zeitzone ändern"
+  - key: web.profile.communication_preferences
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Communication Preferences"
+      de-CH: "Kommunikationseinstellungen"
+  - key: web.profile.communication_preferences_updated_successfully
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Communication preferences updated successfully!"
+      de-CH: "Kommunikationseinstellungen erfolgreich aktualisiert!"
+  - key: web.profile.confirm_email
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Confirm Email"
+      de-CH: "E-Mail bestätigen"
+  - key: web.profile.confirm_new_password
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Confirm New Password"
+      de-CH: "Neues Passwort bestätigen"
+  - key: web.profile.could_not_update_activity
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Could not update activity preference"
+      de-CH: "Die Aktivitätseinstellung konnte nicht aktualisiert werden"
+  - key: web.profile.current_password
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Current Password"
+      de-CH: "Aktuelles Passwort"
+  - key: web.profile.current_password_incorrect
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Current password is incorrect"
+      de-CH: "Aktuelles Passwort ist falsch"
+  - key: web.profile.current_password_required
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Current password is required"
+      de-CH: "Aktuelles Passwort ist erforderlich"
+  - key: web.profile.delete_account
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Delete Account"
+      de-CH: "Konto löschen"
+  - key: web.profile.display_name_required
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Display name is required"
+      de-CH: "Anzeigename ist erforderlich"
+  - key: web.profile.display_name_updated_successfully
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Display name updated successfully!"
+      de-CH: "Anzeigename erfolgreich aktualisiert!"
+  - key: web.profile.email
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Email"
+      de-CH: "E-Mail"
+  - key: web.profile.email_confirmation_required
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Email confirmation is required"
+      de-CH: "E-Mail-Bestätigung ist erforderlich"
+  - key: web.profile.email_does_not_match
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Email does not match your account email"
+      de-CH: "Die E-Mail stimmt nicht mit der E-Mail Ihres Kontos überein"
+  - key: web.profile.enter_current_password
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Enter current password"
+      de-CH: "Aktuelles Passwort eingeben"
+  - key: web.profile.enter_email_confirm
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Enter your email to confirm"
+      de-CH: "Geben Sie Ihre E-Mail zur Bestätigung ein"
+  - key: web.profile.enter_new_display_name
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Enter new display name"
+      de-CH: "Neuen Anzeigenamen eingeben"
+  - key: web.profile.enter_new_password
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Enter new password"
+      de-CH: "Neues Passwort eingeben"
+  - key: web.profile.failed_delete_account_please
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Failed to delete account. Please try again."
+      de-CH: "Das Konto konnte nicht gelöscht werden. Bitte versuchen Sie es erneut."
+  - key: web.profile.failed_update_communication_preferences
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Failed to update communication preferences. Please try again."
+      de-CH: "Die Kommunikationseinstellungen konnten nicht aktualisiert werden. Bitte versuchen Sie es erneut."
+  - key: web.profile.failed_update_display_name
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Failed to update display name. Please try again."
+      de-CH: "Der Anzeigename konnte nicht aktualisiert werden. Bitte versuchen Sie es erneut."
+  - key: web.profile.failed_update_password_please
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Failed to update password. Please try again."
+      de-CH: "Das Passwort konnte nicht aktualisiert werden. Bitte versuchen Sie es erneut."
+  - key: web.profile.failed_update_timezone_please
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Failed to update timezone. Please try again."
+      de-CH: "Die Zeitzone konnte nicht aktualisiert werden. Bitte versuchen Sie es erneut."
+  - key: web.profile.full_name
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Full Name"
+      de-CH: "Vollständiger Name"
+  - key: web.profile.last_login
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Last Login"
+      de-CH: "Letzte Anmeldung"
+  - key: web.profile.loading
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Loading..."
+      de-CH: "Laden..."
+  - key: web.profile.must_logged_view_profile
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "You must be logged in to view your profile."
+      de-CH: "Sie müssen angemeldet sein, um Ihr Profil zu sehen."
+  - key: web.profile.my_profile
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "My Profile"
+      de-CH: "Mein Profil"
+  - key: web.profile.new_display_name
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "New Display Name"
+      de-CH: "Neuer Anzeigename"
+  - key: web.profile.new_password
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "New Password"
+      de-CH: "Neues Passwort"
+  - key: web.profile.new_password_required
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "New password is required"
+      de-CH: "Neues Passwort ist erforderlich"
+  - key: web.profile.new_passwords_do_not
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "New passwords do not match"
+      de-CH: "Die neuen Passwörter stimmen nicht überein"
+  - key: web.profile.p_choose_which_messages
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "<p>Choose which messages TPF Workbench may send you. Account and security messages are always delivered.</p>"
+      de-CH: "<p>Wählen Sie, welche Nachrichten TPF Workbench Ihnen senden darf. Konto- und Sicherheitsnachrichten werden immer zugestellt.</p>"
+  - key: web.profile.p_deleting_account_will
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "<p>Deleting your account will permanently remove all your data, including profile information, preferences, and any content you have created.</p>"
+      de-CH: "<p>Wenn Sie Ihr Konto löschen, werden alle Ihre Daten dauerhaft entfernt, einschliesslich Profilinformationen, Einstellungen und aller Inhalte, die Sie erstellt haben.</p>"
+  - key: web.profile.p_permanently_delete_account
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "<p>Permanently delete your account and all associated data. This action cannot be undone.</p>"
+      de-CH: "<p>Löschen Sie Ihr Konto und alle zugehörigen Daten dauerhaft. Diese Aktion kann nicht rückgängig gemacht werden.</p>"
+  - key: web.profile.p_select_preferred_timezone
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "<p>Select your preferred timezone. This will affect how dates and times are displayed.</p>"
+      de-CH: "<p>Wählen Sie Ihre bevorzugte Zeitzone. Das beeinflusst, wie Datum und Uhrzeit angezeigt werden.</p>"
+  - key: web.profile.p_set_new_password
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "<p>Set a new password for your account. Make sure it is strong and secure.</p>"
+      de-CH: "<p>Legen Sie ein neues Passwort für Ihr Konto fest. Achten Sie darauf, dass es stark und sicher ist.</p>"
+  - key: web.profile.p_update_display_name
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "<p>Update your display name. This will be visible to other users.</p>"
+      de-CH: "<p>Aktualisieren Sie Ihren Anzeigenamen. Er ist für andere Benutzer sichtbar.</p>"
+  - key: web.profile.password_confirmation_required
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Password confirmation is required"
+      de-CH: "Passwortbestätigung ist erforderlich"
+  - key: web.profile.password_too_weak_please
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Password is too weak. Please choose a stronger password."
+      de-CH: "Das Passwort ist zu schwach. Bitte wählen Sie ein stärkeres Passwort."
+  - key: web.profile.password_changed_sign_in
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Your password was changed. Please sign in again."
+      de-CH: "Ihr Passwort wurde geändert. Bitte melden Sie sich neu an."
+  - key: web.profile.password_updated_successfully
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Password updated successfully!"
+      de-CH: "Passwort erfolgreich aktualisiert!"
+  - key: web.profile.receive_emails
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Receive emails"
+      de-CH: "E-Mails erhalten"
+  - key: web.profile.receive_notifications
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Receive notifications"
+      de-CH: "Benachrichtigungen erhalten"
+  - key: web.profile.select_timezone
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Select a timezone"
+      de-CH: "Zeitzone wählen"
+  - key: web.profile.share_my_activity
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Share my activity"
+      de-CH: "Meine Aktivität teilen"
+  - key: web.profile.timezone
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Timezone"
+      de-CH: "Zeitzone"
+  - key: web.profile.timezone_required
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Timezone is required"
+      de-CH: "Zeitzone ist erforderlich"
+  - key: web.profile.timezone_updated_successfully
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Timezone updated successfully!"
+      de-CH: "Zeitzone erfolgreich aktualisiert!"
+  - key: web.profile.update_display_name
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Update Display Name"
+      de-CH: "Anzeigenamen aktualisieren"
+  - key: web.profile.update_password
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Update Password"
+      de-CH: "Passwort aktualisieren"
+  - key: web.profile.update_preferences
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Update Preferences"
+      de-CH: "Einstellungen aktualisieren"
+  - key: web.profile.update_timezone
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Update Timezone"
+      de-CH: "Zeitzone aktualisieren"
+  - key: web.profile.username
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Username"
+      de-CH: "Benutzername"
+  - key: web.profile.warning_action_cannot_undone
+    format: text
+    audience: web
+    group: profile
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Warning: This action cannot be undone!"
+      de-CH: "Warnung: Diese Aktion kann nicht rückgängig gemacht werden!"
+  - key: web.range_slider.from
+    format: text
+    audience: web
+    group: range_slider
+    placeholders: [label]
+    required_placeholders: [label]
+    defaults:
+      en-GB: "{{label}} (from)"
+      de-CH: "{{label}} (von)"
+  - key: web.range_slider.to
+    format: text
+    audience: web
+    group: range_slider
+    placeholders: [label]
+    required_placeholders: [label]
+    defaults:
+      en-GB: "{{label}} (to)"
+      de-CH: "{{label}} (bis)"
+  - key: web.register.email
+    format: text
+    audience: web
+    group: register
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Email"
+      de-CH: "E-Mail"
+  - key: web.register.enter_code
+    format: text
+    audience: web
+    group: register
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Enter your code"
+      de-CH: "Geben Sie Ihren Code ein"
+  - key: web.register.go_home
+    format: text
+    audience: web
+    group: register
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Go Home"
+      de-CH: "Zur Startseite"
+  - key: web.register.go_login
+    format: text
+    audience: web
+    group: register
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Go to Login"
+      de-CH: "Zur Anmeldung"
+  - key: web.register.invalid_email_validation_code
+    format: text
+    audience: web
+    group: register
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Invalid email or validation code."
+      de-CH: "Ungültige E-Mail oder ungültiger Bestätigungscode."
+  - key: web.register.register
+    format: text
+    audience: web
+    group: register
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Register"
+      de-CH: "Registrieren"
+  - key: web.register.registration
+    format: text
+    audience: web
+    group: register
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Registration"
+      de-CH: "Registrierung"
+  - key: web.register.registration_successful_please_check
+    format: text
+    audience: web
+    group: register
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Registration successful! Please check your email for activation link."
+      de-CH: "Registrierung erfolgreich! Bitte prüfen Sie Ihre E-Mail auf den Aktivierungslink."
+  - key: web.register.validation_code
+    format: text
+    audience: web
+    group: register
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Validation Code"
+      de-CH: "Bestätigungscode"
+  - key: web.rich_text_editor.loading_editor
+    format: text
+    audience: web
+    group: rich_text_editor
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Loading editor..."
+      de-CH: "Editor wird geladen..."
+  - key: web.rich_text_editor.start_writing
+    format: text
+    audience: web
+    group: rich_text_editor
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Start writing..."
+      de-CH: "Schreiben beginnen..."
+  - key: web.select.select_option
+    format: text
+    audience: web
+    group: select
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Select an option"
+      de-CH: "Wählen Sie eine Option"
+  - key: web.spoiler.hide
+    format: text
+    audience: web
+    group: spoiler
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Hide"
+      de-CH: "Ausblenden"
+  - key: web.spoiler.show_more
+    format: text
+    audience: web
+    group: spoiler
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Show more"
+      de-CH: "Mehr anzeigen"
+  - key: web.switch.off
+    format: text
+    audience: web
+    group: switch
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Off"
+      de-CH: "Aus"
+  - key: web.switch.on
+    format: text
+    audience: web
+    group: switch
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "On"
+      de-CH: "Ein"
+  - key: web.switch.switch
+    format: text
+    audience: web
+    group: switch
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Switch"
+      de-CH: "Schalter"
+  - key: web.tab.tab
+    format: text
+    audience: web
+    group: tab
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Tab"
+      de-CH: "Register"
+  - key: web.theme_toggle.auto_system
+    format: text
+    audience: web
+    group: theme_toggle
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Auto (System)"
+      de-CH: "Automatisch (System)"
+  - key: web.theme_toggle.color_scheme
+    format: text
+    audience: web
+    group: theme_toggle
+    placeholders: [scheme]
+    required_placeholders: [scheme]
+    defaults:
+      en-GB: "Color scheme: {{scheme}}"
+      de-CH: "Farbschema: {{scheme}}"
+  - key: web.theme_toggle.color_scheme_2
+    format: text
+    audience: web
+    group: theme_toggle
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Color Scheme"
+      de-CH: "Farbschema"
+  - key: web.theme_toggle.dark
+    format: text
+    audience: web
+    group: theme_toggle
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Dark"
+      de-CH: "Dunkel"
+  - key: web.theme_toggle.light
+    format: text
+    audience: web
+    group: theme_toggle
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Light"
+      de-CH: "Hell"
+  - key: web.title.title
+    format: text
+    audience: web
+    group: title
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Title"
+      de-CH: "Titel"
+  - key: web.two_factor_auth.back_login
+    format: text
+    audience: web
+    group: two_factor_auth
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Back to Login"
+      de-CH: "Zurück zur Anmeldung"
+  - key: web.two_factor_auth.invalid_verification_code
+    format: text
+    audience: web
+    group: two_factor_auth
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Invalid verification code"
+      de-CH: "Ungültiger Bestätigungscode"
+  - key: web.two_factor_auth.verify
+    format: text
+    audience: web
+    group: two_factor_auth
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Verify"
+      de-CH: "Bestätigen"
+  - key: web.two_factor_auth.text
+    format: text
+    audience: web
+    group: two_factor_auth
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Please enter the 6-digit code sent to your email"
+      de-CH: "Bitte geben Sie den 6-stelligen Code ein, den wir Ihnen per E-Mail gesendet haben."
+  - key: web.two_factor_code_inputs.code_expires
+    format: text
+    audience: web
+    group: two_factor_code_inputs
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Code expires in"
+      de-CH: "Code läuft ab in"
+  - key: web.two_factor_code_inputs.digit
+    format: text
+    audience: web
+    group: two_factor_code_inputs
+    placeholders: [n]
+    required_placeholders: [n]
+    defaults:
+      en-GB: "Digit {{n}}"
+      de-CH: "Ziffer {{n}}"
+  - key: web.two_factor_code_inputs.expired_please_request_new
+    format: text
+    audience: web
+    group: two_factor_code_inputs
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Expired. Please request a new code."
+      de-CH: "Abgelaufen. Bitte fordern Sie einen neuen Code an."
+  - key: web.two_factor_code_inputs.verification_code
+    format: text
+    audience: web
+    group: two_factor_code_inputs
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Verification code"
+      de-CH: "Bestätigungscode"
+  - key: web.unknown.component_will_not_render
+    format: text
+    audience: web
+    group: unknown
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "This component will not render any visual content. Please check the style configuration or contact the development team if you need this style implemented."
+      de-CH: "Diese Komponente zeigt keinen sichtbaren Inhalt. Prüfen Sie die Stilkonfiguration oder wenden Sie sich an das Entwicklungsteam, wenn dieser Stil umgesetzt werden soll."
+  - key: web.unknown.id
+    format: text
+    audience: web
+    group: unknown
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "(ID:"
+      de-CH: "(ID:"
+  - key: web.unknown.not_currently_supported_implemented
+    format: text
+    audience: web
+    group: unknown
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: ") is not currently supported or implemented."
+      de-CH: ") wird derzeit nicht unterstützt oder ist nicht umgesetzt."
+  - key: web.unknown.style_component
+    format: text
+    audience: web
+    group: unknown
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "The style component"
+      de-CH: "Die Stilkomponente"
+  - key: web.unknown.children_one
+    format: text
+    audience: web
+    group: unknown
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "This style has 1 child component that may also be affected."
+      de-CH: "Dieser Stil hat 1 untergeordnete Komponente, die ebenfalls betroffen sein kann."
+  - key: web.unknown.children_many
+    format: text
+    audience: web
+    group: unknown
+    placeholders: [count]
+    required_placeholders: [count]
+    defaults:
+      en-GB: "This style has {{count}} child components that may also be affected."
+      de-CH: "Dieser Stil hat {{count}} untergeordnete Komponenten, die ebenfalls betroffen sein können."
+  - key: web.unknown.style_id
+    format: text
+    audience: web
+    group: unknown
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "• Style ID:"
+      de-CH: "• Stil-ID:"
+  - key: web.unknown.style_information
+    format: text
+    audience: web
+    group: unknown
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Style Information:"
+      de-CH: "Stilinformationen:"
+  - key: web.unknown.style_name
+    format: text
+    audience: web
+    group: unknown
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "• Style Name:"
+      de-CH: "• Stilname:"
+  - key: web.unknown.unknown_style_component
+    format: text
+    audience: web
+    group: unknown
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Unknown Style Component"
+      de-CH: "Unbekannte Stilkomponente"
+  - key: web.validate.account_validation_failed
+    format: text
+    audience: web
+    group: validate
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Account validation failed"
+      de-CH: "Kontobestätigung fehlgeschlagen"
+  - key: web.validate.activate
+    format: text
+    audience: web
+    group: validate
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Activate"
+      de-CH: "Aktivieren"
+  - key: web.validate.confirm_password
+    format: text
+    audience: web
+    group: validate
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Confirm Password"
+      de-CH: "Passwort bestätigen"
+  - key: web.validate.email
+    format: text
+    audience: web
+    group: validate
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Email"
+      de-CH: "E-Mail"
+  - key: web.validate.failed_complete_validation_please
+    format: text
+    audience: web
+    group: validate
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Failed to complete validation. Please try again."
+      de-CH: "Die Bestätigung konnte nicht abgeschlossen werden. Bitte versuchen Sie es erneut."
+  - key: web.validate.invalid_validation_link
+    format: text
+    audience: web
+    group: validate
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Invalid Validation Link"
+      de-CH: "Ungültiger Bestätigungslink"
+  - key: web.validate.invalid_validation_link_missing
+    format: text
+    audience: web
+    group: validate
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Invalid validation link. Missing token."
+      de-CH: "Ungültiger Bestätigungslink. Das Token fehlt."
+  - key: web.validate.name
+    format: text
+    audience: web
+    group: validate
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Name"
+      de-CH: "Name"
+  - key: web.validate.passwords_do_not_match
+    format: text
+    audience: web
+    group: validate
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Passwords do not match. Please make sure both password fields contain the same value."
+      de-CH: "Die Passwörter stimmen nicht überein. Bitte stellen Sie sicher, dass beide Passwortfelder denselben Wert enthalten."
+  - key: web.validate.passwords_do_not_match_2
+    format: text
+    audience: web
+    group: validate
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Passwords do not match"
+      de-CH: "Die Passwörter stimmen nicht überein"
+  - key: web.validate.please_wait_while_we
+    format: text
+    audience: web
+    group: validate
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Please wait while we validate your account activation link..."
+      de-CH: "Bitte warten Sie, während wir Ihren Aktivierungslink prüfen..."
+  - key: web.validate.redirecting_login_s
+    format: text
+    audience: web
+    group: validate
+    placeholders: [seconds]
+    required_placeholders: [seconds]
+    defaults:
+      en-GB: "Redirecting to login in {{seconds}}s..."
+      de-CH: "Weiterleitung zur Anmeldung in {{seconds}} s..."
+  - key: web.validate.validating_link
+    format: text
+    audience: web
+    group: validate
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Validating Link"
+      de-CH: "Link wird geprüft"
+  - key: web.validate.validation_failed
+    format: text
+    audience: web
+    group: validate
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Validation failed"
+      de-CH: "Bestätigung fehlgeschlagen"
+  - key: web.validate.validation_link_invalid_has
+    format: text
+    audience: web
+    group: validate
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "This validation link is invalid or has expired. Please request a new validation email."
+      de-CH: "Dieser Bestätigungslink ist ungültig oder abgelaufen. Bitte fordern Sie eine neue Bestätigungs-E-Mail an."
+  - key: web.validate.validation_successful
+    format: text
+    audience: web
+    group: validate
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Validation successful"
+      de-CH: "Bestätigung erfolgreich"
+  - key: web.validate.title
+    format: text
+    audience: web
+    group: validate
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Account Validation"
+      de-CH: "Konto bestätigen"
+  - key: web.validate.subtitle
+    format: text
+    audience: web
+    group: validate
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Please complete your account setup to activate your account"
+      de-CH: "Bitte vervollständigen Sie Ihre Angaben, um Ihr Konto zu aktivieren"
+  - key: web.validate.name_placeholder
+    format: text
+    audience: web
+    group: validate
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Enter your full name"
+      de-CH: "Geben Sie Ihren vollständigen Namen ein"
+  - key: web.validate.password_placeholder
+    format: text
+    audience: web
+    group: validate
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Enter your password"
+      de-CH: "Geben Sie Ihr Passwort ein"
+  - key: web.validate.name_visible
+    format: text
+    audience: web
+    group: validate
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "This name will be visible to other users"
+      de-CH: "Dieser Name ist für andere Benutzer sichtbar"
+  - key: web.website_header_renderer.main_navigation
+    format: text
+    audience: web
+    group: website_header_renderer
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Main navigation"
+      de-CH: "Hauptnavigation"
+  - key: web.website_header_renderer.secondary_navigation
+    format: text
+    audience: web
+    group: website_header_renderer
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Secondary navigation"
+      de-CH: "Sekundäre Navigation"
+  - key: web.account_menu.login
+    format: text
+    audience: web
+    group: account_menu
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Login"
+      de-CH: "Anmelden"
+  - key: web.account_menu.profile
+    format: text
+    audience: web
+    group: account_menu
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Profile"
+      de-CH: "Profil"
+  - key: web.account_menu.logout
+    format: text
+    audience: web
+    group: account_menu
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Logout"
+      de-CH: "Abmelden"
+  - key: web.account_menu.logging_out
+    format: text
+    audience: web
+    group: account_menu
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Logging out..."
+      de-CH: "Wird abgemeldet..."
+  - key: web.account_menu.open
+    format: text
+    audience: web
+    group: account_menu
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Open user menu"
+      de-CH: "Benutzermenü öffnen"
+  - key: web.form_submission.check_input
+    format: text
+    audience: web
+    group: form_submission
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Check your input"
+      de-CH: "Bitte prüfen Sie Ihre Eingaben"
+  - key: web.form_submission.submit_failed_title
+    format: text
+    audience: web
+    group: form_submission
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Submission Failed"
+      de-CH: "Senden fehlgeschlagen"
+  - key: web.form_submission.submit_failed
+    format: text
+    audience: web
+    group: form_submission
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Failed to submit form. Please try again."
+      de-CH: "Das Formular konnte nicht gesendet werden. Bitte versuchen Sie es noch einmal."
+  - key: web.form_submission.update_failed_title
+    format: text
+    audience: web
+    group: form_submission
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Update Failed"
+      de-CH: "Aktualisierung fehlgeschlagen"
+  - key: web.form_submission.update_failed
+    format: text
+    audience: web
+    group: form_submission
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Failed to update form. Please try again."
+      de-CH: "Das Formular konnte nicht aktualisiert werden. Bitte versuchen Sie es noch einmal."
+  - key: web.version.title
+    format: text
+    audience: web
+    group: version
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "About this platform"
+      de-CH: "Über diese Plattform"
+  - key: web.version.frameworks
+    format: text
+    audience: web
+    group: version
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Frameworks"
+      de-CH: "Frameworks"
+  - key: web.version.plugins
+    format: text
+    audience: web
+    group: version
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Plugins"
+      de-CH: "Plugins"
+  - key: web.version.libraries
+    format: text
+    audience: web
+    group: version
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Libraries"
+      de-CH: "Bibliotheken"
+  - key: web.version.filter
+    format: text
+    audience: web
+    group: version
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Filter"
+      de-CH: "Filtern"
+  - key: web.version.no_match
+    format: text
+    audience: web
+    group: version
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Nothing matches the filter."
+      de-CH: "Nichts entspricht dem Filter."
+  - key: web.version.website
+    format: text
+    audience: web
+    group: version
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Website"
+      de-CH: "Website"

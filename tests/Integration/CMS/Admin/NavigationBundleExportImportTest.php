@@ -31,8 +31,13 @@ final class NavigationBundleExportImportTest extends QaWebTestCase
     private const PARENT_KEYWORD = 'qa_nav_bundle_parent';
     private const CHILD_KEYWORD = 'qa_nav_bundle_child';
 
+    private string|false $memoryLimit = false;
+
     protected function tearDown(): void
     {
+        if ($this->memoryLimit !== false) {
+            ini_set('memory_limit', $this->memoryLimit);
+        }
         $admin = $this->loginAsQaAdmin();
         /** @var PageRepository $pageRepo */
         $pageRepo = self::getContainer()->get(PageRepository::class);
@@ -362,7 +367,7 @@ final class NavigationBundleExportImportTest extends QaWebTestCase
 
     public function testMenuDemoBundleImportsAtomicallyWithUniquePrefix(): void
     {
-        ini_set('memory_limit', '512M');
+        $this->memoryLimit = ini_set('memory_limit', '512M');
 
         $admin = $this->loginAsQaAdmin();
         $keywordPrefix = 'qa-nav-atomic-import-';

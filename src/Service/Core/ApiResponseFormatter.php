@@ -19,6 +19,7 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Bundle\SecurityBundle\Security;
 use App\Service\JSON\JsonSchemaValidationService;
+use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
 
 /**
@@ -38,6 +39,7 @@ class ApiResponseFormatter
         private readonly Security $security,
         private readonly JsonSchemaValidationService $jsonSchemaValidationService,
         private readonly LoggerInterface $logger,
+        private readonly ClockInterface $clock,
         private readonly bool $validateResponseSchema = false,
         private readonly bool $debug = false,
         private readonly ?SystemTextResolver $systemTexts = null,
@@ -69,7 +71,7 @@ class ApiResponseFormatter
             'logged_in' => $isLoggedIn,
             'meta' => [
                 'version' => 'v1', // Consider making this configurable
-                'timestamp' => (new \DateTimeImmutable())->format(\DateTimeInterface::ATOM),
+                'timestamp' => \DateTimeImmutable::createFromInterface($this->clock->now())->setTimezone(new \DateTimeZone('UTC'))->format(\DateTimeInterface::ATOM),
             ],
             'data' => $normalizedData,
             // validation field is not included in success responses
@@ -131,6 +133,10 @@ class ApiResponseFormatter
         $isLoggedIn = $this->security->getUser() !== null;
         $text = $messageKey !== null ? $this->resolveMessageText(new MessageText($messageKey, $messageParams)) : $message;
 
+        if (is_array($data) && isset($data['path']) && is_string($data['path']) && !array_key_exists('path', $meta)) {
+            $meta['path'] = $data['path'];
+        }
+
         $responseData = [
             'status' => $status,
             'message' => $text ?? Response::$statusTexts[$status] ?? 'Unknown status',
@@ -138,7 +144,7 @@ class ApiResponseFormatter
             'logged_in' => $isLoggedIn,
             'meta' => [
                 'version' => 'v1',
-                'timestamp' => (new \DateTimeImmutable())->format(\DateTimeInterface::ATOM),
+                'timestamp' => \DateTimeImmutable::createFromInterface($this->clock->now())->setTimezone(new \DateTimeZone('UTC'))->format(\DateTimeInterface::ATOM),
             ] + $meta + ['message_key' => $messageKey],
             'data' => $this->resolveMessageTexts($data),
         ];
@@ -244,10 +250,19 @@ class ApiResponseFormatter
         return $response;
     }
 
-    public const GENERIC_UNEXPECTED_ERROR = 'Something went wrong, please try again.';
+    /** System text of every unexpected 500; resolved in the caller's language (D340). */
+    public const UNEXPECTED_TEXT_KEY = 'server.error.unexpected';
 
-    /** The `error` of an unexpected failure; its `message` is {@see self::GENERIC_UNEXPECTED_ERROR}. */
+    /** The `error` of an unexpected failure; its `message` is the text of {@see self::UNEXPECTED_TEXT_KEY}. */
     public const ERROR_INTERNAL = 'internal_error';
+
+    /**
+     * A controller catch of an unexpected failure: the given `error` code and the generic text in the request language.
+     */
+    public function formatUnexpected(string $error): JsonResponse
+    {
+        return $this->formatError($error, Response::HTTP_INTERNAL_SERVER_ERROR, messageKey: self::UNEXPECTED_TEXT_KEY);
+    }
 
     /** The `error` of a request that fails its JSON schema; its `message` is {@see self::REQUEST_INVALID_TEXT}. */
     public const ERROR_REQUEST_INVALID = 'request_invalid';
@@ -356,7 +371,7 @@ class ApiResponseFormatter
             'route' => $routeName,
         ]);
 
-        return $this->formatError(self::ERROR_INTERNAL, Response::HTTP_INTERNAL_SERVER_ERROR, message: self::GENERIC_UNEXPECTED_ERROR);
+        return $this->formatError(self::ERROR_INTERNAL, Response::HTTP_INTERNAL_SERVER_ERROR, messageKey: self::UNEXPECTED_TEXT_KEY);
     }
     
     /**

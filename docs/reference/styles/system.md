@@ -3,7 +3,7 @@
 Audience: Developers and CMS administrators.
 Status: active.
 Applies to: TPF Workbench system/diagnostic styles (`@tpfwb/shared` `auth` category, non-flow surfaces).
-Last verified: 2026-12-08 (the `about` block is added by `PageServeTimeAdditions` after the `PageService` split); the rest 2026-06-22.
+Last verified: 2026-12-22 (text fields have no default; an empty one takes the system text); 2026-12-08 (the `about` block is added by `PageServeTimeAdditions` after the `PageService` split); the rest 2026-06-22.
 Source of truth: `src/types/styles/error.ts` (shared), `src/registry/styles.registry.ts`, the `admin/styles/schema` endpoint, and the web (`src/app/components/frontend/styles/`) + mobile (`components/styles/auth/SystemSurfaces.tsx`) renderers.
 
 System styles are the small, non-interactive surfaces the platform shows when a
@@ -100,7 +100,7 @@ not a contract bug.
 
 List items are `{ name, version | null, license | null }`; several licences are joined with ` OR `. Web and mobile add their own generated list (headings `label_web` / `label_app`, same item shape) and show versions only when `about.detail` is true. Both draw the block as one card with a tab (or segment) per non-empty group, a filter box (`label_filter` / `label_no_match`), and licence badges. No heading text or library list is hard-coded in a client. The same frameworks and libraries with exact versions are returned by `GET /admin/system/version` for the admin System page.
 
-**Distinctive fields.** `title`, `label_frameworks`, `label_plugins`, `label_libraries`, `label_web`, `label_app`, `label_filter`, `label_no_match` — translatable text (`display = 1`), seeded in en-GB and de-CH. Defaults: "About this platform", "Frameworks", "Plugins", "Libraries", "Website", "Mobile app", "Filter", "Nothing matches the filter.". The `about` object is not a field; it is added to the section in the response.
+**Distinctive fields.** `title`, `label_frameworks`, `label_plugins`, `label_libraries`, `label_web`, `label_app`, `label_filter`, `label_no_match` — translatable text (`display = 1`), seeded in en-GB and de-CH on the Impressum. An empty one takes the system text (`web.version.*`, `mobile.version.*`): "About this platform", "Frameworks", "Plugins", "Libraries", "Website", "Mobile app", "Filter", "Nothing matches the filter.". The `about` object is not a field; it is added to the section in the response.
 
 **Children.** No.
 

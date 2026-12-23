@@ -12,6 +12,7 @@ namespace App\EventListener;
 
 use App\Entity\System\SystemUpdateOperation;
 use App\Service\Mercure\MercureTopicResolver;
+use App\Service\Sync\RealtimeEventNames;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
 use Doctrine\ORM\Event\OnFlushEventArgs;
 use Doctrine\ORM\Event\PostFlushEventArgs;
@@ -58,9 +59,9 @@ final class SystemUpdateMercurePublisher
 {
     /**
      * Pending publishes collected during the flush. Each entry carries the
-     * requester user id (topic key) + the wire payload. Cleared in postFlush.
+     * requester public id (topic key) + the wire payload. Cleared in postFlush.
      *
-     * @var list<array{userId: int, payload: array<string,mixed>}>
+     * @var list<array{userPublicId: string, payload: array<string,mixed>}>
      */
     private array $pending = [];
 
@@ -84,14 +85,15 @@ final class SystemUpdateMercurePublisher
             if (!$entity instanceof SystemUpdateOperation) {
                 continue;
             }
-            $userId = $entity->getRequestedBy()?->getId();
-            if ($userId === null) {
+            $requester = $entity->getRequestedBy();
+            $userPublicId = $requester?->getPublicId();
+            if ($userPublicId === null) {
                 // No requester (or it was deleted): there is no per-user topic
                 // to push to. The fallback poll still surfaces the status.
                 continue;
             }
             $this->pending[] = [
-                'userId' => (int) $userId,
+                'userPublicId' => $userPublicId,
                 'payload' => [
                     'operationId' => $entity->getOperationId(),
                     'status' => $entity->getStatus(),
@@ -115,15 +117,15 @@ final class SystemUpdateMercurePublisher
                 $payload = json_encode($item['payload'], JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES);
 
                 $this->hub->publish(new Update(
-                    $this->topics->userSystemUpdateTopic($item['userId']),
+                    $this->topics->userSystemUpdateTopic($item['userPublicId']),
                     $payload,
                     true,
                     null,
-                    'system-update',
+                    RealtimeEventNames::SYSTEM_UPDATE,
                 ));
             } catch (\Throwable $e) {
                 $this->logger->error('Failed to publish system-update change to Mercure hub', [
-                    'user_id' => $item['userId'],
+                    'user_public_id' => $item['userPublicId'],
                     'exception' => $e->getMessage(),
                 ]);
             }

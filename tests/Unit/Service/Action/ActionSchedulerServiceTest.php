@@ -680,8 +680,8 @@ final class ActionSchedulerServiceTest extends TestCase
                 new TranslationResolver($cmsPreferences, $this->liveLanguagesStub($cmsPreferences)),
                 $this->liveLanguagesStub($cmsPreferences),
             ),
-            $cmsPreferences,
-            new UserClock($entityManager),
+            new \App\Service\Core\ParticipantTimezone($userRepository, $cmsPreferences),
+            new UserClock($entityManager, new \Symfony\Component\Clock\NativeClock()),
             $entityManager,
         );
     }

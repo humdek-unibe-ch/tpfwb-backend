@@ -8,7 +8,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-08 (Deptrac step added to `core-backend-check`; this doc's plugin-host steps unchanged).
+Last verified: 2026-12-23 (MySQL 8.4, D345); 2026-12-08 (Deptrac step added to `core-backend-check`; this doc's plugin-host steps unchanged).
 Source of truth: Runtime code, configuration, migrations, and tests in this repository.
 
 The workflow at `.github/workflows/plugin-host-check.yml` is the backend
@@ -17,7 +17,7 @@ every pull request and push to `main`, plus on manual dispatch.
 
 Despite the historical name (`plugin-host-check`) it validates the whole
 Symfony host, with extra emphasis on the plugin subsystem. It boots the
-real application in `APP_ENV=test` against a throwaway **MySQL 8** and
+real application in `APP_ENV=test` against a throwaway **MySQL 8.4** and
 **Redis 7** so the checks exercise the same code paths a developer hits
 locally.
 
@@ -140,7 +140,7 @@ name when a workflow has multiple jobs). The names below are the workflow names.
 | `core-backend-check` | `core-backend-check.yml` | PHPStan level max, no baseline, then Deptrac layers (whole core) | `main`, `release/*` |
 | `plugin-host-check` | `plugin-host-check.yml` | host validate + schema + migrations + DI + plugin doctor (this doc) | `main`, `release/*` |
 | `backend-tests` | `backend-tests.yml` | `check-data` guard → reset-db → unit → smoke → security → golden → certification, plus the Integration suite in parallel shards | `main`, `release/*` |
-| `migration-test` | `migration-test.yml` | migration up/down round-trip on a throwaway DB | `release/*` (and on PRs that touch `migrations/`) |
+| `migration-test` | `migration-test.yml` | migration up/down round-trip on a throwaway DB, MySQL 8.4 and 9.1 | `release/*` (and on PRs that touch `migrations/` or `db/seed/`) |
 | `ecosystem-compat` | `ecosystem-compat.yml` | cross-repo nightly compatibility | **not a merge gate** (nightly + manual) |
 | `post-deploy-smoke` | `post-deploy-smoke.yml` | post-deploy health/login/page/job/Mercure | **not a merge gate** (runs after deploy) |
 

@@ -25,8 +25,9 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * The "needs attention" list for the people who run actions and jobs (contract C13).
  *
- * The list shows the items of the actions the caller may view; an item without an action (a job a plugin queued) is
- * shown to everybody who may read the list. Items of participants marked as test users are left out unless asked for.
+ * The list shows the items of the actions the caller may view. An item of a job is shown when the job's person is one
+ * the caller may read; an item with no person and no job (a paused action) is shown as far as the action grant allows.
+ * Items of participants marked as test users are left out unless asked for.
  * For a randomized action a caller who may not see arms gets the item without its details (C10, C19).
  */
 final class AdminAttentionService extends BaseService
@@ -39,6 +40,7 @@ final class AdminAttentionService extends BaseService
         private readonly ActionAccessService $access,
         private readonly ActionBlinding $blinding,
         private readonly AttentionService $attention,
+        private readonly AdminScheduledJobAccess $jobAccess,
     ) {
     }
 
@@ -65,13 +67,15 @@ final class AdminAttentionService extends BaseService
             $params['kind'] = $kind;
         }
 
+        $from = ' FROM attention_items ai LEFT JOIN users u ON u.id = ai.id_users'
+            . ' LEFT JOIN scheduled_jobs sj ON sj.id = ai.id_scheduled_jobs';
         $total = $this->asInt($this->connection()->fetchOne(
-            'SELECT COUNT(*) FROM attention_items ai LEFT JOIN users u ON u.id = ai.id_users WHERE ' . $filter,
+            'SELECT COUNT(*)' . $from . ' WHERE ' . $filter,
             $params,
             $types,
         ));
         $openCount = $this->asInt($this->connection()->fetchOne(
-            'SELECT COUNT(*) FROM attention_items ai LEFT JOIN users u ON u.id = ai.id_users WHERE ' . $visible . ' AND ai.resolved_at IS NULL',
+            'SELECT COUNT(*)' . $from . ' WHERE ' . $visible . ' AND ai.resolved_at IS NULL',
             $params,
             $types,
         ));
@@ -101,7 +105,7 @@ final class AdminAttentionService extends BaseService
     {
         $row = $this->connection()->fetchAssociative($this->select() . ' WHERE ai.id = :id', ['id' => $itemId]);
         $actionId = $row === false || $row['id_actions'] === null ? null : $this->asInt($row['id_actions']);
-        if ($row === false || ($actionId !== null && !$this->access->can($actionId, DataAccessSecurityService::PERMISSION_READ))) {
+        if ($row === false || ($actionId !== null && !$this->access->can($actionId, DataAccessSecurityService::PERMISSION_READ)) || !$this->personVisible($row)) {
             throw ServiceException::withText('attention_item_not_found', 'Attention item not found', Response::HTTP_NOT_FOUND);
         }
         if (!$this->attention->resolve($itemId, $this->access->callerId(), $note)) {
@@ -141,16 +145,50 @@ final class AdminAttentionService extends BaseService
             $clauses[] = '(u.id IS NULL OR u.is_test = 0)';
         }
 
+        $visiblePeople = $this->jobAccess->visibleUserIds();
+        $person = 'COALESCE(ai.id_users, sj.id_subject_users, sj.id_users)';
+        if ($visiblePeople !== null) {
+            if ($visiblePeople === []) {
+                $clauses[] = '(' . $person . ' IS NULL AND ai.id_scheduled_jobs IS NULL)';
+            } else {
+                $clauses[] = '(' . $person . ' IN (:visiblePeople) OR (' . $person . ' IS NULL AND ai.id_scheduled_jobs IS NULL))';
+                $params['visiblePeople'] = $visiblePeople;
+                $types['visiblePeople'] = ArrayParameterType::INTEGER;
+            }
+        }
+
         return [implode(' AND ', $clauses), $params, $types];
+    }
+
+    /**
+     * @param array<string, mixed> $row
+     */
+    private function personVisible(array $row): bool
+    {
+        $visiblePeople = $this->jobAccess->visibleUserIds();
+        if ($visiblePeople === null) {
+            return true;
+        }
+        if ($row === []) {
+            return false;
+        }
+        $person = $row['person_id'] ?? $row['id_users'] ?? null;
+        if ($person === null) {
+            return ($row['id_scheduled_jobs'] ?? null) === null;
+        }
+
+        return is_numeric($person) && in_array((int) $person, $visiblePeople, true);
     }
 
     private function select(): string
     {
         return 'SELECT ai.id, ai.kind, ai.action_ref, ai.id_actions, a.name AS action_name, ai.record_ref, ai.id_users,
-                       ai.id_scheduled_jobs, ai.detail, ai.created_at, ai.resolved_at, ai.id_resolved_by_users, ai.resolution, ai.note
+                       ai.id_scheduled_jobs, COALESCE(ai.id_users, sj.id_subject_users, sj.id_users) AS person_id,
+                       ai.detail, ai.created_at, ai.resolved_at, ai.id_resolved_by_users, ai.resolution, ai.note
                   FROM attention_items ai
                   LEFT JOIN actions a ON a.id = ai.id_actions
-                  LEFT JOIN users u ON u.id = ai.id_users';
+                  LEFT JOIN users u ON u.id = ai.id_users
+                  LEFT JOIN scheduled_jobs sj ON sj.id = ai.id_scheduled_jobs';
     }
 
     /**

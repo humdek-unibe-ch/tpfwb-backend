@@ -11,10 +11,13 @@ namespace App\Tests\Integration\Service\CMS\Admin;
 
 use App\DataFixtures\Test\QaBaselineFixture;
 use App\Entity\User;
+use App\Service\Auth\UserContextService;
 use App\Service\Core\LookupService;
 use App\Service\CMS\Admin\AdminScheduledJobListService;
 use App\Tests\Support\Factories\ScheduledJobFactory;
 use App\Tests\Support\QaKernelTestCase;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 /**
  * Regression for the admin scheduled-jobs list "sort by ID" bug: the sort
@@ -27,6 +30,11 @@ final class AdminScheduledJobSortingTest extends QaKernelTestCase
 {
     public function testListSortsByJobIdAscendingAndDescending(): void
     {
+        $admin = $this->em->getRepository(User::class)->findOneBy(['email' => QaBaselineFixture::QA_ADMIN_EMAIL]);
+        self::assertInstanceOf(User::class, $admin);
+        $this->service(TokenStorageInterface::class)->setToken(new UsernamePasswordToken($admin, 'main', $admin->getRoles()));
+        $this->service(UserContextService::class)->reset();
+
         $service = $this->service(AdminScheduledJobListService::class);
         $factory = new ScheduledJobFactory($this->em);
         $user = $this->qaUser();

@@ -8,7 +8,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Plugin authors and backend developers.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-14 (rebrand close-out: old short names renamed, D296); 2026-06-03.
+Last verified: 2026-12-23 (plugin versions are plain semver; a version may ship a migration, rule 7.9); 2026-12-14 (rebrand close-out: old short names renamed, D296); 2026-06-03.
 Source of truth: Plugin layer code and the schemas under this folder.
 
 This is the canonical walkthrough every plugin author follows from the
@@ -265,16 +265,9 @@ The script never writes anything outside `dist/` or the in-place
 
 | Diff                | Carry a migration? | Host UI behaviour                            |
 |---------------------|---------------------|----------------------------------------------|
-| patch `1.0.0→1.0.1` | No (rejected)       | One-click update.                            |
-| minor `1.0→1.1`     | Yes (required)      | One-click update; worker runs migrations.    |
+| patch `1.0.0→1.0.1` | Allowed             | One-click update.                            |
+| minor `1.0→1.1`     | Allowed             | One-click update; worker runs migrations.    |
 | major `1.x→2.0`     | Allowed             | UI requires *Force update* confirmation.     |
-
-The `validate-plugin.yml` workflow rejects:
-
-- a patch bump that ships a migration,
-- a minor bump that does NOT ship a migration,
-- a major bump without an updated `pluginApiVersion` /
-  `compatibility.tpfwb.*`.
 
 Always update `CHANGELOG.md` together with `plugin.json#version`. Use
 the Keep-a-Changelog format.

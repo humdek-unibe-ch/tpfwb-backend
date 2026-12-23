@@ -85,7 +85,7 @@ final class PluginRecordWriterTest extends QaKernelTestCase
         $this->connection = $this->em->getConnection();
         $this->plugin = QaUsersPluginFixture::install($this->em, $this->invalidator);
 
-        $users = new UserFactory($this->em, $this->service(UserPasswordHasherInterface::class), $this->service(LookupService::class));
+        $users = new UserFactory($this->em, $this->service(UserPasswordHasherInterface::class), $this->service(LookupService::class), $this->service(\Psr\Clock\ClockInterface::class));
         $groups = new GroupFactory($this->em);
         $access = new RoleDataAccessFactory($this->em, $this->service(LookupService::class), $this->service(DataAccessSecurityService::class));
 
@@ -150,7 +150,9 @@ final class PluginRecordWriterTest extends QaKernelTestCase
         $recordId = $this->save('participant', 'therapist', ['note' => 'Plan']);
 
         $pending = $this->notifier->pending();
-        $topic = $this->service(MercureTopicResolver::class)->syncUserTopic($this->people['participant']);
+        $topic = $this->service(MercureTopicResolver::class)->syncUserTopic(
+            (string) $this->em->getRepository(User::class)->findPublicIdById($this->people['participant'])
+        );
         self::assertSame(['table:' . $this->tableId()], $pending[$topic] ?? null, 'the owner hears about the table of their record');
         self::assertGreaterThan(0, $recordId);
     }

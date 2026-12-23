@@ -52,6 +52,7 @@ final class AdminDataHistoryTest extends QaWebTestCase
             $this->em,
             $this->service(UserPasswordHasherInterface::class),
             $this->service(LookupService::class),
+            $this->service(\Psr\Clock\ClockInterface::class),
         );
     }
 
@@ -81,6 +82,14 @@ final class AdminDataHistoryTest extends QaWebTestCase
         self::assertSame(200, $dry['status'] ?? null, json_encode($dry) ?: '');
         $dryData = self::asArray($dry['data'] ?? null);
         self::assertTrue($dryData['dry_run'] ?? false);
+
+        // The clients read a refused restore only when it names the record by its public id.
+        $stale = $this->jsonRequest('POST', $base . '/restore', ['version' => 1, 'expected_version' => $beforeVersion + 5, 'dry_run' => false], $admin);
+        self::assertSame(409, $stale['status'] ?? null, json_encode($stale) ?: '');
+        self::assertSame(
+            ['reason' => 'stale_version', 'record_id' => $this->publicIdOfRecord($w['record']), 'expected_version' => $beforeVersion + 5, 'current_version' => $beforeVersion],
+            self::asArray($stale['data'] ?? null),
+        );
 
         $restore = $this->jsonRequest('POST', $base . '/restore', [
             'version' => 1,
@@ -241,7 +250,8 @@ final class AdminDataHistoryTest extends QaWebTestCase
             ['CONTENT_TYPE' => 'multipart/form-data', 'HTTP_Authorization' => 'Bearer ' . $token],
         );
         $created = $this->assertEnvelopeSuccess($this->decode($this->client->getResponse()));
-        $record = self::coerceInt($created['record_id'] ?? null);
+        $publicId = $this->publicRecordId($created['record_id'] ?? null);
+        $record = $this->internalRecordId($publicId);
 
         $path2 = (string) tempnam(sys_get_temp_dir(), 'qa_adh2_');
         file_put_contents($path2, self::SECOND);
@@ -252,7 +262,7 @@ final class AdminDataHistoryTest extends QaWebTestCase
                 'page_id' => (string) $cmsPage->getId(),
                 'section_id' => (string) $form->getId(),
                 'title' => 'Two',
-                'update_based_on' => json_encode(['record_id' => $record], JSON_THROW_ON_ERROR),
+                'update_based_on' => json_encode(['record_id' => $publicId], JSON_THROW_ON_ERROR),
                 'expected_version' => '1',
             ],
             ['doc' => new UploadedFile($path2, 'b.txt', null, null, true)],

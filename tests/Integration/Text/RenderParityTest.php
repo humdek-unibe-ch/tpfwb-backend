@@ -46,6 +46,8 @@ use PHPUnit\Framework\Attributes\Group;
  *    `data-view` are the raw template of one record here; `FormListPageStateService` empties them before a page is sent.
  * 7. (same task, D308, D310, D311) the list styles have new settings. A list that does not use them renders them with the
  *    default; a new setting is dropped from the render only with that default, so any other value is a difference.
+ * The baseline itself was changed once more by task `2026-12-21-pre-release-cleanup`: a translatable field that held the
+ * English default of its style is `null`, because styles have no text defaults any more (the client draws a system text).
  *
  * Nothing else is normalized: every other text, property, setting and structure of every section must be identical.
  * The settings page `tpfwb-mobile-config` is in the baseline as it renders after part 3: the page stays without fields (its

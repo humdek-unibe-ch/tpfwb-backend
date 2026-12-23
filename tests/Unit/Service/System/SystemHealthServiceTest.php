@@ -51,9 +51,20 @@ final class SystemHealthServiceTest extends TestCase
         ?CacheItemPoolInterface $cache = null,
         ?array $managerLoop = null,
     ): SystemHealthService {
-        // env-forced maintenance mirrors the parameter; no file is touched.
-        $maintenance = new MaintenanceModeService(sys_get_temp_dir() . '/shqa-health-no-maint', $maintenanceMode);
-        $instance = new SystemInstanceService('inst-qa-health', '0.1.0', '0.1.0', '0.1.0', '0.1.0', 'source', $safeMode, $maintenance);
+        $clock = new \Symfony\Component\Clock\NativeClock();
+        $projectDir = sys_get_temp_dir() . '/shqa-health-' . bin2hex(random_bytes(4));
+        @mkdir($projectDir . '/var', 0o775, true);
+        $maintenance = new MaintenanceModeService($projectDir, $clock);
+        if ($maintenanceMode) {
+            $maintenance->enable('qa', 'qa');
+        }
+        $plugins = $this->createStub(\App\Repository\Plugin\PluginRepository::class);
+        $writer = new \App\Plugin\Bundle\PluginBundlesFileWriter($plugins, $projectDir, $clock);
+        $pluginSafeMode = new \App\Plugin\Lifecycle\PluginSafeMode($projectDir, $writer, $clock);
+        if ($safeMode) {
+            $pluginSafeMode->enable();
+        }
+        $instance = new SystemInstanceService('inst-qa-health', '0.1.0', '0.1.0', '0.1.0', '0.1.0', 'source', $pluginSafeMode, $maintenance);
 
         $versionService = $this->createStub(SystemVersionService::class);
         $versionService->method('getVersion')->willReturn([
@@ -62,7 +73,7 @@ final class SystemHealthServiceTest extends TestCase
             'backend_version' => '0.1.0',
             'frontend_version' => '0.1.0',
             'plugin_api_version' => '0.1.0',
-            'database_migration_version' => 'Version20260608181148',
+            'database_migration_version' => 'Version20261222090237',
             'safe_mode' => $safeMode,
             'maintenance_mode' => $maintenanceMode,
             'installed_plugins' => [
@@ -95,6 +106,7 @@ final class SystemHealthServiceTest extends TestCase
             $mercureUrl,
             $mailerDsn,
             $messengerDsn,
+            new \Symfony\Component\Clock\NativeClock(),
             new \DateTimeImmutable('2026-06-08T18:00:00+00:00'),
         );
     }

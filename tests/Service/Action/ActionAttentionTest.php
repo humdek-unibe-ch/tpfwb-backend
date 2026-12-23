@@ -11,6 +11,7 @@ namespace App\Tests\Service\Action;
 
 use App\Entity\AttentionItem;
 use App\Entity\ScheduledJobRunnerRun;
+use App\Entity\UsersGroup;
 use App\Exception\ServiceException;
 use App\Util\ActionConfig;
 use App\Service\CMS\Admin\AdminAttentionService;
@@ -22,6 +23,7 @@ use App\Service\Core\ScheduledJobStatusService;
 use App\Service\Security\DataAccessSecurityService;
 use App\Service\Sync\ChangeNotifier;
 use App\Service\Sync\SyncTag;
+use App\Tests\Support\Factories\GroupFactory;
 use App\Tests\Support\Factories\ScheduledJobFactory;
 use App\Tests\Support\InteractsWithActionPlanning;
 use App\Tests\Support\QaKernelTestCase;
@@ -194,8 +196,14 @@ final class ActionAttentionTest extends QaKernelTestCase
     {
         $viewable = $this->plainAction('qa_attention_viewable');
         $hidden = $this->plainAction('qa_attention_hidden');
-        $real = $this->participant('attention.list.real');
-        $test = $this->participant('attention.list.test', [], true);
+        $group = (new GroupFactory($this->em))->createGroup('qa_attention_list');
+        $real = $this->participant('attention.list.real', [$group]);
+        $test = $this->participant('attention.list.test', [$group], true);
+        $membership = new UsersGroup();
+        $membership->setUser($this->qaUser());
+        $membership->setGroup($group);
+        $this->em->persist($membership);
+        $this->em->flush();
         $attention = $this->service(AttentionService::class);
         $attention->open(AttentionItem::KIND_PAUSED_OVERDUE, ['action_id' => $viewable], ['overdue_count' => 1]);
         $attention->open(AttentionItem::KIND_PAUSED_OVERDUE, ['action_id' => $hidden], ['overdue_count' => 2]);
@@ -205,6 +213,7 @@ final class ActionAttentionTest extends QaKernelTestCase
         $attention->open(AttentionItem::KIND_DELIVERY_UNKNOWN, ['job_id' => (int) $pluginJob->getId()], ['reason' => 'stale']);
         $persona = $this->persona('attention.list.staff', ['admin.scheduled_job.read']);
         $this->grants()->grantActionAccess($persona['role'], $viewable, DataAccessSecurityService::PERMISSION_READ);
+        $this->grants()->grantGroupAccess($persona['role'], (int) $group->getId(), DataAccessSecurityService::PERMISSION_READ);
         $personaId = (int) $persona['user']->getId();
         $this->em->clear();
 

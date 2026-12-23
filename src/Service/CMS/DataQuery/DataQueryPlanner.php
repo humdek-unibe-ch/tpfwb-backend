@@ -42,6 +42,7 @@ class DataQueryPlanner
         $plan->where[] = 'r.id_data_tables = ' . $plan->bind($query->tableId, ParameterType::INTEGER);
 
         $this->addOwnerScope($plan, $query);
+        $this->addOnlyOwner($plan, $query);
 
         if ($query->excludeDeleted) {
             // Contract C3: the deletion marker is `deleted_at`; this is the one place the readers of the store check it.
@@ -155,6 +156,19 @@ class DataQueryPlanner
             . ' WHERE ur.id_users = ' . $plan->bind($userId, ParameterType::INTEGER)
             . ' AND rda.id_resource_types = ' . $plan->bind($groupType, ParameterType::INTEGER)
             . ' AND rda.crud_permissions > 0))';
+    }
+
+    /**
+     * A chosen participant narrows whatever owner scope is already there: it
+     * can only remove rows, never add records the caller may not see.
+     */
+    private function addOnlyOwner(QueryPlan $plan, DataQuery $query): void
+    {
+        if ($query->onlyOwnerId === null || $query->onlyOwnerId <= 0) {
+            return;
+        }
+
+        $plan->where[] = 'r.id_users = ' . $plan->bind($query->onlyOwnerId, ParameterType::INTEGER);
     }
 
     /**

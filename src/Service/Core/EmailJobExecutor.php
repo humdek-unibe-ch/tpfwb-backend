@@ -207,11 +207,11 @@ class EmailJobExecutor extends BaseService
             'scheduled_jobs',
             $job->getId(),
             false,
-            sprintf('Email %s to %s', $success ? 'sent' : 'failed', $recipients)
+            sprintf('Email %s', $success ? 'sent' : 'failed')
         );
 
         return $success
-            ? ScheduledJobExecutionResult::done(sprintf('Email sent to %s', $recipients))
-            : ScheduledJobExecutionResult::failed(sprintf('Email send failed to %s', $recipients));
+            ? ScheduledJobExecutionResult::done('Email sent')
+            : ScheduledJobExecutionResult::failed('Email send failed');
     }
 }

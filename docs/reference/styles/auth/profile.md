@@ -3,7 +3,7 @@
 Audience: Developers and CMS administrators.
 Status: active.
 Applies to: TPF Workbench (self-service account management, `@tpfwb/shared`, frontend renderer).
-Last verified: 2026-12-09 (the field flag is `translatable` (was `display`)); 2026-06-05.
+Last verified: 2026-12-23 (the field `profile_password_reset_success` is gone; the text after a password change is a system text, F786, D369); 2026-12-22 (text fields have no default; an empty one takes the system text); 2026-12-19 (`label_logout`; profile texts seeded in English and German, F725, D336); 2026-12-18 (German profile texts of the activity switch, F720); 2026-12-17 (`activity_share_label`, `activity_share_description`; D321); 2026-12-09 (the field flag is `translatable` (was `display`)); 2026-06-05.
 Source of truth: `IProfileStyle` in `@tpfwb/shared`, `ProfileStyle.tsx`, `App\Service\Auth\ProfileService`, and `App\Controller\Api\V1\Auth\ProfileController`.
 
 ## Summary
@@ -11,7 +11,8 @@ Source of truth: `IProfileStyle` in `@tpfwb/shared`, `ProfileStyle.tsx`, `App\Se
 A complete self-service account page for the signed-in user. It shows account
 information and provides five actions: change display name, change timezone,
 change password, manage communication preferences (notifications/emails), and
-delete the account. Every label, description, button, success message, and error
+delete the account. The CMS also holds copy for an activity share switch
+(`activity_share_label`, `activity_share_description`). Every label, description, button, success message, and error
 message is CMS-managed and translatable, so the whole page can be localised
 without code.
 
@@ -72,10 +73,10 @@ errors `profile_timezone_change_error_required`,
 `profile_password_reset_title`, `profile_password_reset_description`, the field
 labels `profile_password_reset_label_current` / `_new` / `_confirm`, the
 matching placeholders `profile_password_reset_placeholder_current` / `_new` /
-`_confirm`, the `profile_password_reset_button`,
-`profile_password_reset_success`, and the errors
+`_confirm`, the `profile_password_reset_button`, and the errors
 `profile_password_reset_error_current_required`, `_current_wrong`,
 `_new_required`, `_confirm_required`, `_mismatch`, `_weak`, `_general`.
+The text after a password change is the system text shown on the login page.
 
 ### Communication preferences (issue #29)
 
@@ -96,6 +97,29 @@ delivery preference is independent of the OS push-notification permission (it
 does not request OS permission and does not delete the device push token). Saved
 through `PUT /auth/user/communication-preferences`
 (`ProfileService::updateCommunicationPreferences`).
+
+### Activity share
+
+`activity_share_label` (English "Share my activity with the study team";
+German `de-CH` "Meine Aktivität mit dem Studienteam teilen")
+and `activity_share_description` (English "Which pages you open and how
+long you stay. You can change this at any time."; German `de-CH` "Welche Seiten
+Sie öffnen und wie lange Sie dort bleiben. Sie können das jederzeit ändern.").
+Both are translatable `text` fields linked to `profile`, seeded on
+`profile-sys-profile`. The preference is saved through
+`PUT /auth/user/activity-preference` (`ProfileService::setActivityChoice`).
+The layers that decide whether a switch is shown are in
+[activity-tracking.md](../../../developer/activity-tracking.md).
+
+### Log out (mobile)
+
+`label_logout` (English "Log out"; German `de-CH` "Abmelden") is a
+translatable `text` field linked to `profile`, seeded on `profile-sys-profile`.
+The mobile app draws it as the log out button on the profile; the web profile
+does not.
+
+Every profile text of the fields listed in this page is seeded in English
+(`en-GB`) and German (`de-CH`) on `profile-sys-profile`.
 
 ### Delete account
 
@@ -123,7 +147,8 @@ as confirmation.
 |------|---------|
 | `src/Service/Auth/ProfileService.php` | Name/timezone/password/communication-preferences/delete operations. |
 | `src/Controller/Api/V1/Auth/ProfileController.php` | Profile endpoints. |
-| `migrations/Version20260605083956.php` | Seeds the communication-preferences CMS fields/translations. |
+| `db/seed/rel_fields_styles.sql`, `db/seed/texts.sql` | Seeds the communication-preferences CMS fields/translations. |
+| `db/seed/rel_fields_styles.sql`, `db/seed/texts.sql` | Seeds `activity_share_label` and `activity_share_description` on `profile`, the field `label_logout`, and the English and German texts of the profile fields on `profile-sys-profile`. |
 | `tpfwb-frontend/.../styles/ProfileStyle.tsx` | Web renderer. |
 | `tpfwb-mobile/components/styles/auth/Profile.tsx` | Mobile CMS renderer (+ `CommunicationPreferences.tsx`). |
 

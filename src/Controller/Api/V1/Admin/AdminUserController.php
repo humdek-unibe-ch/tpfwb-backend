@@ -24,6 +24,7 @@ use App\Service\CMS\Admin\AdminUserService;
 use App\Service\Core\ApiResponseFormatter;
 use App\Service\JSON\JsonSchemaValidationService;
 use App\Service\Security\DataAccessSecurityService;
+use Psr\Clock\ClockInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -55,6 +56,7 @@ class AdminUserController extends AbstractController
         private readonly UserContextService $userContextService,
         private readonly AdminTestClockService $testClock,
         private readonly ActionBlinding $actionBlinding,
+        private readonly ClockInterface $clock,
     ) {
     }
 
@@ -90,7 +92,10 @@ class AdminUserController extends AbstractController
             $pageSize = (int)$request->query->get('pageSize', 20);
             $search = $request->query->get('search');
             $sort = $request->query->get('sort');
-            $sortDirection = $request->query->get('sortDirection', 'asc');
+            $direction = $request->query->get('direction');
+            $sortDirection = is_string($direction) && $direction !== ''
+                ? $direction
+                : $request->query->get('sortDirection', 'asc');
             $status = $request->query->getString('status') ?: null;
             $groupId = $request->query->getInt('id_groups') ?: null;
             $roleId = $request->query->getInt('id_roles') ?: null;
@@ -261,7 +266,7 @@ class AdminUserController extends AbstractController
             return $this->responseFormatter->formatThrowable($e);
         }
 
-        $filename = 'users_' . (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('Ymd_His') . '.csv';
+        $filename = 'users_' . \DateTimeImmutable::createFromInterface($this->clock->now())->setTimezone(new \DateTimeZone('UTC'))->format('Ymd_His') . '.csv';
 
         $response = new StreamedResponse(function () use ($rows): void {
             $out = fopen('php://output', 'w');
@@ -467,7 +472,32 @@ class AdminUserController extends AbstractController
     }
 
     /**
-     * The history of a user's groups and roles: one revision per change (newest first), with the door and the actor
+     * The history of a user's own fields (name, email, language, timezone, preferences, test clock).
+     *
+     * @route /admin/users/{userId}/history
+     * @method GET
+     */
+    public function getUserHistory(Request $request, int $userId): JsonResponse
+    {
+        try {
+            $currentUserId = $this->requireCallerId();
+
+            if (!$this->adminUserGuard->canAccessUser($currentUserId, $userId, DataAccessSecurityService::PERMISSION_READ)) {
+                return $this->responseFormatter->formatError('access_denied', Response::HTTP_FORBIDDEN, message: 'Access denied');
+            }
+
+            return $this->responseFormatter->formatSuccess($this->adminUserReader->getUserHistory(
+                $userId,
+                max(1, (int) $request->query->get('page', 1)),
+                max(1, (int) $request->query->get('page_size', 20)),
+            ), 'responses/admin/revision_history');
+        } catch (\Exception $e) {
+            return $this->responseFormatter->formatThrowable($e);
+        }
+    }
+
+    /**
+     * The history of a user's groups and roles: one revision per change (newest first), with the door and the actor.
      *
      * @route /admin/users/{userId}/memberships/history
      * @method GET
@@ -722,8 +752,9 @@ class AdminUserController extends AbstractController
      *
      * The endpoint must be called WITH the impersonation JWT in the
      * Authorization header (i.e. while still impersonating). Server-side
-     * we recover the original admin id from the `act.sub` claim, blacklist
-     * the token so it cannot be replayed, and write an audit entry.
+     * we recover the original admin id from the request (resolved once from
+     * `act.sub` by the authenticator), blacklist the token so it cannot be
+     * replayed, and write an audit entry.
      *
      * Idempotent: calling without an impersonation token returns 200 with
      * `stopped: false` so the BFF can safely retry.
@@ -758,11 +789,8 @@ class AdminUserController extends AbstractController
                 return $this->responseFormatter->formatSuccess(['stopped' => false]);
             }
 
-            $act = is_array($payload['act'] ?? null) ? $payload['act'] : [];
-            $adminRaw = $act['sub'] ?? 0;
-            $adminUserId = is_numeric($adminRaw) ? (int) $adminRaw : 0;
-            $targetRaw = $payload['id_users'] ?? $currentUser->getId();
-            $targetUserId = is_numeric($targetRaw) ? (int) $targetRaw : 0;
+            $adminUserId = $this->userContextService->getImpersonatedByUserId() ?? 0;
+            $targetUserId = (int) $currentUser->getId();
 
             if ($adminUserId <= 0) {
                 return $this->responseFormatter->formatError(

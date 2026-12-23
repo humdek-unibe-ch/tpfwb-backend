@@ -16,18 +16,24 @@ use App\Service\Auth\UserContextService;
 use App\Service\CMS\Admin\AdminDataHistoryService;
 use App\Service\CMS\Admin\DataBrowserReader;
 use App\Service\CMS\Admin\DataQueryPreviewService;
+use App\Service\CMS\Admin\DataExportOptions;
 use App\Service\CMS\Admin\DataTableExportService;
+use App\Service\CMS\Admin\DataTableFilesService;
 use App\Service\CMS\DataRevision\RecordWriteContext;
 use App\Service\CMS\DataColumnAdminService;
 use App\Service\CMS\DataService;
 use App\Service\CMS\DataTableService;
 use App\Service\CMS\DataWrite\RecordExclusionService;
-use App\Service\CMS\FormFileUploadService;
 use App\Service\Core\LookupService;
 use App\Service\Core\ApiResponseFormatter;
 use App\Service\JSON\JsonSchemaValidationService;
 use App\Service\CMS\DataQuery\AnalysisScope;
+use App\Service\CMS\DataQuery\DataFilterGroup;
+use App\Service\CMS\DataQuery\DataFilterJson;
 use App\Service\CMS\DataQuery\DataQuery;
+use App\Service\CMS\DataQuery\DataQueryException;
+use App\Service\CMS\DataQuery\DataQueryLimits;
+use App\Service\CMS\DataQuery\DataSort;
 use App\Service\Security\DataAccessSecurityService;
 use App\Service\Security\DeletedListAccess;
 use Psr\Log\LoggerInterface;
@@ -61,7 +67,7 @@ class AdminDataController extends AbstractController
         private readonly ApiResponseFormatter $responseFormatter,
         private readonly JsonSchemaValidationService $jsonSchemaValidationService,
         private readonly UserContextService $userContextService,
-        private readonly FormFileUploadService $formFileUploadService,
+        private readonly DataTableFilesService $tableFiles,
         private readonly DataTableExportService $exports,
         private readonly DeletedListAccess $deletedLists,
         private readonly LoggerInterface $logger,
@@ -114,8 +120,9 @@ class AdminDataController extends AbstractController
     /**
      * Get data rows from a data table
      * Filtered by table access permissions
-     * Supported query params: table_name (string, required), user_id (int|null), exclude_deleted (bool, default true), language_id (int, default 1)
-     * Other legacy parameters are fixed: filter = '', own_entries_only = false, db_first = false
+     * Query keys of 3h.2: page (default 1), page_size (default 25, 1 to 100), sort (default record_id),
+     * direction (default desc), filter (URL-encoded JSON group, optional), plus today's table_name, user_id,
+     * exclude_deleted, language_id, include_test, include_excluded.
      */
     public function getData(Request $request): JsonResponse
     {
@@ -134,13 +141,61 @@ class AdminDataController extends AbstractController
             $excludeDeleted = filter_var($request->query->get('exclude_deleted', 'true'), FILTER_VALIDATE_BOOLEAN);
             $languageId = $request->query->has('language_id') ? (int) $request->query->get('language_id') : DataQuery::NO_LANGUAGE;
 
+            $page = $request->query->has('page') ? (int) $request->query->get('page') : 1;
+            $pageSize = $request->query->has('page_size') ? (int) $request->query->get('page_size') : DataQueryLimits::DEFAULT_PAGE_SIZE;
+            $sort = $request->query->has('sort') ? (string) $request->query->get('sort') : 'record_id';
+            $direction = $request->query->has('direction') ? strtolower((string) $request->query->get('direction')) : DataSort::DESC;
+            if ($page < 1 || $pageSize < 1 || $pageSize > DataQueryLimits::MAX_PAGE_SIZE || $sort === '' || !in_array($direction, [DataSort::ASC, DataSort::DESC], true)) {
+                return $this->responseFormatter->formatError('request_invalid', Response::HTTP_BAD_REQUEST, message: 'The data grid query is not valid');
+            }
+
+            $filter = null;
+            if ($request->query->has('filter')) {
+                $rawFilter = $request->query->get('filter');
+                $decoded = is_string($rawFilter) ? json_decode($rawFilter, true) : $rawFilter;
+                if (!is_array($decoded)) {
+                    throw ServiceException::withText('data_config_filter_invalid', 'The filter is not a valid group.', Response::HTTP_BAD_REQUEST);
+                }
+                try {
+                    $filter = DataFilterJson::parse($decoded);
+                } catch (DataQueryException) {
+                    throw ServiceException::withText('data_config_filter_invalid', 'The filter is not a valid group.', Response::HTTP_BAD_REQUEST);
+                }
+            }
+
+            $search = null;
+            if ($request->query->has('q')) {
+                $term = trim((string) $request->query->get('q'));
+                if ($term !== '') {
+                    $length = mb_strlen($term);
+                    if ($length < DataQueryLimits::SEARCH_MIN_LENGTH || $length > DataQueryLimits::SEARCH_MAX_LENGTH) {
+                        throw ServiceException::withText('request_invalid', 'A search has 2 to 100 characters.', Response::HTTP_BAD_REQUEST);
+                    }
+                    $search = $term;
+                }
+            }
+
             // The data browser is an analysis read: records of test users (`include_test=1`) and excluded records
             // (`include_excluded=1`) are left out unless asked for, and every row carries the marks (C11, C12).
             $analysis = AnalysisScope::fromFlags($request->query->get('include_test'), $request->query->get('include_excluded'));
 
-            return $this->responseFormatter->formatSuccess(
-                $this->browser->read($dataTable, $currentUserId, $userId, $excludeDeleted, $languageId, $analysis)
+            $payload = $this->browser->read(
+                $dataTable,
+                $currentUserId,
+                $userId,
+                $excludeDeleted,
+                $languageId,
+                $analysis,
+                $page,
+                $pageSize,
+                $sort,
+                $direction,
+                $filter,
+                $search,
             );
+            $this->jsonSchemaValidationService->validate($payload, 'responses/admin/data/rows');
+
+            return $this->responseFormatter->formatSuccess($payload);
         } catch (ServiceException $e) {
             return $this->responseFormatter->formatThrowable($e);
         } catch (\Throwable $e) {
@@ -495,7 +550,8 @@ class AdminDataController extends AbstractController
             // Records of test users (`include_test=1`) and excluded records (`include_excluded=1`) are left out
             // unless asked for; the export carries the marks as columns (C11, C12).
             $analysis = AnalysisScope::fromFlags($request->query->get('include_test'), $request->query->get('include_excluded'));
-            $file = $this->exports->file($dataTable, $format, $currentUserId, $userId, $excludeDeleted, $languageId, $analysis, $tableName);
+            $options = new DataExportOptions(filter_var($request->query->get('spreadsheet_safe', 'false'), FILTER_VALIDATE_BOOLEAN), filter_var($request->query->get('without_names', 'false'), FILTER_VALIDATE_BOOLEAN));
+            $file = $this->exports->file($dataTable, $format, $currentUserId, $userId, $excludeDeleted, $languageId, $analysis, $tableName, $options);
 
             return new Response(
                 $file['content'],
@@ -523,13 +579,10 @@ class AdminDataController extends AbstractController
     {
         try {
             $dataTable = $this->requireTable($tableName);
-            $this->requireAccess($this->requireUserId(), (int) $dataTable->getId(), DataAccessSecurityService::PERMISSION_READ);
-
-            $recordIds = array_values(array_filter(
-                array_map('intval', explode(',', (string) $request->query->get('record_ids', ''))),
-                static fn (int $id): bool => $id > 0
-            ));
-            $zipPath = $this->formFileUploadService->zipTableFiles($tableName, $recordIds);
+            $callerId = $this->requireUserId();
+            $this->requireAccess($callerId, (int) $dataTable->getId(), DataAccessSecurityService::PERMISSION_READ);
+            $analysis = AnalysisScope::fromFlags($request->query->get('include_test'), $request->query->get('include_excluded'));
+            $zipPath = $this->tableFiles->ofScope($dataTable, $callerId, $request->query->get('scope'), (string) $request->query->get('record_ids', ''), (int) $request->query->get('user_id', 0), $analysis);
             if ($zipPath === null) {
                 return $this->responseFormatter->formatError('no_files_found', Response::HTTP_NOT_FOUND, message: 'No files found for these records');
             }
@@ -539,6 +592,7 @@ class AdminDataController extends AbstractController
         } catch (ServiceException $e) {
             return $this->responseFormatter->formatThrowable($e);
         } catch (\Throwable $e) {
+            $this->logger->error('Data table files download failed', ['table' => $tableName, 'exception' => $e]);
             return $this->responseFormatter->formatError('download_failed', Response::HTTP_INTERNAL_SERVER_ERROR, message: 'Download failed');
         }
     }
@@ -565,9 +619,10 @@ class AdminDataController extends AbstractController
                 $this->asBoolField($data, 'include_test', false),
                 $this->asBoolField($data, 'include_excluded', false),
             );
+            $options = new DataExportOptions($this->asBoolField($data, 'spreadsheet_safe', false), $this->asBoolField($data, 'without_names', false));
 
             return new Response(
-                $this->exports->zipOfTables($tableNames, $format, $currentUserId, $userId, $excludeDeleted, $languageId, $analysis),
+                $this->exports->zipOfTables($tableNames, $format, $currentUserId, $userId, $excludeDeleted, $languageId, $analysis, $options),
                 Response::HTTP_OK,
                 [
                     'Content-Type' => 'application/zip',

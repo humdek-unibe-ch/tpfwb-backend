@@ -122,7 +122,7 @@ final class FormListSeedDefaultsTest extends QaKernelTestCase
         $fieldId = $this->db->fetchOne(
             "SELECT id FROM fields WHERE name = 'show_language_preview' AND id_plugins IS NULL",
         );
-        self::assertNotFalse($fieldId, 'The field show_language_preview exists (never deleted by Version20261216080000).');
+        self::assertNotFalse($fieldId, 'The field show_language_preview exists.');
         foreach (['entry-form-list', 'data-view'] as $style) {
             $link = $this->db->fetchOne(
                 "SELECT 1 FROM rel_fields_styles rfs"

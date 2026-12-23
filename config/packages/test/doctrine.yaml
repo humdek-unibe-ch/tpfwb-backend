@@ -6,7 +6,7 @@ doctrine:
         # IMPORTANT: You MUST configure your server version if not using SQLite,
         # either here or in the DATABASE_URL env var (see .env.test)
         # server_version: '16' # For PostgreSQL 16
-        # server_version: '8.0.32' # For MySQL 8.0.32
+        # server_version: '8.4.0' # For MySQL 8.4.0
         # server_version: 'mariadb-10.4.10' # For MariaDB
 
     orm:

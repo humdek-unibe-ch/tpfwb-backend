@@ -3,8 +3,8 @@
 Audience: Developers and integrators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-08 (the table list and the rows of the Data browser are read by `DataBrowserReader`, the column admin is `DataColumnAdminService`, and the export files are built by `DataTableExportService`, after the split of `AdminDataController`, `DataService` and `DataTableService`); 2026-11-26.
-Source of truth: `App\Controller\Api\V1\Admin\AdminDataController`, `App\Service\CMS\Admin\DataBrowserReader`, `App\Service\CMS\Admin\DataTableExportService`, `App\Service\CMS\DataColumnAdminService`, the request schemas under `config/schemas/api/v1/requests/admin/`, and the `api_routes` rows seeded by `migrations/Version20260603092955.php`, `migrations/Version20260626121351.php` and `migrations/Version20260629074552.php`.
+Last verified: 2026-12-22 (exports take `spreadsheet_safe` and `without_names`; a chosen `user_id` narrows the group scope; ZIP file names stay unique); 2026-12-18 (preview rows, D332; column `valueType`, F721); 2026-12-18 (a refused write names the record by its public id, D327; `q` server search on `GET /admin/data`, D328); 2026-12-16 (table and column history routes, journal kinds `data_table` and `data_column`, D319; `GET /admin/data` pages, sorts and filters on the server; each row carries `public_id`, D322); 2026-12-08 (the table list and the rows of the Data browser are read by `DataBrowserReader`, the column admin is `DataColumnAdminService`, and the export files are built by `DataTableExportService`, after the split of `AdminDataController`, `DataService` and `DataTableService`); 2026-11-26.
+Source of truth: `App\Controller\Api\V1\Admin\AdminDataController`, `App\Controller\Api\V1\Admin\AdminDataHistoryController`, `App\Service\CMS\Admin\DataBrowserReader`, `App\Service\CMS\Admin\DataTableExportService`, `App\Service\CMS\DataColumnAdminService`, the request schemas under `config/schemas/api/v1/requests/admin/`, and the `api_routes` rows seeded by `db/seed/api_routes.sql`. Table and column history routes are in `db/seed/api_routes.sql`.
 
 ## Overview
 
@@ -79,6 +79,8 @@ output, consistent with the rest of the API.
 | POST | `/cms-api/v1/admin/data/tables/{tableId}/records/{recordId}/include` | `admin.data.read` |
 | PATCH | `/cms-api/v1/admin/data/tables/{tableName}/columns/display-name` | `admin.data.update_columns` |
 | PATCH | `/cms-api/v1/admin/data/tables/{tableName}/display-name` | `admin.data.update_tables` |
+| GET | `/cms-api/v1/admin/data/tables/{tableId}/history` | `admin.data.read` |
+| GET | `/cms-api/v1/admin/data/tables/{tableId}/columns/{columnId}/history` | `admin.data.read` |
 
 ### List data tables
 
@@ -120,27 +122,51 @@ carries `deleted_at`.
 | Param | Type | Default | Notes |
 |-------|------|---------|-------|
 | `table_name` | string | _required_ | Table name (= section id) |
-| `user_id` | int | _all users_ | Restrict to one user |
+| `user_id` | int | _all users_ | Restrict to one user. A caller without the delete grant still reads only their groups; this filter can only remove rows |
 | `exclude_deleted` | bool | `true` | Skip records marked deleted (`deleted_at`) |
-| `language_id` | int | `1` | Translation language |
+| `language_id` | int | no language | Translation language; omitted means the cell without a language |
 | `include_test` | bool | `false` | Include the records of test users (`users.is_test`, contract C11) |
 | `include_excluded` | bool | `false` | Include the records marked excluded from analysis (contract C12) |
+| `page` | int | `1` | Page number, 1 or more |
+| `page_size` | int | `25` | Rows per page, 1 to 100; above 100 is `400 request_invalid` |
+| `sort` | string | `record_id` | A column key, `entry_date` or `record_id` |
+| `direction` | string | `desc` | `asc` or `desc` |
+| `filter` | string | _none_ | URL-encoded JSON group in the list's shape; a group that does not parse is `400 data_config_filter_invalid` |
+| `q` | string | _none_ | Server search: 2 to 100 characters, case-insensitive substring over the first 20 live columns by `field_key`; outside that length is `400 request_invalid`; combines with `filter` |
 
 The data browser is an analysis read: records of test users and excluded records are left out unless asked for
 (`1`, `true`, `yes` or `on`), and every row carries the marks `_is_test`, `_excluded_at` and `_excluded_reason`.
+When the sort does not name `record_id` or `public_id` and fewer than 3 sorts are set, `record_id asc` is added last.
 
-Returns `{ "data": { "rows": [ ... ] } }`. Row shape depends on the table's
-columns; each row also carries record metadata (e.g. `record_id`) and
+Returns `{ "data": { "rows": [ ... ], "optionLabelMaps": { ... }, "pagination": { "page": 1, "page_size": 25, "total": 0 } } }`
+([schema](../../../config/schemas/api/v1/responses/admin/data/rows.json)).
+Row shape depends on the table's columns; each row also carries integer `record_id`,
+string `public_id`, and
 `content_ref`: the content the record was written for (`page:<page id>@v<n>`,
 `page:<page id>@draft` or `res:<type>:<item id>@v<n>`), `null` for a record written
 before the reference was stored or by a job or an import. See
 [content reference](../../developer/record-history.md#content-reference).
 
+### Preview a structured query
+
+**Endpoint:** `POST /cms-api/v1/admin/data/query-preview` (`admin.data.read`)
+
+Body: `{"table": int, "filter": <group>|null, "time_range": string|null, "sort": [...], "limit": int, "current_user": bool}`,
+plus optional `retrieve` (`first`, `last`, `all`, `all_as_array` or `JSON`; default `all`), `section_id`, `route_params` and `route_requirements`. A missing `sort` or `limit` defaults to
+`record_id desc` and `25`. The preview uses the same validator and query builder as a `data_config` read, then
+reads the first records that page would read, at most 25. `rows` in the answer is that list, each cell a string or
+`null`. A caller without the delete right on the table sees only records of people in their groups, with the
+warning `Only records of people in your groups are shown here. The page shows every matching record.`
+`rows` is `null` when a value is missing (a `{{route.…}}` with no sample, or a `{{…}}` known only on the page)
+and the preview reads nothing. Names, user ids, user codes and public ids are never in a preview row.
+A refused entry answers `400` with the validator code and `meta.path`. The response key
+`stored_procedure` keeps its old name; it describes the engine call. `language_id` is the CMS default language.
+
 ### Get columns / column names
 
 - `GET /cms-api/v1/admin/data/tables/{tableName}/columns`
   (query parameter `deleted=only|include` lists the columns marked deleted, with `deleted_at`; needs `admin.data.delete_columns`)
-  → `{ "data": { "columns": [ { "id": 1, "fieldKey": "email", "displayName": "Email address", "locked": false, "standard": false, "isFile": false }, ... ] } }`
+  → `{ "data": { "columns": [ { "id": 1, "fieldKey": "email", "displayName": "Email address", "locked": false, "standard": false, "isFile": false, "valueType": "text" }, ... ] } }`
   ([schema](../../../config/schemas/api/v1/responses/admin/data_table_columns.json)).
   `fieldKey` is the immutable storage key (always present for a real column);
   `displayName` is the curated label and may be `null` (clients fall back to
@@ -154,6 +180,11 @@ before the reference was stored or by a job or an import. See
   structure, so a client must not infer it from a cell's value (a text answer can
   look like a path). It is `false` for standard columns and for tables that are
   not core forms (surveys, validation inputs).
+  `valueType` is the type of the column's values (`text`, `number`, `date`,
+  `datetime`, `boolean` or `file`); filters and sorts compare by it. A standard
+  column is `datetime` for `entry_date` and `text` otherwise (`record_id` stays
+  `text`: a filter compares it with a public id). Another column is `file` when
+  `isFile` is true, else the column's stored value type.
 - `GET /cms-api/v1/admin/data/tables/{tableName}/column-names`
   → `{ "data": { "columnNames": ["email", "name", ...] } }`. These are
   **field keys** (the stable storage identities), not display labels.
@@ -195,6 +226,10 @@ Returns `{ "data": { "updated": true } }` (or `updated: false` when the table
 does not exist). For a form section, the same `{ id, name, display_name, locked }`
 table info is embedded in the section's `getSection` payload (`data_table` block)
 so the CMS inspector can show the label, a lock badge, and a deep link here.
+
+### Table and column history
+
+`GET /cms-api/v1/admin/data/tables/{tableId}/history` and `GET /cms-api/v1/admin/data/tables/{tableId}/columns/{columnId}/history` (`admin.data.read`) list the journal of the table or the column (`data_table`, `data_column`), newest first, `page` and `page_size`. The caller needs read on the table. An unknown table or column is `404`. Shape `responses/admin/revision_history`.
 
 ### Record history (data browser)
 
@@ -304,7 +339,8 @@ and `.../include` (contract C12)
 Marks a record as excluded from analysis, or takes the mark off. The record stays visible to its owner and on the
 pages; the data browser and the exports leave it out unless `include_excluded=1`. Both write a record revision
 (operation `exclude` / `include`) and need the update grant on the table. A record that is excluded already
-answers `409` with `data.code` = `already_excluded`, one that is not excluded `not_excluded`. Returns
+answers `409` with `data.code` = `already_excluded`, one that is not excluded `not_excluded`; `data.record_id` is the public id, as in every
+refused write of a record (`stale_version`, `restore_blocked`). Returns
 `{ "data": { "table_id": 12, "record_id": 7, "version": 5, "excluded": true, "excluded_at": "2026-11-28T10:00:00+00:00", "excluded_reason": "pilot run" } }`
 ([schema](../../../config/schemas/api/v1/responses/admin/data/record_exclusion.json)).
 
@@ -336,9 +372,13 @@ write the header once). The files are identical to what the single read produced
 | Param | Type | Default | Notes |
 |-------|------|---------|-------|
 | `format` | `csv` \| `xlsx` \| `json` | `csv` | Output format |
-| `user_id` | int | _all users_ | Restrict to one user |
-| `language_id` | int | `1` | Translation language |
+| `user_id` | int | _all users_ | Restrict to one user. A caller without the delete grant still reads only their groups; this filter can only remove rows |
+| `language_id` | int | no language (`DataQuery::NO_LANGUAGE`) | Translation language |
 | `exclude_deleted` | bool | `true` | Skip records marked deleted (`deleted_at`) |
+| `include_test` | bool | `false` | Include the records of test users |
+| `include_excluded` | bool | `false` | Include the records marked excluded from analysis |
+| `spreadsheet_safe` | bool | `false` | CSV only: prefix a cell that a spreadsheet would run as a formula. A plain number such as `-5` stays as it is |
+| `without_names` | bool | `false` | Leave out `user_name`, `user_code` and `id_users`. `owner_public_id`, `public_id` and `record_id` stay. An input named `user_name` keeps its column |
 
 - `format=csv` → `Content-Type: text/csv`, attachment. The header row is the
   **union of all column names** across the table; missing cells are empty.
@@ -373,13 +413,18 @@ The download filename is derived from the table's display name (or name).
   "format": "csv",
   "user_id": null,
   "language_id": 1,
-  "exclude_deleted": true
+  "exclude_deleted": true,
+  "spreadsheet_safe": false,
+  "without_names": false
 }
 ```
-`user_id`, `language_id`, and `exclude_deleted` are optional.
+`user_id`, `language_id`, `exclude_deleted`, `include_test`, `include_excluded`, `spreadsheet_safe` and `without_names` are optional. The two new flags mean the same as on the single-table export.
 
 Returns `Content-Type: application/zip`, attachment, containing one file per
-table named `<displayName or name>.<format>`. If the caller cannot read **any**
+table. The file name is the table label with letters of every script kept; a
+label that is empty after that becomes `table_<id>`. When two tables would get
+the same name without regard to letter case, the later one is
+`<label>_<table id>.<format>`. If the caller cannot read **any**
 requested table, the whole request fails with `403` (no silent skipping).
 
 ## Notes

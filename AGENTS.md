@@ -19,7 +19,7 @@ This repository is the Symfony backend for the TPF Workbench platform. It provid
 ## Tech Stack
 - PHP >=8.5, Symfony 7.4, Composer
 - Doctrine ORM 3 / DBAL 4, Doctrine Migrations
-- MySQL 8
+- MySQL 8.4 (9.1 is also tested)
 - Redis via Symfony Cache and Predis
 - Lexik JWT Authentication
 - Mercure for realtime updates
@@ -36,7 +36,7 @@ This repository is the Symfony backend for the TPF Workbench platform. It provid
 - `src/Routing/ApiRouteLoader.php`: loads database-backed API routes under `/cms-api`.
 - `config/schemas/api/v1`: JSON request/response schemas.
 - `migrations`: Doctrine migration classes.
-- `db`: the TPF Workbench seed files `db/seed/<table>.sql`, one per table, loaded by the seed migrations.
+- `db`: the TPF Workbench seed files `db/seed/<table>.sql`, one per table, loaded by `Version20261222090237` through `migrations/SeedFilesTrait.php`.
 - `docs/developer`: architecture, API, auth, database, CMS, workflow, and testing documentation.
 - `tests`: PHPUnit controller, service, unit, and API tests.
 
@@ -121,7 +121,7 @@ A coordinated breaking wave does **not** deadlock the registry: once both repos 
 - Inspect existing controllers, services, schemas, routes, SQL, and docs before changing behavior.
 - Keep controllers small: validate input, call services, return `ApiResponseFormatter` responses.
 - Put business logic in services with constructor dependency injection.
-- Use Doctrine repositories, QueryBuilder, or DQL for application queries. Use raw SQL only when the existing code does so for migrations, setup scripts, stored procedures, or justified performance cases.
+- Use Doctrine repositories, QueryBuilder, or DQL for application queries. Use raw SQL only when the existing code does so for migrations, setup scripts, or justified performance cases.
 - Wrap multi-step create/update/delete operations in transactions.
 - Log data-changing operations through `TransactionService` where existing services do so.
 - Invalidate relevant caches after writes, especially page, section, user, role, permission, lookup, API route, and frontend caches.
@@ -209,10 +209,11 @@ When making changes, explain:
 
 ## Database Rules
 
-- The canonical schema lives in the Doctrine migrations under `migrations/`. Fresh installs run the `Version20260501000000` baseline, the `Version20260501000100..000900` seed/system-page migrations, and every later follow-up migration. They do not load any SQL dump.
-- The seed rows of a fresh install are the TPF Workbench seed files `db/seed/<table>.sql` (TPF Workbench table and column names, one `INSERT` per file, one row per line, ids written out), loaded by `Version20260501000100..000400` through `migrations/SeedFilesTrait.php`. No SelfHelp 1 dump exists. A row nothing in TPF Workbench uses does not belong in a seed file: edit its line out. Before 1.0 (`concepts/rules.md` 8.4) a seed file and a seed migration may be edited in place, because every database is rebuilt from scratch.
-- Symfony/Doctrine migration classes in `migrations` are the primary and only migration mechanism. Schema changes require a new Doctrine migration generated after the canonical baseline. Never modify the baseline, the seed files or the seed migrations for new work. Exception before 1.0 (decided 2026-12-04, task `2026-12-04-sh1-leftovers`): an in-place edit that only removes or corrects what a fresh install should not carry.
-- For new API routes, add a generated follow-up migration that inserts into `api_routes` and `rel_api_routes_permissions`. Do not edit the baseline/seed migrations.
+- The canonical schema lives in the Doctrine migrations under `migrations/`. A fresh install runs `Version20261222090234` (every table, key and foreign key), `Version20261222090237` (the rows of `db/seed/<table>.sql`, through `migrations/SeedFilesTrait.php`) and every later migration. It loads no SQL dump. The system pages are published after the run.
+- A seed file uses TPF Workbench table and column names: one `INSERT` per file, one row per line, ids written out (`SeedFilesTest`). A row nothing in TPF Workbench uses does not belong in it.
+- Before release 0.1.0 (`concepts/rules.md` schema changes 1, D344) a schema or seed change may be made in these two migrations and the seed files, and every database is created again (D343). After it they stay as they are and every change is a new generated migration.
+- Read a generated migration before using it: Doctrine writes the generated columns (`*_live`, `data_cells.language_key`) as plain columns and `doctrine:schema:validate` does not notice; `SchemaCharsetTest::testLiveColumnsAreGenerated` does (F743).
+- A new API route needs its rows in `api_routes` and `rel_api_routes_permissions`: in the seed files before release 0.1.0, in a new generated migration after it.
 - Existing editor rules say not to run Doctrine migrations automatically; generate migration files and let the team execute them manually.
 - Store datetimes in UTC. Convert output times to the CMS preference timezone where the existing API does this.
 - Be careful with legacy table naming and casing.
@@ -260,8 +261,7 @@ mobile renderers, so a rename must land in every repo at once.
   `two-factor-auth`, `no-access`, `not-found`, `ref-container`,
   `entry-form-list`, `data-view`),
   never camelCase (`resetPassword`) or snake_case. The legacy camelCase style
-  names were renamed to kebab-case in v0.1.14 (migration
-  `Version20260618120000`). New styles must be seeded kebab-case from the start.
+  names were renamed to kebab-case in v0.1.14. New styles must be seeded kebab-case from the start.
 - **Field names (`fields.name`) are `snake_case`** (e.g. `own_entries_only`,
   `data_table`, `color`, `web_variant`, `mobile_keyboard_type`), matching the
   JSON content keys the renderers read. Unprefixed fields apply to both
@@ -279,8 +279,8 @@ mobile renderers, so a rename must land in every repo at once.
 - Every TPF Workbench install ships with a seeded **default plugin source**
   named `humdek-public` pointing to
   `https://humdek-unibe-ch.github.io/tpfwb-registry/`. It is the
-  official public catalogue and is created by
-  `migrations/Version20260522110723.php`.
+  official public catalogue and is seeded by
+  `db/seed/plugin_sources.sql`.
 - The `plugin_sources.is_system` boolean marks host-managed rows.
   System sources are **read-only via the admin API** — only the
   `enabled` flag can be toggled. `PluginAdminService::updateSource()`
@@ -314,12 +314,12 @@ mobile renderers, so a rename must land in every repo at once.
 - Before the first official release, breaking schema/API/structure changes are allowed when they simplify the system or match the requested work, but they must still be deliberate, documented, and covered by the correct migrations/scripts.
 - Once the project reaches an official release version (`1.0.0` or higher), backward compatibility becomes required for schema, API, and data changes unless the team approves a breaking change.
 - Prefer additive schema changes only when compatibility, staged rollout, or data safety requires it.
-- Check the baseline, the seed files in `db/seed/`, the seed migrations and the later Doctrine migrations before changing schema behavior.
-- Do not edit an already-applied migration for a follow-up behavior change; add a new migration unless the team explicitly decides otherwise. Before 1.0 the team decided (2026-12-04) that seed files, seed migrations and later migrations may be edited in place when they only write or undo rows a fresh install should not have; the round-trip test of the migration must still pass.
-- For API route changes, add/modify rows via a new Doctrine migration that inserts into `api_routes` and `rel_api_routes_permissions`.
+- Check the two install migrations, the seed files in `db/seed/` and the later Doctrine migrations before changing schema behavior.
+- After release 0.1.0 do not edit an already-applied migration or a seed file: add a new migration. Before it, both may be edited in place (Database Rules above).
+- For API route changes, add or change the rows of `api_routes` and `rel_api_routes_permissions` as the Database Rules above say.
 
 ## Testing Rules
-- **Run only the tests related to your change — never the whole suite.** The full suite is very slow, so scope every run to the touched code: a single file (`php bin/phpunit tests/path/to/Test.php`), a `--filter`, or `composer test:changed`. Run the broad/DB-dependent suite only when explicitly asked or right before a release/push.
+- **Run the tests of your change while you work, and the whole suite once at the end, split.** While working: a single file (`php bin/phpunit tests/path/to/Test.php`) or a `--filter`. More than about five classes, and the whole suite at the end: `python concepts/tools/split-tests.py [files or folders]` from the workspace root (12 processes, about 5 minutes for everything; `concepts/commands/testing.md` section 4a). Never run the suite, or `composer test:changed`, in one process: that takes up to 40 minutes.
 - **Always write task-specific tests and add them to the suite.** Every change ships with its own focused test(s), committed alongside it so they run as part of `composer test`/CI. Never rely on the existing suite alone to cover new behaviour.
 - Main command: `composer test` or `php bin/phpunit --testdox`.
 - Run focused tests with `php bin/phpunit tests/path/to/Test.php`.
@@ -327,7 +327,7 @@ mobile renderers, so a rename must land in every repo at once.
 - Database schema validation: `composer validate-db`.
 - Some controller/API tests depend on a prepared test database and real login flow.
 - Prefer endpoint/integration tests for API behavior. Unit tests with mocks are acceptable for isolated service logic where existing tests already use that pattern.
-- Do not run the full DB-dependent suite casually if the environment is not prepared.
+- A test that measures time carries `#[Group('alone')]`, so the split run gives it the machine. A test leaves no file, static value (trusted hosts, trusted proxies) or committed row behind: the order of the tests changes from run to run. A test longer than about a minute is cut into several methods.
 
 ### Canonical Testing Rules (all TPF Workbench repos)
 
@@ -344,7 +344,7 @@ These are the canonical TPF Workbench testing policy, shared verbatim across the
 9. All test data writes use the `qa.` / `qa-` / `qa_` prefix. Tests never create/update/delete non-QA business records. Read-only access to system baselines (languages, permissions, styles, lookups, plugin metadata, role/group/page-type) is allowed.
 10. Tests self-clean (DAMA transaction rollback or an explicit `afterEach`). Integration/golden tests pass the `QaCleanupVerifier` (or the per-repo equivalent).
 11. Do not mock domain behaviour in integration/golden tests. Unit tests may use deterministic test doubles but must not hide real business logic. Mock external dependencies (network, time, filesystem) at the boundary only.
-12. Date/time tests use `Symfony\Bridge\PhpUnit\ClockMock` (PHP), `vi.useFakeTimers()` (Vitest), or `page.clock.install()` (Playwright).
+12. Date/time tests use `Symfony\Component\Clock\Test\ClockSensitiveTrait` and `MockClock` (PHP; `src/` reads time only through `Psr\Clock\ClockInterface` or `UserClock`, D320), `vi.useFakeTimers()` (Vitest), or `page.clock.install()` (Playwright).
 13. Mercure events are verified via `MercureTestRecorder` (backend) or `mockMercureHub` (shared); never by polling.
 14. Anti-flakiness: no `sleep()`, no external internet, no random IDs in fixtures or assertions, no order-dependent tests, no developer-machine absolute paths.
 15. The full suite passes in random order. `composer test:random` (or the per-repo equivalent) runs nightly.
@@ -371,17 +371,17 @@ These are the canonical TPF Workbench testing policy, shared verbatim across the
 ### Backend-specific testing additions
 
 - **Debug off for every test run** (`concepts/commands/testing.md` section 7): `$env:APP_DEBUG='0'` before `php bin/phpunit` and `composer test:*` (`phpunit.dist.xml` does not force it, F295), `--no-debug` on test-env console commands. Debug collects a Doctrine backtrace per query and makes the suites many times slower. With debug off the test container is not rebuilt: after changing config, services, routes, mappings or DI-wired classes run `php bin/console cache:clear --env=test --no-debug` once.
-- Access checks (F239): `docs/reference/access/api-routes.json` and `docs/reference/permissions.md` are generated by `php bin/console app:access:export` from the core `api_routes` / `permissions` rows and the frontend's `docs/reference/admin-screens.json` (read through `TPFWB_FRONTEND_DIR`, default the sibling `../tpfwb-frontend`). Never edit them by hand. A migration that changes routes or permissions re-runs the command and commits both files in the same change. `app:access:export --check` and `tests/Integration/Access/AccessCatalogueFreshnessTest.php` (group `security`, CI) fail when they are stale or a core permission guards no route and opens no screen.
+- Access checks (F239): `docs/reference/access/api-routes.json` and `docs/reference/permissions.md` are generated by `php bin/console app:access:export` from the core `api_routes` / `permissions` rows and the frontend's `docs/reference/admin-screens.json` (read through `TPFWB_FRONTEND_DIR`, default the sibling `../tpfwb-frontend`). Never edit them by hand. A migration that changes routes or permissions re-runs the command and commits both files in the same change. `app:access:export --check --env=test` and `tests/Integration/Access/AccessCatalogueFreshnessTest.php` (group `security`, CI) fail when they are stale or a core permission guards no route and opens no screen.
 - Restricted QA personas: `QaBaselineFixture` seeds one read-only persona per core `admin.<area>.read` (`qa.read.<area-with-dashes>@tpfwb.test`, role `qa_read_<area>` with exactly `admin.access` and that read right) and `qa.readupdate@tpfwb.test` (role `qa_read_update`: every core read and update right; `QaAccessPersonaFixture` gives it the view bit only on `qa-feedback`, `qa_events_table` and `qa_access_group`) and `qa.roleupdate@tpfwb.test` (role `qa_role_update`: exactly `admin.access`, `admin.role.read`, `admin.role.update`, no grants; a role editor without `admin.permission.read`). The frontend's least-privilege walk signs in as them. The live-sync lock e2e and walk also use `qa.pagedelete@tpfwb.test` (role `qa_page_delete`: `admin.access`, `admin.page.read`, `admin.page.delete`; `QaAccessPersonaFixture` gives it read and delete on the content page `qa-events`) and `qa.pagepublish@tpfwb.test` (role `qa_page_publish`: `admin.access`, `admin.page.read`, `admin.page_version.publish`; read and update on `qa-events`, no `admin.page.update`), who read the page's edit lock but never take it (F259).
-- Standard backend test commands: `composer test:reset-db`, `composer test:unit`, `composer test:integration`, `composer test:smoke`, `composer test:golden`, `composer test:migration` (migration round-trip), `composer test:check-data` (QA test-data guard), `composer test:changed` (fast loop while working), `composer test:release` (pre-push: check-data + reset + unit + integration + smoke + golden), `composer test:nightly` (release-tier wrapper: test:release + test:random + test:migration), `composer test:random` (order independence). Do not invent new names.
+- Standard backend test commands: `composer test:reset-db`, `composer test:unit`, `composer test:integration`, `composer test:smoke`, `composer test:golden`, `composer test:migration` (migration round-trip), `composer test:check-data` (QA test-data guard), `composer test:changed` (changed test files in one process; with the workspace at hand use `split-tests.py`), `composer test:release` (pre-push: check-data + reset + unit + integration + smoke + golden), `composer test:nightly` (release-tier wrapper: test:release + test:random + test:migration), `composer test:random` (order independence). Do not invent new names.
 - Test foundation utilities live in `tests/Support/`: `QaWebTestCase`, `QaKernelTestCase`, `InteractsWithQaBaseline`, `Timing`, `MercureTestRecorder`, `QaCleanupVerifier`, `Notifier/RecordingNotifier`, `Security/PermissionMatrixProvider`, `MigrationRoundTripTestCase`, and `Factories/` (`ActionFactory`, `ScheduledJobFactory`). The QA baseline seed is `src/DataFixtures/Test/QaBaselineFixture.php`; the safe reset command is `src/Command/Test/AppTestResetDbCommand.php`.
 - `tests/Golden/FormActionJobChainTest.php` (form → action → scheduled job → execution) and `tests/Golden/PageVersioningWorkflowTest.php` (CMS page create → publish → compare draft → delete) are the reference golden workflows. Copy whichever structure matches the new workflow.
 - The QA test-data convention (Testing Rule 5) is enforced by `scripts/check-test-data-prefix.php` (`composer test:check-data`), a ratchet with a `LEGACY_ALLOWLIST` that only shrinks. New tests must never trip it; migrating a legacy test removes its allowlist entry.
-- New Doctrine migrations require an `up()`+`down()` round-trip test under `tests/Integration/Migrations/<Version>RoundTripTest.php` extending `MigrationRoundTripTestCase` and tagged `#[Group('migration')]` (it uses an isolated throwaway DB and runs in `migration-test.yml`, not the PR gate). Frontend form routes are registered authoritatively by `migrations/Version20260602081706.php`.
+- New Doctrine migrations require an `up()`+`down()` round-trip test under `tests/Integration/Migrations/<Version>RoundTripTest.php` extending `MigrationRoundTripTestCase` and tagged `#[Group('migration')]` (it uses an isolated throwaway DB and runs in `migration-test.yml`, not the PR gate). The two install migrations are irreversible and need none (D344). Frontend form routes are seeded in `db/seed/api_routes.sql`.
 - New plugin lifecycle behaviour extends `tests/Controller/Api/V1/Admin/Plugin/ManagedModeInstallTest.php` — do not invent a parallel pattern.
 - Action services, scheduled-job types, and Mercure publishers each require an integration test under `tests/Service/<domain>/` plus a `tests/Golden/` extension if they introduce a workflow.
 - All new controller/permission tests extend `tests/Support/QaWebTestCase` and use the `PermissionMatrixProvider` trait (`assertAdminOnlyMatrix()` for read routes, `assertForbiddenForNonAdmins()` for write/destructive routes). Tag them `#[Group('security')]` so the CI `--group=security` gate runs them.
-- The **post-deploy tier** (Testing Rule 18.3) is `tests/Smoke/HealthSmokeTest.php`, run by `.github/workflows/post-deploy-smoke.yml` after a release is promoted. It hits the public readiness probe `GET /cms-api/v1/health` (`src/Controller/Api/V1/HealthController.php`, seeded as a permission-less route by `migrations/Version20260602091045.php`), does a real qa.admin login, round-trips a throwaway `qa_`-prefixed page (create → delete **by numeric id** — `DELETE /admin/pages/{page_id}`), executes a due scheduled job to `done`, and asserts one `changed` notice with the tag `acl` on Mercure — all under a 60s budget. Keep the probe minimal and secret-free; do not require auth on it.
+- The **post-deploy tier** (Testing Rule 18.3) is `tests/Smoke/HealthSmokeTest.php`, run by `.github/workflows/post-deploy-smoke.yml` after a release is promoted. It hits the public readiness probe `GET /cms-api/v1/health` (`src/Controller/Api/V1/HealthController.php`, seeded as a permission-less route in `db/seed/api_routes.sql`), does a real qa.admin login, round-trips a throwaway `qa_`-prefixed page (create → delete **by numeric id** — `DELETE /admin/pages/{page_id}`), executes a due scheduled job to `done`, and asserts one `changed` notice with the tag `acl` on Mercure — all under a 60s budget. Keep the probe minimal and secret-free; do not require auth on it.
 - Coverage gate state (Testing Rule 20): the **shared** repo enforces it as a **blocking** Vitest gate (`tpfwb-shared/vitest.config.ts`, istanbul provider, ≥ 60% on the runtime-helper bundle, run via `npm run test:coverage` in `shared-tests.yml`). The backend 70% target on `src/Service`/`src/Controller` is **staged**: generate reports with `composer test:coverage` and do not regress changed-file coverage; the absolute blocking gate is enabled once the baseline reaches the target. Branch-protection required-check configuration is documented in `docs/developer/15-testing-guidelines.md`.
 
 ## Layer Rules (Deptrac)
@@ -529,8 +529,9 @@ Old PHP-CMS hooks (`SecurityHeadersEvent`, `SensiblePagesEvent`, `CustomFieldRen
 
 Codify in every plugin's `plugin.json` and respect when reviewing plugin migrations:
 
-- **patch** (`1.0.0 → 1.0.1`) — code change only. No DB change, no migration.
-- **minor** (`1.0.x → 1.1.0`) — always carries a DB change. Always ships a migration.
+- Plain semver (rule 7.9). The number says nothing about migrations: any version may ship one, and the host runs pending ones on every install and update.
+- **patch** (`1.0.0 → 1.0.1`) — a fix.
+- **minor** (`1.0.x → 1.1.0`) — something new, backwards compatible.
 - **major** (`1.x → 2.0`) — breaking change. Requires `pluginApiVersion` and `compatibility.tpfwb.*` updates.
 
 ### Install modes, lock file, generated bundles file
@@ -538,7 +539,7 @@ Codify in every plugin's `plugin.json` and respect when reviewing plugin migrati
 - Default production install mode is `managed`. The admin API persists the operation and dispatches a Messenger message; the worker performs composer + finalize. `TPFWB_PLUGIN_INSTALL_MODE=development|managed|trusted`. Direct in-process composer via the web request path requires `TPFWB_ALLOW_WEB_PLUGIN_INSTALL=true` and `APP_ENV=dev`.
 - Lock file: `tpfwb.plugins.lock.json` at the project root. Single source of truth for installed plugin versions, checksums, signatures (`signing.keyId` + `signing.signature`), migration hashes, capabilities, owned styles/topics/lookups. Written atomically by the install command via tmp file + rename (with `.bak` fallback).
 - Generated bundles file: `config/tpfwb_plugin_bundles.php`. `config/bundles.php` includes it once; it is regenerated atomically by the install/update/uninstall workers. NEVER edited at runtime from DB.
-- Emergency safe mode: `TPFWB_DISABLE_PLUGINS=true` or `php bin/console tpfwb:safe-mode --enable` short-circuits `config/bundles.php` and boots with core bundles only.
+- Emergency safe mode: `php bin/console tpfwb:safe-mode --enable` writes `var/plugin_safe_mode.lock` and short-circuits `config/bundles.php` so the kernel boots with core bundles only.
 
 ### Plugin Composer root (`var/plugin-composer/`)
 
@@ -629,9 +630,9 @@ Plugins must not directly insert/update/delete lookup rows at runtime. Lookup ch
 ### Plugin file paths (backend)
 
 - `src/Plugin/` — plugin layer namespace. Subnamespaces: `Bundle/`, `Manifest/`, `Registry/`, `Lifecycle/`, `Discovery/`, `Event/`, `Realtime/`, `Security/`, `Health/`, `FeatureFlag/`, `Lookup/`, `Migration/`.
-- `src/Entity/Plugin.php`, `PluginOperation.php`, `PluginSource.php`, `PluginFeatureFlag.php`.
+- `src/Entity/Plugin/`: `Plugin.php`, `PluginOperation.php`, `PluginSource.php`, `PluginFeatureFlag.php`.
 - `src/Controller/Api/V1/Admin/AdminPlugin*Controller.php`.
-- `src/Controller/Api/V1/Frontend/PluginManifestController.php`.
+- `src/Controller/Api/V1/Plugin/PluginManifestController.php`.
 - `src/Command/Plugin/*Command.php`.
 - `config/tpfwb_plugin_bundles.php` — GENERATED. Never edited by hand.
 - `tpfwb.plugins.lock.json` at the project root — GENERATED. Never edited by hand.
@@ -650,7 +651,7 @@ Plugin public and admin APIs are versioned under `/cms-api/v1/plugins/{pluginId}
 
 ### GDPR & backup hooks
 
-Plugins implement `PluginDataExportInterface` (right of access), `PluginDataCleanupInterface` (right to be forgotten), and `PluginDataRetentionInterface` (retention policy). The admin Plugin detail page exposes these declarations.
+The host has no plugin interface for export, cleanup or retention (F111). User data belongs in the generic data store, where core export and user cleanup cover it; a plugin with tables of its own removes a person's rows in a listener of `UserDataCleanupEvent` (rule 7.6). See `docs/plugins/gdpr-and-data-ownership.md`.
 
 Before update/purge, the UI shows a backup recommendation banner and the CLI supports `--backup-before`, which invokes the configured `PluginBackupHookInterface` (default = print suggested `mysqldump` command and warn).
 

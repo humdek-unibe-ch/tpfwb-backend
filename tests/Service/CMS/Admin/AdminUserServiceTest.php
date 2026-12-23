@@ -416,7 +416,7 @@ class AdminUserServiceTest extends QaKernelTestCase
      */
     private function seedDataRowFor(int $userId): int
     {
-        $dataTable = new \App\Entity\DataTable();
+        $dataTable = new \App\Entity\DataTable(new \DateTimeImmutable('now'));
         $dataTable->setName('qa_clean_' . uniqid('', false));
         $this->em->persist($dataTable);
 
@@ -425,7 +425,7 @@ class AdminUserServiceTest extends QaKernelTestCase
         $dataCol->setDataTable($dataTable);
         $this->em->persist($dataCol);
 
-        $dataRow = new \App\Entity\DataRow();
+        $dataRow = new \App\Entity\DataRow(new \DateTimeImmutable('now'), \App\Service\Core\PublicId::generate());
         $dataRow->setDataTable($dataTable);
         $dataRow->setOwner($this->em->getReference(\App\Entity\User::class, $userId));
         $this->em->persist($dataRow);
@@ -471,7 +471,7 @@ class AdminUserServiceTest extends QaKernelTestCase
         // the admin Users list counts as its "Activity" column
         // (User::$transactions, mappedBy 'user').
         foreach (['qa_clean_activity_1', 'qa_clean_activity_2'] as $verbalLog) {
-            $transaction = new \App\Entity\Transaction();
+            $transaction = new \App\Entity\Transaction(new \DateTimeImmutable('now'));
             $transaction->setUser($user);
             $transaction->setTransactionLog($verbalLog);
             $this->em->persist($transaction);
@@ -490,8 +490,10 @@ class AdminUserServiceTest extends QaKernelTestCase
         self::assertSame(1, $removed['scheduled_jobs']);
         // Audit rows are kept and only lose the link to the user; the count is
         // the number of rows detached, not deleted.
-        self::assertSame(2, $removed['transactions']);
-        self::assertSame(0, $removed['data_access_audits']);
+        $detached = $this->asArray($result['detached']);
+        self::assertSame(2, $detached['transactions']);
+        self::assertSame(0, $detached['data_access_audits']);
+        self::assertArrayNotHasKey('transactions', $removed);
 
         $this->em->clear();
 
@@ -526,7 +528,7 @@ class AdminUserServiceTest extends QaKernelTestCase
             )
             // transaction_log stores a JSON blob, so the message is nested
             // inside its "verbal_log" key rather than starting the column.
-            ->setParameter('log', '%User data cleaned: ' . $this->asString($created['email']) . '%')
+            ->setParameter('log', '%User data cleaned:%')
             ->getSingleScalarResult();
         self::assertSame(1, $auditEntries, 'The erasure must leave an audit entry behind.');
     }

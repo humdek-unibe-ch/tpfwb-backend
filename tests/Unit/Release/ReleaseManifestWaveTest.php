@@ -91,13 +91,12 @@ final class ReleaseManifestWaveTest extends TestCase
     public function testAuthDeepLinkPatternsMatchSeededPageRoutes(): void
     {
         // Mobile pre-auth deep-link ownership keeps these patterns locally;
-        // they must stay aligned with the seeded page_routes migration.
-        $migration = (string) file_get_contents(
-            dirname(__DIR__, 3) . '/migrations/Version20260710093044.php',
+        // they must stay aligned with the seeded page_routes rows.
+        $seed = (string) file_get_contents(
+            dirname(__DIR__, 3) . '/db/seed/page_routes.sql',
         );
-        self::assertStringContainsString("'/validate/{user_id}/{token}'", $migration);
-        self::assertStringContainsString("'/reset/{user_id}/{token}'", $migration);
-        self::assertStringContainsString("'token' => '[A-Za-z0-9._~-]+'", $migration);
+        self::assertStringContainsString("'/validate/{token}', '{\"token\": \"[a-f0-9]{32}\"}'", $seed);
+        self::assertStringContainsString("'/reset/{token}', '{\"token\": \"[a-f0-9]{64}\"}'", $seed);
     }
 
     /**

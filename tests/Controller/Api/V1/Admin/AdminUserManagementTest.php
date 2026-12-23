@@ -16,8 +16,11 @@ use App\Entity\Role;
 use App\Entity\Transaction;
 use App\Entity\User;
 use App\Entity\UsersGroup;
+use App\Service\Auth\UserContextService;
 use App\Service\Cache\Core\CacheService;
+use App\Service\CMS\DataService;
 use App\Service\Core\LookupService;
+use App\Service\Core\PublicId;
 use App\Service\JSON\JsonSchemaValidationService;
 use App\Tests\Support\Factories\GroupFactory;
 use App\Tests\Support\QaWebTestCase;
@@ -27,6 +30,8 @@ use PHPUnit\Framework\Attributes\Group as TestGroup;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
+use Symfony\Component\Security\Core\Authentication\Token\Storage\TokenStorageInterface;
+use Symfony\Component\Security\Core\Authentication\Token\UsernamePasswordToken;
 
 /**
  * Users Management page: stats tiles, status/group filters, bulk actions and
@@ -330,7 +335,7 @@ final class AdminUserManagementTest extends QaWebTestCase
         $userId = $this->createQaUser('qa.clean.http@tpfwb.test', LookupService::USER_STATUS_ACTIVE);
 
         $em = $this->entityManager();
-        $transaction = new Transaction();
+        $transaction = new Transaction(new \DateTimeImmutable('now'));
         $transaction->setUser($em->getReference(User::class, $userId));
         $transaction->setTransactionLog('qa_clean_http_activity');
         $em->persist($transaction);
@@ -348,13 +353,88 @@ final class AdminUserManagementTest extends QaWebTestCase
         self::assertTrue($data['cleaned']);
         $removed = $data['removed'];
         self::assertIsArray($removed);
-        self::assertSame(1, $removed['transactions'], 'The user\'s activity row is detached and counted');
+        self::assertArrayNotHasKey('transactions', $removed);
+        $detached = $data['detached'];
+        self::assertIsArray($detached);
+        self::assertSame(1, $detached['transactions'], 'The user\'s activity row is detached and counted');
 
         $em->clear();
         self::assertNotNull($em->getRepository(User::class)->find($userId), 'The account stays');
         $kept = $em->getRepository(Transaction::class)->findOneBy(['transactionLog' => 'qa_clean_http_activity']);
         self::assertInstanceOf(Transaction::class, $kept, 'The audit row is kept');
         self::assertNull($kept->getUser(), 'The audit row no longer points at the user');
+    }
+
+    public function testTheCleanUpNamesWhatStays(): void
+    {
+        $token = $this->loginAsQaAdmin();
+        $userId = $this->createQaUser('qa.clean.stays@tpfwb.test', LookupService::USER_STATUS_ACTIVE);
+        $otherId = $this->createQaUser('qa.clean.stays.other@tpfwb.test', LookupService::USER_STATUS_ACTIVE);
+
+        $this->actAsUser($userId);
+        $dataService = $this->service(DataService::class);
+        $own = $dataService->saveData(
+            'qa_clean_stays',
+            ['title' => 'own', 'trigger_type' => LookupService::ACTION_TRIGGER_TYPES_FINISHED],
+            LookupService::TRANSACTION_BY_BY_USER,
+        );
+        self::assertIsInt($own);
+
+        $this->actAsUser($otherId);
+        $other = $dataService->saveData(
+            'qa_clean_stays',
+            ['title' => 'other', 'trigger_type' => LookupService::ACTION_TRIGGER_TYPES_FINISHED],
+            LookupService::TRANSACTION_BY_BY_USER,
+        );
+        self::assertIsInt($other);
+        $this->actAsUser($userId);
+        $changed = $dataService->saveData(
+            'qa_clean_stays',
+            ['title' => 'other, changed', 'trigger_type' => LookupService::ACTION_TRIGGER_TYPES_FINISHED],
+            LookupService::TRANSACTION_BY_BY_USER,
+            ['record_id' => $other],
+            false,
+        );
+        self::assertIsInt($changed);
+
+        $em = $this->entityManager();
+        $transaction = new Transaction(new \DateTimeImmutable('now'));
+        $transaction->setUser($em->getReference(User::class, $userId));
+        $transaction->setTransactionLog('qa_clean_stays_activity');
+        $em->persist($transaction);
+        $em->flush();
+
+        $data = $this->assertEnvelopeSuccess(
+            $this->jsonRequest('POST', self::USERS_URI . '/' . $userId . '/clean-data', null, $token)
+        );
+        $removed = $data['removed'];
+        $detached = $data['detached'];
+        self::assertIsArray($removed);
+        self::assertIsArray($detached);
+        self::assertSame(1, $removed['data_rows']);
+        self::assertGreaterThanOrEqual(1, $removed['revisions']);
+        self::assertSame(['transactions', 'data_access_audits', 'revision_actor_links'], array_keys($detached));
+        self::assertArrayNotHasKey('transactions', $removed);
+        self::assertArrayNotHasKey('data_access_audits', $removed);
+        self::assertArrayNotHasKey('revision_actor_links', $removed);
+        foreach (array_keys($removed) as $key) {
+            self::assertStringStartsNotWith('data_revision', (string) $key);
+        }
+    }
+
+    private function actAsUser(int $userId): void
+    {
+        $user = $this->entityManager()->getRepository(User::class)->find($userId);
+        self::assertInstanceOf(User::class, $user);
+        $this->service(TokenStorageInterface::class)->setToken(new UsernamePasswordToken($user, 'main', $user->getRoles()));
+        $context = self::getContainer()->get(UserContextService::class);
+        self::assertInstanceOf(UserContextService::class, $context);
+        $reflection = new \ReflectionClass($context);
+        foreach (['userResolved' => false, 'cachedUser' => null] as $property => $value) {
+            if ($reflection->hasProperty($property)) {
+                $reflection->getProperty($property)->setValue($context, $value);
+            }
+        }
     }
 
     // -- §4 bulk add to group -----------------------------------------------
@@ -845,7 +925,7 @@ final class AdminUserManagementTest extends QaWebTestCase
         self::assertInstanceOf(Lookup::class, $status);
         self::assertInstanceOf(Lookup::class, $userType);
 
-        $user = new User();
+        $user = new User(new \DateTimeImmutable('2027-03-01 10:00:00', new \DateTimeZone('UTC')), PublicId::generate());
         $user->setEmail($email);
         $user->setName('QA ' . $email);
         $user->setUserName(str_replace(['@', '.'], '_', $email));

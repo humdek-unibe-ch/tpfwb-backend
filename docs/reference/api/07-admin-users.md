@@ -3,7 +3,7 @@
 Audience: Developers and integrators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-11-28.
+Last verified: 2026-12-23 (Get Roles sample and `pagination`, F257); 2026-12-22 (clean-data answers `removed` and `detached`, contract C2; erasure takes the user history and the name from transaction texts; F59, F380, F753); 2026-12-22 (blocking refuses sign-in, refresh and later requests, and ends every refresh session); 2026-12-18 (own id is the public id, D329); 2026-12-17 (group `track_activity`; timeline kind `activity`; clean-data count `activity_events`; D321); 2026-12-17 (clean-data count `devices`; timeline kind `job_opened` at `opened_at`, F421); 2026-12-16 (`GET /admin/users/{userId}/history`, journal kind `user`, D319; list items carry `public_id`, `created_at`, `activated_at` and `last_login` as ISO 8601 UTC or null; sort keys `created_at`, `activated_at`, `last_login`; D314).
 Source of truth: Controllers, JSON schemas, route definitions, and exported types in this repository.
 
 ## Overview
@@ -26,6 +26,10 @@ The User Management APIs provide comprehensive functionality for managing users,
 - **Default groups**: a group flagged `add_to_new_pages` gets `select` on every
   new public page. A fresh install has one group, `subject`, with the flag set;
   any other group is custom.
+- **Activity audience**: a group flagged `track_activity` is a tracked group. When
+  `activity_audience` is `tracked_groups`, only members of such a live group may
+  be tracked. The flag is on create, update, list and detail, and in the `group`
+  journal. See [activity-tracking.md](../../developer/activity-tracking.md).
 - **Group Membership**: Users can belong to multiple groups
 - **Access Control**: Group-based permission inheritance
 
@@ -54,8 +58,8 @@ Retrieve a paginated list of users with filtering and sorting options.
 - `page`: Page number (default: 1)
 - `pageSize`: Items per page (default: 20)
 - `search`: Search term for name/email filtering
-- `sort`: Sort field ('id', 'email', 'name', 'created_at', etc.)
-- `sortDirection`: Sort direction ('asc' or 'desc')
+- `sort`: Sort field (`id`, `email`, `name`, `created_at`, `activated_at`, `last_login`, plus the other keys the list already accepted). An unknown value keeps the default order by email.
+- `sortDirection`: Sort direction (`asc` or `desc`). `direction` is accepted as the same value when present.
 - `status`: `active`, `invited`, `imported` or `blocked` (anything else is a 400)
 - `id_groups`: Only members of this group
 - `id_roles`: Only users holding this role (Users page role filter and the Groups/Roles "View members" dialogs)
@@ -77,16 +81,14 @@ The CSV export (`GET /admin/users/export`) takes the same `search`, `status`, `i
     "users": [
       {
         "id": 1,
+        "public_id": "136ccb04-6028-4d11-94c7-3a0e7aef99ca",
         "email": "admin@tpfwb.test",
         "name": "System Administrator",
         "user_name": "admin",
-        "user_type_id": 1,
-        "blocked": false,
-        "id_languages": 1,
-        "language_locale": "en",
-        "last_login": "2025-01-23T09:15:00Z",
         "created_at": "2024-01-15T10:30:00Z",
-        "updated_at": "2025-01-20T14:45:00Z",
+        "activated_at": "2024-01-16T08:00:00Z",
+        "last_login": "2025-01-23T09:15:00Z",
+        "blocked": false,
         "groups": [
           {
             "id": 1,
@@ -124,7 +126,7 @@ Retrieve detailed information about a specific user.
 **Path Parameters:**
 - `userId`: User ID
 
-**Response:** Same format as user list but single user object
+**Response:** Same format as user list but single user object. List and detail items both carry `public_id`, `created_at`, `activated_at` and `last_login` (ISO 8601 UTC, or null). The integer `id` stays on admin routes.
 
 **Permissions:** `admin.user.read` (with group-based access control)
 
@@ -277,6 +279,8 @@ Toggle a user's blocked status.
 
 **Response:** Updated user data with new blocked status
 
+Blocking sets `users.blocked`, deletes every refresh token of that person, and is checked on login, two-factor, refresh and every later request. A correct password then answers `403 account_blocked`; a wrong password still answers `401 invalid_credentials`. Unblocking does not restore the old sessions.
+
 **Permissions:** `admin.user.block` (blocking and unblocking; `admin.user.unblock` was removed on 2026-11-19)
 
 ### Stats, bulk actions and CSV
@@ -299,8 +303,9 @@ Bulk actions return `{ succeeded: [ids], failed: [{ id, reason }] }`; import ret
 
 One list of what happened to and around a participant, newest first (December 2026 rework, contract C7): the records
 they own (also the ones somebody entered for them on behalf) and the records they entered on behalf of others, the jobs
-and the skipped triggers of the actions, and the groups and roles they joined and left. It reads the journals that
-already exist; it stores nothing and has no cache of its own.
+and the skipped triggers of the actions, the groups and roles they joined and left, and, for a caller with
+`admin.activity.read`, their stored activity. It reads the journals and `activity_events`; it stores nothing and has no
+cache of its own.
 
 **Endpoint:** `GET /cms-api/v1/admin/users/{userId}/timeline`
 
@@ -359,7 +364,7 @@ may not see a user is not told whether the user exists). The superuser passes.
   address); `is_test` marks a test participant and `test_clock_offset_seconds` is how far their clock is moved forward
   (0 for a real participant).
 - `id` is stable and names the event: `record:<id>@v<n>`, `job:<id>:planned`, `job:<id>:sent|failed|skipped|cancelled`,
-  `job:<id>:converted:<transaction id>`, `trigger_log:<id>:skipped`, `membership:<user>@v<n>:<kind>:<id>`.
+  `job:<id>:opened`, `job:<id>:converted:<transaction id>`, `trigger_log:<id>:skipped`, `membership:<user>@v<n>:<kind>:<id>`.
 - `links` name the events a line comes from (`caused_by`: the record version that planned a job, the planning of a job
   that ended, the parent of a reminder) and leads to (`causes`: the jobs a record planned, the reminders of a job). An
   id may belong to an event on another page.
@@ -370,8 +375,9 @@ may not see a user is not told whether the user exists). The superuser passes.
 | Kind | What it is | Guarded by |
 | --- | --- | --- |
 | `record_saved`, `record_deleted`, `record_restored`, `record_excluded`, `record_included` | A version of a record the participant owns (also one entered for them on behalf), or of a record the participant entered on behalf of somebody else. An on-behalf line has `actor.kind` `on_behalf` and `detail.entered_on_behalf`; its title says for whom. `detail` names the table, version, operation, owner, `content_ref`, `page_ref` and, for an exclusion, the reason. | Read grant on the record's table |
-| `job_planned`, `job_sent`, `job_failed`, `job_skipped`, `job_cancelled`, `job_converted`, `trigger_skipped` | The jobs of the participant (sent to them, or about them) and the triggers that planned nothing, with the reason. The internal planning step is not a line, except one that failed. | `admin.scheduled_job.read` |
+| `job_planned`, `job_sent`, `job_opened`, `job_failed`, `job_skipped`, `job_cancelled`, `job_converted`, `trigger_skipped` | The jobs of the participant (sent to them, or about them) and the triggers that planned nothing, with the reason. `job_opened` is the first open of a push (`opened_at`). The internal planning step is not a line, except one that failed. | `admin.scheduled_job.read` |
 | `group_joined`, `group_left`, `role_added`, `role_removed` | A change of the participant's memberships. | Read on the participant (already required) |
+| `activity` | One stored page view or click. Title `Viewed <page keyword> (<seconds> s)` or `Clicked section <id> on <page keyword>`. `detail` names `kind`, `page_keyword`, `page_ref`, `section_id`, `visible_ms`. Absent without `admin.activity.read`. | `admin.activity.read` |
 
 **A line the caller may not read is still a line.** It keeps its place, its time and its kind, `visible` is `false`,
 `title` is neutral (for example `A scheduled job you cannot read`), `refs` is empty and `detail` is `null`. A caller
@@ -412,6 +418,20 @@ Which groups and roles a user held, and how that changed.
 item carries `version`, `created_at`, `operation`, `source` (the door: `admin`, `job`, `import`, `system`, ...),
 `actor_kind`, `actor` (`id`, `name`), `impersonated_by`, `job_id`, `changed_fields` (`groups`, `roles`) and
 `is_checkpoint`. A user who never had a membership has no items.
+
+**Permissions:** `admin.user.read`
+
+### Get User History
+
+The user's own fields: name, email, language, timezone, preferences and the test clock. Memberships have their own history above.
+
+**Endpoint:** `GET /cms-api/v1/admin/users/{userId}/history`
+
+**Authentication:** Required (JWT Bearer token)
+
+**Query Parameters:** `page` (default 1) and `page_size` (default 20)
+
+**Response:** `{ "items": [...], "total": 4, "page": 1, "page_size": 20, "current_version": 4 }`, newest first, kind `user`. An unknown user is `404`.
 
 **Permissions:** `admin.user.read`
 
@@ -689,9 +709,10 @@ is left pointing at a user that no longer exists.
 | `ScheduledJobRecipient` | Erased | Also rows on *other users'* jobs that name this user as a recipient — a record of what this user was sent. |
 | `ScheduledJob` about the user, owned by somebody else or by nobody | **Kept, redacted** | A mail to a coordinator or to an external address that quotes the user (found through the user's records, or through `id_subject_users` for a group-join trigger): the row stays with recipient, type, status, dates and action version and loses its texts, values, attachments and record reference; `redacted_at` is set, and a queued one is cancelled (reason `subject_erased`). |
 | `ActionTriggerLog`, `ActionAssignment`, `AttentionItem` | Erased | What the user's triggers planned (with the values the conditions were judged on), the blocks a randomized action drew for them and the needs-attention items about them. The counts and the sequence positions of a randomized action stay. |
-| `ApiRequestLog` | Erased | The request log stores URLs and parameters that can carry personal data. It has no foreign key to users. |
+| `ApiRequestLog` | Erased | The request log stores facts of the call (path, field names, four headers), which can still name a person. It has no foreign key to users. |
 | Form files | Erased | Every file the user uploaded through forms (`var/form-files/user_<id>/`). Deleted after the database transaction commits, because files cannot roll back. |
-| `Transaction` | **Kept, person removed** | The audit trail of what changed: the row stays and `id_users` is set to NULL. The admin Users list "Activity" column drops to 0. |
+| `Transaction` | **Kept, person removed** | The audit trail of what changed: the row stays and `id_users` is set to NULL. Texts about the user and about the jobs the user owned lose the name and the address. The admin Users list "Activity" column drops to 0. |
+| User history | Erased | The revision journal of the user's account fields (`user:<id>`), with memberships and owned records. |
 | `DataAccessAudit` | **Kept, person removed** | The audit trail of who accessed or was refused what: same, `id_users` is set to NULL. |
 | Session/auth state | Not touched | `RefreshToken`, `Users2faCode`, `ValidationCode`, `UserNavigationState` are not user-produced content; they die with the account or expire. |
 | `PageView` / `PageViewReferrer` | n/a | Pseudonymous daily aggregates with no `id_users`; nothing per-user to erase. |
@@ -738,32 +759,33 @@ admin, not to the user), so the erasure itself stays recorded.
       "action_trigger_logs": 5,
       "action_assignments": 1,
       "attention_items": 0,
-      "data_revisions": 4,
-      "data_revision_changes": 11,
-      "data_revision_values": 8,
-      "data_revision_actor_links": 1,
+      "revisions": 4,
+      "revision_changes": 11,
+      "revision_values": 8,
       "data_cells": 18,
       "data_rows": 7,
       "user_navigation_state": 1,
-      "transactions": 42,
-      "data_access_audits": 9,
+      "devices": 2,
+      "activity_events": 4,
       "api_request_logs": 120,
       "form_files": 5
+    },
+    "detached": {
+      "transactions": 42,
+      "data_access_audits": 9,
+      "revision_actor_links": 1
     }
   }
 }
 ```
 
-`removed` reports a count per kind, every key always present
+`removed` reports a count per kind of row that is gone or lost its content. `detached` reports the rows that stay without the person: `transactions`, `data_access_audits` and `revision_actor_links`. Every key is always present
 ([schema](../../../config/schemas/api/v1/responses/admin/users/clean_user_data.json)).
-`form_files` counts files; for `transactions`, `data_access_audits` and
-`data_revision_actor_links` the count is the rows **detached from the user**
-(they are kept), not deleted. `user_navigation_state` counts the row of the last
-page the user visited (deleted, F137). History of the user's own records and the user's own
-membership history is erased
-(`data_revisions`, `data_revision_changes`, `data_revision_values`: the keys
-keep their names and count the rows of the revision journal, `revisions`,
-`revision_changes` and `revision_values`, of the user's record and membership scopes; the
+`form_files` counts files. `user_navigation_state` counts the row of the last
+page the user visited (deleted, F137). `devices` counts the push devices of the
+user (deleted, D305, D315). `activity_events` counts the participant's stored
+page views and clicks (deleted, D321). History of the user's own records, memberships and account fields is erased
+(`revisions`, `revision_changes`, `revision_values`; the
 files they named are deleted after the commit). `scheduled_jobs` counts the
 jobs the user owns (deleted). `scheduled_jobs_redacted` counts the jobs about the user that
 belong to somebody else or to nobody (an email to a coordinator or to an external address):
@@ -780,8 +802,8 @@ count the rows deleted.
 
 Issue a short-lived JWT that lets an admin act as another user for
 debugging or QA. The token follows RFC 8693 *OAuth 2.0 Token Exchange*:
-the target user is the effective principal (`id_users`) while the
-original admin is preserved as the *actor* in the `act` claim.
+the target user's public id is the effective principal (`sub`) while the
+original admin's public id is preserved as the *actor* in `act.sub`.
 
 **Endpoint:** `POST /cms-api/v1/admin/users/{userId}/impersonate`
 
@@ -815,8 +837,9 @@ already be impersonating).
 
 ```json
 {
-  "id_users": 42,
-  "act": { "sub": "1", "id_users": 1 },
+  "sub": "3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00",
+  "act": { "sub": "4a2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b01" },
+  "purpose": "impersonation",
   "impersonation": true,
   "exp": 1715170800
 }
@@ -916,20 +939,22 @@ groups marked deleted, `include` lists them with the live ones (needs `admin.gro
         "id": 1,
         "name": "subject",
         "description": "Study participants",
-        "add_to_new_pages": true,
         "requires_2fa": false,
-        "acls": [...],
-        "created_at": "2024-01-15T10:30:00Z",
-        "updated_at": "2024-01-20T14:45:00Z",
-        "user_count": 5,
+        "add_to_new_pages": true,
+        "track_activity": false,
+        "users_count": 5,
         "can_update": true,
         "can_delete": false
       }
     ],
-    "total": 10,
-    "page": 1,
-    "pageSize": 20,
-    "totalPages": 1
+    "pagination": {
+      "page": 1,
+      "pageSize": 20,
+      "totalCount": 10,
+      "totalPages": 1,
+      "hasNext": false,
+      "hasPrevious": false
+    }
   }
 }
 ```
@@ -952,12 +977,12 @@ Create a new user group.
   "name": "editors",
   "description": "Content editors",
   "add_to_new_pages": false,
+  "track_activity": false,
   "requires_2fa": false,
   "acls": [
     {
-      "resource_type": "page",
-      "resource_id": null,
-      "permissions": 6  // Read + Update
+      "page_id": 12,
+      "acl_select": true
     }
   ]
 }
@@ -972,6 +997,8 @@ Modify group properties and ACLs.
 **Endpoint:** `PUT /cms-api/v1/admin/groups/{groupId}`
 
 **Authentication:** Required (JWT Bearer token)
+
+**Request Body:** any subset of the create fields ([schema](../../../config/schemas/api/v1/requests/admin/update_group.json)), including `track_activity`.
 
 **Permissions:** `admin.group.update`
 
@@ -1002,7 +1029,7 @@ delete grant on the group; `409` with `data.code` = `name_taken` when a live gro
 
 **Endpoint:** `GET /cms-api/v1/admin/groups/{groupId}/history`
 
-The revisions of the group (name, description, flags and page access list; kind `group`), newest first, with `page`
+The revisions of the group (name, description, flags including `track_activity`, and page access list; kind `group`), newest first, with `page`
 and `pageSize`. Response `{ items, total, page, page_size, current_version }`. The members of a group are not here:
 that is the membership history of each user.
 
@@ -1068,25 +1095,16 @@ Retrieve all available roles.
   },
   "data": {
     "roles": [
-      {
-        "id": 1,
-        "name": "admin",
-        "description": "Full system access",
-        "permissions": [
-          {
-            "id": 1,
-            "name": "admin.access",
-            "description": "Can access admin area"
-          }
-        ],
-        "created_at": "2024-01-15T10:30:00Z",
-        "updated_at": "2024-01-20T14:45:00Z"
-      }
+      {"id": 1, "name": "admin", "description": "Full system access", "is_superuser": true, "permissions_count": 120, "users_count": 1, "can_update": true, "can_delete": false, "fully_held": true}
     ],
-    "total": 5,
-    "page": 1,
-    "pageSize": 20,
-    "totalPages": 1
+    "pagination": {
+      "page": 1,
+      "pageSize": 20,
+      "totalCount": 5,
+      "totalPages": 1,
+      "hasNext": false,
+      "hasPrevious": false
+    }
   }
 }
 ```

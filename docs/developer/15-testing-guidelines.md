@@ -3,7 +3,7 @@
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-08 (the class that executes a scheduled job is `ScheduledJobExecutor` after the split of `JobSchedulerService`).
+Last verified: 2026-12-23 (MySQL 8.4, migration gate on 8.4 and 9.1, D345); 2026-12-17 (split runs, group `alone`); 2026-12-16 (tests freeze time with `ClockSensitiveTrait` / `MockClock`; ClockMock is gone, D320).
 Source of truth: Runtime code, configuration, migrations, and tests in this repository.
 
 > Canonical policy lives in `AGENTS.md` → **Testing Rules** (the 34 canonical rules + backend-specific additions). This document is the *implementation guide*: what exists today, how to run it, and how to copy the reference patterns. It describes the **implemented state**, not aspirations.
@@ -23,7 +23,7 @@ Source of truth: Runtime code, configuration, migrations, and tests in this repo
 | Cleanup proof (no non-QA leaks) | Implemented | `tests/Support/QaCleanupVerifier.php` |
 | Test factories | Implemented | `tests/Support/Factories/ActionFactory.php`, `ScheduledJobFactory.php` |
 | Smoke test (login + fixture version) | Implemented | `tests/Smoke/QaLoginSmokeTest.php` |
-| Public health probe (`GET /cms-api/v1/health`) | Implemented | `src/Controller/Api/V1/HealthController.php`, `migrations/Version20260602091045.php` |
+| Public health probe (`GET /cms-api/v1/health`) | Implemented | `src/Controller/Api/V1/HealthController.php`, `db/seed/api_routes.sql` |
 | Post-deploy readiness smoke (health + login + CMS write + job + realtime) | Implemented | `tests/Smoke/HealthSmokeTest.php` |
 | Post-deploy smoke CI | Implemented | `.github/workflows/post-deploy-smoke.yml` |
 | Golden workflow (form → action → scheduled job) | Implemented | `tests/Golden/FormActionJobChainTest.php` |
@@ -33,7 +33,7 @@ Source of truth: Runtime code, configuration, migrations, and tests in this repo
 | Backend CI (reset + unit + smoke + security + golden + certification + Integration shards) | Implemented | `.github/workflows/backend-tests.yml` |
 | `MigrationRoundTripTestCase` + chain/per-migration round-trip tests | Implemented | `tests/Support/MigrationRoundTripTestCase.php`, `tests/Integration/Migrations/` |
 | Plugin CLI integration tests (beyond `--help`) | Implemented | `tests/Integration/Command/Plugin/PluginCliCommandsTest.php` |
-| Dedicated `/cms-api/v1/forms/*` route migration | Implemented | `migrations/Version20260602081706.php` |
+| Dedicated `/cms-api/v1/forms/*` routes | Implemented | `db/seed/api_routes.sql` |
 | Migration round-trip CI | Implemented | `.github/workflows/migration-test.yml` |
 | Coverage gate enforcement in CI | Implemented (shared, blocking) — see *Coverage gates* below | `tpfwb-shared/vitest.config.ts`, `shared-tests.yml` |
 | Playwright golden E2E + perf budgets | Implemented (Slice 7) | frontend repo: `e2e/golden/`, `e2e-golden.yml` |
@@ -87,6 +87,25 @@ composer test:coverage   # HTML coverage to build/coverage/html (needs Xdebug/PC
 
 `composer test:check-data` runs `scripts/check-test-data-prefix.php`: a fast static guard that fails the build if a non-legacy test invents non-QA business data (`'keyword'/'url'/'generated_id'` literals not `qa`-prefixed), logs in with a placeholder email (`@example.com` / `@example.org` / `@test.com`), or hardcodes a weak password. It is a **ratchet**: pre-existing offenders live in `LEGACY_ALLOWLIST` (warnings, not failures) and the list only ever shrinks. **The `LEGACY_ALLOWLIST` is now empty — every former offender (including `MailTemplateServiceTest` and `InterpolationServiceTest`) was migrated to the QA personas, so the guard reports 0 violations and 0 legacy warnings.** Do **not** reintroduce placeholder emails or non-QA business data — use `QaBaselineFixture::QA_*_EMAIL` / the `qa`/`qa_`/`qa-` prefix instead; a new offender fails the build immediately (there is nothing left to grandfather). Run `composer test:check-data -- --all` to see every offender including any (currently none) grandfathered legacy ones.
 
+### Split runs
+
+In the TPF Workbench workspace (this repository next to `concepts/`), run more than a few test classes side by side, from the workspace root:
+
+```bash
+python concepts/tools/split-tests.py                       # what backend-tests runs in CI, about 5 minutes
+python concepts/tools/split-tests.py tests/Service/CMS     # files or folders
+python concepts/tools/split-tests.py --suite Unit
+python concepts/tools/split-tests.py tests/Controller --filter Asset
+```
+
+It gives each of 12 processes a copy of this repository (`.shards/split-<n>`), a copy of one seeded database on `ci_mysql` (port 3320) and a Redis database on `split_redis` (port 6381), both from `docker-compose.migration.yml`. Every piece of about 15 seconds starts with a fresh database, an empty Redis database and an empty `var`, so the order of the tests differs from a run in one process and changes with the measured times. Therefore:
+
+- a test cleans up what outlives its transaction: files, committed rows, and static values such as `Request::setTrustedHosts()`;
+- a test that measures time carries `#[Group('alone')]` and runs at the end with nothing beside it;
+- one test method is never split, so a long one is cut into several methods. `ActionSchedulingInvariantTest` plays its 200 random setups in ten methods of 20, and each names the cases its share must reach.
+
+The migration round trips (group `migration`) run with `python concepts/tools/migration-shards.py`.
+
 ## Local setup
 
 ```bash
@@ -99,8 +118,8 @@ php bin/console lexik:jwt:generate-keypair --skip-if-exists
 
 # 3. Seed and run
 composer test:reset-db
-composer test:changed     # while working
-composer test:release     # before pushing
+php bin/phpunit tests/path/to/Test.php   # while working
+python ../concepts/tools/split-tests.py  # everything, side by side, before pushing
 ```
 
 `docker-compose.test.yml` defines health checks for MySQL/Redis/Mercure so CI (and `--wait`) block until they are ready — never `sleep`.
@@ -281,25 +300,25 @@ Copy whichever structure matches the new workflow.
 
 ```php
 #[Group('migration')]
-final class Version20260602081706RoundTripTest extends MigrationRoundTripTestCase
+final class Version<timestamp>RoundTripTest extends MigrationRoundTripTestCase
 {
-    public function testFormRouteMigrationRoundTrips(): void
+    public function testMigrationRoundTrips(): void
     {
         // up to version -> down it -> up again -> migrate latest -> schema:validate clean
-        $this->assertMigrationRoundTrips('DoctrineMigrations\\Version20260602081706');
+        $this->assertMigrationRoundTrips('DoctrineMigrations\\Version<timestamp>');
     }
 }
 ```
 
-`assertChainRoundTrips()` validates the whole chain + head migration (see `MigrationChainRoundTripTest`); `assertMigrationRoundTrips($fqcn)` targets one migration (see `Version20260501000300RoundTripTest`). These are slow and need CREATE DATABASE privilege, so they run in `migration-test.yml` (release-tier), not the PR gate. Every new Doctrine migration should get a round-trip test here.
+`assertChainRoundTrips()` validates the whole chain + head migration (see `MigrationChainRoundTripTest`); `assertMigrationRoundTrips($fqcn)` targets one migration (a `Version<timestamp>RoundTripTest`). These are slow and need CREATE DATABASE privilege, so they run in `migration-test.yml` (release-tier), not the PR gate. Every new Doctrine migration should get a round-trip test here. The two install-root migrations (`Version20261222090234`, `Version20261222090237`) are irreversible; the chain test names them.
 
 **Plugin CLI** — `tests/Integration/Command/Plugin/PluginCliCommandsTest.php` shows the `CommandTester` pattern for console commands: boot the kernel, find the command, assert exit code + output for the success, "no plugins", and "unknown plugin" paths. Stay on read/diagnostic commands; destructive lifecycle commands are covered by `ManagedModeInstallTest` and the Slice 8 certification suite.
 
 ## CI
 
-- `.github/workflows/backend-tests.yml` — PR gate: spins up MySQL 8.0/Redis with health checks, runs the `composer test:check-data` static guard, prepares `.env` + JWT keys, then runs reset-db → unit → smoke → security (`--group=security`) → golden → certification in one job, and the rest of the Integration suite in three parallel shards (`integration-dirs`, `controller`, `service-api`; `--exclude-group migration`, F321), uploading PHPUnit JUnit XML + app logs on failure.
+- `.github/workflows/backend-tests.yml` — PR gate: spins up MySQL 8.4/Redis with health checks, runs the `composer test:check-data` static guard, prepares `.env` + JWT keys, then runs reset-db → unit → smoke → security (`--group=security`) → golden → certification in one job, and the rest of the Integration suite in three parallel shards (`integration-dirs`, `controller`, `service-api`; `--exclude-group migration`, F321), uploading PHPUnit JUnit XML + app logs on failure.
 - `.github/workflows/plugin-host-check.yml` — static analysis + schema + migration + plugin-host gate.
-- `.github/workflows/migration-test.yml` — migration round-trip gate (release-tier / when migrations change): runs `composer test:migration` against an isolated throwaway DB.
+- `.github/workflows/migration-test.yml` — migration round-trip gate (release-tier / when migrations or `db/seed/` change): runs the group `migration` on MySQL 8.4 and 9.1 against an isolated throwaway DB.
 - `.github/workflows/post-deploy-smoke.yml` — **post-deploy tier** (plan §18.3). Reuses the backend-tests service/env setup, resets the DB (migrate + seed), and runs `composer test:smoke` — now including `HealthSmokeTest`, which hits the public `/cms-api/v1/health` probe, performs a real qa.admin login, round-trips a throwaway qa page (create → delete), executes a due scheduled job to `done`, and asserts one `changed` notice (tag `acl`) on Mercure, all under the 60s budget. Invoke it from the deployment pipeline (`workflow_dispatch` with the deployed `ref`) right after a release is promoted; roll back on failure.
 - `.github/workflows/ecosystem-compat.yml` — **cross-repo tier** (nightly + `workflow_dispatch`, not a PR gate). Checks the repos *together*: builds `@tpfwb/shared`, runs schema parity against the backend, boots the backend smoke + golden suites, and type-checks/tests the frontend and mobile against the **unreleased** shared build. Catches "green alone, broken together" regressions before publishing. See [Cross-repo compatibility matrix](./cross-repo-compatibility-matrix.md).
 
@@ -341,45 +360,34 @@ Implemented state:
   - Backend: `composer test:coverage` → HTML report under `build/coverage/html` (needs Xdebug/PCOV). No threshold is enforced.
   - Frontend: `npm run test:coverage` (`vitest run --coverage`) → istanbul provider (text-summary + html + lcov), **no `thresholds` block**, so the run never fails on a coverage number. (Istanbul, not v8, for the same Windows double-count reason as shared.)
 
-### Deterministic time (ClockMock)
+### Deterministic time (`ClockSensitiveTrait` / `MockClock`)
 
-`phpunit.dist.xml` registers the Symfony PHPUnit bridge clock mock for the
-namespaces that use unqualified `time()` / `date()` (`clock-mock-namespaces`:
-`App`, `App\Security`, `App\Service\Sync`, `App\Service\CMS\Admin`,
-`App\Service\CMS\Frontend`, `App\Service\Core`, `App\Service\Auth`). The bridge
-registers each listed namespace only (not recursively), so a class that moves
-to another namespace loses the frozen clock until that namespace is listed
-(`JWTService` moved from `App\Service\Auth` to `App\Security`). Scope,
-verified empirically:
+Production code reads system time from the injected `Psr\Clock\ClockInterface`
+(Symfony `clock` service). Tests freeze that clock:
 
-- **It intercepts** the *unqualified* time functions (`time()`, `microtime()`,
-  `date()`, `sleep()`, …) called inside `App\…` classes. Freeze with
-  `ClockMock::withClockMock($timestamp)` (tag the test `#[Group('time-sensitive')]`).
-- **It does NOT intercept** *fully-qualified* `new \DateTimeImmutable('now')` /
-  `new \DateTime('now')`. Namespace shadowing can only redirect unqualified
-  calls, and these constructors read the system clock directly. A probe freezing
-  the clock to 2030 showed `time()` returned the frozen value while
-  `new \DateTimeImmutable('now')` returned the real wall-clock time.
+- A kernel or HTTP test uses `Symfony\Component\Clock\Test\ClockSensitiveTrait`
+  and `static::mockTime('<moment>')`. The service `clock` follows the global
+  clock, so `ClockInterface` and `UserClock` see the frozen time. Move time with
+  `static::mockTime()->sleep(<seconds>)` on the `MockClock` that `mockTime()`
+  returns. A PHP `sleep()` does not move the mocked clock.
+- A unit test that builds the class itself passes `new MockClock('<moment>')`
+  into the constructor that takes `ClockInterface`.
 
-Consequence for this codebase:
+Tag a time-sensitive test `#[Group('time-sensitive')]`. `ClockMock` and
+`clock-mock-namespaces` in `phpunit.dist.xml` are gone. `dns-mock-namespaces`
+stays for DNS.
 
-- The one place ClockMock earns its keep today is the **impersonation-token
-  expiry** math (`JWTService::createImpersonationToken` → `exp = time() + ttl`,
-  unqualified `time()`). It is pinned deterministically by
-  `tests/Service/Auth/JWTServiceTest::testImpersonationTokenExpiryIsFrozenNowPlusConfiguredTtl`.
-- The bulk of now-relative business logic — action scheduling / reminders /
-  repeaters (`ActionScheduleCalculatorService`) and refresh-token expiry — uses
-  fully-qualified `\DateTimeImmutable('now')`, which ClockMock cannot freeze, and
-  the real "due" selection is a DB-side `date_to_be_executed <= NOW()` comparison
-  (MySQL `NOW()`, which a PHP clock mock cannot affect regardless). That behavior
-  is instead covered **deterministically by data-backdating** — e.g.
-  `tests/Golden/FormActionJobChainTest` back-dates `date_to_be_executed` and runs
-  the due-execution path. This is more production-faithful than mocking PHP time.
-- ClockMock stays configured for future use: when now-relative logic is added via
-  the Symfony Clock component (`ClockInterface` + `MockClock`) or unqualified time
-  functions, prefer injecting `MockClock` (or freezing ClockMock) over asserting
-  with a tolerance window. Do **not** refactor working `\DateTimeImmutable('now')`
-  call sites solely to make them ClockMock-testable.
+The impersonation-token expiry (`JWTService::createImpersonationToken`:
+`exp` is the clock timestamp plus `jwt_impersonation_token_ttl`) is pinned by
+`tests/Service/Auth/JWTServiceTest::testImpersonationTokenExpiryIsFrozenNowPlusConfiguredTtl`.
+
+Due-job selection still uses a database comparison. A test that needs a job
+due can back-date `date_to_be_executed` (for example
+`tests/Golden/FormActionJobChainTest`) or freeze the clock and plan with that
+instant. Prefer a frozen clock over a tolerance window.
+
+`ClockGuardTest` fails when `src/` reads time except through the clock
+([32-architecture-layers.md](32-architecture-layers.md#time)).
 
 ## Troubleshooting & slow tests
 

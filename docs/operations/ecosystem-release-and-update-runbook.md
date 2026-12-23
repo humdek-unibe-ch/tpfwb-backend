@@ -8,7 +8,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Release engineers, maintainers, and server operators (including first-time publishers).
 Status: active.
 Applies to: the whole TPF Workbench ecosystem — `tpfwb-backend`, `tpfwb-frontend`, `tpfwb-shared`, `tpfwb-mobile`, `tpfwb-manager`, `tpfwb-registry`, and plugin repos (e.g. `tpfwb-pl-survey_js`).
-Last verified: 2026-06-10 (every flow below was executed for real on this date: manager `v0.1.3`, backend `v0.1.2`, frontend `v0.1.4` — including the auto-staged registry candidates — all green). Cache-after-migration paragraph updated 2026-12-02 for F473 (compiled router cleared with API routes).
+Last verified: 2026-12-23 (plugin versions are plain semver, rule 7.9); 2026-06-10 (every flow below was executed for real on this date: manager `v0.1.3`, backend `v0.1.2`, frontend `v0.1.4` — including the auto-staged registry candidates — all green). Cache-after-migration paragraph updated 2026-12-02 for F473 (compiled router cleared with API routes).
 Source of truth: `.github/workflows/docker-release.yml` + `release-manifest.json` (backend), `frontend-release.yml` + `publish-verify.yml` + `release-manifest.json` (frontend), `publish.yml` (shared), `release.yml` (manager), `auto-core-release.yml` + `publish-core-release.yml` + `build-registry.yml` + `scripts/resolve-core-candidate.mjs` (registry), `config/services.yaml`, `registry.json` + `releases/**` (registry), and the manager `packages/*` + `apps/*` sources.
 
 This is the **one end-to-end page**: what to bump, what to tag, what runs by
@@ -104,7 +104,7 @@ normal SemVer applies to it.
 | Frontend | `tpfwb-frontend/package.json` : `version` | `frontend-release.yml` refuses to run if the tag differs. Per instance the deployed value is the `TPFWB_FRONTEND_VERSION` env written by the manager. |
 | Shared | `tpfwb-shared/package.json` : `version` | The ecosystem's contract anchor (see matrix doc). |
 | Manager | `tpfwb-manager/packages/schemas/src/version.ts` : `MANAGER_VERSION` **plus** `tpfwb-manager/package.json` : `version` | Since manager `0.1.4` these are the only two spots (the CLI `--version`, web UI, and inventory stamps all import the constant). Bump both together. |
-| Plugin | `plugin.json` : `version` | patch = code only, minor = ships a DB migration, major = breaking. |
+| Plugin | `plugin.json` : `version` | plain semver: patch = fix, minor = new, major = breaking. The number says nothing about migrations (rule 7.9). |
 
 ### 3.2 Cross-component requirements (what each one demands of the others)
 
@@ -222,7 +222,7 @@ Never auto-merge this PR — the human merge IS the publish gate.
 | `channel` | `stable` | `stable` |
 | `seed_from` | `releases/core/tpfwb-core-0.1.1.json` | `releases/frontend/tpfwb-frontend-0.1.3.json` |
 | `digests` | `{"backend":"sha256:…","worker":"sha256:…","scheduler":"sha256:…"}` | `{"image":"sha256:…"}` |
-| `metadata` | `{"minUpgradeFrom":"0.1.0","frontendRange":">=0.1.0 <0.2.0","migrationRange":"Version20260501000000..Version20260610124237"}` | `{"requiredCoreRange":">=0.1.0 <0.2.0","requiredApiVersion":"0.1.0","sharedPackageVersion":"1.5.0"}` |
+| `metadata` | `{"minUpgradeFrom":"0.1.0","frontendRange":">=0.1.0 <0.2.0","migrationRange":"Version20261222090234..Version20261222090237"}` | `{"requiredCoreRange":">=0.1.0 <0.2.0","requiredApiVersion":"0.1.0","sharedPackageVersion":"1.5.0"}` |
 
 ### 4.5 Plugins (fully automatic after the tag)
 

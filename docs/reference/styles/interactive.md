@@ -24,7 +24,7 @@ cosmetic props (`size`, `color`, `radius`,
 **Distinctive fields.** `label`, `is_link`, `page_keyword`, `url`, `open_in_new_tab`, `disabled`, `variant`, `full_width`, `web_left_icon` / `web_right_icon`, `web_compact`, `web_auto_contrast`, `confirmation_title`, `confirmation_message`, `confirmation_continue`, `label_cancel`, `mobile_button_feedback` (mobile-only HeroUI Native press feedback: scale-highlight / scale-ripple / scale / none).
 
 > **Audit note (see [style-field-audit.md](./style-field-audit.md) §5).**
-> **Landed (backend `Version20260619131830`):** the visual variant is now the
+> **Landed:** the visual variant is now the
 > cross-platform `variant` (default `filled`); existing `web_variant`
 > values were migrated onto it and the button-only `web_variant` link was
 > removed. The `url` field is now linked so external links work without an
@@ -83,7 +83,7 @@ web-only. Can also contain child sections.
 `color`, `radius`, `web_variant`, `web_left_icon`.
 
 > **Audit note (see [style-field-audit.md](./style-field-audit.md) §5).**
-> **Landed (backend `Version20260619090609`):** `value` (duplicated `content`) and
+> **Landed:** `value` (duplicated `content`) and
 > `web_alert_with_close_button` (duplicated `web_with_close_button`) were removed,
 > and `web_alert_title` was renamed to the unprefixed `alert_title` both platforms
 > read (RF-07/08/10). The `@tpfwb/shared` type + web/mobile reads follow in the
@@ -91,7 +91,7 @@ web-only. Can also contain child sections.
 > there). Tracked in
 > [style-refactoring-recommendations.md](./style-refactoring-recommendations.md).
 >
-> **Landed (backend `Version20260619131830`):** the dead `size` link
+> **Landed:** the dead `size` link
 > (Mantine `Alert` has no `size`) was removed, and `web_with_close_button` was
 > renamed to the cross-platform `closable` (`common` scope) so mobile can honour
 > the dismiss control too.
@@ -110,7 +110,7 @@ web-only. Can also contain child sections.
 
 **Distinctive fields.** `label`, `variant`, `circle`, `web_left_icon` / `web_right_icon`, `web_auto_contrast`, `web_variant` (web-only override).
 
-> **Audit note.** **Landed (backend `Version20260619131830`):** added the
+> **Audit note.** **Landed:** added the
 > cross-platform `variant` (default `filled`; existing `web_variant`
 > values migrated onto it) and the `circle` toggle. `web_variant` is kept as a
 > web-only escape hatch (default empty) for web-specific variants such as `dot`.
@@ -129,7 +129,7 @@ web-only. Can also contain child sections.
 
 **Distinctive fields.** `img_src`, `alt`, `name`, `web_avatar_initials`, `web_left_icon`, `web_variant`.
 
-> **Audit note.** **Landed (backend `Version20260619131830`):** the existing
+> **Audit note.** **Landed:** the existing
 > `name` field is now linked so authors get auto-initials/colour without manual
 > `web_avatar_initials`. The variant field on web is `web_variant` (the
 > `@tpfwb/shared` type's stale `web_avatar_variant` is corrected in the

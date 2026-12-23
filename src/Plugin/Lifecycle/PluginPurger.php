@@ -494,13 +494,12 @@ final class PluginPurger
 
     /**
      * Hard-delete every row across shared core tables that is tagged
-     * with this plugin id (via the nullable `id_plugins` FK added in
-     * `Version20260522062453.php`).
+     * with this plugin id (via the nullable `id_plugins` FK).
      *
      * `data_tables` rows are deleted explicitly. The matching
      * `data_cols`, `data_rows`, and `data_cells` rows disappear via
      * the existing `ON DELETE CASCADE` FKs declared in
-     * `Version20260501000000.php`. The `actions` and `scheduled_jobs`
+     * `migrations/Version20261222090234.php`. The `actions` and `scheduled_jobs`
      * that point at the purged data tables or lookup entries, and the
      * revision journal of the purged records, are NOT cascaded any more
      * (F284, F341): {@see eraseHistoryOfPluginData()} removes them first,

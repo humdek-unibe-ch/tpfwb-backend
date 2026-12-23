@@ -55,7 +55,7 @@ final class ActionRandomizationSummary
             $blocks === 1 ? '' : 's',
             $drawn,
             $even
-                ? 'even presentation: the blocks shown to the fewest real participants so far are the candidates, and a seeded random draw picks among them'
+                ? 'even presentation: the least-used blocks are the first candidates, free places are filled from the next least-used blocks, and a seeded random draw picks among each level'
                 : 'a seeded random draw',
         );
         $parts[] = sprintf(

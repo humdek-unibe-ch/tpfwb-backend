@@ -81,7 +81,7 @@ final class PluginFileColumnTest extends QaKernelTestCase
         self::assertFalse($isFile['qa_note']);
 
         self::assertSame([$key], FormFileUploadService::keysIn($answer), 'the key is found inside the answer object');
-        $found = $this->files->findRecordFiles($recordId, 'qa_track');
+        $found = $this->files->findRecordFilesById($recordId, 'qa_track');
         self::assertNotNull($found);
         self::assertCount(1, $found['absolutePaths']);
         self::assertNull($found['ownerId']);
@@ -123,7 +123,7 @@ final class PluginFileColumnTest extends QaKernelTestCase
         self::assertRefused(
             fn () => $this->files->storeRecordFile($this->upload('run.exe', 'MZ'), (int) $this->table()->getId(), $recordId, 'qa_track', null),
             'file_type_not_allowed',
-            'File type not allowed',
+            'file_type_not_allowed',
         );
     }
 

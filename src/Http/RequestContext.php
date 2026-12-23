@@ -28,8 +28,17 @@ final class RequestContext
     /** The request attribute under which the token authenticator keeps the decoded JWT payload. */
     public const TOKEN_PAYLOAD_ATTRIBUTE = '_jwt_payload';
 
+    /**
+     * The request attribute under which the token authenticator keeps the integer id of the
+     * administrator behind an impersonation token (resolved once from `act.sub`).
+     */
+    public const IMPERSONATOR_ID_ATTRIBUTE = '_impersonator_user_id';
+
     /** The header the clients send to say what they are: `web`, `mobile` or `mobile_and_web`. */
     public const CLIENT_TYPE_HEADER = 'X-Client-Type';
+
+    /** The header the clients send with the app or site version that reported an activity event. */
+    public const CLIENT_VERSION_HEADER = 'X-Client-Version';
 
     /** The header the web client sends with the host the visitor came from. */
     public const REFERRER_HOST_HEADER = 'X-Referrer-Host';
@@ -55,6 +64,18 @@ final class RequestContext
         $payload = $this->current()?->attributes->get(self::TOKEN_PAYLOAD_ATTRIBUTE);
 
         return is_array($payload) ? $payload : null;
+    }
+
+    /**
+     * The integer id of the administrator behind an impersonation token, or null when the
+     * request is not impersonating / has no request. The authenticator resolved it from
+     * `act.sub` once.
+     */
+    public function impersonatorUserId(): ?int
+    {
+        $value = $this->current()?->attributes->get(self::IMPERSONATOR_ID_ATTRIBUTE);
+
+        return is_int($value) && $value > 0 ? $value : null;
     }
 
     /** The HTTP method (`GET`, `POST`, ...). */
@@ -113,6 +134,17 @@ final class RequestContext
     public function clientType(): ?string
     {
         return $this->header(self::CLIENT_TYPE_HEADER);
+    }
+
+    /** The `X-Client-Version` header as sent. */
+    public function clientVersion(): ?string
+    {
+        $value = $this->header(self::CLIENT_VERSION_HEADER);
+        if ($value === null || $value === '') {
+            return null;
+        }
+
+        return $value;
     }
 
     /**

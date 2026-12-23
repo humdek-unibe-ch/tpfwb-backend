@@ -13,6 +13,9 @@ use App\Entity\Group;
 use App\Entity\ValidationCode;
 use App\Entity\ValidationCodeGroup;
 use App\Service\Auth\RegistrationCodeService;
+use App\Service\Revision\Kind\RegistrationCodeRevisionAdapter;
+use App\Service\Revision\RevisionHistoryService;
+use App\Service\Revision\RevisionRecorder;
 use App\Tests\Support\Factories\GroupFactory;
 use App\Tests\Support\QaKernelTestCase;
 use PHPUnit\Framework\Attributes\Group as TestGroup;
@@ -78,7 +81,7 @@ final class RegistrationCodeServiceTest extends QaKernelTestCase
     {
         // requestMax = 5: the schema deliberately has no hardcoded maximum, the
         // service is the single source of truth (also surfaced as config.generate_max).
-        $service = new RegistrationCodeService($this->em, 10000, 5);
+        $service = $this->codesWithLimits(10000, 5);
 
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('Count must be between 1 and 5.');
@@ -167,18 +170,63 @@ final class RegistrationCodeServiceTest extends QaKernelTestCase
         self::assertNull($row->getConsumed());
     }
 
+    public function testACodeOfAUserIsUsed(): void
+    {
+        $service = $this->service(RegistrationCodeService::class);
+        $before = $service->getStats();
+        $code = $this->seedCode('QAUSER01');
+        $user = $this->em->getRepository(\App\Entity\User::class)->findOneBy(['email' => 'qa.admin@tpfwb.test']);
+        self::assertInstanceOf(\App\Entity\User::class, $user);
+        $entity = $this->em->getRepository(ValidationCode::class)->find($code);
+        self::assertInstanceOf(ValidationCode::class, $entity);
+        $entity->setUser($user);
+        $this->em->flush();
+
+        $available = $service->getAll(['status' => 'available'], 1, 100);
+        $availableCodes = array_map(static fn (array $row): string => $row['code'], $available['codes']);
+        self::assertNotContains($code, $availableCodes);
+
+        $used = $service->getAll(['status' => 'used'], 1, 100);
+        $usedRow = null;
+        foreach ($used['codes'] as $row) {
+            if ($row['code'] === $code) {
+                $usedRow = $row;
+                break;
+            }
+        }
+        self::assertNotNull($usedRow);
+        self::assertTrue($usedRow['is_consumed']);
+
+        $after = $service->getStats();
+        self::assertSame($before['available'], $after['available']);
+        self::assertSame($before['used'] + 1, $after['used']);
+    }
+
     public function testGenerateRespectsTheOverallAvailableCodeCap(): void
     {
         $available = $this->availableCodeCount();
 
         // totalMax equal to the current available count => zero headroom, so any
         // generation must be refused without inserting a row.
-        $service = new RegistrationCodeService($this->em, $available, 10000);
+        $service = $this->codesWithLimits($available, 10000);
 
         $this->expectException(\InvalidArgumentException::class);
         $this->expectExceptionMessage('table limit');
 
         $service->generate(1, [$this->qaGroupId()]);
+    }
+
+    private function codesWithLimits(int $totalMax, int $requestMax): RegistrationCodeService
+    {
+        return new RegistrationCodeService(
+            $this->em,
+            new \Symfony\Component\Clock\NativeClock(),
+            $this->service(RevisionRecorder::class),
+            $this->service(RegistrationCodeRevisionAdapter::class),
+            $this->service(RevisionHistoryService::class),
+            $totalMax,
+            $requestMax,
+        );
     }
 
     private function qaGroupId(): int
@@ -199,14 +247,14 @@ final class RegistrationCodeServiceTest extends QaKernelTestCase
 
     private function availableCodeCount(): int
     {
-        $raw = $this->em->getConnection()->fetchOne('SELECT COUNT(*) FROM validation_codes WHERE consumed IS NULL');
+        $raw = $this->em->getConnection()->fetchOne('SELECT COUNT(*) FROM validation_codes WHERE consumed IS NULL AND id_users IS NULL');
 
         return is_numeric($raw) ? (int) $raw : 0;
     }
 
     private function seedCode(string $code): string
     {
-        $entity = new ValidationCode();
+        $entity = new ValidationCode(new \DateTimeImmutable('now'));
         $entity->setCode($code);
         $this->em->persist($entity);
 

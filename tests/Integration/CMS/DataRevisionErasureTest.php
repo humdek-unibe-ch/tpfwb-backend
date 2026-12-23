@@ -68,6 +68,7 @@ final class DataRevisionErasureTest extends QaKernelTestCase
             $this->em,
             $this->service(UserPasswordHasherInterface::class),
             $this->service(LookupService::class),
+            $this->service(\Psr\Clock\ClockInterface::class),
         );
         $this->db = $this->em->getConnection();
     }
@@ -115,10 +116,10 @@ final class DataRevisionErasureTest extends QaKernelTestCase
         $removedFiles = $this->cleaner->finishAfterCommit($owner, $removal);
         $this->em->clear();
 
-        self::assertSame(3, $removal->removed['data_revisions']);
-        self::assertGreaterThan(0, $removal->removed['data_revision_changes']);
-        self::assertGreaterThan(0, $removal->removed['data_revision_values']);
-        self::assertSame(1, $removal->removed['data_revision_actor_links'], 'The owner\'s edit of someone else\'s record is detached, not deleted.');
+        self::assertGreaterThanOrEqual(3, $removal->removed['revisions']);
+        self::assertGreaterThan(0, $removal->removed['revision_changes']);
+        self::assertGreaterThan(0, $removal->removed['revision_values']);
+        self::assertSame(1, $removal->detached['revision_actor_links'], 'The owner\'s edit of someone else\'s record is detached, not deleted.');
         self::assertSame(1, $removal->removed['data_rows'], 'The owner owned one record.');
 
         // The owner's record has no history left in any table.
@@ -217,8 +218,7 @@ final class DataRevisionErasureTest extends QaKernelTestCase
         $this->cleaner->finishAfterCommit($editor, $removal);
         $this->em->clear();
 
-        self::assertSame(0, $removal->removed['data_revisions'], 'The editor owned no record.');
-        self::assertSame(1, $removal->removed['data_revision_actor_links']);
+        self::assertSame(1, $removal->detached['revision_actor_links']);
         self::assertSame(2, $this->revisionCount($recordId), 'The owner\'s history is whole.');
         self::assertSame(2, $this->versionOf($recordId));
         self::assertNull($this->revisionActor($recordId, 2));

@@ -3,7 +3,7 @@
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-11 (blinding covers the Translations screen: `ActionTranslationAdapter` leaves out randomized actions); 2026-12-08 (the classes of the split of `JobSchedulerService` and `ActionSchedulerService`: `ScheduledJobExecutor`, `ScheduledJobDispatcher`, `EmailJobExecutor`, `NotificationJobExecutor`, `FirebaseMessagingClient`, `UnfinishedJobService`, `ScheduledJobStatusService`, `RecurringJobRequeuer`, `ScheduledJobCacheInvalidator`, `ActionJobContentBuilder`; the behaviour is unchanged); 2026-12-04 (every email job brings its recipient snapshot and every job has `config.schedule`; nothing reads a job without them).
+Last verified: 2026-12-22 (who sees a job, account mails keep no secret, a mail that could not be sent is not tried again; F746, F747, F755); 2026-12-22 (repeat until a date steps in the recipient's timezone, a plan with no matching date names `no_matching_date`, even presentation fills up from the next least-used blocks, draw algorithm `hmac-sha256-v2`; F744, F752); 2026-12-17 (`retention_cleanup` also deletes `activity_events` past `activity_retention_days`; D321); 2026-12-17 (push sends to every device with the matching Firebase app key; `users.device_token` and `firebase_config` are gone, D315); 2026-12-16 (runner settings history, journal kind `scheduler_settings`, D319; tick, concurrency and per-run limit come from env; the runner row no longer holds `interval_seconds` or `max_jobs_per_run`, D316; core job `retention_cleanup`); 2026-12-11 (blinding covers the Translations screen: `ActionTranslationAdapter` leaves out randomized actions); 2026-12-08 (the classes of the split of `JobSchedulerService` and `ActionSchedulerService`: `ScheduledJobExecutor`, `ScheduledJobDispatcher`, `EmailJobExecutor`, `NotificationJobExecutor`, `FirebaseMessagingClient`, `UnfinishedJobService`, `ScheduledJobStatusService`, `RecurringJobRequeuer`, `ScheduledJobCacheInvalidator`, `ActionJobContentBuilder`; the behaviour is unchanged); 2026-12-04 (every email job brings its recipient snapshot and every job has `config.schedule`; nothing reads a job without them).
 Source of truth: Runtime code, configuration, migrations, and tests in this repository.
 
 ## Overview
@@ -58,7 +58,8 @@ condition service for every condition it meets (action, block, job, reminder); t
 condition was judged on, so a skip says exactly why: `"outcome": { "planned": false, "reason": "condition_false",
 "inputs": { "score": 7 } }`. The reasons of a plan that planned nothing are `paused`, `condition_false`,
 `condition_error`, `no_recipient`, `arm_removed` and `error`; a job that could not be dated names `missing_record_date` or
-`invalid_record_date` (and opens a `missing_record_date` item), and a job of a plugin that is gone names `plugin_missing`.
+`invalid_record_date` (and opens a `missing_record_date` item); a repeat-until-date action whose deadline and rules leave
+no date names `no_matching_date` and plans no job; and a job of a plugin that is gone names `plugin_missing`.
 
 ### 3. What a planned job carries
 
@@ -83,7 +84,13 @@ both run a job.
   `stale`. The planning job never reaches this rule.
 - Every mail carries the header `X-TPF Workbench-Job: <job id>/<attempt>`. It lets a mail log answer "was this sent"; it is not
   a duplicate guard.
-- A failed delivery opens a `delivery_failed` item. Failed jobs are not retried.
+- A failed delivery opens a `delivery_failed` item. A mail that could not be sent is not tried again; it opens a needs-attention item.
+
+## Who sees a job
+
+The person of a job is its subject (`id_subject_users`), else its user. Staff see jobs about people they may read (a grant on one of the person's groups). A job with no person is for the superuser only. This holds for the list, the statistics, the detail and every action on a job (`AdminScheduledJobAccess`). A job the caller may not see answers `404 scheduled_job_not_found`.
+
+An account mail (validation, reset, two-factor, welcome, password changed, already registered) is marked `account_mail` in the job. Scheduling it does not copy the mail into `transactions`. After sending, the stored body is emptied. The API shows the subject and, for `body`, `Account mail: the content is not shown`. List search leaves account mails out. Resending an account mail answers `409 job_redacted`.
 
 ### 5. Edits, pauses and stops
 
@@ -106,7 +113,9 @@ both run a job.
 - **Record deleted.** The queued jobs planned from the record are cancelled; the jobs of the `deleted` trigger's own plan
   stay.
 - **Timezone moves.** A job planned for a local wall-clock time ("07:00", `from_record_field` with a time) moves with the
-  participant's timezone; an "after N hours" job keeps its instant (the job stores which kind it is).
+  participant's timezone; an "after N hours" job keeps its instant (the job stores which kind it is). A job of a
+  repeat-until-date action is wall-clock: `ActionScheduleCalculatorService::isWallClockSchedule` is true when
+  `repeat_until_date` is set, so a later timezone change still moves it.
 
 ## Versions and stable keys
 
@@ -123,9 +132,14 @@ all use the keys, so reordering blocks changes nothing about who got what, and a
 A randomized action keeps `action_randomization_counts` (picks per block key, updated under a row lock, for even
 presentation), `action_assignments` (one row per participant in `sticky` mode: the first draw is stored and reused;
 `per_trigger` draws each time) and `action_random_sequences` (the position in the seeded sequence). The draw is a pure
-function of the action's `random_seed`, the method and the position (`hmac-sha256-v1`), so two databases with the same
+function of the action's `random_seed`, the method and the position (`hmac-sha256-v2`), so two databases with the same
 seed and arrival order give the same assignments, and a concurrent draw never shares a position. Each assignment keeps the
 algorithm, the position, the inputs and the `action_ref` it was drawn under.
+
+Even presentation draws the configured number of blocks. It groups the blocks by how often they have been picked, lowest
+count first, and at each level a seeded draw takes as many as are still needed. When the least-used level has fewer
+blocks than the draw needs, the free places come from the next least-used level. Drawing one block works as before:
+only the least-used blocks are candidates.
 
 - **Arm lock.** Changing the arms (adding, removing or reweighting a block) of a randomized action that has a real
   assignment answers `409 randomization_locked` with `data.assigned_count`; the request repeats with
@@ -137,6 +151,16 @@ algorithm, the position, the inputs and the `action_ref` it was drawn under.
   history and compare answer `403 arms_hidden`, the job lists, job transactions and task-job config show `Hidden
   (randomized)`, trigger logs have no `blocks`, a group added by a randomized block shows no group name in the
   membership history, and the Translations screen lists, exports and saves no text of the action.
+
+## Repeat until a date
+
+`ActionScheduleCalculatorService::calculateRepeaterUntilDates` walks calendar days in the recipient's timezone, at
+`schedule_at` (or the planning time of day when that field is empty), from the first such time that is not before now
+until `deadline`. Daily steps keep that local time across a clock change. Weekly and monthly rules keep
+`daysOfWeek` / `daysOfMonth` (or the weekday or month-day of the first candidate), and `repeat_every` counts from the
+first matching week or month. A missing deadline or no matching day returns no date. The planner then uses the largest
+number of dates among the recipients' timezones as the iteration count, skips a recipient with no date for that
+iteration, and on the first iteration records `no_matching_date`. An occurrences repeater stops after 3660 day steps.
 
 ## Test participants
 
@@ -152,7 +176,7 @@ a real participant stays queued.
 `condition_error`, `paused_overdue` (a resume with overdue jobs) and `missing_record_date`. There is one open item per
 cause (a cause that is a job is named by the job; any other by kind, user and action), it closes by itself when its cause
 is gone, or by hand with a note (`POST /admin/attention/{itemId}/resolve`). `GET /admin/attention` shows the open items of
-the actions the caller may view, plus the items of plugin-queued jobs to a holder of `admin.scheduled_job.read`; the detail
+the actions the caller may view. An item of a job is shown when the job's person is one the caller may read; an item with no person and no job (a paused action) is shown as far as the action grant allows. The detail
 of a randomized action is hidden from a caller without the right to see arms. Changes are announced with the change-notice
 tag `attention`.
 
@@ -178,7 +202,7 @@ deleted (<reason>)` (`ActionCleanupService`) and `Texts applied from <ref> to a 
 Cleaning a user (`UserDataCleanerService`) deletes their trigger logs, assignments and attention items, keeps the
 counts and sequence positions, and redacts the jobs **about** them that were sent to someone else (found through
 `id_subject_users`): recipient, status, dates and `action_ref` stay; texts, values and `record_ref` go and `redacted_at`
-is set. A queued one is also cancelled with reason `subject_erased`. Erasing a data table does the same for the jobs its
+is set. A queued one is also cancelled with reason `subject_erased`. The user's own account-field history is erased with the membership history. Transaction texts about the user and about the jobs the user owned lose the name and the address (`Content removed: the person was erased`); type, time and actor stay. Mail send lines name no address. Erasing a data table does the same for the jobs its
 rows planned (reason `table_erased`) and strips `record_ref` and `inputs` from the trigger logs. A redacted job in
 `delivery_unknown` stays so; `resend` answers `409 job_redacted`.
 
@@ -278,7 +302,7 @@ To roll back this specific migration after it has been applied, migrate to the p
 The reminder metadata table (`scheduled_job_reminders`) ships in the
 canonical baseline:
 
-- `migrations/Version20260501000000.php`
+- `migrations/Version20261222090234.php`
 
 ## Execution Surfaces
 
@@ -345,14 +369,16 @@ stored config is skipped with a warning and the mail still goes out (see
 
 ## Push Notification Execution
 
-Push notifications are sent through Firebase HTTP v1.
+Push notifications are sent through Firebase HTTP v1 by `NotificationJobExecutor`. Full behaviour: [push-notifications.md](push-notifications.md).
+
+When the job is created, `JobSchedulerService` writes one `scheduled_job_recipients` row with channel `notification` for its user.
 
 Requirements:
 
-- CMS preference `firebase_config` must contain a valid Firebase service account JSON string or path
-- target user must have `device_token`
+- the recipient has at least one row in `devices`
+- a live `firebase_apps` row whose `app_id` matches that device
 
-If either is missing, the job fails cleanly and is logged.
+The job sends to every device of that person, with the key of that device's app. A device whose app has no key is skipped (`no_key`). An FCM answer `UNREGISTERED` or HTTP `404` removes the device. The job succeeds when at least one device answered `ok`. There is no retry. With no device it fails with `no_device`; with devices but no matching key it fails with `no_key`. The transaction line names the counts `sent`, `no_key`, `unregistered`, `error`. The message carries `notification {title, body}` and `data {"url": <job url or "">, "job": <job public id>}`.
 
 ## Communication Preferences and Delivery Policy
 
@@ -441,12 +467,17 @@ user it is the real time; for a test participant it is the real time plus
 
 The Docker scheduler container ticks `app:scheduled-jobs:execute-due` every
 minute; the command delegates to `ScheduledJobRunnerService::runDueJobs()`, which
-owns the operational concerns (settings, interval gate, lock, run history). All
+owns the operational concerns (settings, lock, run history). All
 per-job execution still flows through the single
 `ScheduledJobExecutor::executeJob()` entrypoint.
 
-- `scheduled_job_runner_settings` — singleton row: `enabled`, `interval_seconds`
-  (min 60), `max_jobs_per_run`, `lock_ttl_seconds`, `stale_running_after_seconds`.
+- `scheduled_job_runner_settings` — singleton row: `enabled`, `lock_ttl_seconds`,
+  `stale_running_after_seconds`, `retention_max_runs`. Tick, concurrency and the
+  per-run limit are env: `SCHEDULED_JOBS_TICK_SECONDS` (60), `SCHEDULED_JOBS_CONCURRENCY`
+  (4), `SCHEDULED_JOBS_LIMIT` (50). A tick always runs.
+  `GET /admin/scheduled-jobs/runner/settings/history` (`admin.scheduled_job.read`)
+  lists the journal kind `scheduler_settings`.
+- Core recurring job `retention_cleanup` runs daily at 02:30 UTC and deletes request-log rows past `request_log_retention_days`, then `activity_events` older than `activity_retention_days` (`0` keeps activity for ever).
 - `scheduled_job_runner_runs` — one row per tick with trigger, status, counts
   (due/attempted/done/failed/skipped), timing, and `lock_acquired`.
 - **Atomic claim:** `ScheduledJobRepository::claimQueuedJobForExecution()` runs
@@ -464,13 +495,13 @@ php bin/console app:scheduled-jobs:execute-due [--limit=N] [--force] [--dry-run]
 ```
 
 - `--limit` caps jobs this tick (DB-level `setMaxResults`).
-- `--force` bypasses the enabled flag + interval gate (used by "Run now").
+- `--force` bypasses the enabled flag (used by "Run now"). When `--limit` is omitted the command uses `SCHEDULED_JOBS_LIMIT` (default 50).
 - `--dry-run` reports due counts / policy state without executing.
 - `--json` emits a machine-readable summary for health tooling.
 - `--concurrency=N` (1 to 32) runs each due job in its own child process, up to N at once, with the timeout of its
   job type. Without it the jobs run one after the other in this process. See
   [Parallel jobs and timeouts](#parallel-jobs-and-timeouts).
-- `--woken` marks a tick that follows a wake signal: the interval gate is skipped. See
+- `--woken` marks a tick that follows a wake signal: the tick runs now. See
   [Wake signal](#wake-signal-immediate-jobs-start-at-once).
 
 ```bash
@@ -491,6 +522,7 @@ Under `/cms-api/v1/admin/scheduled-jobs/runner` (see
 - `GET status` — settings, last run, queue counts, stale/health flags
   (`admin.scheduled_job.read`).
 - `PUT settings`, `POST enable`, `POST disable` (`admin.scheduled_job.manage`).
+- `GET settings/history` — journal kind `scheduler_settings` (`admin.scheduled_job.read`).
 - `POST run-now` — `runDueJobs(trigger: manual, force: true)`
   (`admin.scheduled_job.execute`).
 
@@ -508,8 +540,8 @@ due now does not wait for the next tick.
   timeout instead, so the scheduler keeps its pace.
 - **Entrypoints.** `docker/scheduler/entrypoint.sh` and `docker/scheduler/prod-entrypoint.sh` run `execute-due`,
   then `wait --timeout="${SCHEDULED_JOBS_TICK_SECONDS:-60}"`, and start again. After `woken` the next `execute-due`
-  gets `--woken`, which skips the interval gate (the enabled flag, the lock and `max_jobs_per_run` still apply). An
-  immediate job therefore starts within about two seconds; jobs that are due later still run at the ticks.
+  gets `--woken`. The enabled flag and the lock still apply; the per-run limit is `SCHEDULED_JOBS_LIMIT`. An
+  immediate job therefore starts within about two seconds; jobs that are due later still run at the ticks. A tick always runs.
 - **Configuration.** The list name is the parameter `tpfwb.scheduled_jobs.wake_key`
   (`config/packages/scheduled_jobs.yaml`); the test environment appends the `TEST_TOKEN` of the test database, so
   parallel test runs on one Redis do not wake each other. The meaning of `SCHEDULED_JOBS_TICK_SECONDS` did not
@@ -634,7 +666,7 @@ Check:
 - does the action trigger type match the save event, and was the action live (not deleted) when the record was saved? A plan
   uses the actions that matched **at that moment**.
 - what does the trigger log of the action say (`GET /admin/actions/{id}/trigger-logs`)? A plan that planned nothing names the
-  reason (`paused`, `condition_false` with the values the condition was judged on, `no_recipient`, `missing_record_date`, ...)
+  reason (`paused`, `condition_false` with the values the condition was judged on, `no_recipient`, `missing_record_date`, `no_matching_date`, ...)
 - did recipient resolution return no users?
 - did `clear_existing_jobs_*` remove an older queued entry and no new one get created because of conditions?
 - is the needs-attention list (`GET /admin/attention`) showing a `planning_failed` item?
@@ -650,7 +682,7 @@ Check:
 - is the job `delivery_unknown`? It was started and never finished; nothing sends it again until an administrator decides
   (`resolve-delivery`).
 - does the email job have valid recipients?
-- does the notification job have `device_token` and valid Firebase config?
+- does the notification job have a device and a Firebase key for that device's `app_id`? (`no_device` / `no_key` in the transaction)
 - is cron running `app:scheduled-jobs:execute-due`?
 
 ## Files to Know
@@ -682,5 +714,5 @@ Check:
 - `docker/scheduler/entrypoint.sh`, `docker/scheduler/prod-entrypoint.sh`, `config/packages/scheduled_jobs.yaml`
 - `src/Controller/Api/V1/Admin/AdminScheduledJobRunnerController.php`
 - `src/Entity/ScheduledJob.php`, `ScheduledJobRecipient.php`, `ScheduledJobRunnerSetting.php`, `ScheduledJobRunnerRun.php`
-- `migrations/Version20260501000000.php` (canonical baseline; defines `scheduled_jobs` + `scheduled_job_reminders`)
-- `migrations/Version20260605081254.php` (communication preferences + Docker runner schema/lookups/permission/routes)
+- `migrations/Version20261222090234.php` (canonical baseline; defines `scheduled_jobs` + `scheduled_job_reminders`)
+- `db/seed/lookups.sql`, `db/seed/permissions.sql`, `db/seed/api_routes.sql` (communication preferences + Docker runner lookups, permission and routes)

@@ -15,6 +15,7 @@ use App\Service\CMS\DataService;
 use App\Service\CMS\FormFileUploadService;
 use App\Service\CMS\Frontend\OptionLabelHydrator;
 use App\Service\Core\BaseService;
+use App\Util\SpreadsheetText;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -58,7 +59,7 @@ final class FormListExportService extends BaseService
         $columns = $ctx->config->columns;
         $headers = [];
         foreach ($columns as $column) {
-            $headers[] = $this->guardFormula($column->label !== '' ? $column->label : $column->field);
+            $headers[] = SpreadsheetText::safe($column->label !== '' ? $column->label : $column->field);
         }
         fputcsv($stream, $headers, escape: '');
 
@@ -81,7 +82,7 @@ final class FormListExportService extends BaseService
             foreach ($rows as $row) {
                 $line = [];
                 foreach ($columns as $column) {
-                    $line[] = $this->guardFormula($this->cellText($ctx, $row, $column, $labelMaps));
+                    $line[] = SpreadsheetText::safe($this->cellText($ctx, $row, $column, $labelMaps));
                 }
                 fputcsv($stream, $line, escape: '');
             }
@@ -104,8 +105,8 @@ final class FormListExportService extends BaseService
             in_array($column->format, [FormListColumn::FORMAT_FILE, FormListColumn::FORMAT_IMAGE], true)
             || FormFileUploadService::cellHoldsFiles($text)
         ) {
-            $recordId = $this->asInt($row['record_id'] ?? null);
-            $files = $this->currentFiles->filesPayload($ctx, $recordId, $column->field, $text);
+            $recordPublicId = is_string($row['public_id'] ?? null) ? $row['public_id'] : '';
+            $files = $this->currentFiles->filesPayload($ctx, $recordPublicId, $column->field, $text);
             $names = [];
             foreach ($files as $file) {
                 if ($file['name'] !== '') {
@@ -116,47 +117,10 @@ final class FormListExportService extends BaseService
             return implode(', ', $names);
         }
 
-        if (isset($labelMaps[$column->field])) {
-            $labels = [];
-            foreach ($this->codesOf($text) as $code) {
-                $labels[] = $labelMaps[$column->field][$code] ?? $code;
-            }
-            if ($labels !== []) {
-                return implode(', ', $labels);
-            }
+        if (isset($labelMaps[$column->field]) && OptionLabelHydrator::codesOf($text) !== []) {
+            return OptionLabelHydrator::labelText($labelMaps[$column->field], $text);
         }
 
         return $text;
-    }
-
-    /**
-     * @return list<string>
-     */
-    private function codesOf(string $value): array
-    {
-        return array_values(array_filter(
-            array_map('trim', explode(',', $value)),
-            static fn (string $code): bool => $code !== '',
-        ));
-    }
-
-    /**
-     * A leading apostrophe stops a spreadsheet treating the cell as a formula.
-     * Numbers that start with `-` or `+` stay as written.
-     */
-    private function guardFormula(string $value): string
-    {
-        if ($value === '') {
-            return $value;
-        }
-        $first = $value[0];
-        if (!in_array($first, ['=', '+', '-', '@', "\t", "\n", "\r"], true)) {
-            return $value;
-        }
-        if (($first === '-' || $first === '+') && is_numeric($value)) {
-            return $value;
-        }
-
-        return "'" . $value;
     }
 }

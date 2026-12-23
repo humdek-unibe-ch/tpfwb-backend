@@ -3,7 +3,7 @@
 Audience: Developers and integrators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-04 (the section value `record_version` is `{content}`, the retired field `meta` is gone); the rest 2026-11-28.
+Last verified: 2026-12-22 (`scope=all` on the admin files zip; a caller without the delete grant gets only files of records in their groups); 2026-12-22 (optional `submission_key` and `repeated`; `409 submission_key_used`, `submission_in_progress`, `record_exists`; C1, F754); 2026-12-21 (a submit after a newer publish records the version the server validated against, D338); 2026-12-18 (a refused write names the record by its public id, D327); 2026-12-17 (optional `prompt` on submit and update stores `prompt_ref`, F421); 2026-12-16 (`record_id` and `on_behalf_of` are public ids; file routes take the record public id; D313); 2026-12-04 (the section value `record_version` is `{content}`, the retired field `meta` is gone); the rest 2026-11-28.
 Source of truth: Controllers, JSON schemas, route definitions, and exported types in this repository (form storage keys resolved by `App\Service\CMS\DataColumnService`).
 
 ## Overview
@@ -43,7 +43,9 @@ Submit new form data from a web form.
     "name": "John Doe",
     "email": "john@example.com",
     "message": "Contact form submission"
-  }
+  },
+  "prompt": "2c1a0b4e-7d3f-4a91-8b2c-6e5d4c3b2a10",
+  "submission_key": "3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b19"
 }
 ```
 
@@ -73,16 +75,24 @@ The file part's name must be the `name` of a `file-input` in that form (here `at
     "timestamp": "2025-01-23T10:30:00Z"
   },
   "data": {
-    "submission_id": 123,
-    "status": "submitted",
-    "message": "Form submitted successfully"
+    "record_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+    "section_id": 5,
+    "page_id": 1,
+    "submitted_at": "2025-01-23T10:30:00Z",
+    "user_authenticated": false,
+    "version": 1,
+    "repeated": false
   }
 }
 ```
 
-The success `data` also returns `record_id`, `section_id`, `page_id`, `submitted_at`, `user_authenticated` and the new record's `version` (`1`); see `responses/frontend/form_submitted.json`.
+The success `data` returns `record_id` (public id), `section_id`, `page_id`, `submitted_at`, `user_authenticated`, the record's `version` (`1` for a new record) and `repeated` (`false` on a first store); see `responses/frontend/form_submitted.json`.
 
-Every write of a form (submit, update, delete, and a list's quick action) also stores which version of the page the person was shown, on the record and on its revision: `page:<page id>@v<n>` for the published version served, `page:<page id>@draft` for an editor's preview or a page that was never published. The client does not send it and cannot change it. Admins read it as `content_ref` in the data browser, the record history and the exports; see [record-history](../../developer/record-history.md#content-reference).
+Optional `submission_key` (JSON or multipart text) is a UUID v4 in lower case, the id of this opened form. A repeat of a stored key by the same owner in the same form answers `200` with the stored `record_id` and `version` and `repeated: true`; nothing is stored and no action is planned. The same key used by another owner or on another form answers `409 submission_key_used`. If the first attempt is still running after 10 seconds the second answers `409 submission_in_progress`. A create of a `form-record` that is not inside a list, with `own_entries_only` on and an empty `load_record_from`, refuses a second live record of the same owner with `409 record_exists` and `data` `{reason: "record_exists", record_id: "<public id>", version: <n>}`. A guest (`id_users` NULL) is never limited to one record. Named locks are taken before `saveData`; a unique-key error is not caught.
+
+Every write of a form (submit, update, delete, and a list's quick action) also stores which version of the page the server validated against, on the record and on its revision: `page:<page id>@v<n>` for the published version current at the write, `page:<page id>@draft` for an editor's preview or a page that was never published. A participant who opened version 1 and submits after version 2 was published is checked against version 2, and the record names version 2 (D338). The client does not send it and cannot change it. Admins read it as `content_ref` in the data browser, the record history and the exports; see [record-history](../../developer/record-history.md#content-reference).
+
+Submit and update accept optional `prompt`: the public id of the scheduled job whose push this write follows. When the signed-in caller is a notification recipient of that job, the record stores `prompt_ref` `job:<job id>`. Otherwise the key is ignored (no error, no write). A later write without `prompt` leaves `prompt_ref` as it was. `prompt_ref` means the record was saved after that push was opened, not that the push caused the save. See [push-notifications.md](../../developer/push-notifications.md).
 
 ### Update Form Submission
 
@@ -102,16 +112,16 @@ Modify an existing form submission.
     "email": "john.smith@example.com"
   },
   "update_based_on": {
-    "record_id": 123
+    "record_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7"
   },
   "expected_version": 3
 }
 ```
 
-**Response:** Update confirmation (`record_id`, the new `version`).
+**Response:** Update confirmation (`record_id` as the public id, the new `version`).
 
-`update_based_on` names the entry by its number (`{"record_id": 123}`, alone) or by
-field values of the form (`{"email": "john@example.com"}`, plain input names only). An
+`update_based_on` names the entry by its public id (`{"record_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7"}`, alone) or by
+field values of the form (`{"email": "john@example.com"}`, plain input names only). An integer `record_id`, a malformed public id or an unknown public id answers `400 request_invalid`. An
 update that names no entry, or one the dataset of the section cannot select that way,
 answers `400 unsupported_target_selection`; it never falls back to "the first entry of
 the table" and it never creates an entry.
@@ -123,7 +133,7 @@ value that is not a whole number of at least 1 (also as multipart text: digits o
 sign, no leading zero), answers `400 expected_version_required` / `invalid_expected_version`
 before anything is stored, uploaded or scheduled. When the stored version differs the
 request answers `409` with `data: {reason: "stale_version", record_id, expected_version, current_version}`
-and nothing is written. Clients always send it ([22-form-lists.md](22-form-lists.md)).
+(`record_id` is the public id) and nothing is written. Clients always send it ([22-form-lists.md](22-form-lists.md)).
 
 Where a client gets the version for the classic record styles (no list state around them):
 the page payload says it, read when the page is built, so it goes with the record the page
@@ -149,7 +159,7 @@ Remove a form submission from the system.
 **Request Body:**
 ```json
 {
-  "record_id": 123,
+  "record_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
   "page_id": 1,
   "section_id": 5,
   "expected_version": 3
@@ -161,7 +171,7 @@ Remove a form submission from the system.
 (`400 table_mismatch` otherwise). `expected_version` is required and behaves as for
 updates (`400` when missing or malformed, `409` when stale).
 
-**Response:** Deletion confirmation (`record_id`, `version`). The record is marked deleted
+**Response:** Deletion confirmation (`record_id` as the public id, `version`). The record is marked deleted
 (`deleted_at` and who deleted it, contract C3) and the trigger type `deleted` is
 set; no list, export or file download returns it any more. Its revision history is
 kept, and the deletion is one more revision.
@@ -212,7 +222,7 @@ things must all be true, and the server decides each one; no client flag opens i
    `entry-form-list`, `form-record` or `form-log` the write goes through
    ([form styles](../styles/forms.md)). It is read from the effective configuration of the page, like every other
    form setting.
-2. **The caller holds the right `form.on_behalf`.** It guards the picker route and the `on_behalf_of_user_id` of a write.
+2. **The caller holds the right `form.on_behalf`.** It guards the picker route and the `on_behalf_of` of a write.
    The superuser role holds it; an administrator gives it to the roles of interviewers.
 3. **The caller manages the participant:** the *update* bit on a group the participant belongs to, through any role
    (groups say who is whose, roles edit). *Read* access to the group is not management. The superuser manages everyone.
@@ -226,14 +236,13 @@ manages, so a form can offer them above its inputs.
 | `group_ids` | Only participants of these groups: `1,2` or `group_ids[]=1&group_ids[]=2`. Anything that is not a group number is dropped, so a filter of junk lists nobody. |
 | `page`, `page_size` | Page 1 or more; size 1 to 50, default 20. |
 
-The answer is `{ items: [{ id, label }], total, page, page_size }`, ordered by label then id. `id` is what a write sends
-as `on_behalf_of_user_id`; `label` is the display name (else the user name), never an e-mail address or a code. The
+The answer is `{ items: [{ id, label }], total, page, page_size }`, ordered by label then id. `id` is the participant's public id, what a write sends
+as `on_behalf_of`; `label` is the display name (else the user name), never an e-mail address or a code. The
 built-in system accounts are never listed. A caller who manages more than 1000 participants reaches the first 1000 by
 id; `group_ids` narrows the set before that limit applies. Listing writes no audit row.
 
-**The write.** `POST /forms/submit`, `PUT /forms/update` and `DELETE /forms/delete` accept `on_behalf_of_user_id`: a
-whole number of 1 or more, in the JSON body or as the digits of a multipart text part (a multipart request that carries
-files is decided exactly like a JSON one). A malformed value is `400 invalid_on_behalf_of_user_id` and is never read as
+**The write.** `POST /forms/submit`, `PUT /forms/update` and `DELETE /forms/delete` accept `on_behalf_of`: the participant's public id, in the JSON body or as a multipart text part (a multipart request that carries
+files is decided exactly like a JSON one). A body with `on_behalf_of_user_id` answers `400 request_invalid`. A malformed or unknown public id is `400 request_invalid` and is never read as
 "no participant". The request must be signed in: a visitor cannot name a participant (`401`).
 
 - The participant **owns** what is created; "the person's own record" (`own_entries_only`, the dataset of a list, the
@@ -243,10 +252,10 @@ files is decided exactly like a JSON one). A malformed value is `400 invalid_on_
   ([07-admin-users.md](07-admin-users.md#get-the-participant-timeline)).
 - The actions the write triggers run **with the participant as the trigger user**: a job the write plans belongs to the
   participant, not to the caller.
-- Naming oneself (`on_behalf_of_user_id` equal to the caller's own id) is an ordinary write of the caller's own record
+- Naming oneself (`on_behalf_of` equal to the caller's own public id) is an ordinary write of the caller's own record
   once the form allows it, so a picker that lists the caller needs no special case.
 - A write still refuses `id_users` and every other owner key in `form_data` with `400 protected_field` (rule 4.4);
-  `on_behalf_of_user_id` is the only way to name a participant.
+  `on_behalf_of` is the only way to name a participant.
 
 **Refusals.** The three conditions answer the same way: `403 user_not_managed`, with the reason in `data.reason`:
 `on_behalf_not_allowed` (the form does not allow it), `on_behalf_not_permitted` (no `form.on_behalf`) or `not_managed`
@@ -262,6 +271,8 @@ Return a file uploaded through a form.
 
 **Endpoint:** `GET /cms-api/v1/forms/files/{record_id}/{field}?index=0`
 
+`{record_id}` is the record's public id. An integer id answers `404`, the same as a record the caller may not see.
+
 - `field`: the `file-input` name (or its `section_<id>` column key), or a column declared with the value type `file` (a plugin's upload column). A cell may hold one key, a list of keys, or JSON with keys inside (a plugin's answer object); `index` counts the keys in that order.
 - `index`: which file of a multi-file field (default `0`).
 
@@ -271,8 +282,10 @@ Return a file uploaded through a form.
 
 ### Download several uploaded files as a zip
 
-- `GET /cms-api/v1/forms/files/{record_id}/{field}/zip`: every file of one multi-file field, as `record_<id>_<field>.zip`. Same access rule as a single file.
+- `GET /cms-api/v1/forms/files/{record_id}/{field}/zip`: every file of one multi-file field, as `record_<public id>_<field>.zip`. `{record_id}` is the public id. Same access rule as a single file.
 - `GET /cms-api/v1/admin/data/tables/{tableName}/files?record_ids=1,2,3`: the files of the listed records of a form data table (the rows the admin is looking at), as `<table>_files.zip` with entries `record_<id>/<field>/<file>`. Requires the `admin.data.read` permission and READ on the table.
+- The same route with `scope=all` instead of `record_ids` zips the files of every matching record of the table, not only one page. Optional `user_id`, `include_test` and `include_excluded` are read as on the table export. Another `scope` value is `400 request_invalid`.
+- A caller with the delete grant on the table gets the files of every listed or matching record. Anyone else gets only the files of records whose owners are in the caller's groups; a record outside those groups is left out without a word, as on the data screen. Files of deleted records stay left out. No remaining file is `404 no_files_found`.
 
 Archives are built on demand and deleted after sending; more than 500 MB returns `413`.
 

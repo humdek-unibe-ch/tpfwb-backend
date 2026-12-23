@@ -8,8 +8,15 @@
 namespace App\Service\CMS\Admin;
 
 use App\Entity\DataTable;
+use App\Service\CMS\CmsPreferenceService;
 use App\Service\CMS\DataQuery\AnalysisScope;
+use App\Service\CMS\DataQuery\DataFilterGroup;
+use App\Service\CMS\DataQuery\DataQuery;
+use App\Service\CMS\DataQuery\DataQueryLimits;
+use App\Service\CMS\DataQuery\DataSearch;
+use App\Service\CMS\DataQuery\DataSort;
 use App\Service\CMS\DataRead\DataReadService;
+use App\Service\CMS\DataRead\FormRecordReader;
 use App\Service\CMS\DataRevision\RecordContentRefReader;
 use App\Service\CMS\DataTableService;
 use App\Service\CMS\Frontend\OptionLabelHydrator;
@@ -36,6 +43,8 @@ class DataBrowserReader extends BaseService
         private readonly TransactionService $transactionService,
         private readonly RecordContentRefReader $contentRefs,
         private readonly OptionLabelHydrator $optionLabelHydrator,
+        private readonly CmsPreferenceService $cmsPreferences,
+        private readonly FormRecordReader $formRecords,
     ) {
     }
 
@@ -67,7 +76,7 @@ class DataBrowserReader extends BaseService
     }
 
     /**
-     * @return array{rows: list<array<string, mixed>>, optionLabelMaps: array<string, array<string, string>>}
+     * @return array{rows: list<array<string, mixed>>, optionLabelMaps: array<string, array<string, string>>, pagination: array{page: int, page_size: int, total: int}}
      */
     public function read(
         DataTable $dataTable,
@@ -76,6 +85,12 @@ class DataBrowserReader extends BaseService
         bool $excludeDeleted,
         int $languageId,
         ?AnalysisScope $analysis,
+        int $page,
+        int $pageSize,
+        string $sort,
+        string $direction,
+        ?DataFilterGroup $filter,
+        ?string $search = null,
     ): array {
         $hasFullTableAccess = $this->dataTableService->canAccessDataTable(
             $currentUserId,
@@ -83,18 +98,61 @@ class DataBrowserReader extends BaseService
             DataAccessSecurityService::PERMISSION_DELETE
         );
 
+        /** @var list<DataSort> $sorts */
+        $sorts = [];
+        $sorts[] = new DataSort($sort, $direction === DataSort::ASC ? DataSort::ASC : DataSort::DESC);
+        $namesRecordId = $sort === 'record_id' || $sort === 'public_id';
+        if (!$namesRecordId && count($sorts) < DataQueryLimits::MAX_SORTS) {
+            $sorts[] = new DataSort('record_id', DataSort::ASC);
+        }
+        $queryFilter = $filter ?? new DataFilterGroup();
+        $offset = max(0, ($page - 1) * $pageSize);
+
+        $dataSearch = null;
+        if ($search !== null) {
+            $columns = array_slice(array_keys($this->formRecords->getColumnDisplayLabels((int) $dataTable->getId())), 0, DataQueryLimits::MAX_SEARCH_COLUMNS);
+            if ($columns === []) {
+                return ['rows' => [], 'optionLabelMaps' => [], 'pagination' => ['page' => $page, 'page_size' => $pageSize, 'total' => 0]];
+            }
+            $dataSearch = new DataSearch($search, $columns);
+        }
+
         if ($hasFullTableAccess) {
-            $rows = $this->dataRead->getData((int) $dataTable->getId(), '', false, $userId, false, $excludeDeleted, $languageId, '', $analysis);
+            $result = $this->dataRead->run(new DataQuery(
+                tableId: (int) $dataTable->getId(),
+                ownerScope: $userId !== null && $userId > 0 ? DataQuery::OWNER_USER : DataQuery::OWNER_ANY,
+                userId: $userId !== null && $userId > 0 ? $userId : null,
+                filter: $queryFilter,
+                search: $dataSearch,
+                sorts: $sorts,
+                limit: $pageSize,
+                offset: $offset,
+                excludeDeleted: $excludeDeleted,
+                languageId: $languageId,
+                timezone: $this->cmsPreferences->getDefaultTimezoneCode(),
+                withTotal: true,
+                analysis: $analysis,
+                onlyOwnerId: $userId !== null && $userId > 0 ? $userId : null,
+            ));
         } else {
-            // Non-admin users: use group-based filtering where permissions are calculated server-side
-            $rows = $this->dataRead->getDataWithUserGroupFilter(
-                (int) $dataTable->getId(),
-                $currentUserId,
-                '', // filter
-                $excludeDeleted,
-                $languageId,
-                $analysis,
-            );
+            // Non-admin users: use group-based filtering where permissions are calculated server-side.
+            // A chosen participant narrows that group scope; it never replaces it.
+            $result = $this->dataRead->run(new DataQuery(
+                tableId: (int) $dataTable->getId(),
+                ownerScope: DataQuery::OWNER_GROUPS,
+                userId: $currentUserId,
+                filter: $queryFilter,
+                search: $dataSearch,
+                sorts: $sorts,
+                limit: $pageSize,
+                offset: $offset,
+                excludeDeleted: $excludeDeleted,
+                languageId: $languageId,
+                timezone: $this->cmsPreferences->getDefaultTimezoneCode(),
+                withTotal: true,
+                analysis: $analysis,
+                onlyOwnerId: $userId !== null && $userId > 0 ? $userId : null,
+            ));
 
             // Log the filtering for audit purposes
             $this->transactionService->logTransaction(
@@ -108,11 +166,10 @@ class DataBrowserReader extends BaseService
             );
         }
 
+        $rows = $result->rows;
         $hydratedRows = [];
         foreach ($rows as $row) {
-            if (is_array($row)) {
-                $hydratedRows[] = $this->asAssocArray($row);
-            }
+            $hydratedRows[] = $this->asAssocArray($row);
         }
         // Each record shows the content it was written for (`content_ref`, contract C19); null for a record that predates it.
         $hydratedRows = $this->contentRefs->attach($hydratedRows, 'content_ref', true);
@@ -128,6 +185,11 @@ class DataBrowserReader extends BaseService
                 (string) $dataTable->getName(),
                 $languageId
             ),
+            'pagination' => [
+                'page' => $page,
+                'page_size' => $pageSize,
+                'total' => $result->total ?? 0,
+            ],
         ];
     }
 }

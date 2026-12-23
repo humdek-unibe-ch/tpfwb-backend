@@ -15,6 +15,7 @@ use App\Service\ACL\ACLService;
 use App\Service\Auth\UserContextService;
 use App\Service\Cache\Core\CacheService;
 use App\Service\Security\DataAccessSecurityService;
+use Symfony\Component\HttpFoundation\Response;
 
 /**
  * User Context Aware Service - Dual Permission System Manager
@@ -74,7 +75,7 @@ class UserContextAwareService extends BaseService
     {
         $page = $this->pageRepository->findOneBy(['keyword' => $page_keyword]);
         if (!$page) {
-            $this->throwNotFound('Page not found');
+            throw ServiceException::keyed('not_found', 'server.page.not_found', Response::HTTP_NOT_FOUND);
         }
 
         $page = $this->userContextService->getCache()
@@ -82,7 +83,7 @@ class UserContextAwareService extends BaseService
             ->getItem("page_{$page_keyword}", function () use ($page_keyword) {
                 $page = $this->pageRepository->findOneBy(['keyword' => $page_keyword]);
                 if (!$page) {
-                    $this->throwNotFound('Page not found');
+                    throw ServiceException::keyed('not_found', 'server.page.not_found', Response::HTTP_NOT_FOUND);
                 }
                 return $page;
             });
@@ -217,7 +218,7 @@ class UserContextAwareService extends BaseService
         $userId = $user ? $user->getId() : UserContextService::GUEST_USER_ID;
 
         if (!$this->aclService->hasAccess($userId, $resourceId)) {
-            $this->throwForbidden('Access denied');
+            throw ServiceException::keyed('forbidden', 'server.page.access_denied', Response::HTTP_FORBIDDEN);
         }
     }
 

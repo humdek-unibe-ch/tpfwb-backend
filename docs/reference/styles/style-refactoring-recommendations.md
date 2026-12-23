@@ -9,7 +9,7 @@ Source of truth: [`style-field-audit.md`](./style-field-audit.md) + [`style-fiel
 
 > **Historical snapshot (checked 2026-11-30).** This is the refactoring plan of 2026-06-19. Many of its
 > findings were since applied (for example the `shared_` prefix was dropped from 47
-> fields by `Version20260622165615`, and `web_px`/`web_py` were removed), and the
+> fields, and `web_px`/`web_py` were removed), and the
 > `mobile.md` plan it cites no longer exists in any repository. Do not use it as the
 > current field list: the style pages of this folder, the `GET /admin/styles/schema`
 > endpoint and the `@tpfwb/shared` style types are. To refresh the numbers run
@@ -22,7 +22,7 @@ Source of truth: [`style-field-audit.md`](./style-field-audit.md) + [`style-fiel
 
 > **Update 2026-06-22 — `shared_` prefix retired.** This page predates the
 > field-naming unification. The `shared_*` property prefix was dropped from 47
-> fields (migration `Version20260622165615`): "no prefix = both platforms", so
+> fields: "no prefix = both platforms", so
 > the cross-platform presentation fields are now plain unprefixed `common`-scope
 > names (`size`, `radius`, `color`, `spacing`, …). Read every `shared_X` below as
 > the unprefixed `X`. Three names stay prefixed as reserved-name exceptions
@@ -61,20 +61,20 @@ a stable id (`RF-nn`) used as the **revision tag** in migrations, `@tpfwb/shared
 CHANGELOG entries, and PR titles. Status is `pending` until the owning slice ships.
 "Refs" cite the audited style(s). Nothing here is backward-compatible (pre-1.0).
 
-> **Shipped — slice 1** (backend `Version20260619090609` + `@tpfwb/shared`
+> **Shipped — slice 1** (`@tpfwb/shared`
 > v1.12.0 + web & mobile renderer reads): **RF-01, RF-02 (type-only), RF-03,
 > RF-04, RF-05, RF-06, RF-07, RF-08, RF-10, RF-11.** Verified by
-> `Version20260619090609RoundTripTest` + frontend/mobile typecheck + style tests.
+> frontend/mobile typecheck + style tests.
 >
-> **Shipped — slice 2** (backend `Version20260619092612` + `@tpfwb/shared`
+> **Shipped — slice 2** (`@tpfwb/shared`
 > v1.13.0 + web & mobile renderer reads): **RF-13** (`web_color` →
 > `shared_color`, scope flips web→shared so mobile renders the colour), **RF-36**
 > (image `web_image_src`/`web_image_alt` duplicate removal), **RF-37**
 > (`web_checkbox_labelPosition` → `web_checkbox_label_position`). Verified by
-> `Version20260619092612RoundTripTest` + frontend/mobile typecheck + 81 style /
+> frontend/mobile typecheck + 81 style /
 > section-inspector tests.
 >
-> **Shipped — slice 3** (backend `Version20260619093723` + `@tpfwb/shared`
+> **Shipped — slice 3** (`@tpfwb/shared`
 > v1.14.0 + web & mobile renderer reads): **RF-14** (`web_button_variant` →
 > `shared_variant` on `missing`/`no-access`/`not-found`, scope flips web→shared)
 > and **RF-35** (drop the `web_` prefix from every *translatable* `display = 1`
@@ -87,20 +87,20 @@ CHANGELOG entries, and PR titles. Status is `pending` until the owning slice shi
 > `multi_select_data`). `deriveFieldScope` already grouped these as `content`, so
 > RF-35 is a naming-honesty cleanup (no scope change); the web-only *presentation*
 > twins (e.g. `web_divider_label_position`, `web_radio_card`, `web_color_format`)
-> keep their prefix. Verified by `Version20260619093723RoundTripTest` +
+> keep their prefix. Verified by
 > frontend/mobile typecheck + 19 frontend renderer renames (81 style /
 > section-inspector tests) + 7 mobile renderer renames.
 >
-> **Shipped — slice 4** (backend `Version20260619094535`, backend-only — the
+> **Shipped — slice 4** (backend-only — the
 > shared types already declare these and the renderers already read them, so no
 > publish/FE/MB change): the **additive, renderer-verified** half of the DB↔type
 > reconciliation. **RF-22** seeds the 8 `profile_timezone_change_*` fields (web
 > `ProfileStyle` reads all eight with the exact defaults seeded). **RF-23** links
 > the already-global `title` / `label_submit` / `label_code` to `two-factor-auth`
 > (web reads `title`/`label_submit`; mobile reads `label_code`/`label_submit`).
-> Verified by `Version20260619094535RoundTripTest` + focused PHPStan.
+> Verified by focused PHPStan.
 >
-> **Shipped — slice 5** (backend `Version20260619095112` + `@tpfwb/shared`
+> **Shipped — slice 5** (`@tpfwb/shared`
 > v1.14.1 + web & mobile renderer reads): the **design-led reconciliation tail**,
 > corrected against runtime evidence rather than the register's original
 > hypotheses. **RF-12**: `validate` cancel URL was a cross-renderer naming drift —
@@ -119,11 +119,11 @@ CHANGELOG entries, and PR titles. Status is `pending` until the owning slice shi
 > `two-factor-auth` heading unified on `title` (slice 4 seeded it; mobile
 > `TwoFactorAuth` now reads `title`, not the divergent `label_title`); the legacy
 > DB `label` link on `two-factor-auth` (read by no renderer, superseded by
-> `title`) is dropped by the migration. Verified by
-> `Version20260619095112RoundTripTest` + focused PHPStan + frontend `tsc` +
+> `title`) is dropped. Verified by
+> focused PHPStan + frontend `tsc` +
 > mobile `tsc` + 146 shared tests.
 >
-> **Shipped — slice 6** (backend `Version20260619095732` + `@tpfwb/shared`
+> **Shipped — slice 6** (`@tpfwb/shared`
 > v1.14.2 + web & mobile renderer reads): **mobile configurability**, promoting
 > behaviour knobs the DB carried as `web_*` that map cleanly to both platforms.
 > **RF-17** (`select`): `web_select_searchable` → `shared_searchable`,
@@ -139,10 +139,10 @@ CHANGELOG entries, and PR titles. Status is `pending` until the owning slice shi
 > match the generic `shared_variant` domain, so it is **not** merged. **RF-20**
 > (`button`/`link` `open_in_new_tab`): already unprefixed `common` and already
 > read by both renderers — **no change needed** (mobile already interprets it as
-> in-app browser vs modal). Verified by `Version20260619095732RoundTripTest` +
+> in-app browser vs modal). Verified by
 > focused PHPStan + frontend `tsc` + mobile `tsc` + shared tests.
 >
-> **Shipped — slice 7** (backend `Version20260619100044` + `@tpfwb/shared`
+> **Shipped — slice 7** (`@tpfwb/shared`
 > v1.14.3 + web & mobile renderer reads): **RF-21** — the form/validate button
 > knobs are now semantic so the **mobile custom form** matches the web Mantine
 > form. Renamed on `form-log`/`form-record`/`validate`:
@@ -156,7 +156,7 @@ CHANGELOG entries, and PR titles. Status is `pending` until the owning slice shi
 > now builds its action row from the same `shared_*` knobs (order/position/size/
 > radius/variant + save/cancel colours). Pure web cosmetics (`web_card_*`,
 > `web_buttons_spacing`) stay `web_`. Verified by
-> `Version20260619100044RoundTripTest` + focused PHPStan + frontend `tsc` +
+> focused PHPStan + frontend `tsc` +
 > mobile `tsc` + shared tests.
 >
 > **Shipped — slice 8** (mobile + docs only — **no DB / shared / web change**, by
@@ -176,7 +176,7 @@ CHANGELOG entries, and PR titles. Status is `pending` until the owning slice shi
 > schema/field change), no shared bump (no contract change), so no
 > `release-manifest.json` floor move.
 >
-> **Shipped — slice 9** (backend `Version20260619100642` + `@tpfwb/shared`
+> **Shipped — slice 9** (`@tpfwb/shared`
 > v1.14.4 + web & mobile renderer reads): **RF-15** — merged the legacy
 > margin-only `web_spacing_margin` (field type `spacing-margin`) into the
 > portable box-model `shared_spacing` (type `spacing`). Both stored the **same**
@@ -192,7 +192,7 @@ CHANGELOG entries, and PR titles. Status is `pending` until the owning slice shi
 > (`web_spacing_margin` kept only as a transitional fallback). Shared
 > `IStyleWithSpacing` drops `web_spacing_margin`; web `BasicStyle` drops its
 > fallback. The CMS spacing editor's generic `spacing-margin` mode is left intact
-> (harmless, type-driven). Verified by `Version20260619100642RoundTripTest` +
+> (harmless, type-driven). Verified by
 > focused PHPStan + frontend `tsc` + mobile `tsc`/tests + shared tests.
 >
 > **Resolved notes:** `validate.label_timezone` exists in the catalog but no
@@ -408,7 +408,7 @@ Recommended canonical content names to standardise on (where a style needs them)
 ## 6. Assign deliberate render targets
 
 All 90 styles are `both`. Keep that default; make only justified exceptions by
-writing `styles.id_render_target` (mechanism: `Version20260618143215`):
+writing `styles.id_render_target`:
 
 - **`version`** → `web` (or remove if unreferenced): build/diagnostic surface, 0
   author fields. Run a content-reference check first.

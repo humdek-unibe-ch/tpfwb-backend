@@ -42,12 +42,14 @@ final class ActionBlindingTest extends QaKernelTestCase
     private const SECRET_SUBJECT = 'qa-arm-secret-subject';
 
     /**
-     * @return array{action: int, participant: int, group: int}
+     * @return array{action: int, participant: int, group: int, scope: int}
      */
     private function world(): array
     {
         $group = (new GroupFactory($this->em))->createGroup(self::GROUP);
         $groupId = (int) $group->getId();
+        $scope = (new GroupFactory($this->em))->createGroup('qa_blind_scope');
+        $scopeId = (int) $scope->getId();
         $blocks = [];
         foreach (['a', 'b'] as $letter) {
             $blocks[] = $this->block('qablindblock' . $letter . '0001', [
@@ -63,7 +65,7 @@ final class ActionBlindingTest extends QaKernelTestCase
         $this->em->flush();
         $actionId = (int) $action->getId();
 
-        $participant = $this->participant('blind.participant');
+        $participant = $this->participant('blind.participant', [$scope]);
         $this->saveRecord($participant);
         foreach ($this->jobRows($actionId) as $job) {
             if ($job['type'] === 'task') {
@@ -72,7 +74,7 @@ final class ActionBlindingTest extends QaKernelTestCase
         }
         self::assertCount(2, $this->jobRows($actionId), 'The drawn block planned its two jobs.');
 
-        return ['action' => $actionId, 'participant' => (int) $participant->getId(), 'group' => $groupId];
+        return ['action' => $actionId, 'participant' => (int) $participant->getId(), 'group' => $groupId, 'scope' => $scopeId];
     }
 
     /**
@@ -80,13 +82,14 @@ final class ActionBlindingTest extends QaKernelTestCase
      *
      * @return array{blind: int, sighted: int}
      */
-    private function readers(int $actionId): array
+    private function readers(int $actionId, int $scopeId): array
     {
         $permissions = ['admin.action.read', 'admin.scheduled_job.read', 'admin.user.read'];
         $blind = $this->persona('blind.reader', $permissions);
         $sighted = $this->persona('blind.sighted', [...$permissions, 'admin.action.arms.read']);
         foreach ([$blind, $sighted] as $persona) {
             $this->grants()->grantActionAccess($persona['role'], $actionId, DataAccessSecurityService::PERMISSION_READ);
+            $this->grants()->grantGroupAccess($persona['role'], $scopeId, DataAccessSecurityService::PERMISSION_READ);
         }
 
         return ['blind' => (int) $blind['user']->getId(), 'sighted' => (int) $sighted['user']->getId()];
@@ -111,9 +114,9 @@ final class ActionBlindingTest extends QaKernelTestCase
 
     public function testTheDetailHistoryAndComparisonAreRefusedToACallerWhoMayNotSeeArms(): void
     {
-        ['action' => $actionId] = $this->world();
+        ['action' => $actionId, 'scope' => $scopeId] = $this->world();
         $this->asAdmin()->updateAction($actionId, ['name' => 'qa_blind_world_renamed', 'queued_jobs' => 'keep']);
-        $readers = $this->readers($actionId);
+        $readers = $this->readers($actionId, $scopeId);
         $this->em->clear();
 
         $this->actAs($readers['blind']);
@@ -135,8 +138,8 @@ final class ActionBlindingTest extends QaKernelTestCase
 
     public function testTheTriggerLogKeepsOnlyWhetherItPlannedForACallerWhoMayNotSeeArms(): void
     {
-        ['action' => $actionId] = $this->world();
-        $readers = $this->readers($actionId);
+        ['action' => $actionId, 'scope' => $scopeId] = $this->world();
+        $readers = $this->readers($actionId, $scopeId);
         $this->em->clear();
 
         $this->actAs($readers['blind']);
@@ -156,8 +159,8 @@ final class ActionBlindingTest extends QaKernelTestCase
 
     public function testTheJobsShowNoArmNoTextAndNoGroupToACallerWhoMayNotSeeArmsEvenWhenTheCacheIsWarm(): void
     {
-        ['action' => $actionId] = $this->world();
-        $readers = $this->readers($actionId);
+        ['action' => $actionId, 'scope' => $scopeId] = $this->world();
+        $readers = $this->readers($actionId, $scopeId);
         $jobIds = array_map(static fn (array $row): int => self::coerceInt($row['id']), $this->jobRows($actionId));
         $this->em->clear();
 
@@ -209,8 +212,8 @@ final class ActionBlindingTest extends QaKernelTestCase
 
     public function testTheHistoryOfAParticipantsGroupsShowsNoGroupNameForAChangeByARandomizedBlock(): void
     {
-        ['action' => $actionId, 'participant' => $participantId] = $this->world();
-        $readers = $this->readers($actionId);
+        ['action' => $actionId, 'participant' => $participantId, 'scope' => $scopeId] = $this->world();
+        $readers = $this->readers($actionId, $scopeId);
         $this->em->clear();
 
         $this->actAs($readers['sighted']);

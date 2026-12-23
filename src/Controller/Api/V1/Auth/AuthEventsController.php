@@ -10,11 +10,14 @@ declare(strict_types=1);
 
 namespace App\Controller\Api\V1\Auth;
 
+use App\Entity\User;
 use App\Plugin\Event\PluginRealtimePermissionEvent;
 use App\Service\Auth\UserContextService;
+use App\Service\CMS\UserPermissionService;
 use App\Service\Core\ApiResponseFormatter;
 use App\Service\Mercure\MercureTopicResolver;
 use App\Service\Sync\AclStampService;
+use App\Service\Sync\RealtimeEventNames;
 use Psr\EventDispatcher\EventDispatcherInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Cookie;
@@ -38,6 +41,7 @@ use Symfony\Component\Mercure\Jwt\LcobucciFactory;
  *     "impersonationTopic": "...",    // impersonation-status topic
  *     "systemUpdateTopic": "...",     // system-update progress topic (null for guests)
  *     "syncTopics": ["..."],          // live-sync topics: user, each group, each role, public
+ *     "topics": [{"topic": "...", "events": ["changed"]}],
  *     "token": "...",                 // single JWT scoped to ALL topics
  *     "expiresIn": 3600
  *   }
@@ -100,6 +104,7 @@ class AuthEventsController extends AbstractController
         private readonly MercureTopicResolver $topics,
         private readonly EventDispatcherInterface $eventDispatcher,
         private readonly AclStampService $aclStamp,
+        private readonly UserPermissionService $userPermissions,
         private readonly string $mercurePublicUrl,
         private readonly string $mercureJwtSecret,
         private readonly int $mercureSubscriberTtl
@@ -110,8 +115,7 @@ class AuthEventsController extends AbstractController
      * Issue a Mercure subscriber JWT scoped to the topics the caller may read.
      *
      * Wired to `GET /auth/events` via the `auth_events_stream_v1` row in
-     * the `api_routes` table (see `migrations/Version20260601000300.php`,
-     * `seedMissingRoutes()`).
+     * the `api_routes` table (see `db/seed/api_routes.sql`).
      *
      * Method name is intentionally `events()` and not `stream()` because
      * `AbstractController` already declares a `stream(string $view, ...)`
@@ -127,13 +131,14 @@ class AuthEventsController extends AbstractController
 
         if ($user) {
             $userId = (int) $user->getId();
-            $impersonationTopic = $this->topics->userImpersonationTopic($userId);
-            $systemUpdateTopic = $this->topics->userSystemUpdateTopic($userId);
+            $publicId = $user->getPublicId();
+            $impersonationTopic = $this->topics->userImpersonationTopic($publicId);
+            $systemUpdateTopic = $this->topics->userSystemUpdateTopic($publicId);
 
             // The sync topics the caller may read, and nothing else: their own, one per group, one per
             // role, and the public one. The token below lists exactly these (plus the private topics).
             $memberships = $this->aclStamp->memberships($userId);
-            $syncTopics = [$this->topics->syncUserTopic($userId)];
+            $syncTopics = [$this->topics->syncUserTopic($publicId)];
             foreach (array_keys($memberships['groups']) as $groupId) {
                 $syncTopics[] = $this->topics->syncGroupTopic($groupId);
             }
@@ -172,7 +177,9 @@ class AuthEventsController extends AbstractController
         if ($user) {
             $pluginEvent = new PluginRealtimePermissionEvent($user);
             $this->eventDispatcher->dispatch($pluginEvent);
-            $pluginTopics = $pluginEvent->getAllowedTopicIris();
+            foreach ($pluginEvent->getAllowedTopicIris() as $topicIri) {
+                $pluginTopics[] = $topicIri;
+            }
         }
 
         // One subscriber JWT, multiple topics. Mercure supports multiple
@@ -199,6 +206,7 @@ class AuthEventsController extends AbstractController
                 'systemUpdateTopic' => $systemUpdateTopic,
                 'syncTopics' => $syncTopics,
                 'pluginTopics' => $pluginTopics,
+                'topics' => $this->topicEvents($user, $syncTopics, $systemUpdateTopic, $impersonationTopic, $pluginTopics),
                 'token' => $useCookieTransport ? null : $token,
                 'expiresIn' => $this->mercureSubscriberTtl,
             ],
@@ -211,6 +219,57 @@ class AuthEventsController extends AbstractController
         }
 
         return $response;
+    }
+
+    /**
+     * Every topic the subscriber token grants, with the event names it carries (D318).
+     *
+     * @param list<string> $syncTopics
+     * @param list<string> $pluginTopics
+     *
+     * @return list<array{topic: string, events: list<string>}>
+     */
+    private function topicEvents(
+        ?User $user,
+        array $syncTopics,
+        ?string $systemUpdateTopic,
+        ?string $impersonationTopic,
+        array $pluginTopics,
+    ): array {
+        $byTopic = [];
+        foreach ($syncTopics as $topic) {
+            $byTopic[$topic] = [RealtimeEventNames::CHANGED];
+        }
+        if ($systemUpdateTopic !== null) {
+            $byTopic[$systemUpdateTopic] = [RealtimeEventNames::SYSTEM_UPDATE];
+        }
+        if ($impersonationTopic !== null) {
+            $byTopic[$impersonationTopic] = [RealtimeEventNames::IMPERSONATION_STATUS];
+        }
+
+        $pluginAdmin = $user !== null
+            && in_array('admin.plugins.manage', $this->userPermissions->getUserPermissions($user), true);
+        $pluginStateTopic = $this->topics->pluginAdminStateTopic();
+        if ($pluginAdmin) {
+            $byTopic[$pluginStateTopic] = [
+                RealtimeEventNames::PLUGIN_STATE,
+                RealtimeEventNames::PLUGIN_OPERATION_PROGRESS,
+            ];
+        }
+
+        foreach ($pluginTopics as $topic) {
+            if ($pluginAdmin && $topic === $pluginStateTopic) {
+                continue;
+            }
+            $byTopic[$topic] = [RealtimeEventNames::PLUGIN, RealtimeEventNames::CHANGED];
+        }
+
+        $topics = [];
+        foreach ($byTopic as $topic => $events) {
+            $topics[] = ['topic' => $topic, 'events' => $events];
+        }
+
+        return $topics;
     }
 
     private function shouldUseCookieTransport(Request $request): bool

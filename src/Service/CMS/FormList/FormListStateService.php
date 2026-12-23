@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace App\Service\CMS\FormList;
 
 use App\Exception\ServiceException;
+use App\Repository\DataRowRepository;
 use App\Service\CMS\DataQuery\DataFilter;
 use App\Service\CMS\DataQuery\DataFilterGroup;
 use App\Service\CMS\DataQuery\DataQuery;
@@ -17,6 +18,7 @@ use App\Service\CMS\DataQuery\DataQueryEngine;
 use App\Service\CMS\DataQuery\DataSearch;
 use App\Service\CMS\DataQuery\DataSort;
 use App\Service\CMS\DataService;
+use App\Service\Core\PublicId;
 use App\Service\CMS\DataRead\FormRecordReader;
 use App\Service\CMS\FormFileUploadService;
 use App\Service\CMS\Frontend\OptionLabelHydrator;
@@ -52,6 +54,8 @@ class FormListStateService extends BaseService
         private readonly EntityManagerInterface $entityManager,
         private readonly SectionTreeProcessor $sectionProcessor,
         private readonly OptionLabelHydrator $optionLabels,
+        private readonly DataRowRepository $rows,
+        private readonly FormListOptionLabels $listLabels,
     ) {
     }
 
@@ -78,8 +82,12 @@ class FormListStateService extends BaseService
         $versions = [];
         $qualifying = [];
         if ($oneRecord) {
-            $recordId = $this->recordIdFromRoute($ctx);
-            if ($recordId > 0 && $tableId !== null) {
+            $recordPublicId = $this->recordPublicIdFromRoute($ctx);
+            if ($recordPublicId !== '' && $tableId !== null) {
+                $recordId = $this->rows->findIdByPublicId($recordPublicId);
+                if ($recordId === null) {
+                    throw ServiceException::keyed('record_not_found', 'server.form.record_not_found', Response::HTTP_NOT_FOUND);
+                }
                 $query = (new DataQuery(
                     tableId: $tableId,
                     ownerScope: $ctx->ownerScope(),
@@ -118,9 +126,10 @@ class FormListStateService extends BaseService
             $qualifying = $this->qualifyingActions($ctx, $ids);
         }
 
+        $labelMaps = $this->listLabels->mapsOf($ctx);
         $rowPayloads = [];
         foreach ($rows as $row) {
-            $rowPayloads[] = $this->rowPayload($ctx, $row, $versions, $grants, $qualifying);
+            $rowPayloads[] = $this->rowPayload($ctx, $row, $versions, $grants, $qualifying, $labelMaps);
         }
         $rowPayloads = $this->withRowSections($ctx, $rowPayloads);
 
@@ -216,20 +225,22 @@ class FormListStateService extends BaseService
         );
     }
 
-    /** The record id named by the page address in one-record mode; 0 when missing or not a positive number. */
-    private function recordIdFromRoute(FormListContext $ctx): int
+    /** The public id named by the page address in one-record mode; empty when missing. */
+    private function recordPublicIdFromRoute(FormListContext $ctx): string
     {
         $name = $ctx->config->loadRecordFrom;
         if ($name === '') {
-            return 0;
+            return '';
         }
         $raw = $ctx->routeParams[$name] ?? null;
-        if (!is_numeric($raw)) {
-            return 0;
+        if (!is_string($raw) || $raw === '') {
+            return '';
         }
-        $id = (int) $raw;
+        if (!PublicId::isValid($raw)) {
+            throw ServiceException::keyed('record_not_found', 'server.form.record_not_found', Response::HTTP_NOT_FOUND);
+        }
 
-        return $id > 0 ? $id : 0;
+        return $raw;
     }
 
     // -- the dataset ----------------------------------------------------------------------
@@ -374,12 +385,14 @@ class FormListStateService extends BaseService
      * @param array<int, int> $versions record id => version
      * @param array{update: bool, delete: bool} $grants
      * @param array<string, array<int, true>> $qualifying quick action id => record ids it applies to
+     * @param array<string, array<string, string>> $labelMaps field key => code => label
      * @return array<string, mixed>
      */
-    private function rowPayload(FormListContext $ctx, array $row, array $versions, array $grants, array $qualifying): array
+    private function rowPayload(FormListContext $ctx, array $row, array $versions, array $grants, array $qualifying, array $labelMaps): array
     {
         $config = $ctx->config;
         $recordId = $this->asInt($row['record_id'] ?? null);
+        $recordPublicId = is_string($row['public_id'] ?? null) ? $row['public_id'] : '';
         $isOwn = $ctx->userId !== null && $this->asIntOrNull($row['id_users'] ?? null) === $ctx->userId;
 
         $can = $this->capabilitiesOf($ctx, $isOwn, $grants);
@@ -401,7 +414,7 @@ class FormListStateService extends BaseService
             $values[$column->field] = $this->cell(
                 $ctx,
                 $row[$column->field] ?? null,
-                $recordId,
+                $recordPublicId,
                 $column->field,
                 $column->format,
                 $textLength,
@@ -409,16 +422,17 @@ class FormListStateService extends BaseService
         }
 
         return [
-            'record_id' => $recordId,
+            'record_id' => $recordPublicId,
             'entry_date' => $this->asString($row['entry_date'] ?? ''),
             'version' => $versions[$recordId] ?? 1,
             'values' => (object) $values,
+            'labels' => (object) $this->labelsOf($config->columns, $row, $labelMaps),
             'is_own' => $isOwn,
             'can_update' => $can['update'],
             'can_delete' => $can['delete'],
             'can_view_history' => $can['history'],
             'quick_actions' => $actions,
-            'detail_url' => $config->detailUrl !== null ? str_replace('{record_id}', (string) $recordId, $config->detailUrl) : null,
+            'detail_url' => $config->detailUrl !== null ? str_replace('{record_id}', $recordPublicId, $config->detailUrl) : null,
         ];
     }
 
@@ -440,6 +454,29 @@ class FormListStateService extends BaseService
         }
 
         return $fields;
+    }
+
+    /**
+     * @param list<FormListColumn> $columns
+     * @param array<string, mixed> $row
+     * @param array<string, array<string, string>> $labelMaps
+     * @return array<string, string>
+     */
+    private function labelsOf(array $columns, array $row, array $labelMaps): array
+    {
+        $labels = [];
+        foreach ($columns as $column) {
+            if (!isset($labelMaps[$column->field])) {
+                continue;
+            }
+            $raw = $row[$column->field] ?? null;
+            if (!is_string($raw) || $raw === '') {
+                continue;
+            }
+            $labels[$column->field] = OptionLabelHydrator::labelText($labelMaps[$column->field], $raw);
+        }
+
+        return $labels;
     }
 
     /**
@@ -481,7 +518,13 @@ class FormListStateService extends BaseService
                 }
                 $row[$key] = $cell ?? '';
             }
-            $row['record_id'] = $payload['record_id'] ?? 0;
+            foreach ((array) ($payload['labels'] ?? []) as $labelKey => $label) {
+                if (is_string($label)) {
+                    $row[(string) $labelKey . '__label'] = $label;
+                }
+            }
+            $row['record_id'] = $payload['record_id'] ?? '';
+            $row['public_id'] = $payload['record_id'] ?? '';
             $row['entry_date'] = $payload['entry_date'] ?? '';
             $tokens[] = $row;
         }
@@ -541,7 +584,7 @@ class FormListStateService extends BaseService
     private function cell(
         FormListContext $ctx,
         mixed $raw,
-        int $recordId,
+        string $recordPublicId,
         string $field,
         string $format,
         int $textLength,
@@ -558,7 +601,7 @@ class FormListStateService extends BaseService
             in_array($format, [FormListColumn::FORMAT_FILE, FormListColumn::FORMAT_IMAGE], true)
             || FormFileUploadService::cellHoldsFiles($text)
         ) {
-            $files = $this->currentFiles->filesPayload($ctx, $recordId, $field, $text);
+            $files = $this->currentFiles->filesPayload($ctx, $recordPublicId, $field, $text);
             if ($files !== [] || in_array($format, [FormListColumn::FORMAT_FILE, FormListColumn::FORMAT_IMAGE], true)) {
                 return ['files' => $files];
             }
@@ -754,6 +797,10 @@ class FormListStateService extends BaseService
         // scope, never inside the visitor's search or filters: a link to a record
         // keeps working after the visitor narrows the list, and can never reach a
         // record the list does not show.
+        $recordId = PublicId::isValid((string) $url->recordId) ? $this->rows->findIdByPublicId((string) $url->recordId) : null;
+        if ($recordId === null) {
+            throw ServiceException::keyed('record_not_found', 'server.form.record_not_found', Response::HTTP_NOT_FOUND);
+        }
         $query = (new DataQuery(
             tableId: $ctx->tableId,
             ownerScope: $ctx->ownerScope(),
@@ -763,7 +810,7 @@ class FormListStateService extends BaseService
             languageId: $ctx->languageId,
             timezone: $ctx->timezone,
             optionalColumns: $ctx->optionalColumns,
-        ))->forRecord($url->recordId);
+        ))->forRecord($recordId);
         $row = $this->engine->first($query);
         if ($row === null) {
             // Another table, another owner, outside the boundary, deleted and
@@ -777,12 +824,13 @@ class FormListStateService extends BaseService
             throw ServiceException::keyed('operation_disabled', 'server.form_list.edit_forbidden', Response::HTTP_FORBIDDEN, ['reason' => 'operation_disabled', 'operation' => 'update']);
         }
 
+        $recordPublicId = (string) $url->recordId;
         $values = [];
         foreach ($config->columns as $column) {
             $values[$column->field] = $this->cell(
                 $ctx,
                 $row[$column->field] ?? null,
-                $url->recordId,
+                $recordPublicId,
                 $column->field,
                 $column->format,
                 0,
@@ -791,9 +839,9 @@ class FormListStateService extends BaseService
 
         $actions = [];
         if ($can['act']) {
-            $qualifying = $this->qualifyingActions($ctx, [$url->recordId]);
+            $qualifying = $this->qualifyingActions($ctx, [$recordId]);
             foreach ($config->quickActions as $action) {
-                if (isset($qualifying[$action->id][$url->recordId])) {
+                if (isset($qualifying[$action->id][$recordId])) {
                     $actions[] = $action->id;
                 }
             }
@@ -803,24 +851,27 @@ class FormListStateService extends BaseService
         if ($config->isEditable() && $can['update']) {
             $table = $this->dataService->getDataTableById($ctx->tableId);
             $raw = $table !== null
-                ? $this->formRecords->getFormRecordDataForRecord((string) $table->getName(), $url->recordId, $config->ownEntriesOnly, false)
+                ? $this->formRecords->getFormRecordDataForRecord((string) $table->getName(), $recordId, $config->ownEntriesOnly, false)
                 : [];
-            $formValues = $this->withFilePrefill($ctx, $url->recordId, $raw);
+            $formValues = $this->withFilePrefill($ctx, $recordId, $raw);
         }
 
+        $labelMaps = $this->listLabels->mapsOf($ctx);
+
         return [
-            'record_id' => $url->recordId,
+            'record_id' => $recordPublicId,
             'mode' => $url->mode ?? FormListUrlState::MODE_VIEW,
             'entry_date' => $this->asString($row['entry_date'] ?? ''),
-            'version' => $this->versionsOf([$url->recordId])[$url->recordId] ?? 1,
+            'version' => $this->versionsOf([$recordId])[$recordId] ?? 1,
             'values' => (object) $values,
+            'labels' => (object) $this->labelsOf($config->columns, $row, $labelMaps),
             'form_values' => $formValues, // the prefill the form section receives on a page load
             'is_own' => $isOwn,
             'can_update' => $can['update'],
             'can_delete' => $can['delete'],
             'can_view_history' => $can['history'],
             'quick_actions' => $actions,
-            'detail_url' => $config->detailUrl !== null ? str_replace('{record_id}', (string) $url->recordId, $config->detailUrl) : null,
+            'detail_url' => $config->detailUrl !== null ? str_replace('{record_id}', $recordPublicId, $config->detailUrl) : null,
         ];
     }
 
@@ -836,6 +887,7 @@ class FormListStateService extends BaseService
         if ($rows === []) {
             return $rows;
         }
+        $recordPublicId = $this->rows->findPublicIdById($recordId) ?? '';
 
         /** @var array<string, true> $fileKeys */
         $fileKeys = [];
@@ -853,14 +905,14 @@ class FormListStateService extends BaseService
          * @param array<string, mixed> $row
          * @return array<string, mixed>
          */
-        $enrich = function (array $row) use ($ctx, $recordId, $fileKeys): array {
+        $enrich = function (array $row) use ($ctx, $recordPublicId, $fileKeys): array {
             foreach ($fileKeys as $key => $_) {
                 if (!array_key_exists($key, $row)) {
                     continue;
                 }
                 $raw = $row[$key];
                 $text = is_scalar($raw) ? (string) $raw : '';
-                $row[$key] = ['files' => $this->currentFiles->filesPayload($ctx, $recordId, $key, $text)];
+                $row[$key] = ['files' => $this->currentFiles->filesPayload($ctx, $recordPublicId, $key, $text)];
             }
 
             return $row;

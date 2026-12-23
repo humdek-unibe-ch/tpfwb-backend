@@ -9,11 +9,15 @@
 namespace App\Service\CMS;
 
 use App\Exception\ServiceException;
+use App\Repository\DataRowRepository;
+use App\Service\Core\ApiResponseFormatter;
 use App\Service\Core\BaseService;
+use App\Service\Core\PublicId;
 use App\Util\DeletedFilter;
 use App\Service\Core\LookupService;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Component\HttpFoundation\Response;
@@ -42,7 +46,9 @@ class FormFileUploadService extends BaseService
         private readonly LoggerInterface $logger,
         private readonly FormFieldKeyResolver $formFieldKeyResolver,
         private readonly EntityManagerInterface $entityManager,
-        private readonly FormFileValidator $fileValidator
+        private readonly FormFileValidator $fileValidator,
+        private readonly ClockInterface $clock,
+        private readonly DataRowRepository $rows,
     ) {
     }
 
@@ -52,9 +58,9 @@ class FormFileUploadService extends BaseService
      *
      * @return array{absolutePath: string, dataTableId: int, ownerId: int|null, public: bool}|null
      */
-    public function findRecordFile(int $recordId, string $field, int $index = 0): ?array
+    public function findRecordFile(string $recordPublicId, string $field, int $index = 0): ?array
     {
-        $files = $this->findRecordFiles($recordId, $field);
+        $files = $this->findRecordFiles($recordPublicId, $field);
         $absolutePath = $files['absolutePaths'][$index] ?? null;
         if ($files === null || $absolutePath === null) {
             return null;
@@ -108,7 +114,25 @@ class FormFileUploadService extends BaseService
      *
      * @return array{absolutePaths: non-empty-list<string>, dataTableId: int, ownerId: int|null, public: bool}|null
      */
-    public function findRecordFiles(int $recordId, string $field): ?array
+    public function findRecordFiles(string $recordPublicId, string $field): ?array
+    {
+        if (!PublicId::isValid($recordPublicId)) {
+            return null;
+        }
+        $recordId = $this->rows->findIdByPublicId($recordPublicId);
+        if ($recordId === null) {
+            return null;
+        }
+
+        return $this->findRecordFilesById($recordId, $field);
+    }
+
+    /**
+     * The same lookup as {@see findRecordFiles()} by the internal record id.
+     *
+     * @return array{absolutePaths: non-empty-list<string>, dataTableId: int, ownerId: int|null, public: bool}|null
+     */
+    public function findRecordFilesById(int $recordId, string $field): ?array
     {
         $connection = $this->entityManager->getConnection();
         $row = $connection->fetchAssociative(
@@ -163,35 +187,40 @@ class FormFileUploadService extends BaseService
             return [];
         }
 
-        $rows = $this->entityManager->getConnection()->fetchAllAssociative(
-            'SELECT r.id AS record_id, dc.field_key, c.value FROM data_rows r'
-            . ' JOIN data_tables t ON t.id = r.id_data_tables'
-            . ' JOIN data_cells c ON c.id_data_rows = r.id'
-            . ' JOIN data_cols dc ON dc.id = c.id_data_cols'
-            . " WHERE t.name = :table AND r.id IN (:ids) AND c.value <> '' AND " . DeletedFilter::Exclude->sql('r')
-            . ' ORDER BY r.id, dc.field_key',
-            ['table' => $tableName, 'ids' => $recordIds],
-            ['ids' => ArrayParameterType::INTEGER]
-        );
-
         $keyToName = $this->formFieldKeyResolver->getFieldKeyToName($tableName);
         // Read once for the table, not once per cell.
         $fileTyped = $this->fileTypedKeysOf($tableName);
         $files = [];
-        foreach ($rows as $row) {
-            $fieldKey = is_scalar($row['field_key']) ? (string) $row['field_key'] : '';
-            $isFileColumn = $this->formFieldKeyResolver->isFileInput($tableName, $fieldKey) || isset($fileTyped[$fieldKey]);
-            if (!$isFileColumn || !is_string($row['value'])) {
-                continue;
-            }
-            foreach ($this->resolveCellValue($row['value']) as $absolutePath) {
-                $files[] = [
-                    'recordId' => is_numeric($row['record_id']) ? (int) $row['record_id'] : 0,
-                    'field' => $keyToName[$fieldKey] ?? $fieldKey,
-                    'absolutePath' => $absolutePath,
-                ];
+        foreach (array_chunk($recordIds, 1000) as $chunk) {
+            $rows = $this->entityManager->getConnection()->fetchAllAssociative(
+                'SELECT r.id AS record_id, dc.field_key, c.value FROM data_rows r'
+                . ' JOIN data_tables t ON t.id = r.id_data_tables'
+                . ' JOIN data_cells c ON c.id_data_rows = r.id'
+                . ' JOIN data_cols dc ON dc.id = c.id_data_cols'
+                . " WHERE t.name = :table AND r.id IN (:ids) AND c.value <> '' AND " . DeletedFilter::Exclude->sql('r')
+                . ' ORDER BY r.id, dc.field_key',
+                ['table' => $tableName, 'ids' => $chunk],
+                ['ids' => ArrayParameterType::INTEGER]
+            );
+            foreach ($rows as $row) {
+                $fieldKey = is_scalar($row['field_key']) ? (string) $row['field_key'] : '';
+                $isFileColumn = $this->formFieldKeyResolver->isFileInput($tableName, $fieldKey) || isset($fileTyped[$fieldKey]);
+                if (!$isFileColumn || !is_string($row['value'])) {
+                    continue;
+                }
+                foreach ($this->resolveCellValue($row['value']) as $absolutePath) {
+                    $files[] = [
+                        'recordId' => is_numeric($row['record_id']) ? (int) $row['record_id'] : 0,
+                        'field' => $keyToName[$fieldKey] ?? $fieldKey,
+                        'absolutePath' => $absolutePath,
+                    ];
+                }
             }
         }
+
+        usort($files, static function (array $a, array $b): int {
+            return $a['recordId'] <=> $b['recordId'] ?: $a['field'] <=> $b['field'];
+        });
 
         return $files;
     }
@@ -511,12 +540,14 @@ class FormFileUploadService extends BaseService
         $safeName = $this->generateSafeFilename($file->getClientOriginalName(), strtolower($file->getClientOriginalExtension()));
         $directory = $this->storageRoot() . '/' . $relative;
         if (!is_dir($directory) && !mkdir($directory, 0755, true) && !is_dir($directory)) {
-            throw ServiceException::withText('failed_create_upload_directory', 'Failed to create upload directory', Response::HTTP_INTERNAL_SERVER_ERROR);
+            $this->logger->error('Failed to create upload directory', ['directory' => $directory]);
+            throw ServiceException::keyed('failed_create_upload_directory', ApiResponseFormatter::UNEXPECTED_TEXT_KEY, Response::HTTP_INTERNAL_SERVER_ERROR);
         }
         try {
             $file->move($directory, $safeName);
         } catch (\Exception $e) {
-            throw ServiceException::withText('failed_save_uploaded_file', 'Failed to save uploaded file: ' . $e->getMessage(), Response::HTTP_INTERNAL_SERVER_ERROR);
+            $this->logger->error('Failed to save uploaded file', ['exception' => $e]);
+            throw ServiceException::keyed('failed_save_uploaded_file', ApiResponseFormatter::UNEXPECTED_TEXT_KEY, Response::HTTP_INTERNAL_SERVER_ERROR);
         }
 
         return self::UPLOAD_DIR . $relative . $safeName;
@@ -552,7 +583,7 @@ class FormFileUploadService extends BaseService
         $safeName = preg_replace('/[^a-zA-Z0-9\-_\.]/', '_', pathinfo($safeName, PATHINFO_FILENAME));
 
         // Generate unique filename to prevent conflicts
-        $timestamp = time();
+        $timestamp = $this->clock->now()->getTimestamp();
         $random = bin2hex(random_bytes(4));
 
         return sprintf('%d_%s_%s.%s', $timestamp, $random, $safeName, $extension);

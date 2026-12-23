@@ -16,6 +16,9 @@ use App\Exception\ServiceException;
 use App\Service\Core\BaseService;
 use App\Service\Core\LookupService;
 use Doctrine\DBAL\ParameterType;
+use App\Service\Revision\Kind\DataColumnRevisionAdapter;
+use App\Service\Revision\RevisionRecorder;
+use App\Service\Revision\RevisionWrite;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -78,6 +81,7 @@ class DataColumnService extends BaseService
         'user',
         'metadata',
         'content_ref',
+        'submission_key',
     ];
 
     /**
@@ -92,6 +96,8 @@ class DataColumnService extends BaseService
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly FormFieldKeyResolver $formFieldKeyResolver,
+        private readonly RevisionRecorder $recorder,
+        private readonly DataColumnRevisionAdapter $dataColumnAdapter,
     ) {
     }
 
@@ -312,7 +318,10 @@ class DataColumnService extends BaseService
             if ($column->getValueTypeCode() === $wanted) {
                 continue;
             }
-            $this->setColumnValueType($column, $wanted);
+            $this->recorder->around($this->dataColumnAdapter, (int) $column->getId(), new RevisionWrite(), function () use ($column, $wanted): void {
+                $this->setColumnValueType($column, $wanted);
+                $this->entityManager->flush();
+            });
         }
     }
 
@@ -362,14 +371,14 @@ class DataColumnService extends BaseService
             if ($column->getValueTypeCode() === $wanted) {
                 continue;
             }
-            $this->setColumnValueType($column, $wanted);
+            $this->recorder->around($this->dataColumnAdapter, (int) $column->getId(), new RevisionWrite(), function () use ($column, $wanted): void {
+                $this->setColumnValueType($column, $wanted);
+                $this->entityManager->flush();
+            });
             $table = $column->getDataTable();
             if ($table !== null && $table->getId() !== null) {
                 $affected[(int) $table->getId()] = true;
             }
-        }
-        if ($affected !== []) {
-            $this->entityManager->flush();
         }
 
         return array_keys($affected);
@@ -410,16 +419,14 @@ class DataColumnService extends BaseService
      */
     public function markFileColumns(DataTable $dataTable, array $fieldKeys): void
     {
-        $changed = false;
         foreach ($this->resolveColumns($dataTable, $fieldKeys) as $key => $column) {
             if ($this->isCoreFormKey($key) || $column->getValueTypeCode() === LookupService::DATA_COL_VALUE_TYPES_FILE) {
                 continue;
             }
-            $this->setColumnValueType($column, LookupService::DATA_COL_VALUE_TYPES_FILE);
-            $changed = true;
-        }
-        if ($changed) {
-            $this->entityManager->flush();
+            $this->recorder->around($this->dataColumnAdapter, (int) $column->getId(), new RevisionWrite(), function () use ($column): void {
+                $this->setColumnValueType($column, LookupService::DATA_COL_VALUE_TYPES_FILE);
+                $this->entityManager->flush();
+            });
         }
     }
 

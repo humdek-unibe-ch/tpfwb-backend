@@ -10,10 +10,13 @@ namespace App\Security;
 
 use App\Entity\RefreshToken;
 use App\Entity\User;
+use App\Repository\RefreshTokenRepository;
+use App\Service\Core\PublicId;
 use Doctrine\ORM\EntityManagerInterface;
 use Lexik\Bundle\JWTAuthenticationBundle\Exception\JWTDecodeFailureException;
 use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
 use Lexik\Bundle\JWTAuthenticationBundle\Encoder\JWTEncoderInterface;
+use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\DependencyInjection\ParameterBag\ParameterBagInterface;
 use Symfony\Component\HttpFoundation\Request;
@@ -62,24 +65,27 @@ class JWTService
         private readonly EntityManagerInterface $entityManager,
         private readonly CacheInterface $cache,
         private readonly LoggerInterface $logger,
-        private readonly ParameterBagInterface $params
+        private readonly ParameterBagInterface $params,
+        private readonly ClockInterface $clock,
+        private readonly RefreshTokenRepository $refreshTokens,
     ) {
     }
 
     /**
-     * Create a JWT token for a user with minimal payload (security best practice)
+     * Create a JWT token for a user with minimal payload (security best practice).
+     * The only project claim is `sub` (the person's public id, UUID v4).
+     * The random jti makes two tokens of one person in one second different, so a log-out blocks only its own token (F788).
      */
     public function createToken(User $user): string
     {
-        // Create payload with minimal claims - no roles/permissions for security
         $payload = [
-            'id_users' => $user->getId()
+            'sub' => $user->getPublicId(),
+            'jti' => bin2hex(random_bytes(16)),
         ];
-        
+
         // Note: Token TTL is configured in lexik_jwt_authentication.yaml
         // using the JWT_TOKEN_TTL environment variable
-        
-        // Create token with minimal payload
+
         return $this->jwtManager->createFromPayload($user, $payload);
     }
 
@@ -94,7 +100,7 @@ class JWTService
         $plain = bin2hex(random_bytes(32));
         $userId = (int) $user->getId();
         $this->entityManager->getRepository(RefreshToken::class)
-            ->deleteExpiredForUser($userId, new \DateTime());
+            ->deleteExpiredForUser($userId, \DateTime::createFromInterface($this->clock->now()));
 
         $refreshToken = new RefreshToken();
         $refreshToken->setUser($user);
@@ -102,7 +108,7 @@ class JWTService
 
         // Get refresh token TTL from environment (in seconds) and convert to DateInterval
         $refreshTokenTtl = (int) $this->params->get('jwt_refresh_token_ttl');
-        $expiresAt = new \DateTime();
+        $expiresAt = \DateTime::createFromInterface($this->clock->now());
         $expiresAt->modify('+' . $refreshTokenTtl . ' seconds');
 
         $refreshToken->setExpiresAt($expiresAt);
@@ -171,8 +177,8 @@ class JWTService
 
             $tokenTtl = (int) $this->params->get('jwt_token_ttl');
             $expValue = $payload['exp'] ?? null; // Use configured TTL if 'exp' is not present
-            $expiresAt = is_numeric($expValue) ? (int) $expValue : (time() + $tokenTtl);
-            $remainingLifetime = $expiresAt - time();
+            $expiresAt = is_numeric($expValue) ? (int) $expValue : ($this->clock->now()->getTimestamp() + $tokenTtl);
+            $remainingLifetime = $expiresAt - $this->clock->now()->getTimestamp();
             $this->logger->debug('[JWTService] Calculated remaining lifetime for blacklist entry.', ['expiresAt' => $expiresAt, 'remainingLifetime' => $remainingLifetime]);
 
             if ($remainingLifetime > 0) {
@@ -198,6 +204,15 @@ class JWTService
             $this->logger->error('[JWTService] Error during token blacklisting process.', ['exception_class' => get_class($e), 'exception_message' => $e->getMessage()]);
             // Not adding to blacklist if it's already invalid might be acceptable.
         }
+    }
+
+    /**
+     * End every session of a person: delete all of their refresh-token rows.
+     * An access token already issued still works until it expires.
+     */
+    public function revokeAllForUser(int $userId): void
+    {
+        $this->refreshTokens->deleteAllForUser($userId);
     }
 
     /**
@@ -241,7 +256,7 @@ class JWTService
             throw new AuthenticationException('Invalid or expired refresh token.');
         }
 
-        if ($tokenEntity->getExpiresAt() < new \DateTime()) {
+        if ($tokenEntity->getExpiresAt() < \DateTime::createFromInterface($this->clock->now())) {
             $this->entityManager->remove($tokenEntity);
             $this->entityManager->flush();
             throw new AuthenticationException('Invalid or expired refresh token.');
@@ -252,6 +267,12 @@ class JWTService
             $this->entityManager->remove($tokenEntity);
             $this->entityManager->flush();
             throw new AuthenticationException('Refresh token is not associated with a user.');
+        }
+
+        if ($user->isBlocked() === true) {
+            $this->entityManager->remove($tokenEntity);
+            $this->entityManager->flush();
+            throw new AuthenticationException('Invalid or expired refresh token.');
         }
 
         $newAccessToken = $this->createToken($user);
@@ -317,11 +338,14 @@ class JWTService
 
         $replacement = $this->entityManager->getRepository(RefreshToken::class)
             ->findOneBy(['tokenHash' => hash('sha256', $stored)]);
-        if (!$replacement instanceof RefreshToken || $replacement->getExpiresAt() < new \DateTime()) {
+        if (!$replacement instanceof RefreshToken || $replacement->getExpiresAt() < \DateTime::createFromInterface($this->clock->now())) {
             return null;
         }
         $user = $replacement->getUser();
         if (!$user) {
+            return null;
+        }
+        if ($user->isBlocked() === true) {
             return null;
         }
 
@@ -361,11 +385,8 @@ class JWTService
      * Create a short-lived JWT for impersonation.
      *
      * Claim shape follows RFC 8693 (OAuth 2.0 Token Exchange):
-     *   - `sub`          : target user id (effective principal — the
-     *                       standard OAuth subject claim)
-     *   - `id_users`     : same value, the project-internal alias every
-     *                       Symfony service already reads
-     *   - `act.sub`      : admin user id  (actual party — the "actor")
+     *   - `sub`          : target person's public id (effective principal)
+     *   - `act.sub`      : administrator's public id (actual party — the "actor")
      *   - `purpose`      : the literal string "impersonation" — RFC-compliant
      *                       way of declaring this token is NOT a regular
      *                       access token, useful for token-introspection
@@ -379,7 +400,7 @@ class JWTService
      *
      * @return array<string, mixed>
      */
-    public function createImpersonationToken(User $targetUser, int $adminUserId): array
+    public function createImpersonationToken(User $targetUser, User $admin): array
     {
         $ttl = (int) $this->params->get('jwt_impersonation_token_ttl');
         if ($ttl <= 0) {
@@ -387,21 +408,21 @@ class JWTService
         }
 
         $payload = [
-            'sub'           => (string) $targetUser->getId(),
-            'id_users'      => $targetUser->getId(),
+            'sub'           => $targetUser->getPublicId(),
+            'jti'           => bin2hex(random_bytes(16)),
             'act'           => [
-                'sub' => (string) $adminUserId,
+                'sub' => $admin->getPublicId(),
             ],
             'purpose'       => 'impersonation',
             'impersonation' => true,
-            'exp'           => time() + $ttl,
+            'exp'           => $this->clock->now()->getTimestamp() + $ttl,
         ];
 
         $token = $this->jwtManager->createFromPayload($targetUser, $payload);
 
         $this->logger->info('[JWTService] Impersonation token created.', [
             'target_user_id' => $targetUser->getId(),
-            'admin_user_id'  => $adminUserId,
+            'admin_user_id'  => $admin->getId(),
             'expires_in'     => $ttl,
         ]);
 
@@ -435,7 +456,7 @@ class JWTService
      * carrying this claim to GET + an allowlist of read/preview routes.
      *
      * Claims:
-     *   - `sub` / `id_users` : the admin user id (effective + in-house alias)
+     *   - `sub`              : the admin person's public id
      *   - `purpose`          : the literal string "mobile_preview"
      *   - `mobile_preview`   : `true` (fast-path boolean for the guard)
      *   - `exp`              : absolute expiry (seconds since epoch)
@@ -452,12 +473,12 @@ class JWTService
         }
 
         $payload = [
-            'sub'            => (string) $user->getId(),
-            'id_users'       => $user->getId(),
+            'sub'            => $user->getPublicId(),
+            'jti'            => bin2hex(random_bytes(16)),
             'purpose'        => 'mobile_preview',
             'mobile_preview' => true,
             'mobile_preview_scope' => $scope,
-            'exp'            => time() + $ttl,
+            'exp'            => $this->clock->now()->getTimestamp() + $ttl,
         ];
 
         $token = $this->jwtManager->createFromPayload($user, $payload);
@@ -486,21 +507,21 @@ class JWTService
     }
 
     /**
-     * Extract the *original* admin user id from an impersonation payload.
-     * Returns `null` for regular tokens.
+     * Extract the *original* administrator's public id from an impersonation payload.
+     * Returns `null` for regular tokens or when `act.sub` is missing/invalid.
      *
      * Reads the standard RFC 8693 `act.sub` claim and nothing else: a token
-     * with only the retired `impersonated_by` or `act.id_users` claim is not
-     * an impersonation token.
+     * with only a retired actor claim is not an impersonation token.
      *
      * @param array<string, mixed> $payload
      */
-    public function getImpersonatorUserId(array $payload): ?int
+    public function getImpersonatorPublicId(array $payload): ?string
     {
         if (isset($payload['act']) && is_array($payload['act'])) {
             $act = $payload['act'];
-            if (isset($act['sub']) && is_scalar($act['sub'])) {
-                return (int) $act['sub'];
+            $sub = $act['sub'] ?? null;
+            if (is_string($sub) && PublicId::isValid($sub)) {
+                return $sub;
             }
         }
 

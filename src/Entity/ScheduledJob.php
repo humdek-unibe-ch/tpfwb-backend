@@ -40,12 +40,17 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Index(name: 'idx_scheduled_jobs_action_ref', columns: ['action_ref'])]
 #[ORM\Index(name: 'idx_scheduled_jobs_id_action_trigger_logs', columns: ['id_action_trigger_logs'])]
 #[ORM\Index(name: 'idx_scheduled_jobs_id_subject_users', columns: ['id_subject_users'])]
+#[ORM\UniqueConstraint(name: 'uq_scheduled_jobs_public_id', columns: ['public_id'])]
 class ScheduledJob
 {
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column(name: 'id', type: 'integer')]
     private ?int $id = null;
+
+    /** Opaque id a push names its job to the device with (3h.5). */
+    #[ORM\Column(name: 'public_id', type: 'string', length: 36, unique: true, options: ['fixed' => true])]
+    private string $publicId;
 
     /**
      * The user who receives or owns the scheduled job.
@@ -196,10 +201,16 @@ class ScheduledJob
     #[ORM\Column(name: 'redacted_at', type: 'datetime_immutable', nullable: true)]
     private ?\DateTimeImmutable $redactedAt = null;
 
-    public function __construct()
+    public function __construct(\DateTimeImmutable $now, string $publicId)
     {
-        $this->dateCreate = new \DateTime('now', new \DateTimeZone('UTC'));
+        $this->dateCreate = \DateTime::createFromInterface($now);
         $this->recipients = new ArrayCollection();
+        $this->publicId = $publicId;
+    }
+
+    public function getPublicId(): string
+    {
+        return $this->publicId;
     }
 
     public function getActionRef(): ?string

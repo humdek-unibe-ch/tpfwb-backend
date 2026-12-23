@@ -14,10 +14,12 @@ use App\Entity\ScheduledJob;
 use App\Entity\User;
 use App\Service\Auth\MailTemplateDefaults;
 use App\Service\Auth\MailTemplateService;
+use App\Security\JWTService;
 use App\Service\Auth\PasswordResetService;
 use App\Service\Auth\UserValidationService;
 use App\Service\Core\JobSchedulerService;
 use App\Service\Core\LookupService;
+use App\Service\Core\PublicId;
 use App\Service\Core\ScheduledJobExecutor;
 use App\Service\Core\TransactionService;
 use Doctrine\ORM\EntityRepository;
@@ -30,11 +32,11 @@ final class PasswordResetServiceTest extends TestCase
 {
     public function testResetPasswordSendsPasswordChangedEmail(): void
     {
-        $user = new User();
+        $user = new User(new \DateTimeImmutable('2027-03-01 10:00:00', new \DateTimeZone('UTC')), PublicId::generate());
         $user->setEmail('qa.user@tpfwb.test');
         $user->setName('QA User');
         // Reset uses the dedicated recovery fields, not the validation token.
-        $user->setPasswordResetToken('token-123');
+        $user->setPasswordResetToken(hash('sha256', 'token-123'));
         $user->setPasswordResetExpiresAt(
             (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->modify('+30 minutes')
         );
@@ -44,10 +46,10 @@ final class PasswordResetServiceTest extends TestCase
         $user->setLanguage($language);
         $this->setEntityId($user, 42);
 
-        $repository = $this->createMock(EntityRepository::class);
-        $repository->expects($this->once())
-            ->method('find')
-            ->with(42)
+        $userRepository = $this->createMock(\App\Repository\UserRepository::class);
+        $userRepository->expects($this->once())
+            ->method('findOneByPasswordResetTokenHash')
+            ->with(hash('sha256', 'token-123'))
             ->willReturn($user);
 
         $entityManager = $this->createMock(EntityManagerInterface::class);
@@ -55,10 +57,6 @@ final class PasswordResetServiceTest extends TestCase
         $entityManager->expects($this->once())->method('flush');
         $entityManager->expects($this->once())->method('commit');
         $entityManager->expects($this->never())->method('rollback');
-        $entityManager->expects($this->once())
-            ->method('getRepository')
-            ->with(User::class)
-            ->willReturn($repository);
 
         $passwordHasher = $this->createMock(UserPasswordHasherInterface::class);
         $passwordHasher->expects($this->once())
@@ -130,9 +128,12 @@ final class PasswordResetServiceTest extends TestCase
             'http://localhost:3000',
             $this->unusedLiveLanguages(),
             $this->languageRepositoryReturning($language),
+            new \Symfony\Component\Clock\NativeClock(),
+            $userRepository,
+            $this->createStub(JWTService::class),
         );
 
-        self::assertTrue($service->resetPassword(42, 'token-123', 'NewSecret123'));
+        self::assertTrue($service->resetPassword('token-123', 'NewSecret123'));
         self::assertSame('hashed-password', $user->getPassword());
         self::assertNull($user->getPasswordResetToken(), 'A successful reset must consume the recovery token.');
         self::assertNull($user->getPasswordResetExpiresAt(), 'A successful reset must clear the token expiry.');
@@ -155,7 +156,7 @@ final class PasswordResetServiceTest extends TestCase
 
     private function languageRepositoryReturning(Language $language): \App\Repository\LanguageRepository
     {
-        $repository = $this->createMock(\App\Repository\LanguageRepository::class);
+        $repository = $this->createStub(\App\Repository\LanguageRepository::class);
         $repository->method('findLive')->willReturn($language);
 
         return $repository;

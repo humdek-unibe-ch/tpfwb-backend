@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace App\Service\CMS\DataRevision;
 
 use App\Exception\ServiceException;
+use App\Repository\DataRowRepository;
 use App\Service\CMS\FormFileUploadService;
 use App\Service\Core\BaseService;
 use App\Service\Core\LookupService;
@@ -22,6 +23,7 @@ use App\Service\Revision\RevisionTraceResolver;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -71,6 +73,8 @@ final class DataRevisionService extends BaseService
         private readonly RevisionJournal $journal,
         private readonly RecordRevisionAdapter $adapter,
         private readonly RevisionTraceResolver $traces,
+        private readonly ClockInterface $clock,
+        private readonly DataRowRepository $rows,
     ) {
     }
 
@@ -124,7 +128,7 @@ final class DataRevisionService extends BaseService
                 'expected_version_required',
                 'The version of the entry you are changing is required (expected_version).',
                 Response::HTTP_BAD_REQUEST,
-                ['reason' => 'expected_version_required', 'record_id' => $recordId],
+                ['reason' => 'expected_version_required', 'record_id' => $this->rows->findPublicIdById($recordId)],
             );
         }
         if ($expectedVersion === null || $expectedVersion === $currentVersion) {
@@ -263,7 +267,7 @@ final class DataRevisionService extends BaseService
             . ' WHERE id = :id AND version = :current',
             [
                 'next' => $next,
-                'at' => $exclude ? (new \DateTimeImmutable('now', new \DateTimeZone('UTC')))->format('Y-m-d H:i:s') : null,
+                'at' => $exclude ? \DateTimeImmutable::createFromInterface($this->clock->now())->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s') : null,
                 'reason' => $exclude ? $reason : null,
                 'by' => $exclude ? $byUserId : null,
                 'id' => $recordId,
@@ -553,6 +557,7 @@ final class DataRevisionService extends BaseService
         return $version > 0 ? MembershipRevisionAdapter::refOf($ownerUserId, $version) : null;
     }
 
+    /** The refusal names the record by its public id: clients read it, also a participant's (D327). */
     private function conflict(int $recordId, int $expectedVersion, int $currentVersion): ServiceException
     {
         return ServiceException::withText(
@@ -561,7 +566,7 @@ final class DataRevisionService extends BaseService
             Response::HTTP_CONFLICT,
             [
                 'reason' => 'stale_version',
-                'record_id' => $recordId,
+                'record_id' => $this->rows->findPublicIdById($recordId),
                 'expected_version' => $expectedVersion,
                 'current_version' => $currentVersion,
             ],

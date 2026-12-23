@@ -10,8 +10,10 @@ declare(strict_types=1);
 namespace App\Tests\Controller\Api\V1\Auth;
 
 use App\DataFixtures\Test\QaBaselineFixture;
+use App\Entity\User;
 use App\Service\JSON\JsonSchemaValidationService;
 use App\Tests\Support\QaWebTestCase;
+use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\Group;
 
 /**
@@ -33,7 +35,7 @@ final class UserDataControllerTest extends QaWebTestCase
     private const REQUIRED_KEYS = [
         'id', 'email', 'name', 'user_name', 'blocked',
         'acl_version', 'acl_stamp', 'language', 'timezone', 'roles', 'permissions', 'groups',
-        'receives_notifications', 'receives_emails',
+        'receives_notifications', 'receives_emails', 'created_at', 'last_login',
     ];
 
     public function testAdminUserDataExposesFullPermissionContract(): void
@@ -47,6 +49,9 @@ final class UserDataControllerTest extends QaWebTestCase
         }
 
         self::assertSame(QaBaselineFixture::QA_ADMIN_EMAIL, $data['email']);
+        $admin = $this->service(EntityManagerInterface::class)->getRepository(User::class)->findOneBy(['email' => QaBaselineFixture::QA_ADMIN_EMAIL]);
+        self::assertInstanceOf(User::class, $admin);
+        self::assertSame($admin->getPublicId(), $data['id'] ?? null);
         self::assertFalse($data['blocked'], 'qa.admin must not be blocked.');
         self::assertIsString($data['acl_version']);
         self::assertNotSame('', $data['acl_version'], 'acl_version must be a non-empty token.');
@@ -109,6 +114,25 @@ final class UserDataControllerTest extends QaWebTestCase
     {
         $envelope = $this->jsonRequest('GET', self::URI, null, null);
         $this->assertEnvelope401($envelope);
+    }
+
+    public function testDatesAreReadFresh(): void
+    {
+        $token = $this->loginAsQaUser();
+        $this->assertEnvelopeSuccess($this->jsonRequest('GET', self::URI, null, $token));
+
+        $em = $this->service(EntityManagerInterface::class);
+        self::assertInstanceOf(EntityManagerInterface::class, $em);
+        $em->getConnection()->executeStatement(
+            'UPDATE users SET last_login = :last WHERE email = :email',
+            ['last' => '2026-01-02 03:04:05', 'email' => QaBaselineFixture::QA_USER_EMAIL],
+        );
+        $em->clear();
+
+        $data = $this->assertEnvelopeSuccess($this->jsonRequest('GET', self::URI, null, $token));
+        self::assertSame('2026-01-02T03:04:05Z', $data['last_login'] ?? null);
+        self::assertIsString($data['created_at'] ?? null);
+        self::assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/', $data['created_at']);
     }
 
     /**

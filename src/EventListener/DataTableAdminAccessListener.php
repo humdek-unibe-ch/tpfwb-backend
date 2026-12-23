@@ -20,6 +20,7 @@ use App\Service\Security\CreatorGrantService;
 use App\Service\Security\DataAccessSecurityService;
 use Doctrine\Bundle\DoctrineBundle\Attribute\AsDoctrineListener;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Clock\ClockInterface;
 use Doctrine\ORM\Event\OnFlushEventArgs;
 use Doctrine\ORM\Event\PostFlushEventArgs;
 use Doctrine\ORM\Events;
@@ -51,9 +52,7 @@ use Psr\Log\LoggerInterface;
  *
  * 2. {@see postFlush()} runs after the flush succeeds. At that point the
  *    DataTable id is durable and we persist the `RoleDataAccess` row in a
- *    second flush. If the second flush fails we log and move on - the
- *    backfill migration `Version20260525091440` can be re-run manually if
- *    operators need to recover.
+ *    second flush. If the second flush fails we log and move on.
  */
 #[AsDoctrineListener(event: Events::onFlush)]
 #[AsDoctrineListener(event: Events::postFlush)]
@@ -74,6 +73,7 @@ final class DataTableAdminAccessListener
         private readonly CacheService $cache,
         private readonly DataAccessSecurityService $dataAccessSecurityService,
         private readonly LoggerInterface $logger,
+        private readonly ClockInterface $clock,
     ) {
     }
 
@@ -218,7 +218,7 @@ final class DataTableAdminAccessListener
             return false;
         }
 
-        $grant = new RoleDataAccess();
+        $grant = new RoleDataAccess(\DateTimeImmutable::createFromInterface($this->clock->now())->setTimezone(new \DateTimeZone('UTC')));
         $grant->setRole($role)
             ->setResourceType($resourceType)
             ->setResourceId($dataTableId)

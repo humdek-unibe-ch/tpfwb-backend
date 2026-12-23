@@ -90,6 +90,20 @@ final class SchemaCharsetTest extends QaKernelTestCase
         self::assertSame([], $tables, 'Every table is InnoDB (D302, F685): MyISAM drops foreign keys without a word.');
     }
 
+    public function testLiveColumnsAreGenerated(): void
+    {
+        $columns = $this->connection()->fetchFirstColumn(
+            "SELECT CONCAT(table_name, '.', column_name) FROM information_schema.columns "
+            . "WHERE table_schema = DATABASE() AND generation_expression <> '' "
+            . 'ORDER BY 1'
+        );
+        self::assertSame(
+            ['cms_apps.slug_live', 'data_cells.language_key', 'data_cols.field_key_live', 'data_tables.name_live', 'languages.locale_live', 'pages.keyword_live', 'roles.name_live'],
+            $columns,
+            'The seven generated columns that keep names unique among live rows (F743).'
+        );
+    }
+
     public function testTheConnectionCreatesInnoDbTablesOnAnyServer(): void
     {
         // The connection's init command sets it (doctrine.yaml, D302), whatever the server's default is.

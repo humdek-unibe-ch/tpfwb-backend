@@ -51,13 +51,13 @@ class PublicSectionAccessService extends BaseService
     {
         $page = $this->pageRepository->find($pageId);
         if (!$page) {
-            $this->throwNotFound('Page not found');
+            throw ServiceException::keyed('not_found', 'server.page.not_found', Response::HTTP_NOT_FOUND);
         }
 
         if ($this->userContext->getCurrentUser() !== null) {
             $this->pageService->assertPageReadable($page, null, 'select');
         } elseif (!$page->isOpenAccess()) {
-            $this->throwForbidden('Page is not open access');
+            throw ServiceException::keyed('forbidden', 'server.page.access_denied', Response::HTTP_FORBIDDEN);
         }
 
         $effective = $this->effectivePages->forPage($page, $preview);

@@ -3,7 +3,7 @@
 - **Audience:** backend developers.
 - **Status:** active.
 - **Applies to:** TPF Workbench backend 0.2.0.
-- **Last verified:** 2026-11-30 (rewritten; the earlier guide described voters, `user_groups_permissions` and code that no longer exist).
+- **Last verified:** 2026-12-23 (`app:access:export --check --env=test`); 2026-11-30 (rewritten; the earlier guide described voters, `user_groups_permissions` and code that no longer exist).
 - **Source of truth:** `src/EventListener/ApiSecurityListener.php`, `src/Service/CMS/UserPermissionService.php`, `src/Command/AccessExportCommand.php`, `migrations/`, `tests/Support/Security/PermissionMatrixProvider.php`.
 
 How a request is checked is in [api-security-architecture.md](api-security-architecture.md). This page says what to do when you add or change a route or permission. The rules behind it are rules 4.1, 4.9, 4.13 and 4.14 in `concepts/rules.md`.
@@ -13,7 +13,7 @@ How a request is checked is in [api-security-architecture.md](api-security-archi
 1. Controller action (thin: validate, call a service, return through `ApiResponseFormatter`) and request/response JSON Schemas under `config/schemas/api/v1/`.
 2. Generate a migration (`php bin/console make:migration`, never a hand-written name) that inserts the `api_routes` row and its `rel_api_routes_permissions` links. A route is either `is_public = 1` or has at least one permission, never both and never neither.
 3. A read route of an admin area uses that area's read permission (`admin.<area>.read`), so screen and data agree (rule 4.13).
-4. Run `php bin/console app:access:export` and commit `docs/reference/access/api-routes.json` and `docs/reference/permissions.md`. CI (`app:access:export --check`, `AccessCatalogueFreshnessTest`) fails when they are stale.
+4. Run `php bin/console app:access:export` and commit `docs/reference/access/api-routes.json` and `docs/reference/permissions.md`. CI (`app:access:export --check --env=test`, `AccessCatalogueFreshnessTest`) fails when they are stale.
 5. Tests: a JSON Schema contract test and a permission-matrix test that extend `QaWebTestCase` and use `PermissionMatrixProvider` (allowed → success, lower privilege → 403, guest → 401, cross-scope → 403 or 404), tagged `#[Group('security')]`.
 6. If the frontend calls it, add it to the frontend `API_CONFIG.ENDPOINTS` with exactly the backend permissions (`api-route-contract.test.ts` checks this).
 

@@ -70,10 +70,10 @@ final readonly class FormListConfig
         'list_sort' => '[{"field":"entry_date","direction":"desc"}]',
         'list_controls' => '[]',
         'list_fixed_filter' => '{"mode":"and","children":[]}',
-        'label_empty' => 'No entries yet.',
-        'label_search' => 'Search',
+        'label_empty' => '',
+        'label_search' => '',
         'allow_export' => '0',
-        'label_export' => 'Export CSV',
+        'label_export' => '',
         'show_language_preview' => '0',
         'text_length' => '0',
     ];
@@ -86,18 +86,18 @@ final readonly class FormListConfig
         'form_presentation' => self::PRESENTATION_MODAL,
         'quick_actions' => '[]',
         'show_history' => '0',
-        'label_add' => 'Add entry',
-        'label_confirm_delete' => 'Delete this entry?',
+        'label_add' => '',
+        'label_confirm_delete' => '',
     ];
 
     private const VIEW_DEFAULTS = [
         'own_entries_only' => '0',
         'detail_url' => '',
         'list_row_css' => '',
-        'label_empty' => 'Nothing to show yet.',
+        'label_empty' => '',
         'view_mode' => self::VIEW_LIST,
         'load_record_from' => 'record_id',
-        'label_not_found' => 'This entry is not available.',
+        'label_not_found' => '',
     ];
 
     /**

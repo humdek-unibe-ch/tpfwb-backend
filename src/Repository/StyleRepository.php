@@ -314,7 +314,7 @@ class StyleRepository extends ServiceEntityRepository
      *   property, `mobile_*`          -> mobile  (HeroUI Native / native presentation)
      *   property, otherwise           -> common  (cross-platform behavior/data/visuals)
      *
-     * The `shared_*` prefix was retired (migration Version20260622165615): an
+     * The `shared_*` prefix was retired: an
      * unprefixed property field already means "applies to both platforms", so the
      * prefix was redundant. Ex-`shared_*` fields are now plain `common` scope.
      *

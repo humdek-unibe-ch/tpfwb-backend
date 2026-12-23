@@ -99,6 +99,10 @@ class ApiRequestLoggerListener implements EventSubscriberInterface
         if (!is_string($requestHash) || $requestHash === '') {
             return;
         }
+
+        if ($request->attributes->getBoolean('_api_request_logged')) {
+            return;
+        }
         
         // Log the request and response
         $this->loggerService->logRequest(
@@ -130,7 +134,7 @@ class ApiRequestLoggerListener implements EventSubscriberInterface
         
         // Get exception details
         $exception = $event->getThrowable();
-        $errorMessage = $exception->getMessage();
+        $errorMessage = $exception::class;
         
         // If there's a response, log it with the error
         if ($event->hasResponse()) {
@@ -140,6 +144,7 @@ class ApiRequestLoggerListener implements EventSubscriberInterface
                 $requestHash,
                 $errorMessage
             );
+            $request->attributes->set('_api_request_logged', true);
         }
     }
 

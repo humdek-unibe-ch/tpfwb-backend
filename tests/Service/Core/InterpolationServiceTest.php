@@ -114,7 +114,7 @@ class InterpolationServiceTest extends TestCase
 
     /**
      * Guards the exact token seeded into the maintenance page's alert section
-     * (`Version20260615150000`): the operator's live note, exposed by
+     * (`db/seed/texts.sql`): the operator's live note, exposed by
      * VariableResolverService under the `system` namespace, must replace
      * `{{system.maintenance_message}}` at render time.
      */

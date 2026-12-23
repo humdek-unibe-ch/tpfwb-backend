@@ -47,11 +47,24 @@ final class ClientVersionControllerTest extends QaWebTestCase
 
     public function testRefusalComesBeforeMaintenance(): void
     {
-        $this->withEnvironment('TPFWB_MAINTENANCE_MODE', 'true', function (): void {
+        $dir = self::getContainer()->getParameter('kernel.project_dir');
+        self::assertIsString($dir);
+        $lock = $dir . '/var/maintenance_mode.lock';
+        $backup = is_file($lock) ? (string) file_get_contents($lock) : null;
+        try {
+            file_put_contents($lock, "{\"message\":\"qa\",\"since\":\"2027-03-01T00:00:00+00:00\",\"updated_by\":\"qa\"}\n");
             $this->assertEnvelopeError($this->jsonRequest('GET', self::ADMIN_PAGES, token: $this->loginAsQaAdmin()), 503);
             $this->assertUpdateRequired(self::ADMIN_PAGES);
             $this->assertUpdateRequired(self::LANGUAGES);
-        });
+        } finally {
+            if ($backup === null) {
+                if (is_file($lock)) {
+                    unlink($lock);
+                }
+            } else {
+                file_put_contents($lock, $backup);
+            }
+        }
     }
 
     public function testHealthAndCorsPreflightRemainReachableWithoutAVersion(): void
@@ -126,8 +139,9 @@ final class ClientVersionControllerTest extends QaWebTestCase
     }
 
     /**
-     * The texts are the system texts `mobile.*`: an override in the requested language, else the default language's
-     * override, else the shipped English text. Markup an override holds is dropped (the app draws plain text).
+     * The texts are the system texts `mobile.*`: an override in the requested language, else the shipped text of that
+     * language, else the default language's override, else the shipped English text. Markup an override holds is
+     * dropped (the app draws plain text).
      */
     public function testReadsSystemTextsAndFallsBackFromGermanToDefaultThenShipped(): void
     {
@@ -151,15 +165,15 @@ final class ClientVersionControllerTest extends QaWebTestCase
 
         $this->deleteOverrides($store, $german);
         $texts = $this->assertTextsShape($this->assertEnvelopeSuccess($this->jsonRequest('GET', $path)));
-        self::assertSame('qa Default title', $texts['update_required_title']);
-        self::assertSame('qa Default required', $texts['update_required_text']);
-        self::assertSame('qa Default available', $texts['update_available_text']);
+        self::assertSame('Aktualisierung erforderlich', $texts['update_required_title']);
+        self::assertSame('Bitte aktualisieren Sie die App, um fortzufahren.', $texts['update_required_text']);
+        self::assertSame('Eine neue Version der App ist verfügbar.', $texts['update_available_text']);
 
         $this->deleteOverrides($store, $english);
         $texts = $this->assertTextsShape($this->assertEnvelopeSuccess($this->jsonRequest('GET', $path)));
-        self::assertSame('Update required', $texts['update_required_title']);
-        self::assertSame('Please update the app to continue.', $texts['update_required_text']);
-        self::assertSame('A new version of the app is available.', $texts['update_available_text']);
+        self::assertSame('Aktualisierung erforderlich', $texts['update_required_title']);
+        self::assertSame('Bitte aktualisieren Sie die App, um fortzufahren.', $texts['update_required_text']);
+        self::assertSame('Eine neue Version der App ist verfügbar.', $texts['update_available_text']);
     }
 
     /** @param list<string> $contents the three texts of {@see self::OVERRIDDEN}, in that order */

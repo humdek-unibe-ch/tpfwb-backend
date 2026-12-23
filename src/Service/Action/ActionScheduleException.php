@@ -19,6 +19,7 @@ final class ActionScheduleException extends \RuntimeException
 {
     public const MISSING_RECORD_DATE = 'missing_record_date';
     public const INVALID_RECORD_DATE = 'invalid_record_date';
+    public const NO_MATCHING_DATE = 'no_matching_date';
 
     public function __construct(
         public readonly string $reason,

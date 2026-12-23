@@ -3,7 +3,7 @@
 Audience: Developers and technical operators.
 Status: outdated. Dated design notes from 2025; kept for reference until a decision is taken to archive it.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-14 (PHP 8.5 / Node 26 pins, task 6-12-14-runtime-and-brand\ P2); 2026-12-12 (task `2026-12-11-database-fixes` fix 3: `findLowestLiveLanguageId` / `findLiveLanguages`; ACL from `AclRepository::getUserAcl()`); 2026-12-11 (`texts.id_text_owner_kinds` replaces `owner_kind`, task `2026-12-11-text-store-history` part 1); 2026-12-10 (the error samples answer a code in `error` and the text in `message`, F515); 2026-12-09 (language and translation-table statements match the text store); 2026-12-08 (class locations and the ACL cache owner after the layer cleanup, and the `PageService` split by job in `src/Service/CMS/Frontend/`, task `2026-12-08-architecture-cleanup`; the callers of `User::bumpAclVersion()` after the split of `AdminUserService`; otherwise still outdated); 2026-12-07 (user overview matches the admin user schemas; no removed lookup fields).
+Last verified: 2026-12-18 (own id is the public id, D329); 2026-12-14 (PHP 8.5 / Node 26 pins, task 2026-12-14-runtime-and-brand P2); 2026-12-12 (task `2026-12-11-database-fixes` fix 3: `findLowestLiveLanguageId` / `findLiveLanguages`; ACL from `AclRepository::getUserAcl()`); 2026-12-11 (`texts.id_text_owner_kinds` replaces `owner_kind`, task `2026-12-11-text-store-history` part 1); 2026-12-10 (the error samples answer a code in `error` and the text in `message`, F515); 2026-12-09 (language and translation-table statements match the text store); 2026-12-08 (class locations and the ACL cache owner after the layer cleanup, and the `PageService` split by job in `src/Service/CMS/Frontend/`, task `2026-12-08-architecture-cleanup`; the callers of `User::bumpAclVersion()` after the split of `AdminUserService`; otherwise still outdated); 2026-12-07 (user overview matches the admin user schemas; no removed lookup fields).
 Source of truth: Runtime code, configuration, migrations, and tests in this repository.
 
 > **Outdated (checked 2026-11-30).** This page is a log of 2025 design notes. Many
@@ -523,7 +523,7 @@ Three moving parts:
    queues one `changed` notice with the tag `acl` per buffered user once the
    SQL has actually committed (so a rolled-back transaction never leaks a
    stale notification). The notice goes to the private per-user sync topic
-   `https://tpfwb.app/sync/users/{id}` with the body `{"v":1,"tags":["acl"]}`
+   `https://tpfwb.app/sync/users/{public id}` with the body `{"v":1,"tags":["acl"]}`
    and is sent once when the request or job is done. The topic format is
    centralised in `App\Service\Mercure\MercureTopicResolver` so emitter and
    subscribers stay in lock-step.
@@ -1658,7 +1658,7 @@ The ACL system uses a repository for the query and the service for the cache, so
 
 1. **AclRepository**: Repository for efficient ACL queries
    - Located at `src/Repository/AclRepository.php`
-   - Runs `getUserAcl()` as a repository query (no stored procedure since `Version20261211235651`, D270)
+   - Runs `getUserAcl()` as a repository query (no stored procedure exists, D270)
    - Holds no cache
 
 2. **ACLService**: Service for ACL operations
@@ -2306,7 +2306,7 @@ private function cachedUserAcl(int $userId, ?int $pageId = -1): array
 
 ### Canonical ACL Source: AclRepository::getUserAcl()
 
-- All access checks in Symfony use `AclRepository::getUserAcl($userId, $pageId)` (a repository query; no stored procedure since `Version20261211235651`, D270).
+- All access checks in Symfony use `AclRepository::getUserAcl($userId, $pageId)` (a repository query; no stored procedure exists, D270).
 - The query returns `acl_select` plus page columns (group grants union open-access pages).
 - Page ACL is the `select` bit only; the check is whether `acl_select` is `1`.
 - `ACLService` caches the rows (permissions category, user scope) through `cachedUserAcl()`; the boolean itself is never cached (F01).
@@ -2375,7 +2375,7 @@ INSERT INTO `api_routes` (`route_name`,`version`,`path`,...) VALUES
 ### Entities
 
 ### Page Entity Update (Step 879)
-- Aligned the `Page` entity with the canonical `pages` table baseline (`migrations/Version20260501000000.php`).
+- Aligned the `Page` entity with the canonical `pages` table baseline (`migrations/Version20261222090234.php`).
 - Foreign keys are exposed via Doctrine ManyToOne associations using the canonical column names: `id_page_types`, `id_page_access_types`, `id_parent_page`, `id_actions`, `id_navigation_section`.
 - Ensured all ORM attributes match the canonical SQL table, including column types, nullability, and relationships:
   - ManyToOne relationships for `action` (Lookup), `navigationSection` (Section), `parentPage` (self-referencing Page), `pageType` (PageType), and `pageAccessType` (Lookup).

@@ -4,6 +4,69 @@
 # Messages the server answers to visitors (the `message` of an answer, a field error's `message`), resolved in the
 # caller's language by the response layer. Admin messages stay English and are not listed here.
 texts:
+  - key: server.error.unexpected
+    format: text
+    audience: server
+    group: error
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Something went wrong, please try again."
+      de-CH: "Etwas ist schiefgelaufen. Bitte versuchen Sie es noch einmal."
+  - key: server.page.not_found
+    format: text
+    audience: server
+    group: page
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "This page was not found."
+      de-CH: "Diese Seite wurde nicht gefunden."
+  - key: server.page.access_denied
+    format: text
+    audience: server
+    group: page
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "You may not open this page."
+      de-CH: "Sie dürfen diese Seite nicht öffnen."
+  - key: server.file.upload_failed
+    format: text
+    audience: server
+    group: file
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "The file could not be uploaded."
+      de-CH: "Die Datei konnte nicht hochgeladen werden."
+  - key: server.file.too_large
+    format: text
+    audience: server
+    group: file
+    placeholders: [max]
+    required_placeholders: [max]
+    defaults:
+      en-GB: "The file is larger than {{max}} MB."
+      de-CH: "Die Datei ist grösser als {{max}} MB."
+  - key: server.file.type_not_allowed
+    format: text
+    audience: server
+    group: file
+    placeholders: [types]
+    required_placeholders: [types]
+    defaults:
+      en-GB: "This file type is not allowed. Allowed: {{types}}."
+      de-CH: "Dieser Dateityp ist nicht erlaubt. Erlaubt: {{types}}."
+  - key: server.file.content_mismatch
+    format: text
+    audience: server
+    group: file
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "The file content does not match its extension."
+      de-CH: "Der Inhalt der Datei passt nicht zu ihrer Endung."
   - key: server.auth.invalid_credentials
     format: text
     audience: server
@@ -12,6 +75,16 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Invalid credentials"
+      de-CH: "E-Mail-Adresse oder Passwort ist falsch."
+  - key: server.auth.account_blocked
+    format: text
+    audience: server
+    group: auth
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "This account is blocked. Please contact the study team."
+      de-CH: "Dieses Konto ist gesperrt. Bitte wenden Sie sich an das Studienteam."
   - key: server.form.not_available
     format: text
     audience: server
@@ -20,6 +93,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "This field is not available."
+      de-CH: "Dieses Feld ist nicht verfügbar."
   - key: server.form.read_only
     format: text
     audience: server
@@ -28,6 +102,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "This field cannot be changed."
+      de-CH: "Dieses Feld kann nicht geändert werden."
   - key: server.form.required
     format: text
     audience: server
@@ -36,6 +111,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "This field is required."
+      de-CH: "Dieses Feld muss ausgefüllt werden."
   - key: server.form.required_now
     format: text
     audience: server
@@ -44,6 +120,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "This field is required now, so the earlier version without it cannot be restored."
+      de-CH: "Dieses Feld ist jetzt ein Pflichtfeld. Die frühere Version ohne dieses Feld kann deshalb nicht wiederhergestellt werden."
   - key: server.form.invalid
     format: text
     audience: server
@@ -52,6 +129,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "This value is not valid."
+      de-CH: "Dieser Wert ist nicht gültig."
   - key: server.form.too_many_choices
     format: text
     audience: server
@@ -60,6 +138,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Choose at most {{max}}."
+      de-CH: "Wählen Sie höchstens {{max}}."
   - key: server.form.only_one
     format: text
     audience: server
@@ -68,6 +147,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Only one value is allowed."
+      de-CH: "Es ist nur ein Wert erlaubt."
   - key: server.form.type_number
     format: text
     audience: server
@@ -76,6 +156,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "This is not a number."
+      de-CH: "Das ist keine Zahl."
   - key: server.form.type_date
     format: text
     audience: server
@@ -84,6 +165,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "This is not a valid date (YYYY-MM-DD)."
+      de-CH: "Das ist kein gültiges Datum (JJJJ-MM-TT)."
   - key: server.form.type_datetime
     format: text
     audience: server
@@ -92,6 +174,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "This is not a valid date and time."
+      de-CH: "Das ist kein gültiges Datum mit Uhrzeit."
   - key: server.form.type_boolean
     format: text
     audience: server
@@ -100,6 +183,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "This is not a yes/no value."
+      de-CH: "Das ist kein Ja/Nein-Wert."
   - key: server.form.min
     format: text
     audience: server
@@ -108,6 +192,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "The value must be at least {{min}}."
+      de-CH: "Der Wert muss mindestens {{min}} sein."
   - key: server.form.max
     format: text
     audience: server
@@ -116,6 +201,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "The value must be at most {{max}}."
+      de-CH: "Der Wert darf höchstens {{max}} sein."
   - key: server.form.max_length
     format: text
     audience: server
@@ -124,6 +210,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "At most {{max}} characters."
+      de-CH: "Höchstens {{max}} Zeichen."
   - key: server.form.format_email
     format: text
     audience: server
@@ -132,6 +219,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "This is not an email address."
+      de-CH: "Das ist keine gültige E-Mail-Adresse."
   - key: server.form.format_url
     format: text
     audience: server
@@ -140,6 +228,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "This is not a web address."
+      de-CH: "Das ist keine gültige Webadresse."
   - key: server.form.option
     format: text
     audience: server
@@ -148,6 +237,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "This is not one of the offered choices."
+      de-CH: "Das ist keine der angebotenen Auswahlmöglichkeiten."
   - key: server.form.min_date
     format: text
     audience: server
@@ -156,6 +246,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "The date must not be before {{date}}."
+      de-CH: "Das Datum darf nicht vor dem {{date}} liegen."
   - key: server.form.max_date
     format: text
     audience: server
@@ -164,6 +255,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "The date must not be after {{date}}."
+      de-CH: "Das Datum darf nicht nach dem {{date}} liegen."
   - key: server.form.too_many_files
     format: text
     audience: server
@@ -172,6 +264,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "At most {{max}} files."
+      de-CH: "Höchstens {{max}} Dateien."
   - key: server.form.file_type
     format: text
     audience: server
@@ -180,6 +273,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "This type of file is not accepted here."
+      de-CH: "Dieser Dateityp wird hier nicht angenommen."
   - key: server.form.invalid_form_data
     format: text
     audience: server
@@ -188,6 +282,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "The entry could not be saved: {{field}}: {{message}}"
+      de-CH: "Der Eintrag konnte nicht gespeichert werden: {{field}}: {{message}}"
   - key: server.auth.access_token_missing
     format: text
     audience: server
@@ -196,6 +291,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "No access token provided. Logout cannot be completed."
+      de-CH: "Es wurde kein Zugriffstoken gesendet. Die Abmeldung kann nicht abgeschlossen werden."
   - key: server.auth.authentication_required
     format: text
     audience: server
@@ -204,6 +300,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Authentication required"
+      de-CH: "Bitte melden Sie sich an."
   - key: server.auth.invalid_json
     format: text
     audience: server
@@ -212,6 +309,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Invalid JSON payload."
+      de-CH: "Die gesendeten Daten sind kein gültiges JSON."
   - key: server.auth.invalid_language
     format: text
     audience: server
@@ -220,6 +318,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Invalid language ID"
+      de-CH: "Diese Sprache gibt es nicht."
   - key: server.auth.invalid_refresh_token
     format: text
     audience: server
@@ -228,6 +327,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Invalid or expired refresh token."
+      de-CH: "Ihre Sitzung ist ungültig oder abgelaufen. Bitte melden Sie sich neu an."
   - key: server.auth.invalid_refresh_token_json
     format: text
     audience: server
@@ -236,6 +336,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Invalid JSON payload for refresh token."
+      de-CH: "Die Daten zum Erneuern der Sitzung sind kein gültiges JSON."
   - key: server.auth.invalid_verification_code
     format: text
     audience: server
@@ -244,22 +345,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Invalid or expired verification code"
-  - key: server.auth.login_failed
-    format: text
-    audience: server
-    group: auth
-    placeholders: []
-    required_placeholders: []
-    defaults:
-      en-GB: "An error occurred during login."
-  - key: server.auth.logout_failed
-    format: text
-    audience: server
-    group: auth
-    placeholders: []
-    required_placeholders: []
-    defaults:
-      en-GB: "An unexpected error occurred during logout."
+      de-CH: "Der Bestätigungscode ist ungültig oder abgelaufen."
   - key: server.auth.not_authenticated
     format: text
     audience: server
@@ -268,22 +354,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "User not authenticated"
-  - key: server.auth.refresh_failed
-    format: text
-    audience: server
-    group: auth
-    placeholders: []
-    required_placeholders: []
-    defaults:
-      en-GB: "An unexpected error occurred while refreshing the token."
-  - key: server.auth.set_language_failed
-    format: text
-    audience: server
-    group: auth
-    placeholders: []
-    required_placeholders: []
-    defaults:
-      en-GB: "An error occurred while setting user language."
+      de-CH: "Sie sind nicht angemeldet."
   - key: server.auth.too_many_attempts
     format: text
     audience: server
@@ -292,6 +363,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Too many failed attempts. Please try again later."
+      de-CH: "Zu viele fehlgeschlagene Versuche. Bitte versuchen Sie es später noch einmal."
   - key: server.auth.too_many_reset_requests
     format: text
     audience: server
@@ -300,22 +372,16 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Too many reset requests. Please try again later."
-  - key: server.auth.two_factor_email_failed
+      de-CH: "Zu viele Anfragen zum Zurücksetzen des Passworts. Bitte versuchen Sie es später noch einmal."
+  - key: server.auth.too_many_registrations
     format: text
     audience: server
     group: auth
     placeholders: []
     required_placeholders: []
     defaults:
-      en-GB: "Failed to send 2FA email."
-  - key: server.auth.two_factor_failed
-    format: text
-    audience: server
-    group: auth
-    placeholders: []
-    required_placeholders: []
-    defaults:
-      en-GB: "An error occurred during two-factor verification."
+      en-GB: "Too many registrations. Please try again later."
+      de-CH: "Zu viele Registrierungen. Bitte versuchen Sie es später noch einmal."
   - key: server.auth.user_not_found
     format: text
     audience: server
@@ -324,6 +390,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "User not found"
+      de-CH: "Dieses Konto wurde nicht gefunden."
   - key: server.events.mercure_host_mismatch
     format: text
     audience: server
@@ -332,6 +399,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Browser Mercure cookie mode requires MERCURE_PUBLIC_URL to use the same host as the API request host. Put the hub behind the same public host as the app/API."
+      de-CH: "Die Live-Aktualisierung braucht denselben Host wie die API: MERCURE_PUBLIC_URL muss auf den öffentlichen Host der Anwendung zeigen."
   - key: server.events.mercure_not_configured
     format: text
     audience: server
@@ -340,6 +408,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Mercure JWT secret is not configured"
+      de-CH: "Der geheime Schlüssel für die Live-Aktualisierung (Mercure) ist nicht eingerichtet."
   - key: server.form.delete_failed
     format: text
     audience: server
@@ -348,6 +417,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Failed to delete form data or record not found"
+      de-CH: "Der Eintrag konnte nicht gelöscht werden oder wurde nicht gefunden."
   - key: server.form.delete_forbidden
     format: text
     audience: server
@@ -356,6 +426,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "You do not have permission to delete this entry."
+      de-CH: "Sie dürfen diesen Eintrag nicht löschen."
   - key: server.form.delete_not_bound
     format: text
     audience: server
@@ -364,6 +435,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "This delete action is not bound to a data table."
+      de-CH: "Diese Löschaktion ist mit keiner Datentabelle verbunden."
   - key: server.form.empty_form_data
     format: text
     audience: server
@@ -372,6 +444,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Form data cannot be empty"
+      de-CH: "Das Formular ist leer."
   - key: server.form.field_name_not_string
     format: text
     audience: server
@@ -380,6 +453,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Field names must be strings"
+      de-CH: "Feldnamen müssen Text sein."
   - key: server.form.field_name_too_long
     format: text
     audience: server
@@ -388,6 +462,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Field name '{{field}}' is too long (max 255 characters)"
+      de-CH: "Der Feldname «{{field}}» ist zu lang (höchstens 255 Zeichen)."
   - key: server.form.field_not_allowed
     format: text
     audience: server
@@ -396,6 +471,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Field '{{field}}' is not allowed in form data"
+      de-CH: "Das Feld «{{field}}» ist in diesen Formulardaten nicht erlaubt."
   - key: server.form.form_not_available
     format: text
     audience: server
@@ -404,6 +480,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "This form is not available"
+      de-CH: "Dieses Formular ist nicht verfügbar."
   - key: server.form.invalid_file_value
     format: text
     audience: server
@@ -412,6 +489,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "The file field \"{{field}}\" takes an uploaded file, not a value."
+      de-CH: "Das Dateifeld «{{field}}» braucht eine hochgeladene Datei, keinen Wert."
   - key: server.form.invalid_section_type
     format: text
     audience: server
@@ -420,6 +498,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Invalid section type for submission"
+      de-CH: "Dieser Abschnitt nimmt keine Eingaben an."
   - key: server.form.invalid_section_type_delete
     format: text
     audience: server
@@ -428,6 +507,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Invalid section type for delete operation"
+      de-CH: "In diesem Abschnitt kann nichts gelöscht werden."
   - key: server.form.invalid_translation_format
     format: text
     audience: server
@@ -436,6 +516,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Field '{{field}}' contains invalid translation data format"
+      de-CH: "Das Feld «{{field}}» enthält Übersetzungen in einem ungültigen Format."
   - key: server.form.protected_field
     format: text
     audience: server
@@ -444,6 +525,16 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "The field \"{{field}}\" is not a value a form can set."
+      de-CH: "Das Feld «{{field}}» kann nicht über ein Formular gesetzt werden."
+  - key: server.form.record_exists
+    format: text
+    audience: server
+    group: form
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "You already have an entry in this form."
+      de-CH: "Sie haben in diesem Formular bereits einen Eintrag."
   - key: server.form.record_not_found
     format: text
     audience: server
@@ -452,6 +543,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Record not found"
+      de-CH: "Der Eintrag wurde nicht gefunden."
   - key: server.form.save_failed
     format: text
     audience: server
@@ -460,6 +552,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Failed to save form data"
+      de-CH: "Die Formulardaten konnten nicht gespeichert werden."
   - key: server.form.section_not_found
     format: text
     audience: server
@@ -468,6 +561,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Section not found"
+      de-CH: "Der Abschnitt wurde nicht gefunden."
   - key: server.form.section_not_on_page
     format: text
     audience: server
@@ -476,6 +570,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Section does not belong to this page"
+      de-CH: "Der Abschnitt gehört nicht zu dieser Seite."
   - key: server.form.stale_version
     format: text
     audience: server
@@ -484,6 +579,25 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "The entry was changed by someone else. Reload it and try again."
+      de-CH: "Jemand anderes hat den Eintrag geändert. Laden Sie ihn neu und versuchen Sie es noch einmal."
+  - key: server.form.submission_in_progress
+    format: text
+    audience: server
+    group: form
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Your entry is still being saved. Please try again in a moment."
+      de-CH: "Ihr Eintrag wird noch gespeichert. Bitte versuchen Sie es gleich noch einmal."
+  - key: server.form.submission_key_used
+    format: text
+    audience: server
+    group: form
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "This entry could not be saved. Please reload the page."
+      de-CH: "Dieser Eintrag konnte nicht gespeichert werden. Bitte laden Sie die Seite neu."
   - key: server.form.unknown_field
     format: text
     audience: server
@@ -492,6 +606,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "The field \"{{field}}\" is not an input of this form."
+      de-CH: "Das Feld «{{field}}» gehört nicht zu diesem Formular."
   - key: server.form.update_based_on_not_object
     format: text
     audience: server
@@ -500,6 +615,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "update_based_on must be a JSON object."
+      de-CH: "update_based_on muss ein JSON-Objekt sein."
   - key: server.form.update_based_on_required
     format: text
     audience: server
@@ -508,14 +624,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "An update names the entry it changes (update_based_on)."
-  - key: server.form.update_failed
-    format: text
-    audience: server
-    group: form
-    placeholders: []
-    required_placeholders: []
-    defaults:
-      en-GB: "Failed to update form data"
+      de-CH: "Eine Änderung muss den Eintrag nennen, den sie ändert (update_based_on)."
   - key: server.form.update_forbidden
     format: text
     audience: server
@@ -524,6 +633,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "You do not have permission to update this entry."
+      de-CH: "Sie dürfen diesen Eintrag nicht ändern."
   - key: server.form.value_not_scalar
     format: text
     audience: server
@@ -532,6 +642,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Field '{{field}}' must contain a scalar value"
+      de-CH: "Das Feld «{{field}}» muss einen einzelnen Wert enthalten."
   - key: server.form.value_too_long
     format: text
     audience: server
@@ -540,6 +651,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Field '{{field}}' value is too long (max 65535 characters)"
+      de-CH: "Der Wert im Feld «{{field}}» ist zu lang (höchstens 65535 Zeichen)."
   - key: server.form_list.action_not_available
     format: text
     audience: server
@@ -548,6 +660,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "This action is not available for the entry any more."
+      de-CH: "Diese Aktion ist für den Eintrag nicht mehr verfügbar."
   - key: server.form_list.action_save_failed
     format: text
     audience: server
@@ -556,6 +669,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "The action could not be saved."
+      de-CH: "Die Aktion konnte nicht gespeichert werden."
   - key: server.form_list.edit_forbidden
     format: text
     audience: server
@@ -564,6 +678,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "You may not edit this entry."
+      de-CH: "Sie dürfen diesen Eintrag nicht bearbeiten."
   - key: server.form_list.expected_version_required
     format: text
     audience: server
@@ -572,6 +687,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "The version of the entry you are changing is required (expected_version)."
+      de-CH: "Die Version des Eintrags, den Sie ändern, fehlt (expected_version)."
   - key: server.form_list.export_disabled
     format: text
     audience: server
@@ -580,6 +696,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "This list does not offer an export."
+      de-CH: "Diese Liste bietet keinen Export an."
   - key: server.form_list.field_not_restorable
     format: text
     audience: server
@@ -588,6 +705,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "The field \"{{field}}\" cannot be restored here."
+      de-CH: "Das Feld «{{field}}» kann hier nicht wiederhergestellt werden."
   - key: server.form_list.file_not_found
     format: text
     audience: server
@@ -596,6 +714,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "File not found"
+      de-CH: "Die Datei wurde nicht gefunden."
   - key: server.form_list.form_inside_list
     format: text
     audience: server
@@ -604,6 +723,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "An Entry List with Form is already a form: put the inputs directly in the list."
+      de-CH: "Eine Eintragsliste mit Formular ist bereits ein Formular: Setzen Sie die Eingabefelder direkt in die Liste."
   - key: server.form_list.history_disabled
     format: text
     audience: server
@@ -612,6 +732,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "This list does not show the history of entries."
+      de-CH: "Diese Liste zeigt den Verlauf der Einträge nicht an."
   - key: server.form_list.history_forbidden
     format: text
     audience: server
@@ -620,6 +741,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "You do not have permission to see the history of this entry."
+      de-CH: "Sie dürfen den Verlauf dieses Eintrags nicht sehen."
   - key: server.form_list.invalid_expected_version
     format: text
     audience: server
@@ -628,6 +750,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "expected_version must be a whole number of 1 or more."
+      de-CH: "expected_version muss eine ganze Zahl ab 1 sein."
   - key: server.form_list.invalid_language_id
     format: text
     audience: server
@@ -636,6 +759,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "`language_id` is a language id."
+      de-CH: "`language_id` muss die Id einer Sprache sein."
   - key: server.form_list.invalid_request
     format: text
     audience: server
@@ -644,6 +768,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "The request is not valid."
+      de-CH: "Die Anfrage ist nicht gültig."
   - key: server.form_list.invalid_route
     format: text
     audience: server
@@ -652,6 +777,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "`route` must name route parameters with text values, like route[record_id]=7."
+      de-CH: "`route` muss Routenparameter mit Textwerten nennen, zum Beispiel route[record_id]=7."
   - key: server.form_list.invalid_version_range
     format: text
     audience: server
@@ -660,6 +786,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "`from` and `to` are version numbers."
+      de-CH: "`from` und `to` müssen Versionsnummern sein."
   - key: server.form_list.operation_disabled
     format: text
     audience: server
@@ -668,6 +795,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "This list does not allow to {{operation}} entries."
+      de-CH: "Diese Aktion ist in dieser Liste nicht erlaubt: {{operation}}."
   - key: server.form_list.page_id_required
     format: text
     audience: server
@@ -676,6 +804,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "`page_id` is required."
+      de-CH: "`page_id` fehlt."
   - key: server.form_list.restore_blocked
     format: text
     audience: server
@@ -684,6 +813,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Version {{version}} cannot be restored as it is: some of its values no longer fit this form."
+      de-CH: "Version {{version}} kann so nicht wiederhergestellt werden: Einige Werte passen nicht mehr zu diesem Formular."
   - key: server.form_list.restore_forbidden
     format: text
     audience: server
@@ -692,6 +822,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "You may not restore this entry."
+      de-CH: "Sie dürfen diesen Eintrag nicht wiederherstellen."
   - key: server.form_list.sign_in_actions
     format: text
     audience: server
@@ -700,6 +831,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Sign in to work with entries."
+      de-CH: "Melden Sie sich an, um mit Einträgen zu arbeiten."
   - key: server.form_list.sign_in_history
     format: text
     audience: server
@@ -708,6 +840,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Sign in to see the history of entries."
+      de-CH: "Melden Sie sich an, um den Verlauf der Einträge zu sehen."
   - key: server.form_list.sign_in_list
     format: text
     audience: server
@@ -716,6 +849,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Sign in to see your entries."
+      de-CH: "Melden Sie sich an, um Ihre Einträge zu sehen."
   - key: server.form_list.sign_in_own_entries
     format: text
     audience: server
@@ -724,6 +858,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Sign in to work with your entries."
+      de-CH: "Melden Sie sich an, um mit Ihren Einträgen zu arbeiten."
   - key: server.form_list.table_mismatch
     format: text
     audience: server
@@ -732,6 +867,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "The form does not write into the table of this list."
+      de-CH: "Das Formular schreibt nicht in die Tabelle dieser Liste."
   - key: server.form_list.unknown_action
     format: text
     audience: server
@@ -740,6 +876,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Unknown quick action."
+      de-CH: "Diese Schnellaktion gibt es nicht."
   - key: server.form_list.validation_failed
     format: text
     audience: server
@@ -748,6 +885,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Validation failed"
+      de-CH: "Einige Angaben sind nicht gültig."
   - key: server.form_list.whole_number
     format: text
     audience: server
@@ -756,14 +894,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "`{{name}}` is a whole number."
-  - key: server.page.not_found
-    format: text
-    audience: server
-    group: page
-    placeholders: []
-    required_placeholders: []
-    defaults:
-      en-GB: "Page not found"
+      de-CH: "`{{name}}` muss eine ganze Zahl sein."
   - key: server.page.not_open_access
     format: text
     audience: server
@@ -772,6 +903,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Page is not open access"
+      de-CH: "Diese Seite ist nicht öffentlich zugänglich."
   - key: server.page.path_required
     format: text
     audience: server
@@ -780,14 +912,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Missing required query parameter: path"
-  - key: server.password_reset.failed
-    format: text
-    audience: server
-    group: password_reset
-    placeholders: []
-    required_placeholders: []
-    defaults:
-      en-GB: "An error occurred while resetting the password."
+      de-CH: "Der Parameter path fehlt."
   - key: server.password_reset.invalid_link
     format: text
     audience: server
@@ -796,22 +921,16 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "This password-reset link is invalid or has expired."
-  - key: server.password_reset.request_failed
-    format: text
-    audience: server
-    group: password_reset
-    placeholders: []
-    required_placeholders: []
-    defaults:
-      en-GB: "Unable to process the password-reset request."
-  - key: server.profile.account_delete_failed
+      de-CH: "Dieser Link zum Zurücksetzen des Passworts ist ungültig oder abgelaufen."
+  - key: server.profile.activity_missing
     format: text
     audience: server
     group: profile
     placeholders: []
     required_placeholders: []
     defaults:
-      en-GB: "An error occurred while deleting account."
+      en-GB: "The activity status of this account could not be read."
+      de-CH: "Der Aktivitätsstatus dieses Kontos konnte nicht gelesen werden."
   - key: server.profile.email_mismatch
     format: text
     audience: server
@@ -820,6 +939,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Email confirmation does not match your account email"
+      de-CH: "Die eingegebene E-Mail-Adresse stimmt nicht mit der Adresse Ihres Kontos überein."
   - key: server.profile.invalid_timezone
     format: text
     audience: server
@@ -828,14 +948,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Invalid timezone ID"
-  - key: server.profile.name_update_failed
-    format: text
-    audience: server
-    group: profile
-    placeholders: []
-    required_placeholders: []
-    defaults:
-      en-GB: "An error occurred while updating name."
+      de-CH: "Diese Zeitzone gibt es nicht."
   - key: server.profile.not_a_timezone
     format: text
     audience: server
@@ -844,22 +957,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "The provided ID is not a valid timezone"
-  - key: server.profile.password_update_failed
-    format: text
-    audience: server
-    group: profile
-    placeholders: []
-    required_placeholders: []
-    defaults:
-      en-GB: "An error occurred while updating password."
-  - key: server.profile.preferences_update_failed
-    format: text
-    audience: server
-    group: profile
-    placeholders: []
-    required_placeholders: []
-    defaults:
-      en-GB: "An error occurred while updating communication preferences."
+      de-CH: "Die gesendete Id gehört nicht zu einer Zeitzone."
   - key: server.profile.system_account
     format: text
     audience: server
@@ -868,14 +966,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Cannot delete system accounts"
-  - key: server.profile.timezone_update_failed
-    format: text
-    audience: server
-    group: profile
-    placeholders: []
-    required_placeholders: []
-    defaults:
-      en-GB: "An error occurred while updating timezone."
+      de-CH: "Systemkonten können nicht gelöscht werden."
   - key: server.profile.wrong_password
     format: text
     audience: server
@@ -884,6 +975,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Current password is incorrect"
+      de-CH: "Das aktuelle Passwort ist falsch."
   - key: server.registration.code_required
     format: text
     audience: server
@@ -892,6 +984,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "A registration code is required."
+      de-CH: "Ein Registrierungscode ist erforderlich."
   - key: server.registration.code_used
     format: text
     audience: server
@@ -900,6 +993,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "This registration code has already been used."
+      de-CH: "Dieser Registrierungscode wurde bereits verwendet."
   - key: server.registration.code_without_group
     format: text
     audience: server
@@ -908,22 +1002,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Registration code has no group assigned."
-  - key: server.registration.email_taken
-    format: text
-    audience: server
-    group: registration
-    placeholders: []
-    required_placeholders: []
-    defaults:
-      en-GB: "An account with this email address already exists."
-  - key: server.registration.failed
-    format: text
-    audience: server
-    group: registration
-    placeholders: []
-    required_placeholders: []
-    defaults:
-      en-GB: "Registration failed. Please try again later."
+      de-CH: "Dem Registrierungscode ist keine Gruppe zugewiesen."
   - key: server.registration.group_missing
     format: text
     audience: server
@@ -932,6 +1011,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Registration group is not configured for this section."
+      de-CH: "Für diesen Abschnitt ist keine Registrierungsgruppe eingerichtet."
   - key: server.registration.invalid_code
     format: text
     audience: server
@@ -940,6 +1020,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Invalid registration code."
+      de-CH: "Der Registrierungscode ist ungültig."
   - key: server.registration.invalid_group
     format: text
     audience: server
@@ -948,6 +1029,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Invalid registration group configuration."
+      de-CH: "Die Registrierungsgruppe ist falsch eingerichtet."
   - key: server.registration.no_section
     format: text
     audience: server
@@ -956,6 +1038,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "No register section found for this page."
+      de-CH: "Auf dieser Seite gibt es keinen Registrierungsabschnitt."
   - key: server.registration.section_not_loaded
     format: text
     audience: server
@@ -964,6 +1047,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Register section could not be loaded."
+      de-CH: "Der Registrierungsabschnitt konnte nicht geladen werden."
   - key: server.validation.already_active
     format: text
     audience: server
@@ -972,22 +1056,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Account is already active."
-  - key: server.validation.check_failed
-    format: text
-    audience: server
-    group: validation
-    placeholders: []
-    required_placeholders: []
-    defaults:
-      en-GB: "An error occurred while validating the token."
-  - key: server.validation.complete_failed
-    format: text
-    audience: server
-    group: validation
-    placeholders: []
-    required_placeholders: []
-    defaults:
-      en-GB: "An error occurred while completing validation."
+      de-CH: "Das Konto ist bereits aktiv."
   - key: server.validation.invalid_request
     format: text
     audience: server
@@ -996,6 +1065,16 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "The request is not valid."
+      de-CH: "Die Anfrage ist nicht gültig."
+  - key: server.validation.invalid_section
+    format: text
+    audience: server
+    group: validation
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "This section is not a validation form."
+      de-CH: "Dieser Abschnitt ist kein Validierungsformular."
   - key: server.validation.invalid_route_parameters
     format: text
     audience: server
@@ -1004,6 +1083,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Invalid route parameters"
+      de-CH: "Die Parameter der Adresse sind ungültig."
   - key: server.validation.invalid_token
     format: text
     audience: server
@@ -1012,6 +1092,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Invalid validation token"
+      de-CH: "Der Bestätigungslink ist ungültig."
   - key: server.validation.system_error
     format: text
     audience: server
@@ -1020,6 +1101,7 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Validation failed due to system error"
+      de-CH: "Die Bestätigung ist wegen eines Systemfehlers fehlgeschlagen."
   - key: server.validation.token_failed
     format: text
     audience: server
@@ -1028,3 +1110,4 @@ texts:
     required_placeholders: []
     defaults:
       en-GB: "Token validation failed"
+      de-CH: "Der Bestätigungslink konnte nicht geprüft werden."

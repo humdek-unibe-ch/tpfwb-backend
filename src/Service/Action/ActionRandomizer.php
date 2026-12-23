@@ -18,7 +18,7 @@ use Doctrine\ORM\EntityManagerInterface;
  * Which blocks of a randomized action a participant gets (contracts C9, C17).
  *
  * The draws come from a stored sequence per action and kind of participant (`real` or `test`): draw number *n* is a
- * pure function of the action's seed, the sequence name and *n* (`hmac-sha256-v1`: a Fisher-Yates shuffle of the
+ * pure function of the action's seed, the sequence name and *n* (`hmac-sha256-v2`: a Fisher-Yates shuffle of the
  * candidate blocks driven by HMAC-SHA256 blocks), so the same seed and the same arrival order always give the same
  * assignments and a paper can say exactly how they were made. The sequence row is locked while a draw is made, so two
  * concurrent triggers never share a position and the counts of the even presentation never lose an update.
@@ -31,7 +31,7 @@ use Doctrine\ORM\EntityManagerInterface;
  */
 final class ActionRandomizer
 {
-    public const ALGORITHM = 'hmac-sha256-v1';
+    public const ALGORITHM = 'hmac-sha256-v2';
     public const METHOD_RANDOM = 'random';
     public const METHOD_EVEN_PRESENTATION = 'even_presentation';
     public const MODE_STICKY = 'sticky';
@@ -122,14 +122,29 @@ final class ActionRandomizer
             return new RandomPick([], $method, $sequence, $position, $mode, false, []);
         }
 
-        $candidates = $blockKeys;
+        $need = min($elements, count($blockKeys));
+        $picked = [];
+        $candidates = [];
         if ($method === self::METHOD_EVEN_PRESENTATION) {
             $counts = $this->counts($snapshot->id, $blockKeys);
-            $minimum = min($counts);
-            $candidates = array_values(array_filter($blockKeys, static fn (string $key): bool => $counts[$key] === $minimum));
+            $grouped = [];
+            foreach ($blockKeys as $key) {
+                $grouped[$counts[$key]][] = $key;
+            }
+            ksort($grouped, SORT_NUMERIC);
+            $levels = array_values($grouped);
+        } else {
+            $levels = [$blockKeys];
         }
-
-        $picked = SeededDraw::pick($snapshot->randomSeed ?? '', $sequence, $position, $candidates, min($elements, count($candidates)));
+        foreach ($levels as $level) {
+            if ($need === 0) {
+                break;
+            }
+            $candidates = array_merge($candidates, $level);
+            $take = SeededDraw::pick($snapshot->randomSeed ?? '', $sequence, $position, $level, min($need, count($level)));
+            $picked = array_merge($picked, $take);
+            $need -= count($take);
+        }
         $inputs = ['candidates' => $candidates, 'random_elements' => $elements];
         if ($method === self::METHOD_EVEN_PRESENTATION) {
             $inputs['counts'] = $counts;

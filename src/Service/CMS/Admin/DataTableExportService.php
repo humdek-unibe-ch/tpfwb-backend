@@ -17,7 +17,9 @@ use App\Service\CMS\DataRead\DataReadService;
 use App\Service\CMS\DataRead\FormRecordReader;
 use App\Service\CMS\DataService;
 use App\Service\CMS\DataTableService;
+use App\Service\CMS\FormFieldKeyResolver;
 use App\Service\Security\DataAccessSecurityService;
+use App\Util\SpreadsheetText;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -58,12 +60,35 @@ final class DataTableExportService
 
     private const XLSX_CONTENT_TYPE = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
 
+    /** Person columns removed when the export leaves names out (D357). */
+    private const PERSON_COLUMNS = ['user_name', 'user_code', 'id_users'];
+
+    /** Metadata columns of an export row; an input that shares one of these names gets the field-key suffix. */
+    private const METADATA_COLUMNS = [
+        'record_id',
+        'public_id',
+        'entry_date',
+        'id_users',
+        'owner_public_id',
+        'user_name',
+        'user_code',
+        'id_action_trigger_types',
+        'triggerType',
+        self::CONTENT_REF_COLUMN,
+        self::PAGE_REF_COLUMN,
+        self::RANDOM_SEED_COLUMN,
+        '_is_test',
+        '_excluded_at',
+        '_excluded_reason',
+    ];
+
     public function __construct(
         private readonly DataReadService $dataRead,
         private readonly FormRecordReader $formRecords,
         private readonly RecordContentRefReader $contentRefs,
         private readonly DataService $dataService,
         private readonly DataTableService $dataTableService,
+        private readonly FormFieldKeyResolver $formFieldKeyResolver,
     ) {
     }
 
@@ -78,22 +103,27 @@ final class DataTableExportService
      *        null: every record, no marks
      * @return \Generator<int, array<array-key, mixed>>
      */
-    public function batches(DataTable $table, int $currentUserId, bool $fullAccess, ?int $userId, bool $excludeDeleted, int $languageId, int $batchSize = 500, ?AnalysisScope $analysis = null): \Generator
+    public function batches(DataTable $table, int $currentUserId, bool $fullAccess, ?int $userId, bool $excludeDeleted, int $languageId, int $batchSize = 500, ?AnalysisScope $analysis = null, DataExportOptions $options = new DataExportOptions()): \Generator
     {
         $tableId = (int) $table->getId();
+        $onlyOwnerId = $userId !== null && $userId > 0 ? $userId : null;
         $source = $fullAccess
-            ? $this->dataRead->getDataInBatches($tableId, $userId, $excludeDeleted, $languageId, $batchSize, $analysis)
-            : $this->dataRead->getDataInBatchesWithUserGroupFilter($tableId, $currentUserId, $excludeDeleted, $languageId, $batchSize, $analysis);
+            ? $this->dataRead->getDataInBatches($tableId, $onlyOwnerId, $excludeDeleted, $languageId, $batchSize, $analysis)
+            : $this->dataRead->getDataInBatchesWithUserGroupFilter($tableId, $currentUserId, $excludeDeleted, $languageId, $batchSize, $analysis, $onlyOwnerId);
 
+        $columnNames = $this->columnNames($table, $options);
         foreach ($source as $batch) {
             $rows = [];
-            foreach ($this->formRecords->remapEntriesToInputNames($tableId, $batch) as $row) {
-                if (!is_array($row)) {
-                    continue;
+            foreach ($batch as $row) {
+                if ($options->withoutNames) {
+                    foreach (self::PERSON_COLUMNS as $personKey) {
+                        unset($row[$personKey]);
+                    }
                 }
                 $named = [];
                 foreach ($row as $key => $value) {
-                    $named[(string) $key] = $value;
+                    $key = (string) $key;
+                    $named[$columnNames[$key] ?? $key] = $value;
                 }
                 $rows[] = $named;
             }
@@ -111,12 +141,12 @@ final class DataTableExportService
      * @param iterable<array<array-key, mixed>> $batches
      * @return array{content: string, contentType: string}
      */
-    public function render(string $format, iterable $batches): array
+    public function render(string $format, iterable $batches, DataExportOptions $options = new DataExportOptions()): array
     {
         return match ($format) {
             'xlsx' => ['content' => $this->xlsx($batches), 'contentType' => self::XLSX_CONTENT_TYPE],
             'json' => ['content' => $this->json($batches), 'contentType' => 'application/json'],
-            default => ['content' => $this->csv($batches), 'contentType' => 'text/csv; charset=UTF-8'],
+            default => ['content' => $this->csv($batches, $options), 'contentType' => 'text/csv; charset=UTF-8'],
         };
     }
 
@@ -137,21 +167,27 @@ final class DataTableExportService
         }
 
         $zip = new \ZipArchive();
-        if ($zip->open($tmpFile, \ZipArchive::OVERWRITE) !== true) {
-            unlink($tmpFile);
-            throw ServiceException::withText('zip_create_failed', 'Could not create ZIP archive', Response::HTTP_INTERNAL_SERVER_ERROR);
+        $open = false;
+        try {
+            $open = $zip->open($tmpFile, \ZipArchive::OVERWRITE) === true;
+            if (!$open) {
+                throw ServiceException::withText('zip_create_failed', 'Could not create ZIP archive', Response::HTTP_INTERNAL_SERVER_ERROR);
+            }
+
+            foreach ($entries as $entry) {
+                $zip->addFromString($entry['name'], $entry['content']);
+            }
+
+            $zip->close();
+            $open = false;
+
+            return (string) file_get_contents($tmpFile);
+        } finally {
+            if ($open) {
+                $this->discard($zip);
+            }
+            @unlink($tmpFile);
         }
-
-        foreach ($entries as $entry) {
-            $zip->addFromString($entry['name'], $entry['content']);
-        }
-
-        $zip->close();
-
-        $zipContent = (string) file_get_contents($tmpFile);
-        unlink($tmpFile);
-
-        return $zipContent;
     }
 
     /**
@@ -162,14 +198,14 @@ final class DataTableExportService
      * @param string $fallbackLabel names the file when the table has neither a display name nor a name
      * @return array{content: string, contentType: string, filename: string}
      */
-    public function file(DataTable $table, string $format, int $currentUserId, ?int $userId, bool $excludeDeleted, int $languageId, ?AnalysisScope $analysis, string $fallbackLabel = ''): array
+    public function file(DataTable $table, string $format, int $currentUserId, ?int $userId, bool $excludeDeleted, int $languageId, ?AnalysisScope $analysis, string $fallbackLabel = '', DataExportOptions $options = new DataExportOptions()): array
     {
         $fullAccess = $this->dataTableService->canAccessDataTable($currentUserId, (int) $table->getId(), DataAccessSecurityService::PERMISSION_DELETE);
-        $batches = $this->batches($table, $currentUserId, $fullAccess, $userId, $excludeDeleted, $languageId, 500, $analysis);
+        $batches = $this->batches($table, $currentUserId, $fullAccess, $userId, $excludeDeleted, $languageId, 500, $analysis, $options);
 
         $label = $table->getDisplayName() ?? $table->getName() ?? $fallbackLabel;
 
-        return $this->render($format, $batches) + ['filename' => preg_replace('/[^a-zA-Z0-9_\-]/', '_', (string) $label) . '.' . $format];
+        return $this->render($format, $batches, $options) + ['filename' => $this->fileLabel((string) $label, (int) $table->getId()) . '.' . $format];
     }
 
     /**
@@ -179,7 +215,7 @@ final class DataTableExportService
      *
      * @throws ServiceException 404 for a table that does not exist, 403 for one the user may not read
      */
-    public function zipOfTables(array $tableNames, string $format, int $currentUserId, ?int $userId, bool $excludeDeleted, int $languageId, AnalysisScope $analysis): string
+    public function zipOfTables(array $tableNames, string $format, int $currentUserId, ?int $userId, bool $excludeDeleted, int $languageId, AnalysisScope $analysis, DataExportOptions $options = new DataExportOptions()): string
     {
         // Authorise all tables up-front; 403 on first unauthorised table
         $tables = [];
@@ -194,7 +230,7 @@ final class DataTableExportService
             $tables[] = $dataTable;
         }
 
-        return $this->zip($this->filesOf($tables, $format, $currentUserId, $userId, $excludeDeleted, $languageId, $analysis));
+        return $this->zip($this->filesOf($tables, $format, $currentUserId, $userId, $excludeDeleted, $languageId, $analysis, $options));
     }
 
     /**
@@ -203,12 +239,96 @@ final class DataTableExportService
      * @param list<DataTable> $tables
      * @return \Generator<int, array{name: string, content: string}>
      */
-    private function filesOf(array $tables, string $format, int $currentUserId, ?int $userId, bool $excludeDeleted, int $languageId, ?AnalysisScope $analysis): \Generator
+    private function filesOf(array $tables, string $format, int $currentUserId, ?int $userId, bool $excludeDeleted, int $languageId, ?AnalysisScope $analysis, DataExportOptions $options = new DataExportOptions()): \Generator
     {
+        $used = [];
         foreach ($tables as $dataTable) {
-            $file = $this->file($dataTable, $format, $currentUserId, $userId, $excludeDeleted, $languageId, $analysis);
-            yield ['name' => $file['filename'], 'content' => $file['content']];
+            $file = $this->file($dataTable, $format, $currentUserId, $userId, $excludeDeleted, $languageId, $analysis, '', $options);
+            $filename = $file['filename'];
+            $taken = mb_strtolower($filename, 'UTF-8');
+            if (isset($used[$taken])) {
+                $filename = $this->fileLabel((string) ($dataTable->getDisplayName() ?? $dataTable->getName() ?? ''), (int) $dataTable->getId())
+                    . '_' . (int) $dataTable->getId() . '.' . $format;
+            }
+            yield ['name' => $this->uniqueName($filename, $used), 'content' => $file['content']];
         }
+    }
+
+    /**
+     * A zip entry name that is unique without regard to letter case. The second
+     * `Feedback.csv` is named by the caller with the table id (`Feedback_<id>.csv`).
+     *
+     * @param array<string, true> $used lowercase names already taken
+     */
+    private function uniqueName(string $filename, array &$used): string
+    {
+        $key = mb_strtolower($filename, 'UTF-8');
+        if (!isset($used[$key])) {
+            $used[$key] = true;
+
+            return $filename;
+        }
+
+        $dot = strrpos($filename, '.');
+        $stem = $dot === false ? $filename : substr($filename, 0, $dot);
+        $ext = $dot === false ? '' : substr($filename, $dot);
+        $n = 2;
+        do {
+            $candidate = $stem . '_' . $n . $ext;
+            $ck = mb_strtolower($candidate, 'UTF-8');
+            ++$n;
+        } while (isset($used[$ck]));
+        $used[$ck] = true;
+
+        return $candidate;
+    }
+
+    /**
+     * Field key to the column name of an export. A name used by one field keeps
+     * it; two fields that share a name, or a name that equals a metadata column,
+     * both (or that field) become `<name>__<field key>`. With names left out,
+     * `user_name`, `user_code` and `id_users` are not metadata of this file, so
+     * an input of that name keeps it.
+     *
+     * @return array<string, string>
+     */
+    private function columnNames(DataTable $table, DataExportOptions $options = new DataExportOptions()): array
+    {
+        $tableName = (string) $table->getName();
+        $labels = $this->formFieldKeyResolver->getFieldKeyToName($tableName);
+        if ($labels === []) {
+            $labels = $this->formRecords->getColumnDisplayLabels((int) $table->getId());
+        }
+
+        $counts = [];
+        foreach ($labels as $name) {
+            $counts[$name] = ($counts[$name] ?? 0) + 1;
+        }
+
+        $metadataNames = self::METADATA_COLUMNS;
+        if ($options->withoutNames) {
+            $metadataNames = array_values(array_filter(
+                $metadataNames,
+                static fn (string $name): bool => !in_array($name, self::PERSON_COLUMNS, true),
+            ));
+        }
+        $metadata = array_fill_keys($metadataNames, true);
+        $names = [];
+        foreach ($labels as $key => $name) {
+            $names[$key] = (($counts[$name] ?? 0) > 1 || isset($metadata[$name]))
+                ? $name . '__' . $key
+                : $name;
+        }
+
+        return $names;
+    }
+
+    private function fileLabel(string $label, int $tableId): string
+    {
+        $safe = preg_replace('/[^\p{L}\p{N}_\-]+/u', '_', $label);
+        $safe = is_string($safe) ? trim($safe, '_') : '';
+
+        return $safe === '' ? 'table_' . $tableId : $safe;
     }
 
     /**
@@ -243,7 +363,7 @@ final class DataTableExportService
      *
      * @param iterable<array<array-key, mixed>> $batches
      */
-    public function csv(iterable $batches): string
+    public function csv(iterable $batches, DataExportOptions $options = new DataExportOptions()): string
     {
         $spooled = $this->spool($batches);
         if ($spooled === null) {
@@ -252,12 +372,14 @@ final class DataTableExportService
         [$headers, $spool] = $spooled;
 
         $out = $this->buffer();
-        fputcsv($out, $headers, escape: '');
+        $safe = $options->spreadsheetSafe;
+        fputcsv($out, $safe ? array_map(SpreadsheetText::safe(...), $headers) : $headers, escape: '');
         foreach ($this->spooledRows($spool) as $row) {
             $line = [];
             foreach ($headers as $column) {
                 $value = $row[$column] ?? null;
-                $line[] = is_scalar($value) ? (string) $value : '';
+                $text = is_scalar($value) ? (string) $value : '';
+                $line[] = $safe ? SpreadsheetText::safe($text) : $text;
             }
             fputcsv($out, $line, escape: '');
         }
@@ -301,9 +423,11 @@ final class DataTableExportService
         if ($file === false) {
             throw new \RuntimeException('Could not create a temporary file for the export.');
         }
+        $zip = new \ZipArchive();
+        $open = false;
         try {
-            $zip = new \ZipArchive();
-            if ($zip->open($file, \ZipArchive::OVERWRITE) !== true) {
+            $open = $zip->open($file, \ZipArchive::OVERWRITE) === true;
+            if (!$open) {
                 throw new \RuntimeException('Could not create the Excel file.');
             }
             $zip->addFromString('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
@@ -326,11 +450,25 @@ final class DataTableExportService
                 . '</Relationships>');
             $zip->addFromString('xl/worksheets/sheet1.xml', $this->contents($sheet));
             $zip->close();
+            $open = false;
 
             return (string) file_get_contents($file);
         } finally {
+            if ($open) {
+                $this->discard($zip);
+            }
             @unlink($file);
         }
+    }
+
+    /**
+     * Close an archive that failed halfway without writing it. An archive left open is written when PHP frees
+     * it, which is after the file was deleted: the exported data would stay in the temporary folder.
+     */
+    private function discard(\ZipArchive $zip): void
+    {
+        $zip->unchangeAll();
+        @$zip->close();
     }
 
     /**

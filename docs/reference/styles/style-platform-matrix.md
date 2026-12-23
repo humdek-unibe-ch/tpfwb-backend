@@ -28,7 +28,7 @@ There is deliberately **no** `pages.id_platform`; page targeting stays on
 ## Current state
 
 - **All 90 styles are `render_target = both`** (backfilled by
-  `Version20260618143215`; no style has been individually targeted yet). **No
+  the render-target seed; no style has been individually targeted yet). **No
   current core style is intentionally web-only or mobile-only** — in particular
   the auth-flow styles (`login`, `register`, `reset-password`, `two-factor-auth`,
   `validate`, `profile`) render on **both** platforms and must not be marked
@@ -37,7 +37,7 @@ There is deliberately **no** `pages.id_platform`; page targeting stays on
   registry, the web renderer, and the mobile renderer (90 / 90 / 90 / 90).
 - So the open work is *field-level* (scope, drift, `mobile_*`, spacing
   consolidation) and *render-target assignment*, not missing renderers.
-- **Added 2026-11-13:** `entry-form-list` and `data-view` (migration `Version20261113120844`), both `render_target = both`. The counts above predate them. Mobile draws participant create/edit/delete, quick actions and public data views from the server-rendered list state; it never offers CMS administration.
+- **Added 2026-11-13:** `entry-form-list` and `data-view`, both `render_target = both`. The counts above predate them. Mobile draws participant create/edit/delete, quick actions and public data views from the server-rendered list state; it never offers CMS administration.
 
 ## Legend — "mobile fit"
 
@@ -185,7 +185,7 @@ Every style is currently `both`. The notes flag where a deliberate
   exists on both platforms.
 
 Reassigning a render target is a small, intentional migration that writes
-`styles.id_render_target` (see `Version20260618143215` for the mechanism). It
+`styles.id_render_target`. It
 should never be used to paper over an unfinished renderer.
 
 ## HeroUI Native Pro overrides

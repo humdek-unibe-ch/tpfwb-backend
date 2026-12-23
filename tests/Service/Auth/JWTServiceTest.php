@@ -15,7 +15,7 @@ use App\Entity\User;
 use App\Security\JWTService;
 use App\Tests\Support\QaKernelTestCase;
 use PHPUnit\Framework\Attributes\Group;
-use Symfony\Bridge\PhpUnit\ClockMock;
+use Symfony\Component\Clock\Test\ClockSensitiveTrait;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Security\Core\Exception\AuthenticationException;
 
@@ -28,6 +28,8 @@ use Symfony\Component\Security\Core\Exception\AuthenticationException;
  */
 final class JWTServiceTest extends QaKernelTestCase
 {
+    use ClockSensitiveTrait;
+
     private JWTService $jwt;
 
     protected function setUp(): void
@@ -43,7 +45,8 @@ final class JWTServiceTest extends QaKernelTestCase
         $token = $this->jwt->createToken($user);
         $payload = $this->jwt->verifyAndDecodeAccessToken($token);
 
-        self::assertSame($user->getId(), $this->coerceInt($payload['id_users'] ?? 0));
+        self::assertSame($user->getPublicId(), $payload['sub'] ?? null);
+        self::assertArrayNotHasKey('id_users', $payload);
         // No permission bits are baked into the token (minimal-claims policy).
         self::assertArrayNotHasKey('permissions', $payload);
     }
@@ -56,7 +59,8 @@ final class JWTServiceTest extends QaKernelTestCase
 
         // checkBlacklist=false: the signature is still valid.
         $payload = $this->jwt->verifyAndDecodeAccessToken($token, false);
-        self::assertArrayHasKey('id_users', $payload);
+        self::assertArrayHasKey('sub', $payload);
+        self::assertArrayNotHasKey('id_users', $payload);
 
         // checkBlacklist=true (default): rejected.
         $rejected = false;
@@ -72,6 +76,53 @@ final class JWTServiceTest extends QaKernelTestCase
         // is byte-identical to this one, so a leaked entry would 401 unrelated
         // tests in other files. Remove it from the exact pool the service uses.
         $this->forgetBlacklistEntry($token);
+    }
+
+    public function testTwoTokensOfOneSecondAreDifferentAndOnlyTheBlockedOneIsRefused(): void
+    {
+        self::mockTime(new \DateTimeImmutable('now'));
+        $user = $this->qaUser();
+
+        $first = $this->jwt->createToken($user);
+        $second = $this->jwt->createToken($user);
+        $this->jwt->blacklistAccessToken($first);
+
+        self::assertNotSame($first, $second);
+        self::assertSame($user->getPublicId(), $this->jwt->verifyAndDecodeAccessToken($second)['sub'] ?? null);
+
+        $rejected = false;
+        try {
+            $this->jwt->verifyAndDecodeAccessToken($first);
+        } catch (AuthenticationException) {
+            $rejected = true;
+        }
+        self::assertTrue($rejected, 'A blacklisted token must be rejected.');
+
+        $this->forgetBlacklistEntry($first);
+    }
+
+    public function testEveryAccessTokenCarriesARandomId(): void
+    {
+        $user = $this->qaUser();
+        $admin = $this->user(QaBaselineFixture::QA_ADMIN_EMAIL);
+
+        $accessPayload = $this->jwt->verifyAndDecodeAccessToken($this->jwt->createToken($user));
+        $impersonation = $this->jwt->createImpersonationToken($user, $admin);
+        $preview = $this->jwt->createMobilePreviewToken($admin);
+
+        $jtiAccess = $accessPayload['jti'] ?? null;
+        $jtiImpersonation = $this->jwt->verifyAndDecodeAccessToken($this->asString($impersonation['access_token']))['jti'] ?? null;
+        $jtiPreview = $this->jwt->verifyAndDecodeAccessToken($this->asString($preview['access_token']))['jti'] ?? null;
+
+        self::assertIsString($jtiAccess);
+        self::assertIsString($jtiImpersonation);
+        self::assertIsString($jtiPreview);
+        self::assertMatchesRegularExpression('/^[0-9a-f]{32}$/', $jtiAccess);
+        self::assertMatchesRegularExpression('/^[0-9a-f]{32}$/', $jtiImpersonation);
+        self::assertMatchesRegularExpression('/^[0-9a-f]{32}$/', $jtiPreview);
+        self::assertNotSame($jtiAccess, $jtiImpersonation);
+        self::assertNotSame($jtiAccess, $jtiPreview);
+        self::assertNotSame($jtiImpersonation, $jtiPreview);
     }
 
     public function testRefreshTokenIsPersistedWithFutureExpiry(): void
@@ -176,7 +227,8 @@ final class JWTServiceTest extends QaKernelTestCase
 
         // The new access token is a valid, decodable JWT for the same user.
         $payload = $this->jwt->verifyAndDecodeAccessToken((string) $result['access_token']);
-        self::assertSame($user->getId(), $this->coerceInt($payload['id_users'] ?? 0));
+        self::assertSame($user->getPublicId(), $payload['sub'] ?? null);
+        self::assertArrayNotHasKey('id_users', $payload);
 
         // Rotation writes a short-lived replay entry to Redis (survives DAMA
         // rollback) — purge it so it cannot leak into a later test.
@@ -221,10 +273,11 @@ final class JWTServiceTest extends QaKernelTestCase
             );
             $payload = $this->jwt->verifyAndDecodeAccessToken((string) $second['access_token']);
             self::assertSame(
-                $user->getId(),
-                $this->coerceInt($payload['id_users'] ?? 0),
+                $user->getPublicId(),
+                $payload['sub'] ?? null,
                 'The replayed access token must be a valid JWT for the same user.'
             );
+            self::assertArrayNotHasKey('id_users', $payload);
         } finally {
             $this->forgetRotationReplay($originalPlain);
         }
@@ -285,58 +338,52 @@ final class JWTServiceTest extends QaKernelTestCase
     public function testImpersonationTokenCarriesActorClaims(): void
     {
         $target = $this->qaUser();
-        $adminId = $this->userId(QaBaselineFixture::QA_ADMIN_EMAIL);
+        $admin = $this->user(QaBaselineFixture::QA_ADMIN_EMAIL);
 
-        $result = $this->jwt->createImpersonationToken($target, $adminId);
+        $result = $this->jwt->createImpersonationToken($target, $admin);
         self::assertGreaterThan(0, $this->coerceInt($result['expires_in']));
 
         $payload = $this->jwt->verifyAndDecodeAccessToken($this->asString($result['access_token']));
 
         self::assertTrue($this->jwt->isImpersonationPayload($payload));
-        self::assertSame($adminId, $this->jwt->getImpersonatorUserId($payload));
-        self::assertSame($target->getId(), $this->coerceInt($payload['id_users'] ?? 0));
-        self::assertSame(['sub' => (string) $adminId], $payload['act'] ?? null, 'The actor is named by `act.sub` and nothing else.');
+        self::assertSame($admin->getPublicId(), $this->jwt->getImpersonatorPublicId($payload));
+        self::assertSame($target->getPublicId(), $payload['sub'] ?? null);
+        self::assertArrayNotHasKey('id_users', $payload);
+        self::assertSame(['sub' => $admin->getPublicId()], $payload['act'] ?? null, 'The actor is named by `act.sub` and nothing else.');
         self::assertArrayNotHasKey('impersonated_by', $payload);
     }
 
     public function testOnlyActSubNamesTheImpersonator(): void
     {
-        self::assertSame(7, $this->jwt->getImpersonatorUserId(['impersonation' => true, 'act' => ['sub' => '7']]));
+        $adminPublicId = $this->user(QaBaselineFixture::QA_ADMIN_EMAIL)->getPublicId();
+        self::assertSame($adminPublicId, $this->jwt->getImpersonatorPublicId(['impersonation' => true, 'act' => ['sub' => $adminPublicId]]));
 
-        // The retired claims of earlier releases name nobody, and a token that has only one of them is no impersonation.
-        self::assertNull($this->jwt->getImpersonatorUserId(['impersonation' => true, 'impersonated_by' => 7]));
-        self::assertNull($this->jwt->getImpersonatorUserId(['impersonation' => true, 'act' => ['id_users' => 7]]));
+        // A number, the retired claims of earlier releases, and a token that has only one of them name nobody.
+        self::assertNull($this->jwt->getImpersonatorPublicId(['impersonation' => true, 'act' => ['sub' => '7']]));
+        self::assertNull($this->jwt->getImpersonatorPublicId(['impersonation' => true, 'impersonated_by' => 7]));
+        self::assertNull($this->jwt->getImpersonatorPublicId(['impersonation' => true, 'act' => ['id_users' => 7]]));
         self::assertFalse($this->jwt->isImpersonationPayload(['sub' => '5', 'impersonated_by' => 7]));
     }
 
     /**
      * Pins the security-critical impersonation-token expiry math
-     * (`exp = time() + jwt_impersonation_token_ttl`) deterministically.
+     * (`exp` = the injected clock plus `jwt_impersonation_token_ttl`) deterministically.
      *
-     * This is the one place ClockMock earns its keep: the production code uses
-     * the *unqualified* `time()` in the `App` namespace (the only now-source the
-     * configured `clock-mock-namespaces=App` bridge can intercept — fully
-     * qualified `\DateTimeImmutable('now')` is NOT interceptable, see
-     * docs/developer/15-testing-guidelines.md). We freeze to a fixed *future*
-     * instant so the App-side `exp` is fully deterministic while the real-clock
-     * Lexik decoder still sees a not-yet-expired token.
+     * The clock is frozen to a fixed future instant so `exp` is fully
+     * deterministic.
      */
     #[Group('time-sensitive')]
     public function testImpersonationTokenExpiryIsFrozenNowPlusConfiguredTtl(): void
     {
         $target = $this->qaUser();
-        $adminId = $this->userId(QaBaselineFixture::QA_ADMIN_EMAIL);
+        $admin = $this->user(QaBaselineFixture::QA_ADMIN_EMAIL);
         $ttl = (int) self::getContainer()->getParameter('jwt_impersonation_token_ttl');
         self::assertGreaterThan(0, $ttl);
 
         $frozen = 1893456000; // 2030-01-01T00:00:00Z — fixed, in the future.
-        ClockMock::withClockMock($frozen);
-        try {
-            $result = $this->jwt->createImpersonationToken($target, $adminId);
-            $payload = $this->jwt->verifyAndDecodeAccessToken($this->asString($result['access_token']));
-        } finally {
-            ClockMock::withClockMock(false);
-        }
+        static::mockTime('@' . $frozen);
+        $result = $this->jwt->createImpersonationToken($target, $admin);
+        $payload = $this->jwt->verifyAndDecodeAccessToken($this->asString($result['access_token']));
 
         self::assertSame(
             $frozen + $ttl,
@@ -351,7 +398,7 @@ final class JWTServiceTest extends QaKernelTestCase
         $payload = $this->jwt->verifyAndDecodeAccessToken($this->jwt->createToken($this->qaUser()));
 
         self::assertFalse($this->jwt->isImpersonationPayload($payload));
-        self::assertNull($this->jwt->getImpersonatorUserId($payload));
+        self::assertNull($this->jwt->getImpersonatorPublicId($payload));
     }
 
     public function testBearerTokenExtractedFromRequest(): void
@@ -404,11 +451,4 @@ final class JWTServiceTest extends QaKernelTestCase
         return $user;
     }
 
-    private function userId(string $email): int
-    {
-        $user = $this->em->getRepository(User::class)->findOneBy(['email' => $email]);
-        self::assertInstanceOf(User::class, $user);
-
-        return (int) $user->getId();
-    }
 }

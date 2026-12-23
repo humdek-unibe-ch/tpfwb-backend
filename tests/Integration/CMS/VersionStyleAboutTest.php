@@ -362,7 +362,7 @@ final class VersionStyleAboutTest extends QaWebTestCase
         );
         self::assertSame(4, $before, 'Precondition: the four edited SH1 sections are on the page.');
 
-        // Same rule as Version20261112164932: delete each named top-level section
+        // Delete each named top-level section
         // and every descendant by id, with no content check.
         foreach ($names as $name) {
             $rootId = $conn->fetchOne(

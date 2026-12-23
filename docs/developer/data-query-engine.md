@@ -2,9 +2,9 @@
 
 Audience: Backend developers.
 Status: active.
-Applies to: TPF Workbench backend, `App\Service\CMS\DataQuery\*` (migrations `Version20261113104850`, `Version20261113120844` and `Version20261113135247`).
-Last verified: 2026-12-09 (the chain has no language-independent cell: the requested language, the cell without a language, the effective default (`ENGINE_VERSION` 5)); 2026-12-08 (`data_config` retrieval is `SectionDataApplicator::fetchData()` after the part 9 split of `SectionUtilityService`; the engine is `DataQueryEngine` (entry points, cache) with `DataQueryPlanner`, `DataQueryExpressions`, `DataQueryHydrator` and `DataQueryAggregator`, and `DataService` reads through `DataReadService` and `FormRecordReader`, after the split of both; legacy reads in `LegacyDataTableReader`; entry rows in `LoopRowResolver` and the bundle dataset export in `PageBundleDataTables` after the `PageService` / `PageExportImportService` split); 2026-11-26.
-Source of truth: `DataQuery`, `DataQueryEngine`, `AggregateSpec`, `DataFilter`, `DataFilterGroup`, `DataFilterJson`, `DataQueryLimits`, `LegacyFilterTranslator`, `LegacyDataTableReader`, `DataTableRepository`, `DataService`, `DataReadService`, `FormRecordReader`, `DataQueryPlanner`, `DataQueryExpressions`, `DataQueryHydrator`, `DataQueryAggregator`, and `tests/Integration/Repository/FormListQueryTest.php`, `tests/Integration/CMS/DataQueryAggregateTest.php`.
+Applies to: TPF Workbench backend, `App\Service\CMS\DataQuery\*`.
+Last verified: 2026-12-23 (the date and time tests pass on MySQL 8.4, the supported version; D345); 2026-12-22 (`onlyOwnerId` narrows a group or any scope to one owner); 2026-12-18 (preview rows, D332); 2026-12-16 (`data_config` and the admin grid read through structured `DataQuery`s; the SQL-text translator is gone, D304, D322); 2026-12-09 (the chain has no language-independent cell: the requested language, the cell without a language, the effective default (`ENGINE_VERSION` 5)); 2026-12-08 (`data_config` retrieval is `SectionDataApplicator::fetchData()` after the part 9 split of `SectionUtilityService`; the engine is `DataQueryEngine` (entry points, cache) with `DataQueryPlanner`, `DataQueryExpressions`, `DataQueryHydrator` and `DataQueryAggregator`, and `DataService` reads through `DataReadService` and `FormRecordReader`, after the split of both; entry rows in `LoopRowResolver` and the bundle dataset export in `PageBundleDataTables` after the `PageService` / `PageExportImportService` split); 2026-11-26.
+Source of truth: `DataQuery`, `DataQueryEngine`, `AggregateSpec`, `DataFilter`, `DataFilterGroup`, `DataFilterJson`, `DataQueryLimits`, `DataConfigValidator`, `DataConfigQueryBuilder`, `DataTableRepository`, `DataService`, `DataReadService`, `FormRecordReader`, `DataQueryPlanner`, `DataQueryExpressions`, `DataQueryHydrator`, `DataQueryAggregator`, and `tests/Integration/Repository/FormListQueryTest.php`, `tests/Integration/CMS/DataQueryAggregateTest.php`.
 
 One structured reader of the generic data store (`data_tables`, `data_cols`,
 `data_rows`, `data_cells`). Every part of the platform that **reads** records
@@ -26,20 +26,20 @@ projected columns, whatever the table holds.
 
 ## The query object
 
-`DataQuery` (immutable): `tableId`, `ownerScope`, `userId`, `filter` (`DataFilterGroup`), `search`, `sorts`, `limit`, `offset`, `columns` (projection), `excludeDeleted`, `languageId`, `allLanguages`, `timezone`, `withTotal`, `optionalColumns` (field key → value type for inputs the form declares but that have no `data_cols` row yet; they read as empty instead of `Unknown column`, F169).
+`DataQuery` (immutable): `tableId`, `ownerScope`, `userId`, `filter` (`DataFilterGroup`), `search`, `sorts`, `limit`, `offset`, `columns` (projection), `excludeDeleted`, `languageId`, `allLanguages`, `timezone`, `withTotal`, `optionalColumns` (field key → value type for inputs the form declares but that have no `data_cols` row yet; they read as empty instead of `Unknown column`, F169), `analysis` (an analysis read leaves out test users and excluded records unless asked, and adds the marks `_is_test`, `_excluded_at` and `_excluded_reason`; null reads every record), `onlyOwnerId` (when set and greater than 0, keep only the records of this owner, beside the owner scope).
 
 | Owner scope | Meaning |
 | --- | --- |
-| `any` | no owner restriction (admin and global readers) |
+| `any` | no owner restriction (admin and global readers). `onlyOwnerId` then keeps only that owner's records |
 | `user` | only the records of `userId`; **without a user nothing matches**, so a guest never reads anonymous records |
-| `groups` | the records of users in the groups the roles of `userId` may access (data-access grants); these queries are not cached |
+| `groups` | the records of users in the groups the roles of `userId` may access (data-access grants); these queries are not cached. `onlyOwnerId` then keeps only that owner's records among them |
 
 Entry points: `run()` (rows, optional total), `count()`, `first()`, `batches()`
 (stable batches of at most 1,000 for exports), `facet()` (distinct values with
 counts inside the visitor's dataset), `aggregate()` (counts, sums, averages and
 extremes per group, for plugins; see [Aggregation for plugins](#aggregation-for-plugins-aggregate)),
-`columnsOf()`, `compile()` (planning without executing; used by validation and the
-admin preview).
+`columnsOf()`, `compile()` (planning without executing; used by validation). The
+admin preview reads at most 25 rows through `run()`.
 
 `DataQueryEngine` keeps the entry points, the cache and the execution of a plan. Four classes beside it do one job
 each and are not entry points: `DataQueryPlanner` builds the plan of a read (language chain, owner scope, deleted
@@ -61,7 +61,7 @@ and must be chosen on purpose.
 
 - **Language.** One chain, from `TranslationResolver::chain($language, true)`: the requested language's cell, then the cell without a language (`data_cells.id_languages` NULL, key `DataCell::NO_LANGUAGE_KEY` = 0), then the effective default language (the CMS setting, else the language with the lowest id; [cms-translation.md](./cms-translation.md)). A cell is missing when it holds no text (NULL or empty), so an empty cell falls through to the next link. When no cell of the chain holds text, the first stored one is returned, so a blank record value stays blank. A read without a language starts at the cell without a language. The values of a row, a filter, a sort and a search all follow this one chain. (The old procedure returned the larger text when both existed; that is corrected.) With `allLanguages` the result has one row per record and language, and `LIMIT` counts records. The effective default language id is part of every engine cache key (`ENGINE_VERSION` 5).
 - **Types.** `data_cols.id_value_type` (lookup group `dataColValueTypes`: `text`, `number`, `date`, `datetime`, `boolean`, `file`; NULL = text; `file` compares as text) decides how a cell's text is compared and sorted. A value that cannot be read as the column's type behaves like a missing value and sorts last; a typed comparison never matches it. The engine never guesses a type from values. A known form input supplies the type when its column is created and when the form is saved; other sources (SurveyJS, imports, plugins) stay `text` until declared.
-- **Dates and times (one grammar, PHP and SQL agree).** `DataColValueType` is the only place that reads a stored value as a date, a datetime or a number, and the same grammar is evaluated in PHP (validation, sorting of loaded rows, filter values) and in SQL (`REGEXP_LIKE` with a `\z` end anchor, then a strict `STR_TO_DATE`/`CAST`). A `date` is a real calendar day `YYYY-MM-DD` (year 1000 to 9999, leap years honoured; `2026-02-30` is not a date). A `datetime` is a date, or `YYYY-MM-DD` + space or `T` + `HH:MM[:SS[.fraction]]` with a real clock (hours 00-23, minutes and seconds 00-59), optionally followed by `Z` or an offset `±HH:MM` / `±HHMM` between -13:59 and +14:00 (the fraction of a second is not compared; the second is). A `date` column reads a datetime text as the day it is written with. The stored text is the truth: only spaces are trimmed, a trailing newline or any other character makes it malformed. A value with a zone is compared as the **UTC instant** it names (so `2026-11-13T12:00:00+01:00` equals `2026-11-13 11:00:00`); a value without a zone is a UTC clock, like every stored timestamp ("stored in UTC, converted to the CMS timezone on output"). No wall-clock or timezone-local type is stored and no typed column is indexed. A **malformed existing value never fails a listing**: it behaves like a missing value (sorts last, never matches a typed comparison), while a malformed value in a filter the author or visitor *sends* is refused with a `400`/validation error before any SQL runs. The behavior is pinned by `DataColumnValueTypeTest` (including equivalent instants, leap days, bad clocks and offsets) and `FormListQueryTest`, which pass on MySQL 8.0 and 9.1 (a change of the grammar raises `ENGINE_VERSION`, so cached results of an earlier grammar or fallback are not reused).
+- **Dates and times (one grammar, PHP and SQL agree).** `DataColValueType` is the only place that reads a stored value as a date, a datetime or a number, and the same grammar is evaluated in PHP (validation, sorting of loaded rows, filter values) and in SQL (`REGEXP_LIKE` with a `\z` end anchor, then a strict `STR_TO_DATE`/`CAST`). A `date` is a real calendar day `YYYY-MM-DD` (year 1000 to 9999, leap years honoured; `2026-02-30` is not a date). A `datetime` is a date, or `YYYY-MM-DD` + space or `T` + `HH:MM[:SS[.fraction]]` with a real clock (hours 00-23, minutes and seconds 00-59), optionally followed by `Z` or an offset `±HH:MM` / `±HHMM` between -13:59 and +14:00 (the fraction of a second is not compared; the second is). A `date` column reads a datetime text as the day it is written with. The stored text is the truth: only spaces are trimmed, a trailing newline or any other character makes it malformed. A value with a zone is compared as the **UTC instant** it names (so `2026-11-13T12:00:00+01:00` equals `2026-11-13 11:00:00`); a value without a zone is a UTC clock, like every stored timestamp ("stored in UTC, converted to the CMS timezone on output"). No wall-clock or timezone-local type is stored and no typed column is indexed. A **malformed existing value never fails a listing**: it behaves like a missing value (sorts last, never matches a typed comparison), while a malformed value in a filter the author or visitor *sends* is refused with a `400`/validation error before any SQL runs. The behavior is pinned by `DataColumnValueTypeTest` (including equivalent instants, leap days, bad clocks and offsets) and `FormListQueryTest`, which pass on MySQL 8.4, the supported version (a change of the grammar raises `ENGINE_VERSION`, so cached results of an earlier grammar or fallback are not reused).
 - **Missing, empty, null.** `IS NULL` means missing or empty; `empty` / `not_empty` operators behave the same way (see `DataFilter`).
 - **Search.** Case-insensitive substring over the author-marked searchable columns (2 to 100 characters, plain text; `%`, `_` and `\` are escaped). Search narrows the filtered set; it never widens the dataset.
 - **Order.** The requested sort keys, then the record id as tie-break in the direction of the first key; without a sort, record id ascending. Rows without a usable typed value come last in both directions. Text comparison follows the column collation.
@@ -72,13 +72,13 @@ and must be chosen on purpose.
 ## Safety
 
 Values are always bound parameters; column names are allowlisted against the
-table's own columns; there is no text path from a request into SQL. The legacy
-SQL fragment authors wrote in `data_config` is read by `LegacyFilterTranslator`
-into the same structured filter (or refused with a message naming the part that
-has no structured form); see [data-table-filter-safety.md](./data-table-filter-safety.md).
-Structured JSON filters (`list_fixed_filter`, `list_controls`) are validated by
-`FormListConfigValidator` when saved or imported and again by `DataFilterJson`
-before planning.
+table's own columns; there is no text path from a request into SQL. A
+`data_config` entry carries a structured `filter` group; `DataConfigValidator`
+checks it on save, import and preview, and `DataFilterJson` parses it before
+planning. See [data-table-filter-safety.md](./data-table-filter-safety.md) and
+[form-lists.md](./form-lists.md). Structured JSON filters (`list_fixed_filter`,
+`list_controls`) are validated by `FormListConfigValidator` when saved or
+imported and again by `DataFilterJson` before planning.
 
 ## Caching
 
@@ -128,27 +128,26 @@ $rows = $engine->aggregate(
 ## Reader inventory
 
 Every place that reads generic-store records, how it reads now, and the test that
-pins it. `LegacyDataTableReader::getDataTableWith*()` and `batchesWith*()` (`App\Service\CMS`,
-called by `DataReadService`; a repository calls no service) are thin
-adapters (legacy fragment → structured query → engine); the three `get_data_table_*`
-stored procedures are no longer called by any code path.
+pins it. `DataReadService::rows` and `run` take a `DataQuery`; complete unfiltered
+wrappers still pass `limit: null`. Every data read goes through `DataQueryEngine`;
+no stored procedure is called.
 
 | Reader | Where | Reads through | Notes | Tests |
 | --- | --- | --- | --- | --- |
 | Form lists and data views | `FormListStateService`, `FormListContextResolver`, `FormListQuickActionService`, `FormListHistoryService` | the engine directly | paged, searched, sorted, projected, counted, faceted; owner scope and fixed filter bound every read | `FormListQueryTest`, `FormListStateTest`, `FormListSecurityTest` |
-| Entry lists and records, repeaters | `LoopRowResolver::resolveEntryRows()` | `DataReadService::getData*` → `LegacyDataTableReader` → engine | complete result on purpose (the style has no paging); unchanged semantics | `EntryListHydrationTest`, `EntryRecordHydrationTest`, `FormListQueryTest` (equivalence block) |
-| `data_config` retrieval | `SectionDataApplicator::fetchData()` (two sites; entry point `SectionUtilityService::retrieveData()`) | `DataReadService::getData` | complete result on purpose; filter prepared by `DataTableFilterService` | `FilterSafetyTest` |
-| Form prefill and record edit | `FormRecordReader` (`getFormRecordDataForRecord`, latest-record prefill, all-languages reads) | `DataReadService` → `LegacyDataTableReader` → engine | one record or the latest record | `FormRecordEditModeTest`, `FormRecordBindingTest`, `DataServiceTest` |
-| Update by field match | `DataService::saveData` (match branch) | `DataReadService::getData` | equality predicate built from identifier-checked names | `FilterSafetyTest` |
-| Admin data grid | `AdminDataController::getData` (through `DataBrowserReader::read`) | `DataReadService::getData` / `getDataWithUserGroupFilter` | complete result on purpose (the endpoint has no paging contract); bounded replacement is a finding | `AdminDataControllerTest`, `DataTableRepositoryTest` |
+| Entry lists and records, repeaters | `LoopRowResolver::resolveEntryRows()` | `DataReadService` → engine | complete result on purpose (the style has no paging); unchanged semantics | `EntryListHydrationTest`, `EntryRecordHydrationTest`, `FormListQueryTest` (equivalence block) |
+| `data_config` retrieval | `SectionDataApplicator::fetchData()` | `DataConfigQueryBuilder` → `DataReadService::rows` | `all` / `all_as_array` / `JSON` use the author's `limit` (1 to 1000); `first` / `last` read one row | `DataConfigReadTest`, `FilterSafetyTest` |
+| Form prefill and record edit | `FormRecordReader` (`getFormRecordDataForRecord`, latest-record prefill, all-languages reads) | `DataReadService` → engine | one record or the latest record | `FormRecordEditModeTest`, `FormRecordBindingTest`, `DataServiceTest` |
+| Update by field match | `DataService::saveData` (match branch) | `DataReadService::rows` | equality `DataFilter` nodes from identifier-checked names | `FilterSafetyTest` |
+| Admin data grid | `AdminDataController::getData` (through `DataBrowserReader::read`) | `DataReadService::run` | one page (`page`, `page_size` 1 to 100, `sort`, `direction`, optional `filter`); `withTotal: true` | `AdminDataGridPagingTest`, `AdminDataControllerTest` |
 | Admin data export (one table, selected tables) | `DataTableExportService` | `DataReadService::getDataInBatches*` | batches of 500, written as they arrive (CSV spools rows through a temporary buffer to write its header once), identical output | `DataTableExportTest` |
 | Page-bundle dataset export | `PageBundleDataTables` (called by `PageBundleExporter`) | `DataReadService::getDataInBatches` | batched; identical output | `PageBundleEntryTablePortabilityTest`, `PageBundleEntryRecordLoadRecordFromTest` |
-| Admin filter preview | `DataQueryPreviewService` | `LegacyFilterTranslator` (no read) | reports what the engine would run | `DataQueryPreviewServiceTest`, `DataQueryPreviewSchemaContractTest` |
+| Admin filter preview | `DataQueryPreviewService` | `DataConfigValidator`, `DataConfigQueryBuilder` and `DataQueryEngine::run` | reads at most 25 rows the page would read; a missing value reads nothing | `DataQueryPreviewServiceTest`, `DataQueryPreviewSchemaContractTest`, `DataQueryPreviewRowsTest` |
 | Single-file delivery, file clean-up | `FormFileUploadService` | one cell by record id and column key; reachability scans after an explicit erasure | not list reads; primary-key lookups and maintenance scans | `FormFileFieldSubmitTest`, `DataRevisionErasureTest` |
 
-The readers that return complete results keep their existing, bounded-by-author
-configuration; moving them to a paged contract changes their observable output and
-is a proposal, not part of this change.
+Entry lists and exports still return complete results on purpose. A
+`data_config` complete retrieve is bounded by the author's `limit`. The admin
+grid pages on the server.
 
 ## Performance
 
@@ -172,7 +171,7 @@ What holds on any machine and is asserted by the proof test:
 
 ### Indexes of `data_rows`
 
-Migration `Version20261113135247` adds two covering indexes. Every interactive
+`data_rows` has two covering indexes. Every interactive
 list orders rows by `timestamp DESC, id DESC` and counts them; without them
 MySQL read and sorted **every row of the table** (or of the owner) for each page
 and each count.

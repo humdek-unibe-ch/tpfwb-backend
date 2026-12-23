@@ -3,8 +3,8 @@
 Audience: Developers and integrators.
 Status: active.
 Applies to: TPF Workbench (auth API, `@tpfwb/shared`, frontend renderer).
-Last verified: 2026-12-09 (the field flag is `translatable` (was `display`)); 2026-10-27.
-Source of truth: `ILoginStyle` in `@tpfwb/shared`, `LoginStyle.tsx`, the auth login endpoint, `migrations/Version20260604111011.php` (for `label_register`), and `migrations/Version20260619131830.php` (for `subtitle`).
+Last verified: 2026-12-22 (text fields have no default; an empty one takes the system text); 2026-12-09 (the field flag is `translatable` (was `display`)); 2026-10-27.
+Source of truth: `ILoginStyle` in `@tpfwb/shared`, `LoginStyle.tsx`, the auth login endpoint, `db/seed/rel_fields_styles.sql` (for `label_register` and `subtitle`).
 
 ## Summary
 
@@ -21,8 +21,9 @@ registration.
 
 ## Fields
 
-`translatable`: `1` = translatable content, `0` = internal config. Non-seeded
-defaults are the frontend fallback used when the field is empty.
+`translatable`: `1` = translatable content, `0` = internal config. A **text** field has no default in the database: left empty it arrives as `null`,
+and the client draws its system text in the visitor's language (`config/texts/*.yaml`).
+The column shows the English of that text.
 
 | Field | Type | `translatable` | Default | Purpose |
 |-------|------|-----------|---------|---------|
@@ -32,15 +33,15 @@ defaults are the frontend fallback used when the field is empty.
 | `label_pw` | text | 1 | `Password` | Password input label/placeholder. |
 | `label_login` | text | 1 | `Sign in` | Submit button label. |
 | `label_pw_reset` | text | 1 | `Forgot password?` | Reset-password link label (→ `/reset`). |
-| `label_register` | text | 1 | `Create account` **(seeded)** | Registration link label (→ register page). |
+| `label_register` | text | 1 | `Create account` | Registration link label (→ register page). |
 | `alert_fail` | text | 1 | `Invalid email or password.` | Failure notification message (overridden by the API error when present). |
-| `alert_rate_limited` | text | 1 | `Too many failed attempts. Please try again in {minutes} min.` **(seeded)** | Shown when too many failed attempts block sign-in (backend `429`). `{minutes}` is replaced with the remaining wait, rounded up. |
+| `alert_rate_limited` | text | 1 | `Too many failed attempts. Please try again in {minutes} min.` | Shown when too many failed attempts block sign-in (backend `429`). `{minutes}` is replaced with the remaining wait, rounded up. |
 | `color` | color-picker | 0 | `dark` | Submit button colour (cross-platform, via the shared mapper). Renderers treat the neutral `dark`/`black` accent **adaptively** so it stays readable in dark mode (see Frontend rendering). |
 | spacing fields | various | 0 | — | Inherited from `IStyleWithSpacing`. |
 
 de-CH translations seeded for `label_register`: `Konto erstellen`; for `alert_rate_limited`:
 `Zu viele fehlgeschlagene Versuche. Bitte versuchen Sie es in {minutes} Min. erneut.`
-(`Version20261027085407`, which also adds the field to `two-factor-auth` and `reset-password`).
+(`db/seed/texts.sql`, which also holds the field on `two-factor-auth` and `reset-password`).
 
 ## Behaviour
 
@@ -91,22 +92,21 @@ backend seed default stays `dark`.
 
 | File | Purpose |
 |------|---------|
-| `migrations/Version20260604111011.php` | Seeds `label_register` (+ translation). |
+| `db/seed/rel_fields_styles.sql`, `db/seed/texts.sql` | Seeds `label_register` (+ translation). |
 | `tpfwb-frontend/.../styles/LoginStyle.tsx` | Renderer. |
 | `tpfwb-frontend/.../styles/__tests__/LoginStyle.test.tsx` | Registration-link label coverage. |
 
 ## Change history
 
 - `2026-10-27` — Added the translatable `alert_rate_limited` field
-  (`Version20261027085407`) shown on a `429` from the login brute-force limiter
+  shown on a `429` from the login brute-force limiter
   (web inline alert + mobile inline error, shared formatter).
 - `2026-06-24` — Documented the **adaptive neutral accent**: both renderers now
   treat a `dark`/`black` `color` adaptively so the submit button and links stay
   readable in dark mode (frontend `>= 0.1.34`, mobile `>= 0.1.13`). Renderer-only;
   the seeded `color` default is unchanged.
 - `2026-06-19` — Linked the optional translatable `subtitle` content field
-  (`Version20260619131830`) and documented the existing `color` submit
+  and documented the existing `color` submit
   colour. Removed the stale `type` field row (no such DB field; the dead `type`
   read in the renderer is dropped in the coupled shared/renderer wave).
-- `2026-06-04` — Added the CMS-managed `label_register` link label
-  (`Version20260604111011`).
+- `2026-06-04` — Added the CMS-managed `label_register` link label.

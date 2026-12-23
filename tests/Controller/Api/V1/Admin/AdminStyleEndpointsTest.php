@@ -97,8 +97,8 @@ final class AdminStyleEndpointsTest extends QaWebTestCase
     }
 
     /**
-     * Regression for the 2026-06-19 style polish wave (migration
-     * Version20260619131830): alert/badge/avatar/button/login field + scope
+     * Regression for the 2026-06-19 style polish wave:
+     * alert/badge/avatar/button/login field + scope
      * changes must be reflected by the live schema endpoint.
      */
     public function testStylePolishWaveFieldsAndScopes(): void
@@ -150,8 +150,8 @@ final class AdminStyleEndpointsTest extends QaWebTestCase
     }
 
     /**
-     * Regression for the 2026-06-19 style polish wave (migration
-     * Version20260619191224): card/card-segment/checkbox/chip/code/title field +
+     * Regression for the 2026-06-19 style polish wave:
+     * card/card-segment/checkbox/chip/code/title field +
      * scope changes must be reflected by the live schema endpoint.
      */
     public function testCardFamilyAndTypographyPolishWaveFieldsAndScopes(): void
@@ -198,8 +198,8 @@ final class AdminStyleEndpointsTest extends QaWebTestCase
     }
 
     /**
-     * Regression for the 2026-06-22 layout cross-platform pass (migration
-     * Version20260622063129): the layout styles promote width/height/cols/
+     * Regression for the 2026-06-22 layout cross-platform pass:
+     * the layout styles promote width/height/cols/
      * grid-column/divider/space props to shared_*, add paper.title +
      * simple-grid responsive cols, and remove web_px/web_py/web_breakpoints.
      */
@@ -286,9 +286,9 @@ final class AdminStyleEndpointsTest extends QaWebTestCase
 
     /**
      * Wave F — rich-text on the shared `text` content field. It first switched
-     * `textarea` -> `markdown-inline` (migration Version20260622100253) and was
+     * `textarea` -> `markdown-inline` and was
      * then promoted back to `textarea` — now a FULL rich-text editor (Enter,
-     * headings, lists, links, alignment) — by migration Version20260629153921 so
+     * headings, lists, links, alignment) — so
      * admins can author nicely styled, interpolated content. The `text` and
      * `highlight` styles read the shared `text` field (`highlight` strips tags, so
      * the richer editor degrades gracefully there).
@@ -308,8 +308,8 @@ final class AdminStyleEndpointsTest extends QaWebTestCase
     }
 
     /**
-     * Wave G — typography / media / interactive field pass (migration
-     * Version20260622110041): inline rich-text on list-item, a dedicated
+     * Wave G — typography / media / interactive field pass:
+     * inline rich-text on list-item, a dedicated
      * blockquote_content (the generic `content` is unlinked), media playback
      * toggles, link/spoiler colour + link underline/icons, action-icon aria_label.
      * Ex-`shared_color` is now the unprefixed common `color`.
@@ -325,7 +325,7 @@ final class AdminStyleEndpointsTest extends QaWebTestCase
         self::assertSame('markdown-inline', $listItem['list_item_content']['type'] ?? null, 'list-item.list_item_content must use the inline rich-text editor.');
 
         // blockquote: dedicated content field promoted to the full rich-text
-        // editor (textarea) by migration Version20260629153921; the generic
+        // editor (textarea); the generic
         // `content` is unlinked.
         $blockquote = $this->fieldsOf($data, 'blockquote');
         self::assertSame('content', $blockquote['blockquote_content']['scope'] ?? null, 'blockquote.blockquote_content must be translatable content.');
@@ -372,8 +372,8 @@ final class AdminStyleEndpointsTest extends QaWebTestCase
     }
 
     /**
-     * Wave H — form / interactive capability pass (migration
-     * Version20260622132034): new web_* Mantine knobs on number-input/color-input/
+     * Wave H — form / interactive capability pass:
+     * new web_* Mantine knobs on number-input/color-input/
      * tabs/switch, the cross-platform `max_length` (ex-shared_max_length) + mobile
      * keyboard knobs on text-input/textarea, and progress-root `radius`
      * (ex-shared_radius). NB: `mobile_keyboard_type` is text-input only.
@@ -427,8 +427,8 @@ final class AdminStyleEndpointsTest extends QaWebTestCase
     }
 
     /**
-     * Wave I — mobile-only HeroUI Native capability pass (migration
-     * Version20260622145334): 7 mobile_* fields with no web/Mantine equivalent, so
+     * Wave I — mobile-only HeroUI Native capability pass:
+     * 7 mobile_* fields with no web/Mantine equivalent, so
      * they must be scoped `mobile` (the web renderer ignores them). Only the
      * mobile-only additions of this wave are asserted here.
      */
@@ -463,9 +463,8 @@ final class AdminStyleEndpointsTest extends QaWebTestCase
     }
 
     /**
-     * Wave J — form / notification / entry-table authoring upgrade (migration
-     * Version20260622161717, style renamed from show-user-input by
-     * Version20260710093048): form-record/form-log gain title + description +
+     * Wave J — form / notification / entry-table authoring upgrade
+     * (style renamed from show-user-input): form-record/form-log gain title + description +
      * alert titles + confirm dialog; notification promotes its icon
      * (`shared_icon`, a reserved-name exception that stays prefixed but is
      * common scope) + close button (`with_close_button`, unprefixed) to

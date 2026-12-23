@@ -16,8 +16,10 @@ use App\Service\Cache\Core\CacheService;
 use App\Service\CMS\DataRevision\DataRevisionErasureService;
 use App\Service\CMS\FormFileUploadService;
 use App\Service\Revision\Kind\MembershipRevisionAdapter;
+use App\Service\Revision\Kind\UserRevisionAdapter;
 use App\Service\Revision\RevisionJournal;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
 
@@ -42,8 +44,8 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  *    cells and its whole revision history (including what other people edited on
  *    those records) and the files that history kept, the user's own membership
  *    history (which groups they were in, when, through which door; F294), their
- *    navigation state (the last page they visited; F137), the user's API request
- *    log rows, and the form files they uploaded.
+     *    navigation state (the last page they visited; F137), their devices,
+     *    their activity events, the user's API request log rows, and the form files they uploaded.
  *  - Detached, not removed: the user as author of history on records somebody else
  *    owns, and as the person behind a deletion marker. That content belongs to the
  *    other person's record; only the name goes.
@@ -63,6 +65,8 @@ use Symfony\Contracts\EventDispatcher\EventDispatcherInterface;
  */
 final class UserDataCleanerService
 {
+    public const ERASED_LOG = '{"verbal_log":"Content removed: the person was erased"}';
+
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly FormFileUploadService $formFileUploadService,
@@ -74,6 +78,8 @@ final class UserDataCleanerService
         private readonly DeletedMarker $deletedMarker,
         private readonly RevisionJournal $journal,
         private readonly MembershipRevisionAdapter $membershipAdapter,
+        private readonly ClockInterface $clock,
+        private readonly UserRevisionAdapter $userAdapter,
     ) {
     }
 
@@ -81,8 +87,8 @@ final class UserDataCleanerService
      * Phase 1: remove the user's data inside the caller's open transaction.
      *
      * @return UserDataRemoval what was removed (`removed` counts rows per
-     *         kind; for `transactions` and `data_access_audits` the rows that
-     *         were detached from the user, not deleted) and what phase 2 needs:
+     *         kind) and what was detached (`detached`: `transactions`,
+     *         `data_access_audits`, `revision_actor_links`) and what phase 2 needs:
      *         pass it to {@see finishAfterCommit()} once the transaction commits
      */
     public function removeData(int $userId): UserDataRemoval
@@ -110,6 +116,14 @@ final class UserDataCleanerService
 
         $removed = [];
 
+        // The person's name and address leave the audit texts before the jobs go, so the subquery still finds them (D348).
+        // Type, time and actor of the row stay.
+        $this->entityManager->getConnection()->executeStatement(
+            'UPDATE transactions SET transaction_log = :erased WHERE (table_name = \'users\' AND id_table_name = :user)'
+            . ' OR (table_name = \'scheduled_jobs\' AND id_table_name IN (SELECT id FROM scheduled_jobs WHERE id_users = :user))',
+            ['erased' => self::ERASED_LOG, 'user' => $userId],
+        );
+
         // Recipient rows pointing at this user on jobs owned by SOMEONE ELSE.
         // They are not reachable from "jobs this user owns" below, but they are
         // a record of what this user was sent, so an erasure covers them. Their
@@ -132,7 +146,7 @@ final class UserDataCleanerService
         // coordinator's mail quoting the user's score. The fact that they existed stays (recipient, type, status,
         // dates, action version, position); their texts, values, attachments and record reference go, and a queued
         // one is cancelled (C20, F357). Before the records go: the job's reference to its record is RESTRICT.
-        $redaction = $this->scheduledJobs->redactAboutPerson($userId, new \DateTimeImmutable('now', new \DateTimeZone('UTC')));
+        $redaction = $this->scheduledJobs->redactAboutPerson($userId, \DateTimeImmutable::createFromInterface($this->clock->now())->setTimezone(new \DateTimeZone('UTC')));
         $removed['scheduled_jobs_redacted'] = $redaction['redacted'];
         $removed['scheduled_jobs_cancelled'] = $redaction['cancelled'];
 
@@ -153,18 +167,25 @@ final class UserDataCleanerService
         // current cells and the history values, which the statements below delete.
         // History the user only wrote on somebody else's records is detached, not deleted.
         $history = $this->historyErasure->eraseOwnedBy($userId);
-        $removed['data_revisions'] = $history->revisions;
-        $removed['data_revision_changes'] = $history->changes;
-        $removed['data_revision_values'] = $history->values;
+        $removed['revisions'] = $history->revisions;
+        $removed['revision_changes'] = $history->changes;
+        $removed['revision_values'] = $history->values;
+        $detached = [];
         // The person goes from the deletion markers too: the item stays marked, nobody is named.
-        $removed['data_revision_actor_links'] = $history->actorLinksDetached + $this->deletedMarker->detachUser($userId);
+        $detached['revision_actor_links'] = $history->actorLinksDetached + $this->deletedMarker->detachUser($userId);
 
         // The user's own membership history is theirs: which groups they were in, when, through which door. It goes
         // with the rest (F294); it names no file.
         $membership = $this->journal->eraseScope($this->membershipAdapter->scopeKey($userId));
-        $removed['data_revisions'] += $membership->revisions;
-        $removed['data_revision_changes'] += $membership->changes;
-        $removed['data_revision_values'] += $membership->values;
+        $removed['revisions'] += $membership->revisions;
+        $removed['revision_changes'] += $membership->changes;
+        $removed['revision_values'] += $membership->values;
+
+        // The user's own field history (name, email and the other account fields) is theirs too (D348).
+        $userHistory = $this->journal->eraseScope($this->userAdapter->scopeKey($userId));
+        $removed['revisions'] += $userHistory->revisions;
+        $removed['revision_changes'] += $userHistory->changes;
+        $removed['revision_values'] += $userHistory->values;
 
         // Data cells are deleted explicitly rather than relying on the
         // fk_data_cells_id_data_rows ON DELETE CASCADE: a bulk DQL DELETE
@@ -187,20 +208,33 @@ final class UserDataCleanerService
             $userId
         );
 
+        // Devices hold a push token of the person. The clean-up keeps the account, so the
+        // ON DELETE CASCADE of the row would never fire (D305, D315).
+        $removed['devices'] = $this->affected(
+            'DELETE FROM App\Entity\Device d WHERE IDENTITY(d.user) = :userId',
+            $userId
+        );
+
+        // Activity events are the person's research trail. The clean-up keeps the
+        // account, so the ON DELETE CASCADE of the row would never fire (D321).
+        $removed['activity_events'] = $this->affected(
+            'DELETE FROM App\Entity\ActivityEvent e WHERE IDENTITY(e.user) = :userId',
+            $userId
+        );
+
         // Audit rows stay, the person goes: clear the link, keep the row. Done
         // explicitly (not only by the ON DELETE SET NULL rule) because the
         // "clean data" action keeps the account, so the foreign key never fires.
-        $removed['transactions'] = $this->affected(
+        $detached['transactions'] = $this->affected(
             'UPDATE App\Entity\Transaction t SET t.idUsers = NULL WHERE t.idUsers = :userId',
             $userId
         );
-        $removed['data_access_audits'] = $this->affected(
+        $detached['data_access_audits'] = $this->affected(
             'UPDATE App\Entity\DataAccessAudit a SET a.idUsers = NULL WHERE a.idUsers = :userId',
             $userId
         );
 
-        // The request log stores URLs and parameters that can carry personal
-        // data, so it is erased, not kept. It has no foreign key to users.
+        // The request log stores the path and field names of the call, so it is erased, not kept. It has no foreign key to users.
         $removed['api_request_logs'] = $this->affected(
             'DELETE FROM App\Entity\ApiRequestLog l WHERE l.userId = :userId',
             $userId
@@ -208,7 +242,13 @@ final class UserDataCleanerService
 
         $this->refreshManagedAuditRows($userId);
 
-        return new UserDataRemoval($removed, $dataTableIds, $event->getAfterCommitCallbacks(), $history->fileKeys);
+        $detached = [
+            'transactions' => $detached['transactions'],
+            'data_access_audits' => $detached['data_access_audits'],
+            'revision_actor_links' => $detached['revision_actor_links'],
+        ];
+
+        return new UserDataRemoval($removed, $dataTableIds, $event->getAfterCommitCallbacks(), $history->fileKeys, $detached);
     }
 
     /**

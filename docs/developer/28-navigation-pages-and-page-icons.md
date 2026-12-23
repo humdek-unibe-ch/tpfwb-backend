@@ -4,7 +4,7 @@ Audience: Developers and technical operators (backend, frontend, mobile, shared)
 Status: active.
 Applies to: TPF Workbench navigation refactor across backend, frontend, shared, and mobile.
 Last verified: 2026-12-09 (the navigation bundle is `3.0`; the texts of a menu item and the logo alt are rows of the text store, see 29-navigation-menu-builder.md); 2026-11-30 (payload `branding`, root-item limits per menu, admin routes, icon columns).
-Source of truth: runtime code in `NavigationMenuService`, `GET /cms-api/v1/navigation`, the final tables created by `Version20260710092337.php`, and the menu-builder contract seeded by `Version20260710093045.php`.
+Source of truth: runtime code in `NavigationMenuService`, `GET /cms-api/v1/navigation`, the final tables created by `migrations/Version20261222090234.php`, and the menu-builder contract seeded in `db/seed`.
 
 > **This document supersedes the earlier per-page `web_nav_render` / `mobile_nav_render`
 > design.** That model grouped header presentation by page-level render fields.

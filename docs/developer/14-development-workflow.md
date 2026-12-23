@@ -3,7 +3,7 @@
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-08.
+Last verified: 2026-12-23 (a fresh install runs `Version20261222090234` and `Version20261222090237`; MySQL 8.4; D343, D344, D345).
 Source of truth: Runtime code, configuration, migrations, and tests in this repository.
 
 ## Getting Started
@@ -58,12 +58,15 @@ Before starting any development work:
 
 ### When Database Changes Are Needed
 
-Database changes are made by adding a new Doctrine migration **after** the
-canonical baseline (`migrations/Version20260501000000.php` + the
-`Version20260501000100..000900` seeds). Before 1.0 nothing is installed
-anywhere, so a migration may be edited in place (every database is rebuilt
-from scratch afterwards); the seed rows live in `db/seed/<table>.sql`, which
-the seed migrations load through `migrations/SeedFilesTrait.php`.
+A fresh install runs `migrations/Version20261222090234.php` (schema) and
+`migrations/Version20261222090237.php` (rows from `db/seed/<table>.sql`),
+then every later migration. After the run the system pages are published.
+No stored procedure exists. The supported version is MySQL 8.4; 9.1 is also
+tested (D345). Before release 0.1.0 a schema or seed change may be made in
+the two files; after it, only in a new generated migration. An existing
+database from before 2026-12 is created again (`composer fresh-test-install`;
+it drops the database). The seed rows live in `db/seed/<table>.sql`, which
+the seed migration loads through `migrations/SeedFilesTrait.php`.
 
 1. **Create a new migration** (generated, never hand-named)
 

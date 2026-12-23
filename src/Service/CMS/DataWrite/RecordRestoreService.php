@@ -20,6 +20,7 @@ use App\Service\Core\LookupService;
 use App\Service\Core\TransactionService;
 use App\Service\Versioning\VersionRef;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -42,6 +43,7 @@ class RecordRestoreService extends BaseService
         private readonly RecordRowMarks $rowMarks,
         private readonly RecordChangeAnnouncer $announcer,
         private readonly DataService $dataService,
+        private readonly ClockInterface $clock,
     ) {
     }
 
@@ -101,7 +103,7 @@ class RecordRestoreService extends BaseService
                 'expected_version_required',
                 'expected_version is required to restore a record',
                 Response::HTTP_BAD_REQUEST,
-                ['reason' => 'expected_version_required', 'record_id' => $recordId],
+                ['reason' => 'expected_version_required'],
             );
         }
         // Bringing an earlier state back carries the content reference that state was written with (C19);
@@ -136,7 +138,7 @@ class RecordRestoreService extends BaseService
                     'restore_blocked',
                     'Version ' . $fromVersion . ' cannot be restored as it is: some of its fields no longer fit this form.',
                     Response::HTTP_UNPROCESSABLE_ENTITY,
-                    ['reason' => 'restore_blocked', 'record_id' => $recordId, 'from_version' => $fromVersion, 'blockers' => $plan->blockers]
+                    ['reason' => 'restore_blocked', 'record_id' => $dataRow->getPublicId(), 'from_version' => $fromVersion, 'blockers' => $plan->blockers]
                 );
             }
             // What the restore would write must also satisfy the form as it is now (a rule that changed since
@@ -154,10 +156,11 @@ class RecordRestoreService extends BaseService
             $this->dataRestoreService->apply($plan);
 
             // The owner is not touched: a restore changes what the record says, not whose it is.
-            $dataRow->setTimestamp(new \DateTimeImmutable('now', new \DateTimeZone('UTC')));
+            $dataRow->setTimestamp(\DateTimeImmutable::createFromInterface($this->clock->now())->setTimezone(new \DateTimeZone('UTC')));
             $dataRow->setIdActionTriggerTypes($this->rowMarks->getTriggerTypeId(['trigger_type' => LookupService::ACTION_TRIGGER_TYPES_UPDATED]));
             $this->rowMarks->stampContentRef($dataRow, $context->contentRef);
             $this->rowMarks->stampPageRef($dataRow, $context->pageRef);
+            $this->rowMarks->stampPromptRef($dataRow, $context->promptRef);
 
             $transaction = $this->transactionService->logTransaction(
                 'update',

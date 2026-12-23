@@ -167,6 +167,6 @@ Used by the admin UI's *Copy AI prompt* button in `AddSectionModal`.
 | `src/Controller/Api/V1/Admin/AdminStyleController.php`                 | Hosts the two endpoints                                          |
 | `src/Command/BuildPromptTemplateCommand.php`                           | Optional offline snapshot dumper (NOT used at runtime)           |
 | `config/schemas/api/v1/responses/style/stylesSchema.json`              | Response JSON schema                                             |
-| `migrations/Version20260501000300.php` (`seedMissingRoutes()`)         | Registers the two new `api_routes` rows                          |
+| `db/seed/api_routes.sql`                                               | Registers the two `api_routes` rows                              |
 | `<ai_prompt_template_dir>/prompt_template_base.md`                     | **Committed, hand-authored, loaded per request** (default `docs/ai/...`) |
 | `<ai_prompt_template_dir>/prompt_template.md`                          | Offline snapshot — never read at runtime                         |

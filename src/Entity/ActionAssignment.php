@@ -77,16 +77,16 @@ class ActionAssignment
     #[ORM\Column(name: 'action_ref', type: 'string', length: 191)]
     private string $actionRef = '';
 
-    /** The version of the draw's mapping (`hmac-sha256-v1`). */
+    /** The version of the draw's mapping (`hmac-sha256-v2`; rows drawn before it say `hmac-sha256-v1`). */
     #[ORM\Column(name: 'algorithm', type: 'string', length: 32)]
     private string $algorithm = '';
 
     #[ORM\Column(name: 'assigned_at', type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $assignedAt;
 
-    public function __construct()
+    public function __construct(\DateTimeImmutable $now)
     {
-        $this->assignedAt = new \DateTimeImmutable('now', new \DateTimeZone('UTC'));
+        $this->assignedAt = $now;
     }
 
     public function getId(): ?int

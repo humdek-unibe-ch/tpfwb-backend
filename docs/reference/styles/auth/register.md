@@ -3,8 +3,8 @@
 Audience: Developers and integrators.
 Status: active.
 Applies to: TPF Workbench (backend `RegistrationService`, `@tpfwb/shared`, frontend renderer).
-Last verified: 2026-12-09 (the field flag is `translatable` (was `display`)); 2026-06-04.
-Source of truth: `App\Service\Auth\RegistrationService`, `migrations/Version20260604111011.php` (+ the baseline auth seed), `IRegisterStyle` in `@tpfwb/shared`, and `RegisterStyle.tsx`.
+Last verified: 2026-12-22 (text fields have no default; an empty one takes the system text); 2026-12-09 (the field flag is `translatable` (was `display`)); 2026-06-04.
+Source of truth: `App\Service\Auth\RegistrationService`, `db/seed/rel_fields_styles.sql` and `db/seed/texts.sql`, `IRegisterStyle` in `@tpfwb/shared`, and `RegisterStyle.tsx`.
 
 ## Summary
 
@@ -21,10 +21,9 @@ success alert plus two navigation buttons.
 
 ## Fields
 
-`translatable`: `1` = translatable content, `0` = internal config. Defaults marked
-**(seeded)** are pinned by this repo's migrations; the rest show the frontend
-fallback used when the field is empty (the live `admin/styles/schema` endpoint
-is authoritative for DB defaults).
+`translatable`: `1` = translatable content, `0` = internal config. A **text** field has no default in the database: left empty it arrives as `null`,
+and the client draws its system text in the visitor's language (`config/texts/*.yaml`).
+The column shows the English of that text.
 
 | Field | Type | `translatable` | Default | Purpose |
 |-------|------|-----------|---------|---------|
@@ -35,10 +34,10 @@ is authoritative for DB defaults).
 | `alert_success` | text | 1 | `Registration successful! Please check your email…` | Shown after a successful submit. |
 | `open_registration` | text | 0 | `0` | **Policy flag.** `1` = open registration (no code). `0`/missing = a validation code is required. |
 | `group` | select-group | 0 | `3` (seeded default) | **Group assignment.** Multi-select of the groups every user who registers through this section joins. Stored as the selected group IDs joined into one string (e.g. `2,3`). Applied in **both** modes (in code-required mode it is merged with the code's groups); see Behaviour. |
-| `label_code` | text | 1 | `Validation Code` **(seeded)** | Label above the validation-code input (code-required mode only). |
-| `code_placeholder` | text | 1 | `Enter your code` **(seeded)** | Placeholder inside the validation-code input. |
-| `label_go_home` | text | 1 | `Go Home` **(seeded)** | Post-registration button → home page. |
-| `label_go_to_login` | text | 1 | `Go to Login` **(seeded)** | Post-registration button → login page. |
+| `label_code` | text | 1 | `Validation Code` | Label above the validation-code input (code-required mode only). |
+| `code_placeholder` | text | 1 | `Enter your code` | Placeholder inside the validation-code input. |
+| `label_go_home` | text | 1 | `Go Home` | Post-registration button → home page. |
+| `label_go_to_login` | text | 1 | `Go to Login` | Post-registration button → login page. |
 | `label_pw` | text | 1 | — | Part of the contract; not rendered by the current form (password is set on activation). |
 | `success` | text | 1 | — | Legacy success content field; superseded by `alert_success`. |
 | spacing fields | various | 0 | — | Inherited from `IStyleWithSpacing` (margins/padding). |
@@ -103,7 +102,7 @@ and uses it to (a) conditionally render the code `TextInput` and (b) include
 |------|---------|
 | `src/Service/Auth/RegistrationService.php` | Registration logic (open + code-required modes). |
 | `src/Service/Auth/RegistrationCodeService.php` | `generateUnique()` / batch `generate()` code minting. |
-| `migrations/Version20260604111011.php` | Seeds `label_code`, `code_placeholder`, `label_go_home`, `label_go_to_login` (+ translations). |
+| `db/seed/rel_fields_styles.sql`, `db/seed/texts.sql` | Seeds `label_code`, `code_placeholder`, `label_go_home`, `label_go_to_login` (+ translations). |
 | `config/schemas/api/v1/requests/auth/register.json` | Request schema. |
 | `tests/Service/Auth/RegistrationServiceTest.php` | Open + code-required coverage. |
 | `tpfwb-frontend/.../styles/__tests__/RegisterStyle.test.tsx` | Frontend mode/label coverage. |
@@ -111,8 +110,7 @@ and uses it to (a) conditionally render the code `TextInput` and (b) include
 ## Change history
 
 - `2026-06-04` — Added open-registration support and made the validation-code
-  label/placeholder and the two post-registration buttons CMS-managed
-  (`Version20260604111011`).
+  label/placeholder and the two post-registration buttons CMS-managed.
 - `2026-06-04` — Open registration now enrols the user into **all** groups
   selected in the section's `group` MultiSelect (previously only the first was
   applied because the value was cast with `(int)`).

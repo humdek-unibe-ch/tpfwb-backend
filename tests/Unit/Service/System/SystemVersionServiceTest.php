@@ -39,7 +39,7 @@ final class SystemVersionServiceTest extends TestCase
         $plugins->method('findAllOrderedByName')->willReturn([]);
 
         $connection = $this->createStub(Connection::class);
-        $connection->method('fetchOne')->willReturn('DoctrineMigrations\\Version20260608181148');
+        $connection->method('fetchOne')->willReturn('DoctrineMigrations\\Version20261222090237');
 
         $frameworks = [['name' => 'PHP', 'version' => '8.4.0', 'license' => 'PHP-3.01']];
         $libraries = [['name' => 'doctrine/orm', 'version' => '3.5.2', 'license' => 'MIT']];
@@ -54,7 +54,7 @@ final class SystemVersionServiceTest extends TestCase
         self::assertSame('0.1.0', $version['backend_version']);
         self::assertSame('0.1.0', $version['frontend_version']);
         self::assertSame('0.1.0', $version['plugin_api_version']);
-        self::assertSame('Version20260608181148', $version['database_migration_version']);
+        self::assertSame('Version20261222090237', $version['database_migration_version']);
         self::assertSame([], $version['installed_plugins']);
         self::assertSame($frameworks, $version['frameworks']);
         self::assertSame($libraries, $version['libraries']);

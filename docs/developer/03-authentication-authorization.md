@@ -3,7 +3,7 @@
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-12 (task `2026-12-11-database-fixes` fix 3: logout passes the plain refresh token; refresh looks up `hash('sha256', …)`; ACL from `AclRepository::getUserAcl()`); 2026-12-12 (refresh tokens stored as SHA-256; expired rows removed on issue, task `2026-12-11-database-fixes` P3); 2026-12-08.
+Last verified: 2026-12-23 (access tokens carry a random `jti`, F788); 2026-12-22 (blocked accounts, session end on password change/reset/block, registration limits); 2026-12-18 (own id is the public id, D329); 2026-12-17 (logout optional `device_token` removes that device, D315); 2026-12-16 (two-factor verify keys the limiter on the challenge's user; the public body carries `challenge`, D313); 2026-12-12 (task `2026-12-11-database-fixes` fix 3: logout passes the plain refresh token; refresh looks up `hash('sha256', …)`; ACL from `AclRepository::getUserAcl()`); 2026-12-12 (refresh tokens stored as SHA-256; expired rows removed on issue, task `2026-12-11-database-fixes` P3); 2026-12-08.
 Source of truth: Runtime code, configuration, migrations, and tests in this repository.
 
 ## Security Architecture Overview
@@ -60,13 +60,14 @@ graph TD
   "payload": {
     "iat": 1642680000,
     "exp": 1642683600,
-    "id_users": 1
+    "sub": "3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00",
+    "jti": "5f0c2a9be4d14c0f8a7f3d2b1c6e9a10"
   },
   "signature": "..."
 }
 ```
 
-**Security Note**: JWT tokens contain only the minimal required user identifier (`id_users`) for security best practices. User roles, permissions, and other context are fetched from the database on each request rather than being embedded in the token.
+**Security Note**: JWT tokens contain the person's public id (`sub`, UUID v4) and a random token id (`jti`) for security best practices. User roles, permissions, and other context are fetched from the database on each request rather than being embedded in the token.
 
 ### User Data Endpoint
 
@@ -200,8 +201,9 @@ tries many accounts from one source).
 | Endpoint | Per account (counted per) | Per visitor address | Over the limit |
 |---|---|---|---|
 | `POST /auth/login` | lowercased email; failed attempts only; a successful password check resets it. 15 / 15 minutes | failed attempts only; a success does **not** reset it. 100 / 15 minutes | `429` + `Retry-After` header + `data.retry_after` (seconds), even for the correct password |
-| `POST /auth/two-factor-verify` | `id_users`; wrong codes only; a valid code resets it. 15 / 15 minutes | wrong codes only; a success does not reset it. 100 / 15 minutes | `429` + `Retry-After` + `data.retry_after` |
+| `POST /auth/two-factor-verify` | the user of the `challenge`; wrong codes only; a valid code resets it. 15 / 15 minutes | wrong codes only; a success does not reset it. 100 / 15 minutes | `429` + `Retry-After` + `data.retry_after` |
 | `POST /auth/forgot-password` | lowercased email; every request, known account or not. 3 / 1 hour | every request, whatever the email. 20 / 1 hour | no email is sent and it answers `429` + `Retry-After` + `data.retry_after`; below the limits the answer stays the generic `200 {requested: true}`. Unknown addresses are counted the same way, so the `429` cannot be used to enumerate accounts |
+| `POST /auth/register` | lowercased email; every request, known address or not. 5 / 1 hour | every request. 100 / 1 hour | `429 too_many_registrations` + `Retry-After` + `data.retry_after` |
 
 There is no permanent lockout: a window frees up on its own, and other
 accounts and other visitors are never affected. A blocked address does not
@@ -223,6 +225,10 @@ instance. Unset variables fall back to the defaults in `config/services.yaml`
 | `AUTH_IP_WINDOW` | `15minutes` |
 | `AUTH_RECOVERY_IP_MAX_REQUESTS` | `20` |
 | `AUTH_RECOVERY_IP_WINDOW` | `1hour` |
+| `AUTH_REGISTER_MAX_REQUESTS` | `5` |
+| `AUTH_REGISTER_WINDOW` | `1hour` |
+| `AUTH_REGISTER_IP_MAX_REQUESTS` | `100` |
+| `AUTH_REGISTER_IP_WINDOW` | `1hour` |
 
 Windows are relative time strings without spaces (`15minutes`, `1hour`):
 generated instance `.env` files are unquoted, and the dotenv parser rejects an
@@ -265,16 +271,14 @@ class JWTService
 {
     public function createToken(User $user): string
     {
-        // Create payload with minimal claims - no roles/permissions for security
         $payload = [
-            'id_users' => $user->getId()
+            'sub' => $user->getPublicId(),
+            'jti' => bin2hex(random_bytes(16)),
         ];
 
         // Note: Token TTL is configured in lexik_jwt_authentication.yaml
         // using the JWT_TOKEN_TTL environment variable
 
-        // Create token with minimal payload
-        $user->setUserName($user->getEmail());
         return $this->jwtManager->createFromPayload($user, $payload);
     }
 
@@ -349,7 +353,9 @@ class JWTService
 
 On logout `AuthController` also calls `JWTService::revokeRefreshToken($refreshToken)` with the plain token the client sent;
 the service hashes it (`hash('sha256', …)`) and removes that row (an unknown token changes nothing).
+When the body holds a non-empty `device_token`, `DeviceService::remove` deletes that device of the caller.
 A controller never touches the entity manager or a repository for this.
+Devices and Firebase keys: [push-notifications.md](push-notifications.md).
 
 ## JWT Key Generation & Configuration
 
@@ -540,7 +546,12 @@ public function processRefreshToken(string $refreshTokenString): array
     }
 
     $user = $tokenEntity->getUser();
-    
+    if ($user->isBlocked() === true) {
+        $this->entityManager->remove($tokenEntity);
+        $this->entityManager->flush();
+        throw new AuthenticationException('Invalid or expired refresh token.');
+    }
+
     // Generate new tokens
     $newAccessToken = $this->createToken($user);
     $this->entityManager->remove($tokenEntity); // Invalidate old refresh token
@@ -580,15 +591,14 @@ implementation is **stateless** (no session table) and **state-of-the-art**
 in three respects:
 
 1. **RFC 8693 Token Exchange shape.** The impersonation JWT carries
-   `sub` (and the project alias `id_users`) set to the *target*
-   (effective principal), with the original admin id preserved in the
-   `act` claim:
+   `sub` set to the *target*'s public id (effective principal), with the
+   original administrator's public id preserved in the `act` claim:
 
    ```json
    {
-     "sub": "42",
-     "id_users": 42,
-     "act": { "sub": "1" },
+     "sub": "3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00",
+     "jti": "5f0c2a9be4d14c0f8a7f3d2b1c6e9a10",
+     "act": { "sub": "4a2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b01" },
      "purpose": "impersonation",
      "impersonation": true,
      "exp": 1715170800
@@ -596,20 +606,20 @@ in three respects:
    ```
 
    `act.sub` is the OAuth 2.0 Token Exchange standard for "actor"
-   claims, and the only claim that names the administrator: the
-   `impersonated_by` claim and `act.id_users` of earlier releases are
-   neither written nor read, so a token that carries only those is no
-   impersonation of anybody. `purpose: "impersonation"` is the
-   RFC-recommended way of declaring the token type for any introspection
-   gateway. The boolean `impersonation` is redundant on purpose — it's a
-   fast-path flag the `ApiSecurityListener` reads on every request without
-   parsing `act`.
+   claims, and the only claim that names the administrator: retired
+   actor claims of earlier releases are neither written nor read, so a
+   token that carries only those is no impersonation of anybody.
+   `purpose: "impersonation"` is the RFC-recommended way of declaring
+   the token type for any introspection gateway. The boolean
+   `impersonation` is redundant on purpose — it's a fast-path flag the
+   `ApiSecurityListener` reads on every request without parsing `act`.
 
-   `UserContextService` exposes typed accessors so domain code does not
-   touch the raw payload:
+   The authenticator resolves both public ids to integer ids once and
+   stores the administrator's integer on the request. `UserContextService`
+   exposes typed accessors so domain code does not touch the raw payload:
 
    - `isImpersonating(): bool`
-   - `getImpersonatedByUserId(): ?int` (the admin behind `act.sub`)
+   - `getImpersonatedByUserId(): ?int` (the admin integer resolved from `act.sub`)
    - `getActualUserId(): ?int` (use for audit trails — "who really did this?")
    - `getEffectiveUserId(): ?int` (use for authorisation checks)
 
@@ -633,16 +643,17 @@ in three respects:
      data, start another impersonation chain). These return 403 with a
      clear message.
    - Every other mutation is **allowed** but writes a row to
-     `transactions` recording the admin id (`act.sub`), the target id
-     (`id_users`), the HTTP method, the path, and the route name.
-     Reads do not generate noise — only mutations.
+     `transactions` recording the admin's and target's integer ids
+     (from the request context), the HTTP method, the path, and the
+     route name. Reads do not generate noise — only mutations.
    - The single route `admin_users_stop_impersonate_v1` is always
      allowed even under impersonation, so the admin can always exit.
 
-The `JWTTokenAuthenticator` writes the decoded payload to
-`$request->attributes` (`_jwt_payload`, `_jwt_token`), so the listener
-and the stop-impersonate controller never re-parse the JWT — that would
-both waste CPU and bypass the blacklist check.
+The `JWTTokenAuthenticator` writes the decoded payload and the resolved
+administrator integer to `$request->attributes` (`_jwt_payload`,
+`_jwt_token`, `_impersonator_user_id`), so the listener and the
+stop-impersonate controller never re-parse the JWT — that would both
+waste CPU and bypass the blacklist check.
 
 ### Stop-impersonate flow
 
@@ -701,7 +712,7 @@ the "SSR rendered as admin while client refetched as target" hydration
 mismatch we saw before this rule was made consistent.
 
 > **Note on `/lookups` (route name `system_lookups`).** The canonical
-> `Version20260501000300` API-routes seed (a) ships the route as
+> The API-routes seed `db/seed/api_routes.sql` (a) ships the route as
 > `system_lookups` at `/lookups` (no longer under `/admin/`), and
 > (b) does NOT attach the `admin.access` permission to it.
 > The endpoint exposes pure reference data (timezones, type codes,
@@ -719,8 +730,8 @@ the same Mercure SSE infrastructure the live-sync notices use
 
 - Every authenticated browser session opens exactly one SSE stream via
   the frontend BFF route `/api/auth/events`.
-- `MercureTopicResolver::userImpersonationTopic($id)` defines the
-  topic IRI `https://tpfwb.app/users/{id}/impersonation`.
+- `MercureTopicResolver::userImpersonationTopic($publicId)` defines the
+  topic IRI `https://tpfwb.app/users/{public id}/impersonation`.
 - `AuthEventsController::events()` mints a single subscriber JWT scoped
   to the caller's impersonation topic together with their other topics
   (system update, live-sync, plugin topics). The BFF multiplexes the
@@ -739,14 +750,12 @@ the same Mercure SSE infrastructure the live-sync notices use
   {
     "active": true,
     "targetEmail": "user@example.com",
-    "targetUserId": 42,
-    "adminUserId": 1,
     "expiresAt": 1715170800,
     "expiresIn": 900
   }
   ```
 
-  (`active: false` events omit `targetEmail`, `expiresAt`, `expiresIn`.)
+  (`active: false` events carry only `{"active": false}`.)
 - Failures publishing to Mercure are logged but never roll back the JWT
   state change. The frontend has a `setTimeout(expires_in)` safety-net,
   so the banner disappears at the JWT TTL even if a single Mercure event
@@ -825,8 +834,11 @@ Then run `php bin/console app:access:export` and commit `docs/reference/permissi
 
 ### Password and Sign-in Security
 - Passwords hashed by Symfony's password hasher
-- Login, two-factor and password recovery are rate limited per account and per visitor address (see above)
+- Login, two-factor, password recovery and registration are rate limited per account and per visitor address (see above)
 - Password reset and account validation use single-use emailed links
+- A blocked account is refused at login and two-factor (`403 account_blocked` after a correct secret), at refresh (`401`), and on every later request. The authenticator reads `users.blocked` from the database, not from the cached profile
+- A password change, a password reset and a block delete every refresh token of that person
+- Registration of a known address answers the same `201` as a new one and does not consume the code
 
 ### Access Security
 - Default deny: no group row, no page; no permission, no route; no grant, no edit

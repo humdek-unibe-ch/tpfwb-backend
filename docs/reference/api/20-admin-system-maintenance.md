@@ -4,7 +4,7 @@ Audience: Developers and integrators.
 Status: active.
 Applies to: TPF Workbench Symfony backend (TPF Workbench Manager / Docker Distribution MVP).
 Last verified: 2026-12-04 (an update operation always has a `kind` and the unused statuses `approved` and `running` are gone; routes checked 2026-11-30; advisories, health and maintenance are listed in the developer page).
-Source of truth: `src/Controller/Api/V1/Admin/SystemController.php`, `src/Service/System/*`, the JSON schemas under `config/schemas/api/v1/{requests,responses}/admin/`, and the `api_routes` rows seeded by `migrations/Version20260608160348.php` (plus `migrations/Version20260610124237.php` for `update/releases`, `migrations/Version20260615130915.php` for the `update/frontend/*` routes, and `migrations/Version20260623180726.php` for the `update/mobile-preview/*` routes; the `kind` + `target_frontend_version` columns come from `migrations/Version20260615130842.php`, and `target_mobile_preview_version` from `migrations/Version20260623180726.php`).
+Source of truth: `src/Controller/Api/V1/Admin/SystemController.php`, `src/Service/System/*`, the JSON schemas under `config/schemas/api/v1/{requests,responses}/admin/`, and the `api_routes` rows seeded by `db/seed/api_routes.sql` (including `update/releases`, the `update/frontend/*` routes, and the `update/mobile-preview/*` routes; the `kind` + `target_frontend_version` columns and `target_mobile_preview_version` come from `migrations/Version20261222090234.php`).
 
 ## Overview
 
@@ -42,7 +42,7 @@ and the manager loop routes `GET /manager/system/update/pending` and
 | `admin.system.update` | `admin`    | `update/request`, `update/frontend/request`, `update/mobile-preview/request` |
 
 Both are seeded and granted to the `admin` role by
-`migrations/Version20260608160348.php`. Non-admins receive `403`; unauthenticated
+`db/seed/permissions.sql` and `db/seed/rel_permissions_roles.sql`. Non-admins receive `403`; unauthenticated
 callers receive `401`.
 
 ## Endpoints
@@ -77,7 +77,7 @@ Response `data` (schema: `responses/admin/system_version.json`):
   "frontend_version": "0.1.0",
   "mobile_preview_version": "0.1.0",
   "plugin_api_version": "0.1.0",
-  "database_migration_version": "Version20260608160348",
+  "database_migration_version": "Version20261222090237",
   "deployment": "docker",
   "safe_mode": false,
   "maintenance_mode": false,

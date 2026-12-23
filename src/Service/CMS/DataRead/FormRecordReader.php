@@ -10,8 +10,11 @@ namespace App\Service\CMS\DataRead;
 use App\Repository\DataTableRepository;
 use App\Service\Auth\UserContextService;
 use App\Service\Cache\Core\CacheService;
+use App\Service\CMS\DataQuery\DataQuery;
+use App\Service\CMS\DataQuery\DataSort;
 use App\Service\CMS\DataService;
 use App\Service\CMS\FormFieldKeyResolver;
+use App\Service\Core\PublicId;
 use App\Service\Security\DataAccessSecurityService;
 use Doctrine\ORM\EntityManagerInterface;
 
@@ -32,23 +35,6 @@ class FormRecordReader
         private readonly DataReadService $dataRead,
         private readonly DataService $dataService,
     ) {
-    }
-
-    /**
-     * Get the last record of a data table
-     *
-     * @param string $dataTableName Data table name
-     * @return array<array-key, mixed>
-     */
-    public function getFormRecordData(string $dataTableName): array
-    {
-        $dataTable = $this->dataTableRepository->findOneBy(['name' => $dataTableName, 'deletedAt' => null]);
-        if (!$dataTable) {
-            return [];
-        }
-        $dataTableId = (int) $dataTable->getId();
-        $data = $this->dataRead->getData($dataTableId, 'ORDER BY record_id DESC LIMIT 1', true, $this->userContextService->getCurrentUser()?->getId(), false, true);
-        return $data;
     }
 
     /**
@@ -79,14 +65,22 @@ class FormRecordReader
             ->withEntityScope(CacheService::ENTITY_SCOPE_DATA_TABLE, $dataTableId)
             ->withEntityScope(CacheService::ENTITY_SCOPE_USER, $userId)
             ->getList($cacheKey, function () use ($dataTableId, $userId) {
-                return $this->dataRead->getDataWithAllLanguages($dataTableId, 'ORDER BY record_id DESC LIMIT 1', true, $userId, false, true);
+                return $this->dataRead->rows(new DataQuery(
+                    tableId: $dataTableId,
+                    ownerScope: DataQuery::OWNER_USER,
+                    userId: $userId,
+                    sorts: [new DataSort('record_id', DataSort::DESC)],
+                    limit: 1,
+                    excludeDeleted: true,
+                    allLanguages: true,
+                ));
             });
 
         // Records are stored keyed by the immutable section-id field_key; rename
         // them back to the current human input name for prefill (issue #56).
         // Applied after the cache read so a rename reflects immediately. The same goes for the
         // record version the person's next save must name (`expected_version`).
-        return $this->dataService->withRecordVersions($this->remapRecordKeysToInputNames($dataTableName, $records));
+        return $this->toPublicRows($this->dataService->withRecordVersions($this->remapRecordKeysToInputNames($dataTableName, $records)));
     }
 
     /**
@@ -146,19 +140,52 @@ class FormRecordReader
             ->withEntityScope(CacheService::ENTITY_SCOPE_DATA_TABLE, $dataTableId)
             ->withEntityScope(CacheService::ENTITY_SCOPE_USER, $userId)
             ->getList($cacheKey, function () use ($dataTableId, $recordId) {
-                return $this->dataRead->getDataWithAllLanguages(
-                    $dataTableId,
-                    sprintf('AND record_id = %d', $recordId),
-                    false,
-                    null,
-                    false,
-                    true
-                );
+                return $this->dataRead->rows((new DataQuery(
+                    tableId: $dataTableId,
+                    ownerScope: DataQuery::OWNER_ANY,
+                    limit: 1,
+                    excludeDeleted: true,
+                    allLanguages: true,
+                ))->forRecord($recordId));
             });
 
         $records = $this->remapRecordKeysToInputNames($dataTableName, $records);
 
-        return $withVersion ? $this->dataService->withRecordVersions($records) : $records;
+        return $this->toPublicRows($withVersion ? $this->dataService->withRecordVersions($records) : $records);
+    }
+
+    /**
+     * Participant-facing prefill rows: `record_id` and `id_users` are public ids;
+     * integer ids and the extra `public_id` / `owner_public_id` keys are removed.
+     * Call after {@see DataService::withRecordVersions()} (it needs the integer).
+     *
+     * @param array<array-key, mixed> $records
+     * @return array<array-key, mixed>
+     */
+    private function toPublicRows(array $records): array
+    {
+        $out = [];
+        foreach ($records as $index => $record) {
+            if (!is_array($record)) {
+                $out[$index] = $record;
+                continue;
+            }
+            $publicId = $record['public_id'] ?? null;
+            if (is_string($publicId) && PublicId::isValid($publicId)) {
+                $record['record_id'] = $publicId;
+            } else {
+                unset($record['record_id']);
+            }
+            unset($record['public_id']);
+            if (array_key_exists('owner_public_id', $record) || array_key_exists('id_users', $record)) {
+                $owner = $record['owner_public_id'] ?? null;
+                $record['id_users'] = is_string($owner) && PublicId::isValid($owner) ? $owner : null;
+                unset($record['owner_public_id']);
+            }
+            $out[$index] = $record;
+        }
+
+        return $out;
     }
 
     /**

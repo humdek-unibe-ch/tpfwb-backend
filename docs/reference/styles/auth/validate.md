@@ -3,13 +3,13 @@
 Audience: Developers and integrators.
 Status: active.
 Applies to: TPF Workbench (account-activation API, `@tpfwb/shared`, frontend renderer).
-Last verified: 2026-12-09 (the field flag is `translatable` (was `display`); the note on the removed names no longer prints a field name that no style links, text store part 2); 2026-06-30.
-Source of truth: `IValidateStyle` in `@tpfwb/shared`, `ValidateStyle.tsx`, the token-validation endpoints, `migrations/Version20260604111011.php` (lifecycle status fields), and the seeded `page_routes` (migration `Version20260710093044`).
+Last verified: 2026-12-22 (text fields have no default; an empty one takes the system text); 2026-12-16 (the page route is `/validate/{token}`, token `[a-f0-9]{32}`; D313); 2026-12-09 (the field flag is `translatable` (was `display`); the note on the removed names no longer prints a field name that no style links, text store part 2); 2026-06-30.
+Source of truth: `IValidateStyle` in `@tpfwb/shared`, `ValidateStyle.tsx`, the token-validation endpoints, `db/seed/rel_fields_styles.sql` (lifecycle status fields), and the seeded `page_routes` (`db/seed/page_routes.sql`).
 
 ## Summary
 
 Account-activation page reached from the link in the registration email
-(`/validate/{user_id}/{token}`). It validates the token, lets the user set their
+(`/validate/{token}`). It validates the token, lets the user set their
 name + password, completes activation, then redirects to login. This is where a
 self-registered user (open or code-required) finishes onboarding.
 
@@ -22,8 +22,8 @@ self-registered user (open or code-required) finishes onboarding.
 ## Lifecycle states
 
 The component renders one of four states; the status text for each is now
-CMS-managed (seeded by `Version20260604111011`, with the previous hardcoded
-English as the fallback):
+CMS-managed (fields in `db/seed/rel_fields_styles.sql`), with the system text
+as the fallback:
 
 | State | Trigger | Fields used |
 |-------|---------|-------------|
@@ -34,21 +34,21 @@ English as the fallback):
 
 ## Fields
 
-`translatable`: `1` = translatable content, `0` = internal config. Defaults marked
-**(seeded)** are pinned by this repo's migrations; the rest show the frontend
-fallback used when the field is empty.
+`translatable`: `1` = translatable content, `0` = internal config. A **text** field has no default in the database: left empty it arrives as `null`,
+and the client draws its system text in the visitor's language (`config/texts/*.yaml`).
+The column shows the English of that text.
 
 ### Lifecycle status (added 2026-06-04)
 
 | Field | `translatable` | Default (en) | Purpose |
 |-------|-----------|--------------|---------|
-| `loading_title` | 1 | `Validating Link` **(seeded)** | Heading while the token is verified. |
-| `loading_text` | 1 | `Please wait while we validate your account activation link...` **(seeded)** | Body while the token is verified. |
-| `error_title` | 1 | `Invalid Validation Link` **(seeded)** | Alert title for an invalid/expired link. |
-| `error_heading` | 1 | `Account validation failed` **(seeded)** | Bold heading inside the invalid-link alert. |
-| `error_text` | 1 | `This validation link is invalid or has expired…` **(seeded)** | Fallback body when the link can't be validated (API message wins when present). |
-| `success_title` | 1 | `Success` **(seeded)** | Alert title after activation. |
-| `redirect_text` | 1 | `Redirecting to login in {seconds}s...` **(seeded)** | Countdown text; **must** contain the `{seconds}` placeholder. |
+| `loading_title` | 1 | `Validating Link` | Heading while the token is verified. |
+| `loading_text` | 1 | `Please wait while we validate your account activation link...` | Body while the token is verified. |
+| `error_title` | 1 | `Invalid Validation Link` | Alert title for an invalid/expired link. |
+| `error_heading` | 1 | `Account validation failed` | Bold heading inside the invalid-link alert. |
+| `error_text` | 1 | `This validation link is invalid or has expired…` | Fallback body when the link can't be validated (API message wins when present). |
+| `success_title` | 1 | `Success` | Alert title after activation. |
+| `redirect_text` | 1 | `Redirecting to login in {seconds}s...` | Countdown text; **must** contain the `{seconds}` placeholder. |
 
 de-CH translations are seeded for all seven fields.
 
@@ -85,11 +85,11 @@ the shared mapper — RF-21), the card radius `radius`, and the web-only
 
 ## Behaviour
 
-- The page owns the seeded canonical route `/validate/{user_id}/{token}`
-  (requirements `user_id = \d+`, `token = [A-Za-z0-9._~-]+`). The backend resolver
-  extracts the params, so `ValidateStyle.tsx` reads `route_params.user_id` /
-  `route_params.token` (from `GET /pages/resolve`) rather than parsing the slug.
-  The `user_id` / `token` names are `snake_case` and identical across backend,
+- The page owns the seeded canonical route `/validate/{token}`
+  (requirement `token = [a-f0-9]{32}`). The backend resolver
+  extracts the params, so the style reads `route_params.token`
+  (from `GET /pages/resolve`) rather than parsing the slug.
+  The `token` name is `snake_case` and identical across backend,
   frontend, and mobile (see
   [27-db-driven-public-routing.md](../../../developer/27-db-driven-public-routing.md)).
 - On success the page **always** redirects to login after a 3s countdown
@@ -108,15 +108,15 @@ so the placeholder is mandatory for the countdown to show.
 
 | File | Purpose |
 |------|---------|
-| `migrations/Version20260604111011.php` | Seeds the seven lifecycle status fields (+ translations). |
+| `db/seed/rel_fields_styles.sql`, `db/seed/texts.sql` | Seeds the seven lifecycle status fields (+ translations). |
 | `docs/reference/api/03-user-validation.md` | Token + complete-validation API contract. |
 | `tpfwb-frontend/.../styles/__tests__/ValidateStyle.test.tsx` | Loading + invalid-link label coverage. |
 
 ## Change history
 
 - `2026-06-30` — Activation URL params now come from DB-driven routes (issue #30):
-  the seeded canonical route is `/validate/{user_id}/{token}` (snake_case), and the
+  the seeded canonical route is `/validate/{token}` (snake_case), and the
   renderer reads `route_params` from `GET /pages/resolve` instead of parsing the
   slug.
 - `2026-06-04` — Made the activation lifecycle status text (loading / invalid
-  link / success / redirect countdown) CMS-managed (`Version20260604111011`).
+  link / success / redirect countdown) CMS-managed.

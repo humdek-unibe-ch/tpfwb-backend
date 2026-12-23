@@ -37,7 +37,7 @@
         "httpMethod": {
             "type": ["string", "null"],
             "description": "HTTP method used in the request",
-            "enum": ["GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS"]
+            "enum": ["GET", "POST", "PUT", "DELETE", "PATCH", "HEAD", "OPTIONS", null]
         },
         "requestBodyHash": {
             "type": ["string", "null"],

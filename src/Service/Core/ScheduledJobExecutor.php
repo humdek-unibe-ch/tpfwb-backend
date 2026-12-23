@@ -251,7 +251,7 @@ class ScheduledJobExecutor extends BaseService
         // All terminal statuses (done, failed, skipped) record an execution time.
         $job->setStatus($finalStatus);
         $job->setReason($result->getReason());
-        $job->setDateExecuted(new \DateTime('now', new \DateTimeZone('UTC')));
+        $job->setDateExecuted(\DateTime::createFromInterface($this->clock->realNow()));
         $this->em->flush();
 
         $this->transactionService->logTransaction(
@@ -289,6 +289,10 @@ class ScheduledJobExecutor extends BaseService
                 'reason' => $result->getReason(),
                 'id' => $jobId,
             ],
+        );
+        $this->em->getConnection()->executeStatement(
+            "UPDATE scheduled_jobs SET config = JSON_SET(config, '$.email.body', '') WHERE id = :id AND JSON_EXTRACT(config, '$.email.account_mail') = true",
+            ['id' => $jobId],
         );
         if ($changed === 0) {
             $this->logger->warning('A sent job was no longer running when its result was recorded', ['jobId' => $jobId]);

@@ -65,7 +65,7 @@ final class ActionRandomizationTest extends QaKernelTestCase
         }
         $action = $this->action($name, $this->config($blocks, [
             ActionConfig::RANDOMIZE => true,
-            ActionConfig::RANDOMIZER => [ActionConfig::RANDOMIZER_RANDOM_ELEMENTS => 1] + $randomizer,
+            ActionConfig::RANDOMIZER => $randomizer + [ActionConfig::RANDOMIZER_RANDOM_ELEMENTS => 1],
         ] + $extra));
         $action->setRandomSeed($seed);
         $this->em->flush();
@@ -204,6 +204,24 @@ final class ActionRandomizationTest extends QaKernelTestCase
         self::assertSame(ActionRandomizer::METHOD_EVEN_PRESENTATION, $assignment['method']);
     }
 
+    public function testTheEvenDrawFillsUp(): void
+    {
+        $actionId = $this->randomAction('qa_rand_even_fill', null, [
+            ActionConfig::RANDOMIZER_EVEN_PRESENTATION => true,
+            ActionConfig::RANDOMIZER_RANDOM_ELEMENTS => 2,
+        ]);
+
+        for ($index = 1; $index <= 30; ++$index) {
+            $user = $this->participant('rand.fill.' . $index);
+            $this->saveRecord($user);
+            $assignment = $this->assignmentOf($actionId, (int) $user->getId());
+            self::assertNotNull($assignment);
+            self::assertCount(2, $assignment['block_keys'], 'Every participant is assigned 2 blocks.');
+        }
+
+        self::assertSame(array_fill_keys(self::BLOCKS, 20), $this->countsOf($actionId), '30 participants drawing 2 of 3 blocks count 20 each.');
+    }
+
     public function testAnAdminSaveKeepsTheCountsAndTheAssignments(): void
     {
         $user = $this->participant('rand.adminsave');
@@ -261,7 +279,7 @@ final class ActionRandomizationTest extends QaKernelTestCase
         self::assertStringContainsString('even presentation', $summary, 'It names the method.');
         self::assertStringContainsString('Mode: sticky', $summary);
         self::assertStringContainsString(self::SEED, $summary, 'It names the seed.');
-        self::assertStringContainsString('hmac-sha256-v1', $summary, 'It names the algorithm.');
+        self::assertStringContainsString('hmac-sha256-v2', $summary, 'It names the algorithm.');
         self::assertStringContainsString('1 real participant has been assigned', $summary);
         self::assertStringContainsString('Limits of blinding', $summary, 'It lists what blinding does not hide (C19).');
         self::assertSame(self::SEED, $detail['random_seed']);
@@ -373,7 +391,7 @@ final class ActionRandomizationTest extends QaKernelTestCase
             if (self::coerceInt($waiting) >= $waiters) {
                 return;
             }
-            usleep(100_000);
+            usleep(250_000); // slower than 0.1 s: MySQL refreshes innodb_trx only when nobody read it for that long (F711)
         }
         self::fail('The draws never reached the row lock of the sequence.');
     }

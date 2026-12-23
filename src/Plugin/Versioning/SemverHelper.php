@@ -271,7 +271,7 @@ final class SemverHelper
     /**
      * Determine the kind of change from `$from` to `$to`:
      *   - "patch" when only the patch component increases.
-     *   - "minor" when minor changes (DB migration carried).
+     *   - "minor" when minor changes.
      *   - "major" when major changes (breaking).
      *   - "downgrade" when `$to` < `$from`.
      *   - "same" when versions are equal.

@@ -17,6 +17,7 @@ use App\Service\CMS\UserPermissionService;
 use App\Service\Core\BaseService;
 use App\Service\Core\LookupService;
 use App\Service\Core\UserContextAwareService;
+use App\Service\Security\CallerHoldingsService;
 use App\Service\Security\DataAccessSecurityService;
 use App\Service\Text\FieldValueStore;
 use Symfony\Component\HttpFoundation\Response;
@@ -53,7 +54,27 @@ class EffectivePageResolver extends BaseService implements ResetInterface
         private readonly DataAccessSecurityService $dataAccess,
         private readonly FieldValueStore $fieldValues,
         private readonly TranslationResolver $translations,
+        private readonly CallerHoldingsService $callerHoldings,
+        private readonly LookupService $lookupService,
     ) {
+    }
+
+    /**
+     * Whether the caller may edit this page: `admin.page.update` plus the update grant on it; the superuser holds both. Writes no audit row, so it may run on every page view.
+     */
+    public function mayEdit(Page $page): bool
+    {
+        $user = $this->userContext->getCurrentUser();
+        if ($user === null) {
+            return false;
+        }
+        $userId = (int) $user->getId();
+        if (!$this->callerHoldings->holdsPermission($userId, self::PREVIEW_PERMISSION)) {
+            return false;
+        }
+        $typeId = $this->lookupService->getLookupIdByCode(LookupService::RESOURCE_TYPES, LookupService::RESOURCE_TYPES_PAGES);
+
+        return $typeId !== null && $this->callerHoldings->holdsGrantBits($userId, $typeId, (int) $page->getId(), DataAccessSecurityService::PERMISSION_UPDATE);
     }
 
     /**
@@ -86,7 +107,7 @@ class EffectivePageResolver extends BaseService implements ResetInterface
         }
 
         $userId = (int) $user->getId();
-        if ($this->dataAccess->userHasAdminRole($userId)) {
+        if ($this->mayEdit($page)) {
             return;
         }
 

@@ -27,10 +27,10 @@ final class MigrationChainRoundTripTest extends MigrationRoundTripTestCase
      * Migrations that cannot be reverted, each by a recorded decision. A new migration does not belong here: it gets a
      * working `down()`.
      *
-     * - `Version20261216090000` deletes the five old record styles and `data-container` (D303, D308; D214: before 1.0
-     *   nothing is converted and no old shape is kept).
+     * - `Version20261222090234` and `Version20261222090237` are the install root (D344): they create the schema and
+     *   load the rows of a fresh install, and after the publish step other tables point at the seeded rows.
      */
-    private const IRREVERSIBLE = ['Version20261216090000'];
+    private const IRREVERSIBLE = ['Version20261222090234', 'Version20261222090237'];
 
     public function testFullChainMigratesAndHeadMigrationRoundTrips(): void
     {

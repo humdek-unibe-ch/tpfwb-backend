@@ -28,6 +28,7 @@ final class MailTemplateDefaults
     public const TYPE_WELCOME = 'mail_welcome';
     public const TYPE_RECOVERY = 'mail_recovery';
     public const TYPE_PASSWORD_CHANGED = 'mail_password_changed';
+    public const TYPE_ALREADY_REGISTERED = 'mail_already_registered';
 
     public const TYPES = [
         self::TYPE_2FA,
@@ -35,6 +36,7 @@ final class MailTemplateDefaults
         self::TYPE_WELCOME,
         self::TYPE_RECOVERY,
         self::TYPE_PASSWORD_CHANGED,
+        self::TYPE_ALREADY_REGISTERED,
     ];
 
     public const PAGE_KEYWORD = 'tpfwb-mail-config';

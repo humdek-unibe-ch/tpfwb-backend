@@ -16,59 +16,45 @@ use PHPUnit\Framework\TestCase;
 /**
  * Regression guard for admin plugin routes.
  *
- * The Symfony backend wires plugin admin routes via DB rows declared
- * in several migrations:
- *   - `Version20260522062459.php` (initial routes),
- *   - `Version20260523141331.php` (cancel endpoint),
- *   - `Version20260522102136.php` (the unified `/available` consumer route),
- *   - `Version20260609142641.php` (pin/unpin routes).
- * If a controller method referenced by one of those rows is removed (as
- * happened to `listOperations`, `getOperation`, and `rollback` during
- * the refactor), the route exists but every call to it crashes with
- * a missing-method 500.
+ * The Symfony backend wires plugin admin routes via DB rows loaded from
+ * `db/seed/api_routes.sql`. If a controller method referenced by one of
+ * those rows is removed (as happened to `listOperations`, `getOperation`,
+ * and `rollback` during the refactor), the route exists but every call
+ * to it crashes with a missing-method 500.
  *
- * This test scans every such migration for the canonical
+ * This test scans the seed file for the canonical
  * `App\Controller\Api\V1\Admin\Plugin\Admin*Controller::method`
  * strings and asserts each `method` exists on the matching class.
  */
 final class PluginAdminRoutesConsistencyTest extends TestCase
 {
-    private const MIGRATIONS = [
-        __DIR__ . '/../../../../../../migrations/Version20260522062459.php',
-        __DIR__ . '/../../../../../../migrations/Version20260523141331.php',
-        __DIR__ . '/../../../../../../migrations/Version20260522102136.php',
-        __DIR__ . '/../../../../../../migrations/Version20260609142641.php',
-    ];
+    private const SEED = __DIR__ . '/../../../../../../db/seed/api_routes.sql';
 
     /**
      * @return iterable<string, array{string, string}>
      */
     public static function provideRouteCallables(): iterable
     {
+        $source = file_get_contents(self::SEED);
+        if ($source === false) {
+            throw new \RuntimeException('Seed file db/seed/api_routes.sql is missing or unreadable.');
+        }
+        // The seed writes a backslash as two, so the file holds
+        // `V1\\Admin\\Plugin\\AdminXController::method`.
+        $pattern = '/V1\\\\\\\\Admin\\\\\\\\Plugin\\\\\\\\(Admin[A-Za-z0-9_]*Controller)::([A-Za-z0-9_]+)/';
+        if (!preg_match_all($pattern, $source, $matches, PREG_SET_ORDER)) {
+            return;
+        }
         $seen = [];
-        foreach (self::MIGRATIONS as $migrationPath) {
-            if (!is_file($migrationPath)) {
+        foreach ($matches as $match) {
+            $class = $match[1];
+            $method = $match[2];
+            $key = $class . '::' . $method;
+            if (isset($seen[$key])) {
                 continue;
             }
-            $source = (string) file_get_contents($migrationPath);
-            // Match `Admin<Whatever>Controller::method` anywhere in
-            // the migration; we don't anchor on the full namespace
-            // because two migrations write it slightly differently
-            // (the routes-seeding migration uses
-            // `App\\Controller\\…` strings, the cancel migration
-            // uses a heredoc with `App\Controller\…`).
-            $pattern = '/(Admin[A-Za-z0-9_]*Controller)::([A-Za-z0-9_]+)/';
-            if (!preg_match_all($pattern, $source, $matches, PREG_SET_ORDER)) {
-                continue;
-            }
-            foreach ($matches as $match) {
-                $class = $match[1];
-                $method = $match[2];
-                $key = $class . '::' . $method;
-                if (isset($seen[$key])) continue;
-                $seen[$key] = true;
-                yield $key => ['App\\Controller\\Api\\V1\\Admin\\Plugin\\' . $class, $method];
-            }
+            $seen[$key] = true;
+            yield $key => ['App\\Controller\\Api\\V1\\Admin\\Plugin\\' . $class, $method];
         }
     }
 
@@ -83,7 +69,7 @@ final class PluginAdminRoutesConsistencyTest extends TestCase
             method_exists($fqcn, $method),
             sprintf(
                 'Controller %s is missing method %s referenced by plugin admin routes. ' .
-                'Either restore the method or delete the route row from the matching migration.',
+                'Either restore the method or delete the route row from db/seed/api_routes.sql.',
                 $fqcn,
                 $method,
             ),

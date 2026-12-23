@@ -2,8 +2,8 @@
 
 Audience: Developers and integrators (web, mobile, scripts).
 Status: active.
-Applies to: TPF Workbench Symfony backend with the `entry-form-list` and `data-view` styles (migration `Version20261113120844`).
-Last verified: 2026-12-15 (export route, view_mode, capabilities.export / language_preview, text_length).
+Applies to: TPF Workbench Symfony backend with the `entry-form-list` and `data-view` styles.
+Last verified: 2026-12-22 (history `field_label` is the list's column label); 2026-12-22 (history `before_label`, `after_label` and `value_label` beside option codes, D341); 2026-12-21 (row and selected `labels` beside option codes, `{{<field>__label}}`, empty list labels stay empty, a submit after a newer publish records that version, D338 to D340); 2026-12-18 (a refused write names the record by its public id, D327); 2026-12-16 (`record_id` in rows, routes, URL state and file URLs is the public id; list history items hide integer user ids, `job_id` and `membership_ref`; D313).
 Source of truth: `FormListController`, `PageController`, `FormController`, `App\Service\CMS\FormList\*`, and the JSON schemas `config/schemas/api/v1/common/_form_list_state.json`, `_form_list_error.json`, `responses/frontend/form_list_*.json`, `requests/frontend/list_*.json`.
 
 A list shows the records of a form with search, sort, filters and paging. The
@@ -68,7 +68,7 @@ other refusals match `state` (`401 authentication_required`, `404 page_not_found
 
 A page with a route (`/team/{record_id}`) names its declared route parameters as
 `route[<name>]=<value>` (at most 8, values up to 255 characters), for example
-`...&route[record_id]=3`; `preview=true` asks for the draft of a caller who may edit the page.
+`...&route[record_id]=7c9e6679-7425-40de-944b-e07fc1f90ae7`; `preview=true` asks for the draft of a caller who may edit the page. In one-record mode that route value is the record's public id. A default page-route requirement for a name ending in `_id` is still `\d+` (`PageRouteService`); a route whose requirement does not accept the public id never matches.
 The route is the context of the record template (`{{route.record_id}}`) and of the supporting
 values of a data view. It is not believed: the server accepts the parameters only when one of
 **this page's** active routes has exactly these placeholders and the route resolver maps the
@@ -89,7 +89,7 @@ All parameters of a list live in the namespace `<key>.` (`<key>` is the section'
 | `<key>.q` | 2 to 100 characters after trimming | case-insensitive substring over the searchable columns |
 | `<key>.sort` | `field:asc` or `field:desc`, comma separated, at most 3 | order; each field must be sortable, none twice |
 | `<key>.f.<id>` | by control type | one value per control: text, `a,b` for a multi select, `1`/`0` for yes/no, `from..to` for ranges |
-| `<key>.record` | positive integer | the open record |
+| `<key>.record` | a public id (`PublicId::PATTERN`) | the open record; an integer is `400 invalid_list_parameter` |
 | `<key>.mode` | `view`, `edit`, `create`, `history` | what to do with it (`record` alone means `view`). `history` needs a `record` and is refused with `403 history_disabled` when the list offers no history |
 
 Malformed, unknown or repeated parameters in the namespace are refused with `400`
@@ -104,8 +104,8 @@ inside the visitor's search, so a link to a record survives narrowing the list.
   "list": {"section_id": 311, "page_id": 12, "key": "news", "style": "entry-form-list", "layout": "table",
            "row_css": "", "has_template": false, "view_mode": "list",
            "form_presentation": "modal", "form_section_id": 312, "table_exists": true,
-           "labels": {"add": "Add entry", "empty": "No entries yet.", "search": "Search", "confirm_delete": "Delete this entry?",
-                      "not_found": "This entry is not available.", "export": "Export CSV"}},
+           "labels": {"add": "", "empty": "", "search": "", "confirm_delete": "",
+                      "not_found": "", "export": ""}},
   "columns": [{"field": "title", "label": "Title", "format": "text", "sortable": true, "searchable": true}],
   "controls": [{"id": "status", "type": "select", "field": "status", "label": "Status",
                 "options": [{"value": "open", "label": "open", "count": 4}]}],
@@ -113,7 +113,8 @@ inside the visitor's search, so a link to a record survives narrowing the list.
             "filters": {}, "record": null, "mode": null, "query": {}},
   "capabilities": {"create": true, "search": true, "history": false, "export": false, "language_preview": false,
                    "quick_actions": [{"id": "done", "label": "Mark done", "confirm": null}]},
-  "rows": [{"record_id": 41, "entry_date": "2026-11-13 09:12:00", "version": 2, "values": {"title": "Write report"},
+  "rows": [{"record_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7", "entry_date": "2026-11-13 09:12:00", "version": 2, "values": {"title": "Write report"},
+            "labels": {},
             "is_own": true, "can_update": true, "can_delete": true, "can_view_history": false,
             "quick_actions": ["done"], "detail_url": null}],
   "pagination": {"page": 1, "page_size": 25, "total": 1, "total_pages": 1},
@@ -121,17 +122,19 @@ inside the visitor's search, so a link to a record survives narrowing the list.
 }
 ```
 
-- `list.view_mode` is `list` or `record`. In `record` mode the record comes from the page address (`load_record_from`); URL list parameters do not change it; `rows` is empty (status 200) when the address names no record this page may show. Texts are always complete. Export and language preview are off.
+- `list.view_mode` is `list` or `record`. In `record` mode the record comes from the page address (`load_record_from`) as a public id; a value that is not a public id answers `404 record_not_found`; URL list parameters do not change it; `rows` is empty (status 200) when the address names no record this page may show. Texts are always complete. Export and language preview are off.
 - `capabilities.export` and `capabilities.language_preview` say whether the list offers CSV download and a language preview switch (web draws them; the app ignores both).
 - `values` holds exactly the configured columns, keyed by column field. Formats `file` and `image` are `{ "files": [{ "index", "name", "mime", "size", "url" }] }` with `url` = `/lists/<section>/records/<record>/files/<field>?page_id=<id>&index=<n>` (section-scoped; never a storage path). Format `image` is drawn as a thumbnail, `file` as download links. `text_length` (0 = complete) shortens text columns of a list row that are not option codes; an opened entry and a one-record page always show the full text.
+- `labels` is always present on a row and on `selected` (it may be `{}`). It holds an entry for each configured column whose field is an option field of the table and whose stored value is a non-empty string. The entry is the labels of the comma-separated codes in the visitor's language, joined with `", "`; a code without a label keeps the code. `values` stay the codes. Example: `"values": {"category": "notice,event"}`, `"labels": {"category": "Hinweis, Anlass"}`.
+- `list.labels` (`add`, `empty`, `search`, `export`, `confirm_delete`, `not_found`) is `""` when the editor left the field empty. Clients draw their own system text for an empty label.
 - Prefill of an editable record (`selected.form_values` and form `record_prefill`) gives each `file-input` the same `{files:[…]}` shape. On update, omit the field to keep files; send `{ "remove": true }` to clear all, or `{ "remove_indexes": [0] }` to drop indexes (then an upload replaces a single-file field or appends to a multi-file field).
 - `state.query` is the set of URL parameters that express the served state; clients build links from it and keep unrelated parameters.
 - `capabilities.create` is false for a guest on an own-entries list. `rows[].can_*` are drawing hints, never authorization.
 - `rows[].quick_actions` are the action ids whose condition holds now for that record; `capabilities.quick_actions` carries labels and confirmation texts.
-- `selected` is the open record with `values`, `version`, `can_*`, `quick_actions` and `form_values` (prefill of the list-as-form; null when the caller cannot edit). Send `selected.version` back as `expected_version`.
+- `selected` is the open record with `values`, `labels`, `version`, `can_*`, `quick_actions` and `form_values` (prefill of the list-as-form; null when the caller cannot edit). Send `selected.version` back as `expected_version`.
 - `list.form_section_id` is the list's own section id when it owns the table (`null` for a foreign `data_table` or a `data-view`). Clients draw the list's input children as the form while `state.mode` is `create` or `edit`.
 - `list.table_exists` is false until the form was first submitted; show the empty state and the add button.
-- `list.layout` is `table`, `cards` or `custom` (`custom` only for `data-view`). With `custom`, `list.has_template` is true when the view holds sections, and then every row carries `sections`: the section payloads of the view (the shape of the sections of a page payload) drawn for that record, with their tokens already replaced by the record's values. Only the configured columns plus `record_id`, `entry_date`, `_index` and the option labels `_<field>_label` are available; a file column is not. `list.row_css` holds the classes of the element around the records (web only; `""` for the other layouts). `rows[].sections` is absent when `has_template` is false (draw cards). A `data-view` carries no children in the page payload: the sections of a record reach a client only here.
+- `list.layout` is `table`, `cards` or `custom` (`custom` only for `data-view`). With `custom`, `list.has_template` is true when the view holds sections, and then every row carries `sections`: the section payloads of the view (the shape of the sections of a page payload) drawn for that record, with their tokens already replaced by the record's values. Only the configured columns plus `record_id`, `entry_date`, `_index` and the option labels `{{<field>__label}}` (beside `{{<field>}}`, which stays the code) are available; a file column is not. `list.row_css` holds the classes of the element around the records (web only; `""` for the other layouts). `rows[].sections` is absent when `has_template` is false (draw cards). A `data-view` carries no children in the page payload: the sections of a record reach a client only here.
 
 ## Writes use the ordinary form endpoints
 
@@ -150,6 +153,8 @@ dry run needs none), and always sent by a list client; the rows and `selected` c
 at least 1, is refused with `400` before anything is stored. A stale save keeps the draft on
 the client; the client offers reload, comparison and re-apply.
 
+A submit or update after a newer page version was published is validated against that newer published version, and the record names it (`page:<id>@v<n>`). The client never names the version (D338).
+
 The writes answer to the rules every write follows
 ([17-form-submissions.md](17-form-submissions.md#rules-every-write-follows)): the body only
 carries inputs of the form (as the effective page defines them) and nothing that names the
@@ -162,6 +167,8 @@ right of their group; the operation switches (`allow_create`, `allow_update`,
 ## Current file of a shown record
 
 `GET /cms-api/v1/lists/{section_id}/records/{record_id}/files/{field_key}?page_id=<id>&index=0&language_id=&preview=`
+
+`{record_id}` is the record's public id. An integer id does not match the route and answers `404`.
 
 `section_id` is the `entry-form-list`, `data-view`, `data-view` or
 `data-view` that shows the record. Access follows the **page** (F165): the
@@ -192,8 +199,8 @@ viewer; access is decided on the file request.
 
 `POST /cms-api/v1/lists/{section_id}/records/{record_id}/actions/{action_id}`
 
-Body `{page_id, expected_version}` (and `preview` for the draft) and nothing else. Response
-`{record_id, version, action}`. The client names an action; the **author** defined what it
+`{record_id}` is the public id. Body `{page_id, expected_version}` (and `preview` for the draft) and nothing else. Response
+`{record_id, version, action}` with `record_id` the public id. The client names an action; the **author** defined what it
 writes. Check order: signed in, action exists, record inside the dataset, caller may
 change the record (own, or own entries off plus the table update grant — **Allow edit**
 `allow_update` is not required), the action's `when` still holds, version matches, the
@@ -211,10 +218,10 @@ table update grant (unlike quick actions). A data view has no history.
 
 | Endpoint | Query / body | Result |
 | --- | --- | --- |
-| `GET /cms-api/v1/lists/{id}/records/{record}/history` | `page_id`, `page`, `page_size` (1-100, default 20) | `{items, total, page, page_size, current_version}`; items newest first with `version`, `created_at`, `operation`, `source`, `actor_kind` (`user`, `visitor`, `system`, `job`, `on_behalf`), `actor`, `impersonated_by`, `job_id` (the scheduled job that wrote it; `null` otherwise), `restored_from_version`, `changed_fields`, `is_checkpoint`, `content_ref` (the content that write was made for, e.g. `page:7@v3`; `null` when it named none), `page_ref` (the page version served to the writer; `null` when none) |
+| `GET /cms-api/v1/lists/{id}/records/{record}/history` | `page_id`, `page`, `page_size` (1-100, default 20) | `{items, total, page, page_size, current_version}`; `{record}` is the public id; an integer id answers `404`. Items newest first with `version`, `created_at`, `operation`, `source`, `actor_kind` (`user`, `visitor`, `system`, `job`, `on_behalf`), `actor` (`{"name": string|null, "is_self": bool}`), `impersonated_by` (`null`), `restored_from_version`, `changed_fields`, `is_checkpoint`, `content_ref` (the content that write was made for, e.g. `page:7@v3`; `null` when it named none), `page_ref` (the page version served to the writer; `null` when none). No `job_id` and no `membership_ref`. |
 | `GET .../versions/{version}` | `page_id` | the revision's changes and the record's field state at that version |
 | `GET .../compare` | `page_id`, `from`, `to` | the field changes between two versions |
-| `POST .../restore` | `{page_id, version, expected_version, field_keys?, dry_run?}` | a dry run returns `{restorable, changes, blockers}`; a restore returns `{restored_from_version, version}` |
+| `POST .../restore` | `{page_id, version, expected_version, field_keys?, dry_run?}` | a dry run returns `{dry_run, restorable, record_id, changes, blockers}` with `record_id` the public id; a restore returns `{dry_run, record_id, restored_from_version, version}` with the same public id |
 | `GET .../versions/{version}/files/{field_key}` | `page_id`, `file_language`, `index` | the historical file (attachment, `private, no-store`, sandboxed CSP) |
 
 A change of a revision or a comparison is `{field_key, field_label, language_id,
@@ -225,14 +232,26 @@ file (`kind: file`) `before_files` and `after_files` list
 `{field_key, field_label, language_id, action: set|remove, kind, before, after}` (with
 the same file lists) - they say what the restore would write, so they carry `action`
 instead of `change`. `changed_fields` of a history item is the number of fields the
-revision changed.
+revision changed. `field_label` (also in a state field and in `blockers`) is the label the
+list gives the column, in the request language; a field without a column label keeps the
+input name. The admin data history always sends the input name.
+
+For a value of an option field that is a non-empty string and not truncated, a change
+of a version, of a comparison and of a restore dry run also carries `before_label`
+(when `before` qualifies) and `after_label` (when `after` qualifies); a state field
+of `GET .../versions/{version}` carries `value_label`. The text is that of the row
+`labels`: the labels of the comma-separated codes in the request language, joined
+with `", "`; a code without a label keeps the code. The keys are absent for every
+other field. `before`, `after` and `value` stay the codes. Example:
+`{"field_key": "section_41", "kind": "value", "before": "notice", "before_label": "Hinweis", "after": "event", "after_label": "Anlass"}`.
+The admin data history does not add these keys.
 
 A restore is a **new revision** (history is never rewound), needs the current update
 permission, is validated against the current form and files with the same rules as an
 ordinary save (an old value the input refuses today, a required input the restore would
 empty, a file that is gone), and applies only fields the caller can see. A restore that
 cannot be applied whole answers
-`422 restore_blocked` with `blockers [{field_key, field_label, language_id, reason, detail}]`
+`422 restore_blocked` with `record_id` (the public id), `from_version` and `blockers [{field_key, field_label, language_id, reason, detail}]`
 where `reason` is `field_missing`, `language_missing`, `file_unavailable` or
 `invalid_value`; nothing is applied. Deleted records are not restorable.
 
@@ -257,7 +276,7 @@ Envelope `{status, message, data, error?}`; `data.reason` is machine readable.
 | 401 | `login_required` | a guest on an own-entries list, on history, or on a page that is not open (every list route) |
 | 403 | `operation_disabled`, `history_disabled` | the operation is not offered |
 | 404 | `unknown_action` | page or section not accessible or not on that page; record, version, file or action not found; wrong table, another owner, outside the fixed filter, deleted and missing look the same |
-| 409 | `stale_version`, `action_not_available` | the record changed since it was read; the action's condition no longer holds. `data` carries `record_id`, `expected_version`, `current_version` for `stale_version` |
+| 409 | `stale_version`, `action_not_available` | the record changed since it was read; the action's condition no longer holds. `data` carries `record_id` (the public id), `expected_version`, `current_version` for `stale_version` |
 | 422 | `invalid_form_data`, `restore_blocked` | a value that breaks the rules of its input (`errors [{field, key, rule, message}]`); a restore that cannot be applied whole; also a bundle import whose list does not fit its data |
 | 500 | `invalid_list_config` | a stored configuration that is not valid (the cause is logged, not sent) |
 

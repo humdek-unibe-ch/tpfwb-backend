@@ -8,7 +8,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-14 (PHP 8.5 / Node 26 pins, task 6-12-14-runtime-and-brand\ P2); 2026-12-12 (TPF Workbench rebrand: every range and the plugin API restart at 0.1.0; mobile minimum and recommended 0.1.0); 2026-12-10 (fix 2: core 0.3.0, frontend floor 0.3.0, SurveyJS `compatibility.tpfwb` `>=0.3.0`); 2026-12-10 (text store part 3: plugin API 0.6.0, mobile minimum 0.3.0, system texts and the error contract); 2026-12-09 (the unreleased text store changes the contract of languages, texts, section settings and bundles; part 2 adds the owners menu item, logo, asset, action and global value and the navigation, asset and action bundles at `3.0`); 2026-12-05 (SurveyJS rows, registry has no plugin release); 2026-12-04 (plugin API 0.5.0 row, frontend floor 0.2.2); 2026-12-03.
+Last verified: 2026-12-23 (current matrix snapshot at 0.1.0, F533); 2026-12-16 (current public ids and token-only auth links, D313; version floors stay, D324); 2026-12-14 (PHP 8.5 / Node 26 pins, task `2026-12-14-runtime-and-brand` P2); 2026-12-12 (TPF Workbench rebrand: every range and the plugin API restart at 0.1.0; mobile minimum and recommended 0.1.0); 2026-12-10 (fix 2: core 0.3.0, frontend floor 0.3.0, SurveyJS `compatibility.tpfwb` `>=0.3.0`); 2026-12-10 (text store part 3: plugin API 0.6.0, mobile minimum 0.3.0, system texts and the error contract); 2026-12-09 (the unreleased text store changes the contract of languages, texts, section settings and bundles; part 2 adds the owners menu item, logo, asset, action and global value and the navigation, asset and action bundles at `3.0`); 2026-12-05 (SurveyJS rows, registry has no plugin release); 2026-12-04 (plugin API 0.5.0 row, frontend floor 0.2.2); 2026-12-03.
 Source of truth: Runtime code, configuration, migrations, and tests in this repository.
 
 > For the end-to-end install/update/maintain picture (the Manager Docker path and
@@ -120,7 +120,7 @@ the same change wave:
 > rework, core 0.2.0: one revision journal with the deleted marker and restore, versioned actions with trigger logs,
 > pause, dry run and the needs-attention list, the participant timeline `GET /admin/users/{userId}/timeline`, and forms
 > filled in on behalf of a managed participant: `allow_on_behalf`, the permission `form.on_behalf`,
-> `GET /users/managed`, `on_behalf_of_user_id`; pluginApiVersion `0.3.0`). The same 0.2.0 wave adds the Translations
+> `GET /users/managed`, `on_behalf_of_user_id` (since 2026-12-16 the write key is `on_behalf_of`, the public id); pluginApiVersion `0.3.0`). The same 0.2.0 wave adds the Translations
 > workbench routes (entries, summary, unpublished, save, export, import preview/apply, menu item history): additive
 > admin API the Translations screen of frontend 0.2.0 adopts, so `supports.frontend` stays `>=0.2.0 <0.3.0`. The backend
 > `supports.frontend` was raised from `>=0.1.79 <0.2.0` to `>=0.2.0 <0.3.0` (every pre-1.0 minor is breaking, so it is
@@ -162,8 +162,8 @@ the same change wave:
 > every style-schema field that drives the frontend inspector grouping, and the
 > shared_/web_ field split with the duplicate `pages.id_platform` removed in
 > favour of the existing page access type), the alert/badge/avatar/button/login
-> authoring-polish wave (migration `Version20260619131830`), **and** the
-> field-naming unification (migration `Version20260622165615`): the `shared_`
+> authoring-polish wave, **and** the
+> field-naming unification: the `shared_`
 > prefix is dropped from 47 style props (`shared_color` → `color`,
 > `shared_variant` → `variant`, `shared_radius` → `radius`, …;
 > `shared_height`/`shared_width`/`shared_icon` are kept as reserved-name
@@ -239,7 +239,7 @@ the same change wave:
 > `GET …/update/mobile-preview/preflight`, `POST …/update/mobile-preview/request`
 > (reads reuse `admin.system.read`, the request reuses `admin.system.update`) —
 > plus the `mobile-preview` `SystemUpdateOperation` kind and a
-> `target_mobile_preview_version` column (migration `Version20260623180726`). The
+> `target_mobile_preview_version` column. The
 > preflight applies the preview ⇄ core gate (the target preview's
 > `backendCompatibility.requiredCoreRange` must admit the running core; an
 > unreadable signed release degrades to a warning, never a fabricated block) and
@@ -257,7 +257,7 @@ the same change wave:
 > executed and rolled-back (on a failed health check) exactly like the CLI path.
 
 > **Core 0.1.21 (CMS Live Preview entitlement):** core `0.1.21` seeds the live
-> preview entitlement (migration `Version20260623193630`, granted to the admin
+> preview entitlement (granted to the admin
 > role; renamed to `admin.mobile_preview.read` in core 0.1.48). It is the
 > dedicated entitlement for the frontend's full-screen **Live Preview** surface —
 > a new-tab, free-navigation mobile/web preview to test the real flow — kept
@@ -311,10 +311,10 @@ the same change wave:
 > shows and inserts the readable input name, never the opaque key) moved out of
 > the cached `getSection` payload into its own `GET
 > /cms-api/v1/admin/sections/{section_id}/data-variables` endpoint (permission
-> `admin.page.read`, migration `Version20260629063147`) so a column added by a
+> `admin.page.read`) so a column added by a
 > later submission appears without re-saving the section. A new
 > `PATCH /cms-api/v1/admin/data/tables/{tableName}/columns/display-name`
-> (permission `admin.data.update_columns`, migration `Version20260626121351`)
+> (permission `admin.data.update_columns`)
 > curates labels without touching the storage key. **Frontend 0.1.48** reads the
 > new column shape and fetches the token/label picker endpoint, so **both floors move in
 > lockstep**: frontend `supports.core` `0.1.21 → 0.1.23` and backend
@@ -329,9 +329,9 @@ the same change wave:
 > **Core 0.1.24 (display-name propagation + admin lock):** additive issue #56
 > follow-up — renaming a form input propagates to its `section_<id>` column's
 > auto label on save, `data_tables` gains the same `auto|manual` provenance FK
-> (migration `Version20260629074004`) with a new
+> with a new
 > `PATCH /cms-api/v1/admin/data/tables/{tableName}/display-name` (permission
-> `admin.data.update_tables`, migration `Version20260629074552`), and a `locked`
+> `admin.data.update_tables`), and a `locked`
 > flag + form-section `data_table` inspector block are exposed. All additive, so
 > backend `supports.frontend` stayed `>=0.1.48`; **frontend 0.1.49** adopted the
 > lock UI and raised its `supports.core` `0.1.23 → 0.1.24`.
@@ -356,8 +356,7 @@ the same change wave:
 > **Core 0.1.26 (unified interpolation picker + mail namespacing ⇄ frontend
 > 0.1.53):** additive Interpolation v2 follow-up. A single context-aware endpoint
 > `GET /cms-api/v1/admin/interpolation/variables` (route
-> `admin_interpolation_variables_get`, permission `admin.page.read`, migration
-> `Version20260629110606`) serves the `{{ }}` picker catalog for any context
+> `admin_interpolation_variables_get`, permission `admin.page.read`) serves the `{{ }}` picker catalog for any context
 > (`section` | `page` | `action` | `global`) via `InterpolationVariableService`
 > over `DataVariableResolver`'s per-context catalogs; the seeded auth mail
 > templates move onto the shared `system.*` namespace
@@ -378,8 +377,8 @@ the same change wave:
 > **Core 0.1.27 (type-driven editors + standard columns ⇄ frontend 0.1.54):**
 > the admin columns endpoint now **prepends** the always-present projection
 > columns (`id`/`id_users`/`user_name`/`record_id`/`entry_date`/`id_users_deleted`,
-> flagged `standard:true`/`id:null`/`locked:true`), and migration
-> `Version20260629143116` retypes overloaded fields so the frontend editor is
+> flagged `standard:true`/`id:null`/`locked:true`), and the catalogue
+> retypes overloaded fields so the frontend editor is
 > chosen purely from the field type (7 structured-config blobs `textarea → json`;
 > `html_tag_content` `textarea → code`; the short message fields
 > `error_text`/`empty_text`/`loading_text`/`confirm_message`/`delete_modal_body`
@@ -396,9 +395,9 @@ the same change wave:
 > **Core 0.1.28 (rich-text content fields + field-catalog cleanup ⇄ frontend
 > 0.1.55):** the free-form display fields `text` (shared by the `text` +
 > `highlight` styles) and `blockquote_content` are retyped `markdown-inline →
-> textarea` (migration `Version20260629153921`) so admins author them in the full
+> textarea` so admins author them in the full
 > rich-text editor (Enter, headings, lists, links, alignment); the field catalog
-> is cleaned up (migration `Version20260629150730` unlinks the `multi_select_data`
+> is cleaned up (the catalogue unlinks the `multi_select_data`
 > duplicate from `select` and deletes the dead `web_combobox_data`/`items`/`labels`
 > fields, plus enriches structured-field help). **Frontend 0.1.55** renders the
 > **block** structure of those fields (`TextStyle`/`BlockquoteStyle` render the
@@ -415,8 +414,8 @@ the same change wave:
 > the legacy `GET /cms-api/v1/admin/sections/{section_id}/data-variables` route
 > (added 0.1.23, permission `admin.page.read`) is removed — controller action,
 > `AdminSectionService` wrapper, and `section_data_variables` schema deleted;
-> migration `Version20260629170535` drops the `api_routes` row + its permission
-> link (reversible). It was fully superseded by the unified
+> the `api_routes` row + its permission
+> link are gone. It was fully superseded by the unified
 > `GET /cms-api/v1/admin/interpolation/variables` (0.1.26), which every frontend
 > `>=0.1.53` already uses, so **no floor moves**: backend `supports.frontend`
 > stays `>=0.1.55` and frontend `supports.core` stays `>=0.1.28`. The live pairing
@@ -439,7 +438,7 @@ the same change wave:
 > response gains `route_params` / `matched_url_pattern` / `canonical_url`, dynamic
 > URL segments are exposed to interpolation as `{{route.<snake_case>}}` and folded
 > into the page cache key, the reset/validate flows become parameterized seeded
-> routes (`/reset` + `/reset/{user_id}/{token}`, `/validate/{user_id}/{token}`),
+> routes (`/reset` + `/reset/{token}`, `/validate/{token}`),
 > pages gain a `page_surface` (`public`|`cms`) split, and the admin API adds the
 > portable page-bundle **export/import** (`POST /admin/pages/export`,
 > `GET /admin/pages/{id}/export/suggest`, `POST /admin/pages/import/validate`,
@@ -473,12 +472,11 @@ the same change wave:
 > page-property model is absent from the final consolidated history. Existing
 > page `icon` values are migrated to `navigation_menu_items.icon`; menu item
 > `icon` / `mobile_icon` and membership are then owned entirely by the menu
-> builder (`Version20260710093045`).
+> builder.
 
 > **Core 0.1.33 (navigation overhaul: strict contract v2 ⇄ frontend 0.1.59 —
 > breaking):** destructive pre-release cleanup of the menu-builder model into
-> one strict final contract. Migrations `Version20260710092337` and
-> `Version20260710093045` create and seed the final shape directly, including
+> one strict final contract. The schema and seed of a fresh install create and seed the final shape directly, including
 > `navigation_menu_items.layer` (`'top'`/NULL — top header row for `web_header`
 > root items on the double presets), drops the dead `id_child_source` /
 > `auto_include_depth` columns and the `navigationChildSources` lookup type,
@@ -511,7 +509,7 @@ the same change wave:
 > duplicate helpers deleted); its preview-image `supports.core` floor moves
 > `0.1.32 → 0.1.33` (see "Mobile ⇄ core coupling").
 > The same 0.1.33 wave also ships the **child-page navigation presentation**
-> contract (migration `Version20260710093045`): `navigationChildrenNavModes`
+> contract: `navigationChildrenNavModes`
 > lookups (`sidebar`/`pills`/`none`), menu-level `children_nav` default +
 > `show_breadcrumbs` toggle, per-item `children_nav` override, emitted on web
 > menus in `GET /navigation` and mirrored in the admin payloads + bundle v2.0.
@@ -521,8 +519,7 @@ the same change wave:
 > pages `title`/`titles` fields land in the same versions — no extra floor
 > moves beyond the 0.1.33 ⇄ 0.1.59 pairing above.
 > The wave's remaining additions are **additive inside the same pairing**:
-> anonymous page-view analytics + the admin dashboard API (migrations
-> `Version20260710092337` / `Version20260710093046`: `page_views`/`page_view_referrers` tables, the
+> anonymous page-view analytics + the admin dashboard API (`page_views`/`page_view_referrers` tables, the
 > `admin.analytics.read` permission, `GET /admin/analytics/summary` +
 > `GET /admin/analytics/today` consumed by the frontend 0.1.59 `/admin`
 > dashboard, which hides the widgets without the permission), the branding
@@ -535,7 +532,7 @@ the same change wave:
 > **CMS-in-CMS polish wave (same core 0.1.33 ⇄ frontend 0.1.59 pairing —
 > breaking style contract):** the list/detail feature ships polished in the same
 > release pair. The **`show-user-input` style is renamed `entry-form-list`**
-> (migration `Version20260710093048`; sections keep their `id_styles` FK) — a
+> (sections keep their `id_styles` FK) — a
 > breaking render-contract change, so the cross-layer anchor moves to
 > `@tpfwb/shared` **`1.21.5`** (breaking wave previously staged as shared 3.0.0: `IEntryTableStyle` /
 > `IEntryTableEntry` replace the `IShowUserInput*` types, `STYLE_REGISTRY` key
@@ -557,8 +554,7 @@ the same change wave:
 > the rename in the same wave via `@tpfwb/shared` `1.21.5`.
 
 > **Core 0.1.34 (first-class `cms_app` product unit ⇄ frontend 0.1.60 —
-> breaking):** CMS-in-CMS apps become a first-class entity. Migrations
-> `Version20260710092337` / `Version20260710093044` add the `cms_apps` table (hub FKs for form section +
+> breaking):** CMS-in-CMS apps become a first-class entity. The schema and seed of a fresh install add the `cms_apps` table (hub FKs for form section +
 > list/detail pages), `pages.id_cms_app` / `pages.cms_app_role` (strict roles
 > `form` / `cms_list` / `cms_detail` / `public_list` / `public_detail` / `other`;
 > primary roles unique per app), separate `admin.cms_app.*` permissions, and the
@@ -586,7 +582,7 @@ the same change wave:
 
 > **Open-in-modal sizing + import viewer-groups (additive, same 0.1.31 / 0.1.57
 > wave):** further additive issue #30 follow-up. Core adds two page-property
-> fields `modal_width` + `modal_height` (migration `Version20260710093044`, page
+> fields `modal_width` + `modal_height` (page
 > types `core` + `experiment`), projects them onto the single-page content
 > response (`get_page.json` `page.modal_width|modal_height`, free CSS length /
 > `auto` / null = default 80%), and accepts an additive `accessGroups` option on
@@ -715,56 +711,30 @@ the same change wave:
 
 | Component | Version | Anchored to |
 |-----------|---------|-------------|
-| Host CMS (`tpfwb.cms_version`) | `0.3.0` | the text store wave (core 0.3.0; it also carries the untagged 0.2.0 December 2026 revision rework) |
-| Host plugin API (`tpfwb.plugin_api_version`) | `0.6.0` | consumed by a manifest's top-level `pluginApiVersion` (a registry release document's `compatibility.pluginApi`); 0.3.0 adds the journal API and the plugin seed, 0.4.0 the manifest key `security.requestHeaders` (both additive), 0.5.0 removes the second names of manifest keys (a route's `permission`, `compatibility.core`, `compatibility.pluginApi`) and requires the `archive` block in an archive's `plugin.json`, 0.6.0 adds the manifest `texts`, `settings[].translatable`, `PluginTextServiceInterface` and `ServiceException::keyed()` (additive; unreleased, text store). The web frontend loads a plugin only up to the `PLUGIN_API_VERSION` of its `@tpfwb/shared` (`PluginRuntime`), so a plugin that declares 0.5.0 needs a frontend on shared 1.37.0 or newer |
-| `@tpfwb/shared` | `1.24.0` | npm (1.21.x wave + rate-limit helpers / `alert_rate_limited` in 1.22.0 + `files_public` in 1.22.1; data-view types, URL grammar and form-error helpers in 1.24.0). Not published yet: the consumers already pin `1.24.0`, so a registry-backed `npm ci` fails with a 404 until it is published. Do not use staged git tags `v2*` / `v3*` from this branch. |
-| `tpfwb-frontend` | `0.1.73` | scaffold wizard sends `form_fields[].translatable`; remembered splitter, inspector search, sidebar header (P2/P3 of admin-editor-polish) |
-| `tpfwb-frontend` → `@tpfwb/shared` | `1.24.0` (not on npm yet) | strict menu payload + header layer + footer preset contract + entry-form-list style types + cms-app types + resolve helpers + `should_fallback` + rate-limit helpers + `files_public`; 1.24.0 adds the data-view types, URL grammar and form-error helpers |
-| `tpfwb-frontend` → core (`release-manifest.json` `supports.core`) | `>=0.1.48 <0.2.0` | core 0.1.48 wave (role-scope) |
-| `tpfwb-backend` → frontend (`release-manifest.json` `supports.frontend`) | `>=0.3.0 <0.4.0` | frontend 0.3.0 reads the code in `error` and the text in `message`, the system texts of `GET /texts/{audience}` and bundles at `3.0` (core 0.3.0, the text store); before it, frontend 0.2.2 sent only the one shape of each request and read only the one shape of each response (plugin API 0.5.0, shared 1.37.0); 0.2.0 adopted the December 2026 rework screens and routes |
-| `tpfwb-backend` → manager (`release-manifest.json` `supports.manager`) | `>=1.7.0` | manager that backs up form_files/assets/plugin volumes (registry `requiresManager` raised at publish) |
-| `tpfwb-mobile-preview` image (`tpfwb-mobile`) | `0.1.35` | entry lists on the phone; floor-neutral for manager |
-| `tpfwb-mobile-preview` → core (`release-manifest.json` `supports.core`) | `>=0.1.45 <0.2.0` | list is the form; pair via `supports.core` |
-| `tpfwb-mobile-preview` `mobileRendererVersion` | `0.1.0` | the mobile renderer contract the image advertises; plugin `compatibility.mobile` ranges gate against it |
-| `tpfwb-mobile` | `0.1.35` | `entry-form-list` / `data-view` renderer, participant create/edit/delete, history and conflict handling, uploads |
-| `tpfwb-mobile` → `@tpfwb/shared` | `1.24.0` (not on npm yet) | strict menu payload + active-trail helpers + entry-form-list style types + `buildPagesResolveUrl` (pinned via `overrides`; SurveyJS mobile peer raised to `^1.22.1`); 1.24.0 adds the data-view types, URL grammar and form-error helpers |
-| `tpfwb-manager` (tool) | `1.6.6` | installs/routes/updates the mobile-preview service; **provisions it by default on every install** (auxiliary — a registry with no compatible preview does not fail the install) and bootstraps it via `update-mobile-preview`; runs the dual-axis plugin mobile gate (RN/Expo read from the descriptor's top-level `reactNativeVersion`/`expoSdkVersion`) |
-| `tpfwb-pl-survey_js` (`compatibility.tpfwb`) | `>=0.3.0` | open range (manifest 0.6.0): needs core `0.3.0`, the first core with the text store and the error contract. The registry lists no release of the plugin yet: its 11 earlier release records (`compatibility.pluginApi` `>=0.1.0 <0.2.0`, a closed range no current host accepts) were removed on 2026-12-05, and the plugin reaches the registry through its signed release flow |
-| `tpfwb-pl-survey_js` (`pluginApiVersion`) | `0.6.0` | host plugin API `0.6.0` (manifest 0.6.0 declares its `texts`; its refusals throw `ServiceException` with a code) |
-| `tpfwb-pl-survey_js` (`compatibility.mobile`) | `>=0.4.0` | mobile renderer contract axis (gated vs the preview image's `mobileRendererVersion`) |
-| `tpfwb-pl-survey_js` runtime targets | `react ^19`, `node ^22`, `reactNative ^0.83`, `expoSdk ^55` | client runtimes |
-
-> **Text store (unreleased, task `2026-12-04-text-store`):** core, `@tpfwb/shared`,
-> the web frontend and mobile change together, and a client built for the old core
-> or the old shared package breaks against the new one: languages are numbered
-> from 1 (there is no `all` row), page and section fields carry `translatable` (not
-> `display`), the five settings of a section are properties of the section (there
-> is no `global_fields`), the words of options and list columns are texts of the
-> items (there is no `option_labels`), the texts of menu items, the logo, assets
-> (alt), actions and global values are texts of the store too (no
-> `navigation_menu_item_translations`, `action_translations`, `assets.alt` or
-> `global_values` field), and the bundles are `tpfwb/page-bundle`,
-> `tpfwb/section-bundle`, `tpfwb/navigation-bundle`, `tpfwb/asset-bundle`
-> and (new) `tpfwb/action-bundle`, all version `3.0`. Part 3 adds the system texts
-> (`GET /texts/{audience}`, the mail and mobile app texts are system texts, `tpfwb-mobile-config`
-> stays without fields and the configuration editor shows them in place) and one error contract (`error` is a code, `message` the text in the request language,
-> `meta.message_key`); the minimum mobile release is `0.3.0` and the plugin API `0.6.0`. The slice
-> package `@tpfwb/shared` `1.38.0-slice` carries the client side until `1.38.0`
-> is published; the floors of the manifests are set when the wave is released.
+| Host CMS (`tpfwb.cms_version`) | `0.1.0` | `tpfwb-backend/config/services.yaml` |
+| Host plugin API (`tpfwb.plugin_api_version`) | `0.1.0` | `tpfwb-backend/config/services.yaml` and `release-manifest.json` |
+| `@tpfwb/shared` | `0.1.10` | `tpfwb-shared/package.json`; web and mobile pin the same version |
+| `tpfwb-frontend` | `0.1.0` | `tpfwb-frontend/package.json` |
+| `tpfwb-frontend` → core (`supports.core`) | `>=0.1.0 <0.2.0` | `tpfwb-frontend/release-manifest.json` |
+| `tpfwb-backend` → frontend (`supports.frontend`) | `>=0.1.0 <0.2.0` | `tpfwb-backend/release-manifest.json` |
+| `tpfwb-backend` → manager (`supports.manager`) | `>=0.1.0` | `tpfwb-backend/release-manifest.json` |
+| `tpfwb-mobile` and its preview image | `0.1.0` | `tpfwb-mobile/release-manifest.json` |
+| preview image → core and manager (`supports`) | `>=0.1.0 <0.2.0` each | `tpfwb-mobile/release-manifest.json` |
+| preview image `mobileRendererVersion` | `0.6.0` | `tpfwb-mobile/web-preview/preview-plugins.json` |
+| `tpfwb-manager` | `0.1.0` | `tpfwb-manager/packages/schemas/src/version.ts` |
+| `tpfwb-pl-survey_js` | `0.1.0`, plugin API `0.1.0` | `plugins/tpfwb-pl-survey_js/plugin.json` |
+| `tpfwb-pl-survey_js` → core, mobile renderer | `>=0.1.0 <0.2.0`, `>=0.4.0` | `plugins/tpfwb-pl-survey_js/plugin.json` `compatibility` |
 
 > **Pre-1.0 SemVer.** TPF Workbench core, the plugin API, and plugins are in the `0.x`
 > series, where **every MINOR bump is breaking**. A `compatibility.tpfwb` range
-> therefore tracks one core MINOR (`>=0.1.0 <0.2.0`), not one MAJOR. `@tpfwb/shared`
-> is the exception: it is a published SDK already on the `1.x` line, so the standard
-> "MAJOR = breaking" SemVer applies to it.
+> therefore tracks one core MINOR (`>=0.1.0 <0.2.0`), not one MAJOR. `@tpfwb/shared` restarted at `0.1.0` with the rebrand (D290) and follows the same rule.
 
 > **Mobile ⇄ core coupling (one-directional `supports.core`).** The registry
 > resolver's bidirectional `release-manifest.json` gate pairs **frontend ⇄
 > core**. The mobile-preview image also ships `release-manifest.json` with
-> `supports.core` (on 2026-11-30 `>=0.2.0 <0.3.0`, mobile 0.2.0); that range is emitted into
+> `supports.core` (today `>=0.1.0 <0.2.0`); that range is emitted into
 > `mobile-preview-release.json` as `requiredCoreRange` and is the authoritative
-> pairing signal — **not** equality between the mobile package SemVer (may stay
-> `0.1.33`) and the core version. Core intentionally does **not** declare
+> pairing signal — **not** equality between the mobile package SemVer and the core version. Core intentionally does **not** declare
 > `supports.mobile`. `@tpfwb/shared` still catches typed response-shape
 > drift. Until the auto-core-release resolver also assembles mobile-preview
 > candidates, treat mobile↔core behavioral couplings as coordinated releases

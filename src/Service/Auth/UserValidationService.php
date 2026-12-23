@@ -13,6 +13,7 @@ use App\Entity\ScheduledJob;
 use App\Entity\User;
 use App\Exception\ServiceException;
 use App\Repository\LanguageRepository;
+use App\Repository\UserRepository;
 use App\Service\CMS\LiveLanguages;
 use App\Service\Core\BaseService;
 use App\Service\Core\JobSchedulerService;
@@ -20,6 +21,7 @@ use App\Service\Core\LookupService;
 use App\Service\Core\ScheduledJobExecutor;
 use App\Service\Core\TransactionService;
 use Doctrine\ORM\EntityManagerInterface;
+use Psr\Clock\ClockInterface;
 use Psr\Log\LoggerInterface;
 use Symfony\Component\HttpFoundation\Response;
 
@@ -50,6 +52,8 @@ class UserValidationService extends BaseService
         private readonly string $frontendBaseUrl,
         private readonly LiveLanguages $liveLanguages,
         private readonly LanguageRepository $languageRepository,
+        private readonly ClockInterface $clock,
+        private readonly UserRepository $userRepository,
     ) {
     }
 
@@ -68,14 +72,10 @@ class UserValidationService extends BaseService
 
         try {
             $token = $this->generateValidationToken();
-            $user->setToken($token);
+            $user->setToken($this->hashToken($token));
 
             $status = $this->lookupService->findByTypeAndCode(LookupService::USER_STATUS, LookupService::USER_STATUS_INVITED);
             $user->setStatus($status);
-
-            if ($user->isBlocked() === null) {
-                $user->setBlocked(true);
-            }
 
             $job = $this->scheduleValidationEmail((int) $user->getId(), $token, $emailConfig);
 
@@ -87,7 +87,7 @@ class UserValidationService extends BaseService
                 'success' => true,
                 'token' => $token,
                 'job_id' => $job->getId(),
-                'validation_url' => $this->buildValidationUrl((int) $user->getId(), $token),
+                'validation_url' => $this->buildValidationUrl($token),
                 'message' => 'Validation email has been queued.',
             ];
         } catch (\Throwable $e) {
@@ -107,18 +107,15 @@ class UserValidationService extends BaseService
      * The user a validation link points at, once the token of the link is the one stored for them. Nothing is
      * changed: the form of the link can be shown before the account is set up.
      *
-     * @throws ServiceException 404 when the user does not exist, 400 when the token does not match
+     * @throws ServiceException 404 `validation_token_invalid` when the token is unknown or already used
      */
-    public function requireUserForToken(int $userId, string $token): User
+    public function requireUserForToken(string $token): User
     {
-        $user = $this->entityManager->getRepository(User::class)->find($userId);
-        if (!$user) {
-            throw ServiceException::keyed('user_not_found', 'server.auth.user_not_found', Response::HTTP_NOT_FOUND);
+        $user = $this->userRepository->findOneByTokenHash($this->hashToken($token));
+        if (!$user instanceof User) {
+            throw ServiceException::keyed('validation_token_invalid', 'server.validation.invalid_token', Response::HTTP_NOT_FOUND);
         }
-
-        if ($user->getToken() !== $token) {
-            throw ServiceException::keyed('invalid_token', 'server.validation.invalid_token', Response::HTTP_BAD_REQUEST);
-        }
+        $this->refuseIfBlocked($user);
 
         return $user;
     }
@@ -126,28 +123,34 @@ class UserValidationService extends BaseService
     /**
      * Validate a token and activate the user account.
      *
-     * @param int    $userId User ID.
-     * @param string $token  Validation token.
+     * @param string $token Validation token from the mailed link.
      * @return array<string, mixed> Result of validation.
      */
-    public function validateToken(int $userId, string $token): array
+    public function validateToken(string $token): array
     {
+        $userId = 0;
+        $startedHere = !$this->entityManager->getConnection()->isTransactionActive();
         try {
-            $this->entityManager->beginTransaction();
-
-            $user = $this->entityManager->getRepository(User::class)->find($userId);
-            if (!$user) {
-                $this->entityManager->rollback();
-                return [
-                    'success' => false,
-                    'error' => 'User not found',
-                    'message_key' => 'server.auth.user_not_found',
-                ];
+            if ($startedHere) {
+                $this->entityManager->beginTransaction();
             }
 
+            $user = $this->userRepository->findOneByTokenHash($this->hashToken($token));
+            if (!$user instanceof User) {
+                if ($startedHere) {
+                    $this->entityManager->rollback();
+                }
+                throw ServiceException::keyed('validation_token_invalid', 'server.validation.invalid_token', Response::HTTP_NOT_FOUND);
+            }
+
+            $userId = (int) $user->getId();
+            $this->refuseIfBlocked($user);
             $activeStatus = $this->lookupService->findByTypeAndCode(LookupService::USER_STATUS, LookupService::USER_STATUS_ACTIVE);
-            if ($user->getStatus()?->getLookupCode() === LookupService::USER_STATUS_ACTIVE) {
-                $this->entityManager->rollback();
+            $alreadyActive = $user->getStatus()?->getLookupCode() === LookupService::USER_STATUS_ACTIVE;
+            if ($alreadyActive && $user->getToken() === null) {
+                if ($startedHere) {
+                    $this->entityManager->rollback();
+                }
                 return [
                     'success' => false,
                     'error' => 'Account is already active.',
@@ -155,20 +158,11 @@ class UserValidationService extends BaseService
                 ];
             }
 
-            if ($user->getToken() !== $token) {
-                $this->entityManager->rollback();
-                return [
-                    'success' => false,
-                    'error' => 'Invalid validation token',
-                    'message_key' => 'server.validation.invalid_token',
-                ];
-            }
-
-            $user->setBlocked(false);
             $user->setToken(null);
             if ($activeStatus) {
                 $user->setStatus($activeStatus);
             }
+            $user->markActivated(\DateTimeImmutable::createFromInterface($this->clock->now())->setTimezone(new \DateTimeZone('UTC')));
 
             $this->entityManager->flush();
 
@@ -182,13 +176,14 @@ class UserValidationService extends BaseService
                 false,
                 json_encode([
                     'action' => 'account_validated',
-                    'token' => $token,
                     'email' => $user->getEmail(),
                     'welcome_job_id' => $welcomeJobId,
                 ]) ?: null
             );
 
-            $this->entityManager->commit();
+            if ($startedHere) {
+                $this->entityManager->commit();
+            }
 
             return [
                 'success' => true,
@@ -196,11 +191,17 @@ class UserValidationService extends BaseService
                 'user_id' => $userId,
                 'welcome_job_id' => $welcomeJobId,
             ];
+        } catch (ServiceException $e) {
+            if ($startedHere && $this->entityManager->getConnection()->isTransactionActive()) {
+                $this->entityManager->rollback();
+            }
+            throw $e;
         } catch (\Throwable $e) {
-            $this->entityManager->rollback();
+            if ($startedHere && $this->entityManager->getConnection()->isTransactionActive()) {
+                $this->entityManager->rollback();
+            }
             $this->logger->error('Failed to validate token', [
                 'userId' => $userId,
-                'token' => $token,
                 'error' => $e->getMessage(),
             ]);
 
@@ -235,7 +236,7 @@ class UserValidationService extends BaseService
             }
 
             $token = $this->generateValidationToken();
-            $user->setToken($token);
+            $user->setToken($this->hashToken($token));
             $this->entityManager->flush();
 
             $job = $this->scheduleValidationEmail($userId, $token, $emailConfig);
@@ -267,7 +268,7 @@ class UserValidationService extends BaseService
                 'message' => 'Validation email resent successfully',
                 'token' => $token,
                 'job_id' => $job->getId(),
-                'validation_url' => $this->buildValidationUrl($userId, $token),
+                'validation_url' => $this->buildValidationUrl($token),
             ];
         } catch (\Throwable $e) {
             $this->logger->error('Failed to resend validation email', [
@@ -309,7 +310,7 @@ class UserValidationService extends BaseService
 
         $jobId = $this->jobSchedulerService->scheduleDirectEmailJob(
             $emailConfig,
-            new \DateTime('now', new \DateTimeZone('UTC')),
+            \DateTime::createFromInterface($this->clock->now())->setTimezone(new \DateTimeZone('UTC')),
             $userId
         );
 
@@ -324,6 +325,13 @@ class UserValidationService extends BaseService
     public function executeScheduledValidationEmail(int $jobId): bool
     {
         return $this->jobExecutor->executeJob($jobId, LookupService::TRANSACTION_BY_BY_SYSTEM) !== false;
+    }
+
+    private function refuseIfBlocked(User $user): void
+    {
+        if ($user->isBlocked() === true) {
+            throw ServiceException::keyed('account_blocked', 'server.auth.account_blocked', Response::HTTP_FORBIDDEN);
+        }
     }
 
     private function generateValidationToken(): string
@@ -348,7 +356,7 @@ class UserValidationService extends BaseService
             MailTemplateDefaults::TYPE_CONFIRM,
             [
                 'user_name'       => $user->getName() ?: $user->getEmail(),
-                'validation_url'  => $this->buildValidationUrl($userId, $token),
+                'validation_url'  => $this->buildValidationUrl($token),
             ],
             array_merge(
                 ['recipient_emails' => $user->getEmail()],
@@ -389,7 +397,7 @@ class UserValidationService extends BaseService
         try {
             $jobId = $this->jobSchedulerService->scheduleDirectEmailJob(
                 $resolved,
-                new \DateTime('now', new \DateTimeZone('UTC')),
+                \DateTime::createFromInterface($this->clock->now())->setTimezone(new \DateTimeZone('UTC')),
                 $userId
             );
 
@@ -411,9 +419,14 @@ class UserValidationService extends BaseService
         }
     }
 
-    private function buildValidationUrl(int $userId, string $token): string
+    private function buildValidationUrl(string $token): string
     {
-        return $this->buildFrontendUrl(sprintf('/validate/%d/%s', $userId, $token));
+        return $this->buildFrontendUrl(sprintf('/validate/%s', $token));
+    }
+
+    private function hashToken(string $token): string
+    {
+        return hash('sha256', $token);
     }
 
     private function resolveUserMailLocale(User $user): ?string

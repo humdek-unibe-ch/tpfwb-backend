@@ -17,19 +17,21 @@ namespace App\Service\Core;
 final class UserDataRemoval
 {
     /**
-     * @param array<string, int> $removed rows per kind (for `transactions` and
-     *        `data_access_audits` the rows detached from the user, not deleted)
+     * @param array<string, int> $removed rows per kind that are gone or lost their content
      * @param list<int> $dataTableIds data tables whose rows changed, to clear their caches
      * @param list<\Closure(): void> $afterCommit work that plugins asked to run
      *        after the commit (see {@see \App\Plugin\Event\UserDataCleanupEvent})
      * @param list<string> $fileKeys logical keys of the stored files the erased rows and their
      *        history named; deleted after the commit unless a surviving value still names them
+     * @param array<string, int> $detached rows that stay without the person (`transactions`,
+     *        `data_access_audits`, `revision_actor_links`)
      */
     public function __construct(
         public readonly array $removed,
         public readonly array $dataTableIds,
         public readonly array $afterCommit,
         public readonly array $fileKeys = [],
+        public readonly array $detached = [],
     ) {
     }
 }

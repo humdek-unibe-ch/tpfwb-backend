@@ -67,6 +67,7 @@ final class UserManagementLifecycleTest extends QaWebTestCase
             $this->em,
             $this->service(UserPasswordHasherInterface::class),
             $this->service(LookupService::class),
+            $this->service(\Psr\Clock\ClockInterface::class),
         );
         $this->groups = new GroupFactory($this->em);
     }
@@ -97,7 +98,7 @@ final class UserManagementLifecycleTest extends QaWebTestCase
         $identity = $this->assertEnvelopeSuccess(
             $this->jsonRequest('GET', '/cms-api/v1/auth/user-data', null, $userToken)
         );
-        self::assertSame($userId, $identity['id'] ?? null, 'user-data must resolve the logged-in factory user.');
+        self::assertSame($user->getPublicId(), $identity['id'] ?? null, 'user-data must resolve the logged-in factory user.');
         self::assertSame(self::USER_EMAIL, $identity['email'] ?? null);
         $groupNames = array_column($this->asList($identity['groups'] ?? []), 'name');
         self::assertContains('qa_lifecycle_group', $groupNames, 'Identity payload must reflect the membership.');

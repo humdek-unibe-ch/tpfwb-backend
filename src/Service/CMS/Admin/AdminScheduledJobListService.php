@@ -27,6 +27,7 @@ class AdminScheduledJobListService extends BaseService
         private readonly CacheService $cache,
         private readonly ActionBlinding $blinding,
         private readonly AdminScheduledJobFormatter $formatter,
+        private readonly AdminScheduledJobAccess $access,
     ) {
     }
 
@@ -43,13 +44,14 @@ class AdminScheduledJobListService extends BaseService
         string $sort = 'adjusted_execution_time',
         string $sortDirection = 'asc'
     ): array {
+        $visible = $this->access->visibleUserIds();
         $cacheKey = "scheduled_jobs_all_" . md5(
-            json_encode($filters) . $sort . $sortDirection . $this->searchScope()
+            json_encode($filters) . $sort . $sortDirection . $this->searchScope() . $this->access->cacheScope($visible)
         );
 
         return $this->blindList($this->asAssocArray($this->cache
             ->withCategory(CacheService::CATEGORY_SCHEDULED_JOBS)
-            ->getList($cacheKey, function () use ($filters, $sort, $sortDirection) {
+            ->getList($cacheKey, function () use ($filters, $sort, $sortDirection, $visible) {
                 $qb = $this->scheduledJobRepository->createQueryBuilder('sj');
 
                 $qb->leftJoin('sj.user', 'u')
@@ -57,7 +59,10 @@ class AdminScheduledJobListService extends BaseService
                     ->innerJoin('sj.status', 'js')
                     ->leftJoin('sj.action', 'a')
                     ->leftJoin('sj.dataTable', 'dt')
-                    ->leftJoin('u.timezone', 'user_tz');
+                    ->leftJoin('u.timezone', 'user_tz')
+                    ->leftJoin('sj.subjectUser', 'subjectUser');
+
+                $this->applyVisibility($qb, $visible);
 
                 // Filter and sorting logic
                 $this->applyScheduledJobsFilters($qb, $filters);
@@ -110,13 +115,14 @@ class AdminScheduledJobListService extends BaseService
         string $order = 'asc',
         bool $includeTransactions = false,
     ): array {
+        $visible = $this->access->visibleUserIds();
         $cacheKey = "scheduled_jobs_timezone_aware_{$page}_{$perPage}_" . md5(
-            json_encode($filters) . $sort . $order . $this->searchScope()
+            json_encode($filters) . $sort . $order . $this->searchScope() . $this->access->cacheScope($visible)
         );
 
         return $this->blindList($this->asAssocArray($this->cache
             ->withCategory(CacheService::CATEGORY_SCHEDULED_JOBS)
-            ->getList($cacheKey, function () use ($filters, $page, $perPage, $sort, $order, $includeTransactions) {
+            ->getList($cacheKey, function () use ($filters, $page, $perPage, $sort, $order, $includeTransactions, $visible) {
                 $qb = $this->scheduledJobRepository->createQueryBuilder('sj');
 
                 // Add JOINs for filtering and selection
@@ -125,7 +131,10 @@ class AdminScheduledJobListService extends BaseService
                     ->innerJoin('sj.status', 'js')
                     ->leftJoin('sj.action', 'a')
                     ->leftJoin('sj.dataTable', 'dt')
-                    ->leftJoin('u.timezone', 'user_tz');
+                    ->leftJoin('u.timezone', 'user_tz')
+                    ->leftJoin('sj.subjectUser', 'subjectUser');
+
+                $this->applyVisibility($qb, $visible);
 
                 // Add WHERE conditions
                 $this->applyScheduledJobsFilters($qb, $filters);
@@ -196,6 +205,25 @@ class AdminScheduledJobListService extends BaseService
     }
 
     /**
+     * Limit a list to the jobs the caller may see. Superuser: no extra clause.
+     *
+     * @param list<int>|null $visible
+     */
+    private function applyVisibility(\Doctrine\ORM\QueryBuilder $qb, ?array $visible): void
+    {
+        if ($visible === null) {
+            return;
+        }
+        if ($visible === []) {
+            $qb->andWhere('1 = 0');
+
+            return;
+        }
+        $qb->andWhere('(sj.subjectUser IN (:visible) OR (sj.subjectUser IS NULL AND sj.user IN (:visible)))')
+            ->setParameter('visible', $visible);
+    }
+
+    /**
      * Apply admin list filters to the scheduled-jobs query.
      *
      * @param \Doctrine\ORM\QueryBuilder $qb
@@ -230,8 +258,12 @@ class AdminScheduledJobListService extends BaseService
             // The texts of a job of a randomized action name its arm: a blinded caller's search never matches on them.
             $texts = $qb->expr()->orX(
                 $qb->expr()->like('sj.description', ':search'),
-                $qb->expr()->like('sj.config', ':search')
+                $qb->expr()->andX(
+                    $qb->expr()->like('sj.config', ':search'),
+                    $qb->expr()->notLike('sj.config', ':account_mail_flag')
+                )
             );
+            $qb->setParameter('account_mail_flag', '%"account_mail":true%');
             $qb->andWhere(
                 $qb->expr()->orX(
                     $qb->expr()->like('sj.id', ':search'),
