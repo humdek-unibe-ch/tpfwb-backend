@@ -3108,3 +3108,12 @@ texts:
     defaults:
       en-GB: "Enter a number"
       de-CH: "Zahl eingeben"
+  - key: mobile.media.transcript
+    format: text
+    audience: mobile
+    group: media
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Transcript"
+      de-CH: "Transkript"

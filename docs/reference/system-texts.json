@@ -3364,6 +3364,18 @@
             }
         },
         {
+            "key": "mobile.media.transcript",
+            "format": "text",
+            "audience": "mobile",
+            "group": "media",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "Transcript",
+                "de-CH": "Transkript"
+            }
+        },
+        {
             "key": "mobile.menu.account_menu",
             "format": "text",
             "audience": "mobile",
@@ -5910,6 +5922,18 @@
             "defaults": {
                 "en-GB": "Token validation failed",
                 "de-CH": "Der Bestätigungslink konnte nicht geprüft werden."
+            }
+        },
+        {
+            "key": "web.a11y.skip_to_content",
+            "format": "text",
+            "audience": "web",
+            "group": "a11y",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "Skip to content",
+                "de-CH": "Zum Inhalt springen"
             }
         },
         {
@@ -9140,6 +9164,30 @@
             "defaults": {
                 "en-GB": "Two-Factor Authentication",
                 "de-CH": "Zwei-Faktor-Authentifizierung"
+            }
+        },
+        {
+            "key": "web.media.captions",
+            "format": "text",
+            "audience": "web",
+            "group": "media",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "Captions",
+                "de-CH": "Untertitel"
+            }
+        },
+        {
+            "key": "web.media.transcript",
+            "format": "text",
+            "audience": "web",
+            "group": "media",
+            "placeholders": [],
+            "required_placeholders": [],
+            "defaults": {
+                "en-GB": "Transcript",
+                "de-CH": "Transkript"
             }
         },
         {
