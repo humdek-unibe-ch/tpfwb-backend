@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- F815: `StyleAuditFreshnessTest` fails when `style-field-audit.generated.json` is older than the seed; the generator writes 2-space JSON
 - F814: the help of the avatar image no longer promises initials from a text
 - F813: the image, video and captions pickers offer every asset the editor manages, not only the newest 1000
 - F423: new system texts `web.a11y.skip_to_content`, `web.media.transcript`, `web.media.captions`, `mobile.media.transcript`
