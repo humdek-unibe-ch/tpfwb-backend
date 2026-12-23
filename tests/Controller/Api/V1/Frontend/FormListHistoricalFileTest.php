@@ -60,6 +60,36 @@ final class FormListHistoricalFileTest extends QaWebTestCase
         $this->grants = new RoleDataAccessFactory($this->em, $this->service(LookupService::class), $this->service(DataAccessSecurityService::class));
     }
 
+    public function testTheHistoryNamesTheAddressOfEveryFile(): void
+    {
+        $w = $this->world('qa_lhf_urls');
+        $data = $this->assertEnvelopeSuccess($this->jsonRequest(
+            'GET',
+            sprintf(
+                '/cms-api/v1/lists/%d/records/%s/versions/2?page_id=%d',
+                $w['list']->getId(),
+                $this->recordToken($w['record']),
+                $w['page']->getId(),
+            ),
+            null,
+            $w['token'],
+        ));
+
+        $stateUrl = $this->firstFileUrl($this->fileFieldOf($this->listOf($this->at($data, 'state'), 'fields'), $w['doc']), 'files');
+        $change = $this->fileChangeOf($this->listOf($this->at($data, 'revision'), 'changes'), $w['doc']);
+        $beforeUrl = $this->firstFileUrl($change, 'before_files');
+        $afterUrl = $this->firstFileUrl($change, 'after_files');
+
+        self::assertStringContainsString('/versions/2/files/', $stateUrl);
+        self::assertStringContainsString('/versions/1/files/', $beforeUrl);
+        self::assertStringContainsString('/versions/2/files/', $afterUrl);
+
+        $this->client->request('GET', '/cms-api/v1' . $beforeUrl, [], [], ['HTTP_Authorization' => 'Bearer ' . $w['token']]);
+        self::assertSame(self::FIRST, (string) $this->client->getInternalResponse()->getContent());
+        $this->client->request('GET', '/cms-api/v1' . $afterUrl, [], [], ['HTTP_Authorization' => 'Bearer ' . $w['token']]);
+        self::assertSame(self::SECOND, (string) $this->client->getInternalResponse()->getContent());
+    }
+
     public function testTheOwnerDownloadsTheFileEveryVersionHeldAsAPrivateAttachment(): void
     {
         $w = $this->world('qa_lhf_owner');
@@ -379,6 +409,48 @@ final class FormListHistoricalFileTest extends QaWebTestCase
         );
 
         return [$this->client->getResponse(), (string) $this->client->getInternalResponse()->getContent()];
+    }
+
+    /**
+     * @param list<array<string, mixed>> $fields
+     * @return array<string, mixed>
+     */
+    private function fileFieldOf(array $fields, string $fieldKey): array
+    {
+        foreach ($fields as $field) {
+            if (($field['field_key'] ?? null) === $fieldKey) {
+                return $field;
+            }
+        }
+        self::fail('The version names no field ' . $fieldKey);
+    }
+
+    /**
+     * @param list<array<string, mixed>> $changes
+     * @return array<string, mixed>
+     */
+    private function fileChangeOf(array $changes, string $fieldKey): array
+    {
+        foreach ($changes as $change) {
+            if (($change['field_key'] ?? null) === $fieldKey) {
+                return $change;
+            }
+        }
+        self::fail('The version names no change of ' . $fieldKey);
+    }
+
+    /**
+     * @param array<string, mixed> $entry
+     */
+    private function firstFileUrl(array $entry, string $key): string
+    {
+        self::assertIsArray($entry[$key] ?? null);
+        self::assertNotSame([], $entry[$key]);
+        $first = $entry[$key][0] ?? null;
+        self::assertIsArray($first);
+        self::assertIsString($first['url'] ?? null);
+
+        return $first['url'];
     }
 
 }

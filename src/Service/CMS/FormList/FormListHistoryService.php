@@ -301,10 +301,16 @@ class FormListHistoryService extends BaseService
             $version = $this->asInt($state['version'] ?? $versionHint);
             $fields = $state['fields'] ?? null;
             if (is_array($fields)) {
-                $payload['state'] = $state + [
-                    'fields' => $this->filesWithUrls($ctx, $recordPublicId, $fields, $version),
-                ];
+                $state['fields'] = $this->filesWithUrls($ctx, $recordPublicId, $fields, $version);
+                $payload['state'] = $state;
             }
+        }
+
+        $revision = $payload['revision'] ?? null;
+        if (is_array($revision) && is_array($revision['changes'] ?? null)) {
+            // "before" files were held by the version before this one
+            $revision['changes'] = $this->changeFilesWithUrls($ctx, $recordPublicId, $revision['changes'], $versionHint - 1, $versionHint);
+            $payload['revision'] = $revision;
         }
 
         $changes = $payload['changes'] ?? null;
