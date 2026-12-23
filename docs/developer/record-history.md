@@ -207,7 +207,7 @@ the user):
 
 **Plugin items (`res:<type>`).** A plugin that versions its own items (a survey, a script) writes them to the same
 journal and keeps no version table of its own. The only door is `PluginRevisionJournalInterface`
-([plugin developer guide](../plugins/developer-guide.md#versioning-your-items-the-revision-journal-plugin-api-030)):
+([plugin developer guide](../plugins/developer-guide.md#versioning-your-items-the-revision-journal)):
 kind `res:<type>` (`<type>` is a `resourceTypes` code an enabled plugin registers), scope `res:<type>:<id>`, and a
 version is named `res:<type>:<id>@v<n>`. The plugin supplies a snapshot (one part per top-level key) and an optional
 label; the host fills the door (`plugin`), the writer (`plugin:<id>@<semver>`) and the actor kind of the request (F317).

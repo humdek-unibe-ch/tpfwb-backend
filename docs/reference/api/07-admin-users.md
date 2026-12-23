@@ -3,7 +3,7 @@
 Audience: Developers and integrators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-22 (clean-data answers `removed` and `detached`, contract C2; erasure takes the user history and the name from transaction texts; F59, F380, F753); 2026-12-22 (blocking refuses sign-in, refresh and later requests, and ends every refresh session); 2026-12-18 (own id is the public id, D329); 2026-12-17 (group `track_activity`; timeline kind `activity`; clean-data count `activity_events`; D321); 2026-12-17 (clean-data count `devices`; timeline kind `job_opened` at `opened_at`, F421); 2026-12-16 (`GET /admin/users/{userId}/history`, journal kind `user`, D319; list items carry `public_id`, `created_at`, `activated_at` and `last_login` as ISO 8601 UTC or null; sort keys `created_at`, `activated_at`, `last_login`; D314).
+Last verified: 2026-12-23 (Get Roles sample and `pagination`, F257); 2026-12-22 (clean-data answers `removed` and `detached`, contract C2; erasure takes the user history and the name from transaction texts; F59, F380, F753); 2026-12-22 (blocking refuses sign-in, refresh and later requests, and ends every refresh session); 2026-12-18 (own id is the public id, D329); 2026-12-17 (group `track_activity`; timeline kind `activity`; clean-data count `activity_events`; D321); 2026-12-17 (clean-data count `devices`; timeline kind `job_opened` at `opened_at`, F421); 2026-12-16 (`GET /admin/users/{userId}/history`, journal kind `user`, D319; list items carry `public_id`, `created_at`, `activated_at` and `last_login` as ISO 8601 UTC or null; sort keys `created_at`, `activated_at`, `last_login`; D314).
 Source of truth: Controllers, JSON schemas, route definitions, and exported types in this repository.
 
 ## Overview
@@ -1095,25 +1095,16 @@ Retrieve all available roles.
   },
   "data": {
     "roles": [
-      {
-        "id": 1,
-        "name": "admin",
-        "description": "Full system access",
-        "permissions": [
-          {
-            "id": 1,
-            "name": "admin.access",
-            "description": "Can access admin area"
-          }
-        ],
-        "created_at": "2024-01-15T10:30:00Z",
-        "updated_at": "2024-01-20T14:45:00Z"
-      }
+      {"id": 1, "name": "admin", "description": "Full system access", "is_superuser": true, "permissions_count": 120, "users_count": 1, "can_update": true, "can_delete": false, "fully_held": true}
     ],
-    "total": 5,
-    "page": 1,
-    "pageSize": 20,
-    "totalPages": 1
+    "pagination": {
+      "page": 1,
+      "pageSize": 20,
+      "totalCount": 5,
+      "totalPages": 1,
+      "hasNext": false,
+      "hasPrevious": false
+    }
   }
 }
 ```

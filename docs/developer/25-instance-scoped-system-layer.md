@@ -3,7 +3,7 @@
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-16 (maintenance and plugin safe mode are lock files only, D316); 2026-12-10 (mobile minimum and recommended defaults `0.3.0`); 2026-12-08 (`SystemUpdateService` split: preflight in `SystemUpdatePreflight`, manager side in `SystemUpdateManagerLoop`, task `2026-12-08-architecture-cleanup` part 10); 2026-12-04 (an update operation always has a `kind`, no default and no `approved` / `running` status); 2026-12-03 (mobile app version configuration).
+Last verified: 2026-12-23 (mobile minimum and recommended defaults `0.1.0`); 2026-12-16 (maintenance and plugin safe mode are lock files only, D316); 2026-12-10 (mobile minimum and recommended defaults `0.3.0`); 2026-12-08 (`SystemUpdateService` split: preflight in `SystemUpdatePreflight`, manager side in `SystemUpdateManagerLoop`, task `2026-12-08-architecture-cleanup` part 10); 2026-12-04 (an update operation always has a `kind`, no default and no `approved` / `running` status); 2026-12-03 (mobile app version configuration).
 Source of truth: `src/Entity/System/`, `src/Service/System/`, `src/Controller/Api/V1/Admin/SystemController.php`, `src/Controller/Api/V1/Manager/SystemManagerController.php`, `src/EventListener/SystemUpdateMercurePublisher.php`, and `config/schemas/api/v1`.
 
 The **system layer** lets a CMS admin view this instance's version and health,
@@ -197,8 +197,8 @@ restore performed by the manager.
 | Env var | Purpose |
 | --- | --- |
 | `TPFWB_MANAGER_TOKEN` | Per-instance bearer token for the manager loop. Empty = loop disabled. |
-| `TPFWB_MOBILE_APP_MINIMUM_VERSION` | Raises the minimum supported mobile release above the backend default of `0.3.0`. |
-| `TPFWB_MOBILE_APP_RECOMMENDED_VERSION` | Raises the recommended mobile release above the backend default of `0.3.0`. The effective recommendation is at least the effective minimum. |
+| `TPFWB_MOBILE_APP_MINIMUM_VERSION` | Raises the minimum supported mobile release above the backend default of `0.1.0`. |
+| `TPFWB_MOBILE_APP_RECOMMENDED_VERSION` | Raises the recommended mobile release above the backend default of `0.1.0`. The effective recommendation is at least the effective minimum. |
 
 Leave either mobile version variable empty to use its backend default. Both accept
 `MAJOR.MINOR.PATCH` with an optional SemVer prerelease. An invalid value is logged at

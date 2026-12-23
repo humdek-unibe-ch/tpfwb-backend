@@ -5,12 +5,12 @@ the TPF Workbench Symfony backend (CMS host). This document is the canonical
 "how to build a TPF Workbench plugin" reference. It is paired with:
 
 - `docs/plugins/plugin-manifest.schema.json` (machine-readable manifest schema)
-- `docs/plugins/host-hooks.md` (plugin API 0.2.0 and 0.3.0 host services, C2–C35; the 0.3.0 journal API and plugin seed are in section 9 of this guide)
+- `docs/plugins/host-hooks.md` (plugin API host services, C2–C35; the journal API and plugin seed are in section 9 of this guide)
 - `docs/plugins/multi-repo-agents-md.md` (AGENTS.md rules across repos)
 - `docs/plugins/plugin-repo-agents-md-template.md` (drop-in AGENTS.md for plugin repos)
 - `docs/plugins/architecture.md` (system-level architecture overview)
 
-Last verified: 2026-12-17 (`saveFor` takes optional `prompt`, F421); 2026-12-16 (core form on-behalf writes take `on_behalf_of`; `GET /users/managed` items use the public id, D313); 2026-12-15 (`saveWithoutOwner` while signed in: call `userId()` first, F484); 2026-12-14 (PHP 8.5 / Node 26 pins, task `2026-12-14-runtime-and-brand` P2); 2026-12-10 (plugin API 0.6.0: manifest `texts[]`, `settings[].translatable`, `PluginTextServiceInterface`, `ServiceException::keyed`, task `2026-12-04-text-store` part 3).
+Last verified: 2026-12-23 (plugin versions are plain semver; plugin API `0.1.0`; capabilities are for review, F42, F110); 2026-12-17 (`saveFor` takes optional `prompt`, F421); 2026-12-16 (core form on-behalf writes take `on_behalf_of`; `GET /users/managed` items use the public id, D313); 2026-12-15 (`saveWithoutOwner` while signed in: call `userId()` first, F484); 2026-12-14 (PHP 8.5 / Node 26 pins, task `2026-12-14-runtime-and-brand` P2); 2026-12-10 (plugin API 0.6.0: manifest `texts[]`, `settings[].translatable`, `PluginTextServiceInterface`, `ServiceException::keyed`, task `2026-12-04-text-store` part 3).
 
 > TPF Workbench CMS lives in `tpfwb-backend` (Symfony 7.4 + PHP 8.5). The
 > frontend lives in `tpfwb-frontend` (Next.js + Mantine). The
@@ -67,7 +67,7 @@ A minimal manifest looks like this:
   "id": "tpfwb-pl-example",
   "name": "Example Plugin",
   "version": "1.0.0",
-  "pluginApiVersion": "0.2.0",
+  "pluginApiVersion": "0.1.0",
   "license": "MPL-2.0",
   "compatibility": {
     "tpfwb": ">=0.1.0",
@@ -106,18 +106,13 @@ Key rules:
 
 - `id` must be **kebab-case** and unique across the registry.
 - `version` follows SemVer:
-  - **patch** (`1.0.0` → `1.0.1`): no schema change, no migration. The
-    installer rejects a patch bump that ships a migration file.
-  - **minor** (`1.0.x` → `1.1.0`): must ship at least one migration class
-    (the installer enforces this even for "no-op" minor bumps).
-  - **major** (`1.x` → `2.x`): breaking. Migration optional.
-- `pluginApiVersion` declares the SDK contract version (currently `0.6.0`).
-  Keys such as `resourceFields`, `settings`, `rateLimits` and `listens` need
-  `0.2.0` or newer; the revision journal API and the plugin seed need `0.3.0`
-  (section 9); `security.requestHeaders` needs `0.4.0`; `texts` and
-  `settings[].translatable` need `0.6.0` (below). Major SDK bumps break
-  plugins; re-test against the new SDK.
-- Each manifest key has **one** name (plugin API `0.5.0`). The core range is
+  - patch: a fix
+  - minor: something new, backwards compatible
+  - major: breaking
+  Any of them may ship a migration.
+- `pluginApiVersion` declares the SDK contract version (currently `0.1.0`).
+  Major SDK bumps break plugins; re-test against the new SDK.
+- Each manifest key has **one** name. The core range is
   `compatibility.tpfwb` (`compatibility.core` and `compatibility.pluginApi`
   are keys of a registry release document, not of a manifest), the plugin API
   version is the top-level `pluginApiVersion`, and a route lists its
@@ -129,7 +124,7 @@ Key rules:
   capability that is listed. If you load an external CDN, you must list
   it under `security.externalHosts` and request the `externalNetworkAccess`
   capability.
-- `security.requestHeaders` (plugin API `0.4.0`) lists the request headers
+- `security.requestHeaders` lists the request headers
   your own routes read that a cross-origin client sends, for example the
   mobile app running in a browser (Expo web, the CMS mobile preview). While
   the plugin is enabled the host adds them to its CORS allow-list
@@ -208,7 +203,7 @@ How the installer treats them, on install and on every update:
   `fieldTypes` or `fields`, or a style has no `fields`, that part of the
   catalogue is left as it is.
 
-### Texts and translatable settings (plugin API 0.6.0)
+### Texts and translatable settings
 
 A text the plugin shows to a person (a button, a message, a mail line) is a
 **system text**: the plugin ships the English text in the manifest, and
@@ -217,7 +212,7 @@ screen. A plugin keeps no translation table and no language switch of its own.
 
 ```json
 {
-  "pluginApiVersion": "0.6.0",
+  "pluginApiVersion": "0.1.0",
   "texts": [
     { "key": "banner.close", "default": "Close", "format": "text", "audience": "web" },
     { "key": "errors.survey_closed", "default": "This survey is closed.", "format": "text", "audience": "server" }
@@ -248,8 +243,6 @@ screen. A plugin keeps no translation table and no language switch of its own.
 - **Lifecycle.** Enable, disable, update and uninstall change the catalogue
   and send the `texts` notice; a disabled plugin's texts are not served. Purge
   removes the administrators' translations of the plugin's texts.
-- A manifest that uses `texts` or `translatable` with a `pluginApiVersion`
-  below `0.6.0` is refused, and the message names the key.
 
 ---
 
@@ -447,9 +440,7 @@ The host enforces these guard rails on the backend side:
   plugin owns. The host's `PluginMigrationGuard` aborts a migration that
   tries to `ALTER` core tables. Use `id_plugins` columns to mark
   plugin-owned data in core tables when collaboration is needed.
-- **Capability checks**: a plugin without `databaseMigrations` cannot
-  run migrations; a plugin without `externalNetworkAccess` cannot use
-  the HTTP client; etc.
+- **Capability checks**: The other capabilities are declared for the review of a plugin and are not enforced at runtime: a plugin is trusted code (see [capabilities.md](./capabilities.md)).
 - **Writes through the plugin API**: records in core data tables are
   written through `PluginRecordWriterInterface` (C20), which records them in
   the data history and the transaction log like every core write; a plugin
@@ -490,10 +481,10 @@ release without notice. The backend part of the plugin API:
 
 | Kind | What |
 | --- | --- |
-| Interfaces under `App\Plugin\` | `PluginRecordWriterInterface` (C20), `PluginDataTableInterface` (C31), `PluginRecordFilesInterface` (C32), `PluginCallerInterface` (C33), `PluginResourceServiceInterface` (C3, C19), `PluginTextServiceInterface` (0.6.0), `PluginSettingsInterface` (C14), `PluginUserScopeInterface`, `PluginJobQueueInterface`, `PluginScheduledJobHandlerInterface`, `PluginScheduledJobDeliveryAwareInterface`, `PluginRealtimePublisherInterface`, `PluginStyleResolverInterface`, `PluginDomainEventListenerInterface`, `PluginHealthCheckInterface`, `PluginBackupHookInterface`, `PluginRateLimiterInterface`, `JsonLogicOperationInterface` |
+| Interfaces under `App\Plugin\` | `PluginRecordWriterInterface` (C20), `PluginDataTableInterface` (C31), `PluginRecordFilesInterface` (C32), `PluginCallerInterface` (C33), `PluginResourceServiceInterface` (C3, C19), `PluginTextServiceInterface`, `PluginSettingsInterface` (C14), `PluginUserScopeInterface`, `PluginJobQueueInterface`, `PluginScheduledJobHandlerInterface`, `PluginScheduledJobDeliveryAwareInterface`, `PluginRealtimePublisherInterface`, `PluginStyleResolverInterface`, `PluginDomainEventListenerInterface`, `PluginHealthCheckInterface`, `PluginBackupHookInterface`, `PluginRateLimiterInterface`, `JsonLogicOperationInterface` |
 | Events under `App\Plugin\Event\` | registry, lifecycle, user cleanup, data access resources, realtime permission, domain events |
 | Named core services | `CacheService`; the read side of `DataQueryEngine` (`run`, `aggregate`); for a public endpoint `PublicSectionAccessService` + `PublicSectionScope`, `InterpolationService::interpolateArray` and `ApiResponseFormatter` (see "Public section endpoints" below) |
-| Values | what those signatures hand over (`DataQuery`, `DataQueryResult`, `ScheduledJob`, `User` for events), read only; `ServiceException`, which the doors throw with the HTTP status as code, with `ServiceException::keyed()` for a message from the plugin's `server` texts (0.6.0) |
+| Values | what those signatures hand over (`DataQuery`, `DataQueryResult`, `ScheduledJob`, `User` for events), read only; `ServiceException`, which the doors throw with the HTTP status as code, with `ServiceException::keyed()` for a message from the plugin's `server` texts |
 
 The calls with examples are in [host-hooks.md](./host-hooks.md). A plugin
 repository that runs PHPStan without the host keeps stubs of exactly these
@@ -600,8 +591,8 @@ admin sees the unmet requirement in the install request UI.
 
 | Thing                | Versioning rule                                                        |
 | -------------------- | ---------------------------------------------------------------------- |
-| Plugin (`version`)   | SemVer. Patch = no migration. Minor = ships migration. Major = breaking.|
-| SDK (`pluginApiVersion`) | Independent SemVer, currently `0.6.0`. A bare version means at least this version within the same major, the patch included: on host `0.6.0`, `0.6.0`, `0.5.0` and `0.2.9` are accepted; `0.6.1`, `0.7.0`, `1.0.0` and `^0.5.0` are refused. Explicit ranges (`^`, `~`, `>=`) keep their SemVer meaning. The data doors C31 to C34, the C20 additions, the journal API and the plugin seed (section 9) need `0.3.0`. `0.5.0` removed the second names of manifest keys (see section 2): a manifest that still uses `permission` on a route is refused whatever `pluginApiVersion` it declares. `0.6.0` adds the manifest `texts`, `settings[].translatable`, `PluginTextServiceInterface` and `ServiceException::keyed()` (additive). |
+| Plugin (`version`)   | patch: a fix; minor: something new, backwards compatible; major: breaking. Any of them may ship a migration. |
+| SDK (`pluginApiVersion`) | Independent SemVer, currently `0.1.0`. A bare version means at least this version within the same major, the patch included: on host `0.1.0`, `0.1.0` is accepted; `0.1.1`, `0.2.0` and `1.0.0` are refused. Explicit ranges (`^`, `~`, `>=`) keep their SemVer meaning. |
 | Host CMS             | SemVer. Declared via `compatibility.tpfwb` (npm-style range).        |
 | Lock file            | `schemaVersion` is part of the lock JSON. Currently `1.0`.             |
 
@@ -633,8 +624,7 @@ plugin-API axis carry the breakage contract:
 The full policy with rationale lives in the backend developer doc
 [`docs/developer/26-plugin-compatibility-rules.md`](../developer/26-plugin-compatibility-rules.md)
 ("Recommended ranges"). The SurveyJS plugin is the reference
-implementation (`>=0.1.0` since `0.2.1`, `>=0.2.0` once it needs the plugin
-API 0.3.0 doors), including a CI guardrail test that fails on a
+implementation (`>=0.1.0 <0.2.0`), including a CI guardrail test that fails on a
 reintroduced closed core range. Raise the floor when the plugin starts to
 need a newer core; never add a ceiling.
 
@@ -852,7 +842,7 @@ updates: when you call `PluginResourceServiceInterface::changed()` the editors
 of every page that holds the item, and (when `$published` is true) its
 visitors, are told to reload it.
 
-### Versioning your items: the revision journal (plugin API 0.3.0)
+### Versioning your items: the revision journal
 
 A plugin that keeps versions of its own items (a survey definition, a script, a template) records them in the **one
 revision journal** the host keeps for records, pages, actions, assets, groups, roles and memberships (December 2026
@@ -861,7 +851,7 @@ revision rework, concept rule 6b; the contract numbers of this section are those
 like any other, and it is named `res:<type>:<id>@v<n>`: that is the content reference a participant's record carries
 (`saveFor()`, `contentRef`) and what a published page lists for the items it shows.
 
-Using it needs `"pluginApiVersion": ">=0.3.0"` in `plugin.json` and a `resourceTypes` entry for the item (see
+Using it needs a `resourceTypes` entry for the item (see
 "Data-access resource types" above). `$type` is that entry's code, `$id` is the item's id in your own table.
 
 ```php
@@ -949,7 +939,7 @@ $recordId = $writer->saveFor(
 );
 ```
 
-### Reproducible draws: the plugin seed (plugin API 0.3.0)
+### Reproducible draws: the plugin seed
 
 A plugin that draws at random for a participant (which variant of an item, in which order) takes the seed from the
 host (rework contract C14), so a draw can be repeated from the history and a paper can show how every participant got
@@ -979,7 +969,7 @@ $writer->saveFor(
   server does. A resolver that sets its own `seed` keeps it (for example one that counts attempts); a guest and a section
   without an item get none.
 
-### Texts of your items (plugin API 0.6.0)
+### Texts of your items
 
 A text a person writes into one of your items (a survey title, a question, an
 answer choice) in a language is kept by the host, never in a translation table
