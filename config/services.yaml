@@ -598,11 +598,3 @@ when@test:
         # (.env.default sets it). Tests that exercise real registry parsing
         # inject a MockHttpClient instead of fetching anything.
         tpfwb.plugin_default_registry_url: 'http://127.0.0.1:9/tpfwb-test-registry-offline/'
-
-    services:
-        # Keep cache.prefix.seed dumped so CachePrefixSeedTest can read it.
-        tpfwb.cache.prefix_seed:
-            class: ArrayObject
-            public: true
-            arguments:
-                - { seed: '%cache.prefix.seed%' }

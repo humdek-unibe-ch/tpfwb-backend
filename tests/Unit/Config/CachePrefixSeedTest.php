@@ -9,55 +9,89 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Config;
 
-use App\Tests\Support\QaKernelTestCase;
-use Symfony\Component\HttpFoundation\Request;
+use App\DependencyInjection\Compiler\CachePrefixSeedPass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\DependencyInjection\ContainerBuilder;
+use Symfony\Component\DependencyInjection\Definition;
 
 /**
  * The test cache prefix includes TEST_TOKEN, so two test databases on one Redis
- * (or one filesystem pool root) never share keys (F368, F463).
+ * (or one filesystem pool root) never share keys (F368, F463). The pass is run on
+ * a container of its own: the Unit suite has no database, and CI sets no token.
  */
-final class CachePrefixSeedTest extends QaKernelTestCase
+final class CachePrefixSeedTest extends TestCase
 {
-    protected function tearDown(): void
+    /** What FrameworkBundle writes as the namespace of a pool: ten characters. */
+    private const NAMESPACE = 'Ab3-_xYz90';
+
+    private string|false $tokenBefore = false;
+    private mixed $envBefore = null;
+    private mixed $serverBefore = null;
+
+    protected function setUp(): void
     {
-        // KernelTestCase::tearDown boots the kernel once more to shut it down, which sets trusted hosts again.
-        parent::tearDown();
-        Request::setTrustedHosts([]);
+        $this->tokenBefore = getenv('TEST_TOKEN');
+        $this->envBefore = $_ENV['TEST_TOKEN'] ?? null;
+        $this->serverBefore = $_SERVER['TEST_TOKEN'] ?? null;
+        unset($_ENV['TEST_TOKEN'], $_SERVER['TEST_TOKEN']);
+        putenv('TEST_TOKEN');
     }
 
-    public function testPrefixHoldsTheToken(): void
+    protected function tearDown(): void
     {
-        $container = self::getContainer();
-        $envToken = $_ENV['TEST_TOKEN'] ?? $_SERVER['TEST_TOKEN'] ?? getenv('TEST_TOKEN');
-        $token = is_string($envToken) ? $envToken : '';
-        self::assertNotSame('', $token, 'TEST_TOKEN must be set for this check');
+        putenv($this->tokenBefore === false ? 'TEST_TOKEN' : 'TEST_TOKEN=' . $this->tokenBefore);
+        if ($this->envBefore !== null) {
+            $_ENV['TEST_TOKEN'] = $this->envBefore;
+        }
+        if ($this->serverBefore !== null) {
+            $_SERVER['TEST_TOKEN'] = $this->serverBefore;
+        }
+    }
 
-        if ($container->hasParameter('cache.prefix.seed')) {
-            $seed = $container->getParameter('cache.prefix.seed');
-        } else {
-            $holder = $container->get('tpfwb.cache.prefix_seed');
-            self::assertInstanceOf(\ArrayObject::class, $holder);
-            $seed = $holder['seed'] ?? null;
-        }
-        self::assertIsString($seed);
-        self::assertStringContainsString($token, $seed);
-        self::assertSame('tpfwb_test' . $token, $seed);
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function tokens(): iterable
+    {
+        yield 'one database' => ['qa1'];
+        yield 'another database' => ['qa2'];
+    }
 
-        $global = $container->get('cache.global');
-        $adapter = $global;
-        if ($adapter instanceof \Symfony\Component\Cache\Adapter\TagAwareAdapter) {
-            $poolProperty = new \ReflectionProperty($adapter, 'pool');
-            $adapter = $poolProperty->getValue($adapter);
-        }
-        self::assertIsObject($adapter);
-        $namespace = null;
-        for ($ref = new \ReflectionObject($adapter); $ref !== false; $ref = $ref->getParentClass()) {
-            if ($ref->hasProperty('namespace')) {
-                $namespace = $ref->getProperty('namespace')->getValue($adapter);
-                break;
-            }
-        }
-        self::assertIsString($namespace);
-        self::assertStringContainsString($token, $namespace);
+    #[DataProvider('tokens')]
+    public function testPrefixHoldsTheToken(string $token): void
+    {
+        putenv('TEST_TOKEN=' . $token);
+        $container = $this->processed('test');
+
+        self::assertSame('tpfwb_test' . $token, $container->getParameter('cache.prefix.seed'));
+        self::assertSame($token . self::NAMESPACE, $container->getDefinition('qa.pool')->getArgument(0));
+        self::assertSame('not a namespace', $container->getDefinition('qa.pool')->getArgument(1));
+    }
+
+    public function testWithoutATokenNothingChanges(): void
+    {
+        $container = $this->processed('test');
+
+        self::assertSame(self::NAMESPACE, $container->getDefinition('qa.pool')->getArgument(0));
+    }
+
+    public function testOutsideTestsNothingChanges(): void
+    {
+        putenv('TEST_TOKEN=qa1');
+        $container = $this->processed('prod');
+
+        self::assertFalse($container->hasParameter('cache.prefix.seed'));
+        self::assertSame(self::NAMESPACE, $container->getDefinition('qa.pool')->getArgument(0));
+    }
+
+    private function processed(string $environment): ContainerBuilder
+    {
+        $container = new ContainerBuilder();
+        $container->setParameter('kernel.environment', $environment);
+        $container->setDefinition('qa.pool', (new Definition(\stdClass::class, [self::NAMESPACE, 'not a namespace']))->addTag('cache.pool'));
+        (new CachePrefixSeedPass())->process($container);
+
+        return $container;
     }
 }

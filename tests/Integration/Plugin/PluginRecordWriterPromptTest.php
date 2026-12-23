@@ -7,7 +7,7 @@
 
 declare(strict_types=1);
 
-namespace App\Tests\Plugin\Users;
+namespace App\Tests\Integration\Plugin;
 
 use App\Entity\ScheduledJob;
 use App\Entity\User;

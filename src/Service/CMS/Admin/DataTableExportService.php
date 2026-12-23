@@ -166,9 +166,11 @@ final class DataTableExportService
             throw ServiceException::withText('temp_file_create_failed', 'Could not create temporary file', Response::HTTP_INTERNAL_SERVER_ERROR);
         }
 
+        $zip = new \ZipArchive();
+        $open = false;
         try {
-            $zip = new \ZipArchive();
-            if ($zip->open($tmpFile, \ZipArchive::OVERWRITE) !== true) {
+            $open = $zip->open($tmpFile, \ZipArchive::OVERWRITE) === true;
+            if (!$open) {
                 throw ServiceException::withText('zip_create_failed', 'Could not create ZIP archive', Response::HTTP_INTERNAL_SERVER_ERROR);
             }
 
@@ -177,9 +179,13 @@ final class DataTableExportService
             }
 
             $zip->close();
+            $open = false;
 
             return (string) file_get_contents($tmpFile);
         } finally {
+            if ($open) {
+                $this->discard($zip);
+            }
             @unlink($tmpFile);
         }
     }
@@ -417,9 +423,11 @@ final class DataTableExportService
         if ($file === false) {
             throw new \RuntimeException('Could not create a temporary file for the export.');
         }
+        $zip = new \ZipArchive();
+        $open = false;
         try {
-            $zip = new \ZipArchive();
-            if ($zip->open($file, \ZipArchive::OVERWRITE) !== true) {
+            $open = $zip->open($file, \ZipArchive::OVERWRITE) === true;
+            if (!$open) {
                 throw new \RuntimeException('Could not create the Excel file.');
             }
             $zip->addFromString('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
@@ -442,11 +450,25 @@ final class DataTableExportService
                 . '</Relationships>');
             $zip->addFromString('xl/worksheets/sheet1.xml', $this->contents($sheet));
             $zip->close();
+            $open = false;
 
             return (string) file_get_contents($file);
         } finally {
+            if ($open) {
+                $this->discard($zip);
+            }
             @unlink($file);
         }
+    }
+
+    /**
+     * Close an archive that failed halfway without writing it. An archive left open is written when PHP frees
+     * it, which is after the file was deleted: the exported data would stay in the temporary folder.
+     */
+    private function discard(\ZipArchive $zip): void
+    {
+        $zip->unchangeAll();
+        @$zip->close();
     }
 
     /**
