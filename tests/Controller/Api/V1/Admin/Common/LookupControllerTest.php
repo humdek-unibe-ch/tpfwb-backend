@@ -20,7 +20,7 @@ use PHPUnit\Framework\Attributes\Group;
  * Two routes share the class:
  *   - `system_lookups`  GET /lookups            — reference data (timezones, type
  *     codes, …). It matches the "^/cms-api/v1 => PUBLIC_ACCESS" access-control
- *     rule and is NOT admin-gated since migration Version20260508160000, so an
+ *     rule and is NOT admin-gated, so an
  *     anonymous caller still receives it (public frontend styles consume it).
  *   - `admin_page_keywords` GET /admin/page-keywords — admin.access gated, so it
  *     follows the canonical admin-only matrix.

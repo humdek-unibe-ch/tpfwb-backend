@@ -9,12 +9,12 @@ Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench option-based CMS form styles.
 Last verified: 2026-12-09 (the label of an option is the text `<field>.<code>` of the section in the text store; the field `option_labels` is gone; the catalogue has one shape); 2026-12-08 (`LoopRowResolver` and `SectionTreeProcessor` call the hydrator after the `PageService` split); 2026-12-01 (the labels follow the translation chain of `TranslationResolver`).
-Source of truth: `src/Service/CMS/Frontend/OptionLabelHydrator.php`, `src/Service/Text/StructureTexts.php`, `src/Service/CMS/DataColumnService.php`, migration `Version20261209075307`, and `@tpfwb/shared/src/content/optionLabels.ts`.
+Source of truth: `src/Service/CMS/Frontend/OptionLabelHydrator.php`, `src/Service/Text/StructureTexts.php`, `src/Service/CMS/DataColumnService.php`, `db/seed/fields.sql`, and `@tpfwb/shared/src/content/optionLabels.ts`.
 
 User-owned enums are style configuration, not system lookups. Existing `select`, `radio`, `combobox`, and `segmented-control` styles use one field each:
 
 - A non-translatable catalog (`options`, `radio_options`, `combobox_options`, or `segmented_control_data`) stores stable codes, ordering, disabled state, and optional metadata. It is a property of the section (`section_properties`); the stored JSON holds no label.
-- The label of an option is a text of that option in the text store: owner kind `section`, key `<field>.<code>` (for example `options.a`), one row per language. The field declares this in `fields.config.text_keys` ([`StructureTexts`](./cms-translation.md#where-translations-live)); a save that puts the label inside the JSON is refused with `400 text_in_structure`. The field `option_labels` is gone: `Version20261209075307` removes it with its rows and converts nothing (rule 8.4, every environment starts from a new database before 1.0).
+- The label of an option is a text of that option in the text store: owner kind `section`, key `<field>.<code>` (for example `options.a`), one row per language. The field declares this in `fields.config.text_keys` ([`StructureTexts`](./cms-translation.md#where-translations-live)); a save that puts the label inside the JSON is refused with `400 text_in_structure`. The field `option_labels` is gone (rule 8.4, every environment starts from a new database before 1.0).
 
 Form rows store selected codes only. Labels never enter `data_cells`.
 

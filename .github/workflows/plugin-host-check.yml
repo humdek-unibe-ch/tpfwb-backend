@@ -12,7 +12,7 @@
 # code included) at level max, which supersedes the old baselined
 # plugin-scope check. See docs/developer/24-core-phpstan-gate.md.
 #
-# It boots the real application against a throwaway MySQL 8 + Redis 7 so
+# It boots the real application against a throwaway MySQL 8.4 + Redis 7 so
 # the checks exercise the same code paths a developer hits locally. The
 # full reference (what each step does, how to reproduce locally, strict
 # vs advisory, and the documented blockers) lives in
@@ -74,7 +74,7 @@ jobs:
     # the database is guaranteed reachable by the migration step.
     services:
       mysql:
-        image: mysql:8
+        image: mysql:8.4
         env:
           MYSQL_ROOT_PASSWORD: root
         ports:
@@ -105,7 +105,7 @@ jobs:
     env:
       APP_ENV: test
       APP_DEBUG: '0'
-      DATABASE_URL: "mysql://root:root@127.0.0.1:3306/tpfwb_ci?serverVersion=8.0&charset=utf8mb4"
+      DATABASE_URL: "mysql://root:root@127.0.0.1:3306/tpfwb_ci?serverVersion=8.4&charset=utf8mb4"
       REDIS_URL: "redis://127.0.0.1:6379"
       # Empty on purpose: makes tpfwb:plugin:doctor skip its Mercure
       # hub reachability probe (no hub runs in CI).

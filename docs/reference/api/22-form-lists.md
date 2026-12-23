@@ -2,7 +2,7 @@
 
 Audience: Developers and integrators (web, mobile, scripts).
 Status: active.
-Applies to: TPF Workbench Symfony backend with the `entry-form-list` and `data-view` styles (migration `Version20261113120844`).
+Applies to: TPF Workbench Symfony backend with the `entry-form-list` and `data-view` styles.
 Last verified: 2026-12-22 (history `field_label` is the list's column label); 2026-12-22 (history `before_label`, `after_label` and `value_label` beside option codes, D341); 2026-12-21 (row and selected `labels` beside option codes, `{{<field>__label}}`, empty list labels stay empty, a submit after a newer publish records that version, D338 to D340); 2026-12-18 (a refused write names the record by its public id, D327); 2026-12-16 (`record_id` in rows, routes, URL state and file URLs is the public id; list history items hide integer user ids, `job_id` and `membership_ref`; D313).
 Source of truth: `FormListController`, `PageController`, `FormController`, `App\Service\CMS\FormList\*`, and the JSON schemas `config/schemas/api/v1/common/_form_list_state.json`, `_form_list_error.json`, `responses/frontend/form_list_*.json`, `requests/frontend/list_*.json`.
 

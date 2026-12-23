@@ -173,7 +173,7 @@ src/
 - **ProfileService**: User profile management (name, password changes)
 - **UserValidationService**: User validation and activation
 - **JWTTokenAuthenticator** (`src/Security`): Symfony authenticator implementation
-- **ACLService**: page ACL (group `select` per page; reads cached rows from `AclRepository::getUserAcl()`, a query; no stored procedure since `Version20261211235651`, D270)
+- **ACLService**: page ACL (group `select` per page; reads cached rows from `AclRepository::getUserAcl()`, a query; no stored procedure exists, D270)
 - **DataAccessSecurityService**: per-role data-access grants on pages, data tables, assets and groups
 
 ### Content Management

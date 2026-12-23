@@ -9,7 +9,7 @@ Source of truth: the live DB catalog (`admin/styles/schema`), `@tpfwb/shared` (r
 
 > **Historical snapshot (checked 2026-11-30).** This is the style field audit of 2026-06-22. Many of its
 > findings were since applied (for example the `shared_` prefix was dropped from 47
-> fields by `Version20260622165615`, and `web_px`/`web_py` were removed), and the
+> fields, and `web_px`/`web_py` were removed), and the
 > `mobile.md` plan it cites no longer exists in any repository. Do not use it as the
 > current field list: the style pages of this folder, the `GET /admin/styles/schema`
 > endpoint and the `@tpfwb/shared` style types are. To refresh the numbers run
@@ -50,7 +50,7 @@ Reading: the catalog is **perfectly reconciled at the style level** — no missi
 or extra styles on any platform. Everything below is **field-level**.
 
 The scope split is the core finding. **The `shared` scope no longer exists**:
-migration `Version20260622165615` dropped the redundant `shared_` prefix from 47
+the catalogue dropped the redundant `shared_` prefix from 47
 fields, folding portable presentation (`size`, `radius`, `color`, `spacing`,
 layout enums, …) into the single unprefixed `common` scope — "no prefix = both
 platforms". Three names stay prefixed as reserved-name exceptions
@@ -74,7 +74,7 @@ was reconciled to 90 — see `mobile.md` §4.6.)
 This was the highest-impact cleanup; it is now **done**. The catalog previously
 carried two competing spacing fields (`web_spacing_margin`, 39 styles, margin-only
 web-only; and `spacing`, 37 styles, portable box-model). Migration
-`Version20260619100642` (paired with `@tpfwb/shared` v1.14.4) merged the
+The catalogue (paired with `@tpfwb/shared` v1.14.4) merged the
 margin-only field and its authored section values into the portable box-model
 field and dropped `web_spacing_margin` + its `spacing-margin` field type.
 
@@ -165,7 +165,7 @@ The most-shared field is `spacing` (76 styles) after the spacing
 consolidation (§3) — the single widest-rippling contract in the catalog, portable
 to both platforms. The next three (`color`, `radius`, `size`)
 are all unprefixed cross-platform appearance fields (`common` scope since the
-`shared_` prefix was dropped in `Version20260622165615`), so the de-facto common
+`shared_` prefix was dropped), so the de-facto common
 library is genuinely cross-platform. The earlier near-universal `use_web_style`
 "Mantine vs raw element" toggle has been **removed** (RF-01) — it was meaningless
 on mobile. The only `web_*` field still in the top tier is `web_left_icon` (the

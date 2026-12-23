@@ -32,5 +32,9 @@ INSERT INTO `field_types` (`id`, `name`, `position`) VALUES
 (40, 'slider', 3),
 (41, 'select-icon', 4),
 (42, 'segment', 5),
-(45, 'mantine_spacing_margin', 0),
-(46, 'mantine_spacing_margin_padding', 0);
+(46, 'spacing', 0),
+(47, 'select-modal-size', 0),
+(48, 'select-data_table_columns', 8),
+(49, 'select-data_table_column', 8),
+(50, 'entry-filter', 12),
+(51, 'fields-map', 46);

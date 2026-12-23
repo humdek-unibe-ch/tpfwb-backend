@@ -19,7 +19,7 @@ All curated bundles live in **`tpfwb-frontend/examples/`** (`pages/`, `cms-in-cm
 
 The polished marketing-style landing lives in [`hero-home.bundle.json`](../../../tpfwb-frontend/examples/pages/hero-home.bundle.json).
 
-**Fresh installs:** migration `Version20260710093045` replaces the baseline `home-sys*` placeholder on the system `home` page when that page is still untouched. A normal `doctrine:migrations:migrate` run is enough — no extra console step.
+**Fresh installs:** `db/seed/pages.sql`, `db/seed/sections.sql` and `db/seed/texts.sql` seed the system `home` page. A normal `doctrine:migrations:migrate` run is enough — no extra console step.
 
 **Re-import later**, use the guarded CLI:
 

@@ -20,6 +20,7 @@ use Doctrine\ORM\EntityManagerInterface;
 use Lexik\Bundle\JWTAuthenticationBundle\Services\JWTTokenManagerInterface;
 use PHPUnit\Framework\Attributes\Group;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Contracts\Cache\CacheInterface;
 
 /**
  * A signed-in person is named by public id in tokens and impersonation events (D329).
@@ -29,10 +30,29 @@ final class TokenNamesPublicIdTest extends QaWebTestCase
 {
     private EntityManagerInterface $em;
 
+    /**
+     * The impersonation token the stop request put on the blacklist. The blacklist lives in Redis, which the database
+     * rollback does not reach, and an impersonation of the same person in the same second gets the identical token
+     * (F788): left there, `JWTServiceTest` is refused its own token.
+     */
+    private ?string $tokenToUnblacklist = null;
+
     protected function setUp(): void
     {
         parent::setUp();
         $this->em = $this->service(EntityManagerInterface::class);
+    }
+
+    protected function tearDown(): void
+    {
+        if ($this->tokenToUnblacklist !== null) {
+            $cache = self::getContainer()->get('cache.app');
+            self::assertInstanceOf(CacheInterface::class, $cache);
+            $cache->delete(JWTService::BLACKLIST_PREFIX . md5($this->tokenToUnblacklist));
+            $this->tokenToUnblacklist = null;
+        }
+
+        parent::tearDown();
     }
 
     public function testTheAccessTokenNamesThePersonByPublicIdOnly(): void
@@ -96,6 +116,7 @@ final class TokenNamesPublicIdTest extends QaWebTestCase
             $adminToken,
         ));
         $impersonationToken = $this->asString($start['impersonation_token'] ?? '');
+        $this->tokenToUnblacklist = $impersonationToken;
 
         $this->assertEnvelopeSuccess($this->jsonRequest(
             'POST',

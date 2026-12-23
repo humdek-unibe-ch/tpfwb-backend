@@ -77,7 +77,7 @@ class SystemVersionService
     }
 
     /**
-     * Highest applied Doctrine migration, e.g. `Version20260608131221`.
+     * Highest applied Doctrine migration, e.g. `Version20261222090237`.
      * Returns an empty string when the metadata table is not present yet.
      */
     private function getDatabaseMigrationVersion(): string

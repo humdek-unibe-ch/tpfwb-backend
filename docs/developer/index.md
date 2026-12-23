@@ -3,7 +3,7 @@
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-17 (activity tracking doc linked; D321); 2026-12-17 (push notifications doc linked); 2026-12-16 (filter safety is structured groups, D304); 2026-12-14 (PHP 8.5 / Node 26 pins, task 2026-12-14-runtime-and-brand P2); 2026-12-12 (task `2026-12-11-database-fixes` fix 3: ACL from `AclRepository::getUserAcl()`); 2026-12-08.
+Last verified: 2026-12-23 (MySQL 8.4; no stored procedure; D270, D345); 2026-12-17 (activity tracking doc linked; D321); 2026-12-17 (push notifications doc linked); 2026-12-16 (filter safety is structured groups, D304); 2026-12-14 (PHP 8.5 / Node 26 pins, task 2026-12-14-runtime-and-brand P2); 2026-12-12 (task `2026-12-11-database-fixes` fix 3: ACL from `AclRepository::getUserAcl()`); 2026-12-08.
 Source of truth: Runtime code, configuration, migrations, and tests in this repository.
 
 Technical documentation for the TPF Workbench Symfony backend: architecture, patterns, and conventions. This is the developer-area index; see [../README.md](../README.md) for the whole-repo docs map.
@@ -84,7 +84,7 @@ Technical documentation for the TPF Workbench Symfony backend: architecture, pat
 ## Key principles
 
 1. Database-driven configuration: API routes and their permissions live in the database (`api_routes`, `rel_api_routes_permissions`), loaded at runtime by `ApiRouteLoader`.
-2. Schema changes go through Doctrine migrations only. The baseline plus seed migrations are the canonical schema; the seed migrations load their rows from the TPF Workbench seed files in `db/seed/` (`SeedFilesTrait`); no SelfHelp 1 dump is read.
+2. Schema changes go through Doctrine migrations only. The schema migration `Version20261222090234`, the seed migration `Version20261222090237` and every later migration are the canonical schema; the seed migration loads its rows from the TPF Workbench seed files in `db/seed/` (`SeedFilesTrait`); no SelfHelp 1 dump is read.
 3. Comprehensive validation: requests validate against JSON schemas; response-envelope validation is opt-in via `VALIDATE_RESPONSE_SCHEMA`.
 4. Transaction integrity: multi-step create/update/delete operations are wrapped in transactions and logged through `TransactionService`.
 5. Consistent responses: all endpoints return the `ApiResponseFormatter` envelope (`status`, `message`, `error`, `logged_in`, `meta`, `data`).
@@ -94,7 +94,7 @@ Technical documentation for the TPF Workbench Symfony backend: architecture, pat
 - Framework: Symfony 7.4, PHP >= 8.5.
 - ORM: Doctrine ORM 3 / DBAL 4 with Doctrine Migrations.
 - Authentication: Lexik JWT Authentication.
-- Database: MySQL 8 (page ACL rows come from `AclRepository::getUserAcl()`, a query; no stored procedure since `Version20261211235651`, D270); Redis for caching; Mercure for push.
+- Database: MySQL 8.4, the supported version; 9.1 is also tested (D345). Page ACL rows come from `AclRepository::getUserAcl()`, a query. No stored procedure exists (D270). Redis for caching; Mercure for push.
 
 ## Related references
 

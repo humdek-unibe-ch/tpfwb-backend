@@ -3,7 +3,7 @@
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-17 (split runs, group `alone`); 2026-12-16 (tests freeze time with `ClockSensitiveTrait` / `MockClock`; ClockMock is gone, D320).
+Last verified: 2026-12-23 (MySQL 8.4, migration gate on 8.4 and 9.1, D345); 2026-12-17 (split runs, group `alone`); 2026-12-16 (tests freeze time with `ClockSensitiveTrait` / `MockClock`; ClockMock is gone, D320).
 Source of truth: Runtime code, configuration, migrations, and tests in this repository.
 
 > Canonical policy lives in `AGENTS.md` → **Testing Rules** (the 34 canonical rules + backend-specific additions). This document is the *implementation guide*: what exists today, how to run it, and how to copy the reference patterns. It describes the **implemented state**, not aspirations.
@@ -23,7 +23,7 @@ Source of truth: Runtime code, configuration, migrations, and tests in this repo
 | Cleanup proof (no non-QA leaks) | Implemented | `tests/Support/QaCleanupVerifier.php` |
 | Test factories | Implemented | `tests/Support/Factories/ActionFactory.php`, `ScheduledJobFactory.php` |
 | Smoke test (login + fixture version) | Implemented | `tests/Smoke/QaLoginSmokeTest.php` |
-| Public health probe (`GET /cms-api/v1/health`) | Implemented | `src/Controller/Api/V1/HealthController.php`, `migrations/Version20260602091045.php` |
+| Public health probe (`GET /cms-api/v1/health`) | Implemented | `src/Controller/Api/V1/HealthController.php`, `db/seed/api_routes.sql` |
 | Post-deploy readiness smoke (health + login + CMS write + job + realtime) | Implemented | `tests/Smoke/HealthSmokeTest.php` |
 | Post-deploy smoke CI | Implemented | `.github/workflows/post-deploy-smoke.yml` |
 | Golden workflow (form → action → scheduled job) | Implemented | `tests/Golden/FormActionJobChainTest.php` |
@@ -33,7 +33,7 @@ Source of truth: Runtime code, configuration, migrations, and tests in this repo
 | Backend CI (reset + unit + smoke + security + golden + certification + Integration shards) | Implemented | `.github/workflows/backend-tests.yml` |
 | `MigrationRoundTripTestCase` + chain/per-migration round-trip tests | Implemented | `tests/Support/MigrationRoundTripTestCase.php`, `tests/Integration/Migrations/` |
 | Plugin CLI integration tests (beyond `--help`) | Implemented | `tests/Integration/Command/Plugin/PluginCliCommandsTest.php` |
-| Dedicated `/cms-api/v1/forms/*` route migration | Implemented | `migrations/Version20260602081706.php` |
+| Dedicated `/cms-api/v1/forms/*` routes | Implemented | `db/seed/api_routes.sql` |
 | Migration round-trip CI | Implemented | `.github/workflows/migration-test.yml` |
 | Coverage gate enforcement in CI | Implemented (shared, blocking) — see *Coverage gates* below | `tpfwb-shared/vitest.config.ts`, `shared-tests.yml` |
 | Playwright golden E2E + perf budgets | Implemented (Slice 7) | frontend repo: `e2e/golden/`, `e2e-golden.yml` |
@@ -300,25 +300,25 @@ Copy whichever structure matches the new workflow.
 
 ```php
 #[Group('migration')]
-final class Version20260602081706RoundTripTest extends MigrationRoundTripTestCase
+final class Version<timestamp>RoundTripTest extends MigrationRoundTripTestCase
 {
-    public function testFormRouteMigrationRoundTrips(): void
+    public function testMigrationRoundTrips(): void
     {
         // up to version -> down it -> up again -> migrate latest -> schema:validate clean
-        $this->assertMigrationRoundTrips('DoctrineMigrations\\Version20260602081706');
+        $this->assertMigrationRoundTrips('DoctrineMigrations\\Version<timestamp>');
     }
 }
 ```
 
-`assertChainRoundTrips()` validates the whole chain + head migration (see `MigrationChainRoundTripTest`); `assertMigrationRoundTrips($fqcn)` targets one migration (see `Version20260501000300RoundTripTest`). These are slow and need CREATE DATABASE privilege, so they run in `migration-test.yml` (release-tier), not the PR gate. Every new Doctrine migration should get a round-trip test here.
+`assertChainRoundTrips()` validates the whole chain + head migration (see `MigrationChainRoundTripTest`); `assertMigrationRoundTrips($fqcn)` targets one migration (a `Version<timestamp>RoundTripTest`). These are slow and need CREATE DATABASE privilege, so they run in `migration-test.yml` (release-tier), not the PR gate. Every new Doctrine migration should get a round-trip test here. The two install-root migrations (`Version20261222090234`, `Version20261222090237`) are irreversible; the chain test names them.
 
 **Plugin CLI** — `tests/Integration/Command/Plugin/PluginCliCommandsTest.php` shows the `CommandTester` pattern for console commands: boot the kernel, find the command, assert exit code + output for the success, "no plugins", and "unknown plugin" paths. Stay on read/diagnostic commands; destructive lifecycle commands are covered by `ManagedModeInstallTest` and the Slice 8 certification suite.
 
 ## CI
 
-- `.github/workflows/backend-tests.yml` — PR gate: spins up MySQL 8.0/Redis with health checks, runs the `composer test:check-data` static guard, prepares `.env` + JWT keys, then runs reset-db → unit → smoke → security (`--group=security`) → golden → certification in one job, and the rest of the Integration suite in three parallel shards (`integration-dirs`, `controller`, `service-api`; `--exclude-group migration`, F321), uploading PHPUnit JUnit XML + app logs on failure.
+- `.github/workflows/backend-tests.yml` — PR gate: spins up MySQL 8.4/Redis with health checks, runs the `composer test:check-data` static guard, prepares `.env` + JWT keys, then runs reset-db → unit → smoke → security (`--group=security`) → golden → certification in one job, and the rest of the Integration suite in three parallel shards (`integration-dirs`, `controller`, `service-api`; `--exclude-group migration`, F321), uploading PHPUnit JUnit XML + app logs on failure.
 - `.github/workflows/plugin-host-check.yml` — static analysis + schema + migration + plugin-host gate.
-- `.github/workflows/migration-test.yml` — migration round-trip gate (release-tier / when migrations change): runs `composer test:migration` against an isolated throwaway DB.
+- `.github/workflows/migration-test.yml` — migration round-trip gate (release-tier / when migrations or `db/seed/` change): runs the group `migration` on MySQL 8.4 and 9.1 against an isolated throwaway DB.
 - `.github/workflows/post-deploy-smoke.yml` — **post-deploy tier** (plan §18.3). Reuses the backend-tests service/env setup, resets the DB (migrate + seed), and runs `composer test:smoke` — now including `HealthSmokeTest`, which hits the public `/cms-api/v1/health` probe, performs a real qa.admin login, round-trips a throwaway qa page (create → delete), executes a due scheduled job to `done`, and asserts one `changed` notice (tag `acl`) on Mercure, all under the 60s budget. Invoke it from the deployment pipeline (`workflow_dispatch` with the deployed `ref`) right after a release is promoted; roll back on failure.
 - `.github/workflows/ecosystem-compat.yml` — **cross-repo tier** (nightly + `workflow_dispatch`, not a PR gate). Checks the repos *together*: builds `@tpfwb/shared`, runs schema parity against the backend, boots the backend smoke + golden suites, and type-checks/tests the frontend and mobile against the **unreleased** shared build. Catches "green alone, broken together" regressions before publishing. See [Cross-repo compatibility matrix](./cross-repo-compatibility-matrix.md).
 

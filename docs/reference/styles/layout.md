@@ -21,7 +21,7 @@ below.
 > renderer. `web_px`/`web_py` (paper, container) were removed in favour of the
 > portable `spacing` padding, and `simple-grid` gained `gap` plus
 > `web_cols_sm`/`md`/`lg` responsive overrides (replacing the old
-> `web_breakpoints`). See migration `Version20260622063129`.
+> `web_breakpoints`).
 
 **When to reach for which layout (administrators):** use `stack` for a vertical
 column, `group` for a horizontal row, `grid`/`simple-grid` for multi-column

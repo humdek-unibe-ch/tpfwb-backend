@@ -52,9 +52,7 @@ use Psr\Log\LoggerInterface;
  *
  * 2. {@see postFlush()} runs after the flush succeeds. At that point the
  *    DataTable id is durable and we persist the `RoleDataAccess` row in a
- *    second flush. If the second flush fails we log and move on - the
- *    backfill migration `Version20260525091440` can be re-run manually if
- *    operators need to recover.
+ *    second flush. If the second flush fails we log and move on.
  */
 #[AsDoctrineListener(event: Events::onFlush)]
 #[AsDoctrineListener(event: Events::postFlush)]

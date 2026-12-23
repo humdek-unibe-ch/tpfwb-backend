@@ -18,13 +18,11 @@ use App\Tests\Support\QaKernelTestCase;
  * {@see StyleRepository::findAllStylesWithFields}) that the frontend
  * Add-Section picker / section inspector and the mobile renderer consume.
  *
- * Proves the contract seeded by Version20260618143215 (render-target FK +
+ * Proves the contract seeded by `db/seed/styles.sql` (render-target FK +
  * backfill to `both`):
  *   - every catalog style exposes a `renderTarget` in {web, mobile, both};
  *   - ordinary core styles report `both`;
- *   - the established catalog has exactly 87 styles (93 before Version20261216090000
- *     removed entry-list, entry-record, entry-table, entry-record-delete,
- *     entry-record-form and data-container);
+ *   - the established catalog has exactly 87 styles;
  *   - the styles previously missing from shared/mobile that remain are present;
  *   - none of the 16 deferred speculative styles are seeded.
  */

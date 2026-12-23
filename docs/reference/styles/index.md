@@ -14,7 +14,7 @@ A **style** is a reusable CMS building block. Each style:
 - is rendered by a frontend component under `src/app/components/frontend/styles/` (and, for `frontendOnly` styles, by the mobile app).
 
 > Field **default values** and **help text** are owned by the database. Treat
-> the seed migrations and the live `admin/styles/schema` endpoint as the
+> the seed files in `db/seed/` and the live `admin/styles/schema` endpoint as the
 > authoritative values — this reference describes purpose and behaviour and
 > only pins exact defaults where a doc page calls them out explicitly.
 

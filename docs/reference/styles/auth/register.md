@@ -4,7 +4,7 @@ Audience: Developers and integrators.
 Status: active.
 Applies to: TPF Workbench (backend `RegistrationService`, `@tpfwb/shared`, frontend renderer).
 Last verified: 2026-12-22 (text fields have no default; an empty one takes the system text); 2026-12-09 (the field flag is `translatable` (was `display`)); 2026-06-04.
-Source of truth: `App\Service\Auth\RegistrationService`, `migrations/Version20260604111011.php` (+ the baseline auth seed), `IRegisterStyle` in `@tpfwb/shared`, and `RegisterStyle.tsx`.
+Source of truth: `App\Service\Auth\RegistrationService`, `db/seed/rel_fields_styles.sql` and `db/seed/texts.sql`, `IRegisterStyle` in `@tpfwb/shared`, and `RegisterStyle.tsx`.
 
 ## Summary
 
@@ -102,7 +102,7 @@ and uses it to (a) conditionally render the code `TextInput` and (b) include
 |------|---------|
 | `src/Service/Auth/RegistrationService.php` | Registration logic (open + code-required modes). |
 | `src/Service/Auth/RegistrationCodeService.php` | `generateUnique()` / batch `generate()` code minting. |
-| `migrations/Version20260604111011.php` | Seeds `label_code`, `code_placeholder`, `label_go_home`, `label_go_to_login` (+ translations). |
+| `db/seed/rel_fields_styles.sql`, `db/seed/texts.sql` | Seeds `label_code`, `code_placeholder`, `label_go_home`, `label_go_to_login` (+ translations). |
 | `config/schemas/api/v1/requests/auth/register.json` | Request schema. |
 | `tests/Service/Auth/RegistrationServiceTest.php` | Open + code-required coverage. |
 | `tpfwb-frontend/.../styles/__tests__/RegisterStyle.test.tsx` | Frontend mode/label coverage. |
@@ -110,8 +110,7 @@ and uses it to (a) conditionally render the code `TextInput` and (b) include
 ## Change history
 
 - `2026-06-04` — Added open-registration support and made the validation-code
-  label/placeholder and the two post-registration buttons CMS-managed
-  (`Version20260604111011`).
+  label/placeholder and the two post-registration buttons CMS-managed.
 - `2026-06-04` — Open registration now enrols the user into **all** groups
   selected in the section's `group` MultiSelect (previously only the first was
   applied because the value was cast with `(int)`).

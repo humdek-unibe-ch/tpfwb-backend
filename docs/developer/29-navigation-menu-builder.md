@@ -178,8 +178,8 @@ contract (`navigationChildrenNavModes` lookup type):
 - **Resolution** lives in `@tpfwb/shared` `branchNav`
   (`resolveWebBranchNavContext`): effective mode (item override → menu default
   → `sidebar`), branch group, breadcrumb trail, and the prev/next pager
-  (neighbour page titles, auto-translated). Migration
-  `Version20260710093045` (+ round-trip test) seeds the navigation lookups and final presentation contract.
+  (neighbour page titles, auto-translated). The seed files
+  `db/seed/lookups.sql` and the navigation seed files seed the navigation lookups and final presentation contract.
 
 ## Root item limit (`item_limit`)
 
@@ -188,7 +188,7 @@ Each system menu has its own nullable `navigation_menus.item_limit`. It caps
 
 | Menu | Default | Notes |
 |------|---------|--------|
-| `web_header` | **8** | Raised from the original seed of 5 (migration `Version20261116132240` only bumps rows still at 5) |
+| `web_header` | **8** | Raised from the original seed of 5 |
 | `web_footer` | unlimited (`null`) | |
 | `mobile_drawer` | unlimited (`null`) | |
 | `mobile_bottom_tabs` | **5** | Phone tab bar |

@@ -33,8 +33,7 @@ class LookupController extends AbstractController
      * `ProfileStyle` consume the timezone list. The class still lives
      * under `App\Controller\Api\V1\Admin\Common` for historical reasons;
      * the route itself was demoted from `/admin/lookups` (route name
-     * `admin_lookups`) to `/lookups` (route name `system_lookups`) in
-     * Doctrine migration `Version20260508160000`.
+     * `admin_lookups`) to `/lookups` (route name `system_lookups`).
      *
      * @route /lookups
      * @method GET

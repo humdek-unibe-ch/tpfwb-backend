@@ -28,8 +28,7 @@ Consequences of this layering:
 
 - A field exists because **TPF Workbench** needs the concept, never because one UI
   library happens to expose a prop. There are no `mantine_*` or `heroui_*`
-  fields (the legacy `mantine_*` names were migrated away in
-  `Version20260618143216`).
+  fields (the legacy `mantine_*` names were migrated away).
 - When a property is portable, it lives once as a single **unprefixed**
   `common`-scope field and the `@tpfwb/shared` mapper (`theme/semantic.ts`)
   translates it to each platform. Replacing Mantine or HeroUI Native later is an
@@ -59,7 +58,7 @@ emitted `scope` and must never re-derive it from the name or `translatable`.
 **No prefix = both platforms.** Cross-platform *presentation* (`size`, `radius`,
 `color`, `spacing`, …) and cross-platform *behaviour/data* (`value`, `name`, …)
 share the single `common` scope. The redundant `shared_` prefix was dropped from
-47 fields by migration `Version20260622165615`. Three fields keep the prefix as
+47 fields. Three fields keep the prefix as
 **reserved-name exceptions** — `shared_height`, `shared_width`, `shared_icon` —
 because the bare names already exist as page-type fields (`common`-scope still).
 
@@ -93,7 +92,7 @@ translatable === false & (unprefixed) -> common    (behaviour, data, AND cross-p
   never fall back to `web_*`; the web renderer must never fall back to `mobile_*`.
 - **Field type is the editor control, not the platform.** Types are
   renderer-neutral (`spacing`, `select`, `color-picker`); they were de-Mantine-d
-  in `Version20260618143216` (`mantine_spacing_margin_padding` → `spacing`).
+  (`mantine_spacing_margin_padding` → `spacing`).
 - **Colour is unprefixed, not `web_`.** Authors set `color` once and it applies on
   both platforms. There is no bare `web_color` field — it was unprefixed to
   `color`. The only `web_color_*` fields are the colour-picker widget config
@@ -113,7 +112,7 @@ These unprefixed `common`-scope values are the **true cross-platform common
 denominator**. HeroUI Native has no `xs`/`xl`, so the scales are intentionally
 narrower than the Mantine `web_*` scales and map 1:1 with no clamping
 (`@tpfwb/shared` `theme/semantic.ts`). They were unprefixed from `shared_*` in
-`Version20260622165615`:
+the catalogue:
 
 | Field | Allowed values | Web (Mantine) | Mobile (HeroUI Native / RN) |
 |-------|----------------|---------------|------------------------------|
@@ -141,7 +140,7 @@ classification (they are not stored in the DB; they live in the audit + this doc
 | `active` | Used by ≥1 renderer; correctly scoped. | Keep. |
 | `web-only` | Correctly `web_`, read only by web. | Keep. |
 | `mobile-only` | Correctly `mobile_`, read only by mobile. | Keep (none exist yet). |
-| `common` | Unprefixed behaviour, data, **and** cross-platform presentation (the old `shared` status folded in here when `shared_*` was unprefixed in `Version20260622165615`). | Keep. |
+| `common` | Unprefixed behaviour, data, **and** cross-platform presentation (the old `shared` status folded in here when `shared_*` was unprefixed). | Keep. |
 | `legacy` | Old shape kept only for migration/compat. | Migrate, then retire. |
 | `duplicate` | Two fields carry the same concept. | Merge to one; drop the other. |
 | `deprecated` | Superseded; scheduled for removal. | Stop reading; remove after migration. |
@@ -173,7 +172,7 @@ used by web:    yes  → Mantine `radius` (token / px for pill)
 used by mobile: yes  → HeroUI Native radius px (none→0, full→9999)
 fallback:       component default when unset
 status:         common
-notes:          unprefixed from radius by Version20260622165615
+notes:          unprefixed from radius
 ```
 
 For a content field the same template reads, e.g. for `alert.content`:

@@ -3,7 +3,7 @@
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Symfony backend 0.3.0, plugin API 0.6.0.
-Last verified: 2026-12-10 (core 0.3.0, plugin API 0.6.0, frontend floor 0.3.0); 2026-12-04 (plugin API 0.5.0, frontend floor 0.2.2).
+Last verified: 2026-12-23 (a fresh install runs `Version20261222090234` and `Version20261222090237`; MySQL 8.4; D343, D344, D345); 2026-12-10 (core 0.3.0, plugin API 0.6.0, frontend floor 0.3.0); 2026-12-04 (plugin API 0.5.0, frontend floor 0.2.2).
 Source of truth: `config/services.yaml`, `release-manifest.json`, `CHANGELOG.md`, `.github/workflows/docker-release.yml`, `migrations/`, `src/Routing/ApiRouteLoader.php`.
 
 This page says which version numbers the backend has, where each one lives and what moves it. How the core, frontend, shared package, manager and plugins line up across repositories is in [cross-repo-compatibility-matrix.md](./cross-repo-compatibility-matrix.md) and [../operations/platform-and-plugin-ecosystem.md](../operations/platform-and-plugin-ecosystem.md).
@@ -40,8 +40,12 @@ Then grep the old version string to prove nothing stale remains.
 
 ## Database schema versions
 
-- Schema and seed rows change only through **generated** Doctrine migrations (`php bin/console make:migration`); never hand-named, never edited after they ran.
-- A fresh install runs the baseline `Version20260501000000`, the seeds `Version20260501000100` to `...000900`, then every later migration.
+- Schema and seed rows change only through **generated** Doctrine migrations (`php bin/console make:migration`); never hand-named.
+- A fresh install runs `Version20261222090234` (schema) and `Version20261222090237` (rows from `db/seed/<table>.sql`), then every later migration. After the run the system pages are published.
+- No stored procedure exists.
+- The supported version is MySQL 8.4; 9.1 is also tested (D345).
+- Before release 0.1.0 a schema or seed change may be made in the two files; after it, only in a new generated migration.
+- An existing database from before 2026-12 is created again (`composer fresh-test-install`; it drops the database).
 - A migration that adds or changes routes or permissions re-runs `php bin/console app:access:export` in the same change.
 - A new migration has an up/down round-trip test (`tests/Integration/Migrations/<Version>RoundTripTest.php`, group `migration`, run by `composer test:migration` and `migration-test.yml`).
 - `composer validate-db` checks that the entity mapping and the database agree.

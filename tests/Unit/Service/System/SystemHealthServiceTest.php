@@ -73,7 +73,7 @@ final class SystemHealthServiceTest extends TestCase
             'backend_version' => '0.1.0',
             'frontend_version' => '0.1.0',
             'plugin_api_version' => '0.1.0',
-            'database_migration_version' => 'Version20260608181148',
+            'database_migration_version' => 'Version20261222090237',
             'safe_mode' => $safeMode,
             'maintenance_mode' => $maintenanceMode,
             'installed_plugins' => [

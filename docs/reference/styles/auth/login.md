@@ -4,7 +4,7 @@ Audience: Developers and integrators.
 Status: active.
 Applies to: TPF Workbench (auth API, `@tpfwb/shared`, frontend renderer).
 Last verified: 2026-12-22 (text fields have no default; an empty one takes the system text); 2026-12-09 (the field flag is `translatable` (was `display`)); 2026-10-27.
-Source of truth: `ILoginStyle` in `@tpfwb/shared`, `LoginStyle.tsx`, the auth login endpoint, `migrations/Version20260604111011.php` (for `label_register`), and `migrations/Version20260619131830.php` (for `subtitle`).
+Source of truth: `ILoginStyle` in `@tpfwb/shared`, `LoginStyle.tsx`, the auth login endpoint, `db/seed/rel_fields_styles.sql` (for `label_register` and `subtitle`).
 
 ## Summary
 
@@ -41,7 +41,7 @@ The column shows the English of that text.
 
 de-CH translations seeded for `label_register`: `Konto erstellen`; for `alert_rate_limited`:
 `Zu viele fehlgeschlagene Versuche. Bitte versuchen Sie es in {minutes} Min. erneut.`
-(`Version20261027085407`, which also adds the field to `two-factor-auth` and `reset-password`).
+(`db/seed/texts.sql`, which also holds the field on `two-factor-auth` and `reset-password`).
 
 ## Behaviour
 
@@ -92,22 +92,21 @@ backend seed default stays `dark`.
 
 | File | Purpose |
 |------|---------|
-| `migrations/Version20260604111011.php` | Seeds `label_register` (+ translation). |
+| `db/seed/rel_fields_styles.sql`, `db/seed/texts.sql` | Seeds `label_register` (+ translation). |
 | `tpfwb-frontend/.../styles/LoginStyle.tsx` | Renderer. |
 | `tpfwb-frontend/.../styles/__tests__/LoginStyle.test.tsx` | Registration-link label coverage. |
 
 ## Change history
 
 - `2026-10-27` — Added the translatable `alert_rate_limited` field
-  (`Version20261027085407`) shown on a `429` from the login brute-force limiter
+  shown on a `429` from the login brute-force limiter
   (web inline alert + mobile inline error, shared formatter).
 - `2026-06-24` — Documented the **adaptive neutral accent**: both renderers now
   treat a `dark`/`black` `color` adaptively so the submit button and links stay
   readable in dark mode (frontend `>= 0.1.34`, mobile `>= 0.1.13`). Renderer-only;
   the seeded `color` default is unchanged.
 - `2026-06-19` — Linked the optional translatable `subtitle` content field
-  (`Version20260619131830`) and documented the existing `color` submit
+  and documented the existing `color` submit
   colour. Removed the stale `type` field row (no such DB field; the dead `type`
   read in the renderer is dropped in the coupled shared/renderer wave).
-- `2026-06-04` — Added the CMS-managed `label_register` link label
-  (`Version20260604111011`).
+- `2026-06-04` — Added the CMS-managed `label_register` link label.

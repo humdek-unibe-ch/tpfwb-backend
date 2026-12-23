@@ -62,7 +62,7 @@ class PageController extends AbstractController
      *
      * Routes are DB-defined (loaded by {@see \App\Routing\ApiRouteLoader}),
      * not PHP attributes — see the `pages_get_all` / `pages_get_all_with_language`
-     * rows seeded in migration `Version20260501000300`:
+     * rows seeded in `db/seed/api_routes.sql`:
      *   - GET /cms-api/v1/pages
      *   - GET /cms-api/v1/pages/language/{language_id}
      */
@@ -90,8 +90,8 @@ class PageController extends AbstractController
      * page content without the nav->id waterfall.
      *
      * Route is DB-defined (loaded by {@see \App\Routing\ApiRouteLoader}), not a
-     * PHP attribute — see the `pages_get_by_keyword` row seeded in migration
-     * `Version20260501000300` (GET /cms-api/v1/pages/by-keyword/{keyword},
+     * PHP attribute — see the `pages_get_by_keyword` row seeded in
+     * `db/seed/api_routes.sql` (GET /cms-api/v1/pages/by-keyword/{keyword},
      * keyword requirement `[a-zA-Z0-9_\-]+`).
      *
      * Query params: language_id, preview. `preview=true` requires authentication.

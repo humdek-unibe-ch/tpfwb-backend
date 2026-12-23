@@ -45,7 +45,7 @@ Where sources are actually defined:
 
 - The canonical source rows live in the `plugin_sources` table.
 - Fresh installs seed one system row, `humdek-public`, from
-  `Version20260522110723`.
+  `db/seed/plugin_sources.sql`.
 - Operators manage additional rows through
   `GET/POST/PUT/DELETE /cms-api/v1/admin/plugins/sources`.
 - The seeded `humdek-public` row stores an empty URL. Its live URL is

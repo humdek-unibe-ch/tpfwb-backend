@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- The 193 migrations are two: the schema and the rows of a fresh install (`db/seed`); an existing database is created again (D343, D344)
 - Changed: a second record of a one-record form answers `409 record_exists` with the stored record; publishing a page with two inputs of one form that share a name answers `409 duplicate_input_name`; registration of a known address answers the same as a new one; a password change or reset ends every session of that person; the request log keeps no contents, only the facts; `POST /admin/users/{userId}/clean-data` answers `removed` and `detached` (contract C2)
 - F744: a daily prompt stays at the person's local time across a clock change
 - F745: a blocked account cannot sign in, finish two-factor, refresh, or use a token issued before the block

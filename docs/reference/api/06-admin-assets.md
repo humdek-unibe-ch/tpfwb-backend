@@ -4,7 +4,7 @@ Audience: Developers and integrators.
 Status: active.
 Applies to: TPF Workbench Symfony backend, core 0.1.43 and later.
 Last verified: 2026-12-16 (`GET /admin/asset-folders/{folderId}/history`, journal kind `asset_folder`, D319); 2026-12-09 (text store, task `2026-12-04-text-store` part 2: the alt is a text per language, `translations: [{ language_id, locale, alt }]` in the answers and `translations` as a JSON list in the upload and the edit, no `alt` field; the bundle is `tpfwb/asset-bundle` `3.0`, its import is all or nothing and answers `{ imported, warnings }`); 2026-11-30 (route list checked against `api-routes.json`).
-Source of truth: `AdminAssetController`, `AssetController`, `AdminAssetService`, `AssetAccessService`, `AssetFileTypes`, the JSON schemas under `config/schemas/api/v1/{requests,responses}/admin/` (`*asset*`), and migrations `Version20261103112133` and `Version20261112103337`.
+Source of truth: `AdminAssetController`, `AssetController`, `AdminAssetService`, `AssetAccessService`, `AssetFileTypes`, the JSON schemas under `config/schemas/api/v1/{requests,responses}/admin/` (`*asset*`), and `migrations/Version20261222090234.php`.
 
 ## Core concepts
 
@@ -399,12 +399,10 @@ PHP.
   [`14-admin-actions.md`](14-admin-actions.md)).
 - The navigation logo stores the delivery URL.
 
-## Migration (core 0.1.43)
+## Schema
 
-See [`docs/developer/09-asset-management.md`](../../developer/09-asset-management.md#migration)
-for what `Version20261103112133` changes (including the removal of the `admin`
-and `therapist` groups: `subject` is the one built-in group). Folder-era asset
-URLs in content are not rewritten. `Version20261112103337` then adds the
-extension and content hash, makes folder deletion `RESTRICT`, adds the folder
-access route and removes the admin role's asset grants; existing assets keep a
-NULL extension and hash.
+See [`docs/developer/09-asset-management.md`](../../developer/09-asset-management.md#schema)
+for the asset tables of a fresh install (including that `subject` is the one
+built-in group). Folder-era asset URLs in content are not rewritten. The schema
+holds the extension and content hash, folder deletion `RESTRICT`, the folder
+access route, and no admin role asset grants.

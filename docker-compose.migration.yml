@@ -1,20 +1,25 @@
 # SPDX-FileCopyrightText: 2026 Humdek, University of Bern
 # SPDX-License-Identifier: MPL-2.0
 #
-# Throwaway MySQL 8.0 servers that behave like CI's service container (strict
-# sql_mode, 8.0), for local runs that must match CI:
-#   - `ci_mysql` (port 3320): the database of `concepts/tools/ci-env.py`. A
-#     developer's own server (WAMP MySQL 9 with an empty sql_mode, or anything
-#     else on 3306/3307) silently accepts what CI refuses (F431, F432).
+# Throwaway MySQL servers that behave like CI's service container (strict
+# sql_mode), for local runs that must match CI:
+#   - `ci_mysql` (port 3320): the database of `concepts/tools/ci-env.py`.
+#     MySQL 8.4 is the supported version (D345). A developer's own server
+#     (WAMP MySQL 9 with an empty sql_mode, or anything else on 3306/3307)
+#     silently accepts what CI refuses (F431, F432).
 #   - `split_redis` (port 6381): the Redis of `concepts/tools/split-tests.py`,
 #     which runs the test suite in many processes at once.
-#   - six servers (3311 to 3316) for running the migration round-trip suite
-# (`--group=migration`) locally in parallel, the way CI's six
-# `migration-test.yml` shards run it on six runners. Each shard gets its own
-# server, so the six never share CPU-bound DDL or locks in one mysqld.
+#   - `migration_mysql_84` (port 3311) and `migration_mysql_91` (port 3312)
+#     for the migration round-trip suite (`--group=migration`): 8.4 is the
+#     supported version, 9.1 is the version of the development machine.
+#     `concepts/tools/migration-shards.py` runs both at the same time.
 #
 # Data lives in memory (tmpfs): every round-trip creates and drops its own
 # database, nothing must survive, and DDL on tmpfs is much faster than on disk.
+#
+# PHP signs in with the default `caching_sha2_password`. Do not pass the
+# old 8.0 authentication-plugin switch: MySQL 8.4 rejects it and the
+# server exits at once.
 #
 # Usage (from the backend root; the runner does all of this):
 #   python ../concepts/tools/migration-shards.py
@@ -23,8 +28,8 @@
 #   docker compose -f docker-compose.migration.yml down
 
 x-migration-mysql: &migration-mysql
-  image: mysql:8.0
-  command: --default-authentication-plugin=mysql_native_password --skip-log-bin
+  image: mysql:8.4
+  command: --skip-log-bin
   environment:
     MYSQL_ROOT_PASSWORD: root
   tmpfs:
@@ -51,27 +56,12 @@ services:
       interval: 1s
       timeout: 3s
       retries: 20
-  migration_mysql_1:
+  migration_mysql_84:
     <<: *migration-mysql
-    container_name: tpfwb_migrt_mysql_1
+    container_name: tpfwb_migrt_mysql_84
     ports: ["3311:3306"]
-  migration_mysql_2:
+  migration_mysql_91:
     <<: *migration-mysql
-    container_name: tpfwb_migrt_mysql_2
+    image: mysql:9.1
+    container_name: tpfwb_migrt_mysql_91
     ports: ["3312:3306"]
-  migration_mysql_3:
-    <<: *migration-mysql
-    container_name: tpfwb_migrt_mysql_3
-    ports: ["3313:3306"]
-  migration_mysql_4:
-    <<: *migration-mysql
-    container_name: tpfwb_migrt_mysql_4
-    ports: ["3314:3306"]
-  migration_mysql_5:
-    <<: *migration-mysql
-    container_name: tpfwb_migrt_mysql_5
-    ports: ["3315:3306"]
-  migration_mysql_6:
-    <<: *migration-mysql
-    container_name: tpfwb_migrt_mysql_6
-    ports: ["3316:3306"]

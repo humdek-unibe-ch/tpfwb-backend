@@ -3,7 +3,7 @@
 Audience: Developers and technical operators.
 Status: outdated. Kept until a decision to archive it; see the banner.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-11-30.
+Last verified: 2026-12-23 (a fresh install runs `Version20261222090234` and `Version20261222090237`; MySQL 8.4; D343, D344, D345).
 Source of truth: Runtime code, configuration, migrations, and tests in this repository.
 
 > **Outdated (checked 2026-11-30).** Most of this page describes a manual
@@ -27,6 +27,15 @@ Source of truth: Runtime code, configuration, migrations, and tests in this repo
 >
 > (A successful migration run clears the API route and permission caches
 > itself.)
+>
+> A fresh install runs `migrations/Version20261222090234.php` (schema) and
+> `migrations/Version20261222090237.php` (rows from `db/seed/<table>.sql`),
+> then every later migration. After the run the system pages are published.
+> No stored procedure exists. The supported version is MySQL 8.4; 9.1 is
+> also tested (D345). Before release 0.1.0 a schema or seed change may be
+> made in the two files; after it, only in a new generated migration. An
+> existing database from before 2026-12 is created again
+> (`composer fresh-test-install`; it drops the database).
 >
 > See `README.md → Database Bootstrap (migrations-only)` and
 > `docs/developer/14-development-workflow.md` for the canonical workflow.

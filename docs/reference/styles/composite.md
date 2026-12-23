@@ -26,7 +26,7 @@ the matching item children inside it.
 
 **Distinctive fields.**
 
-- `accordion_variant` (shared, select: `default`/`contained`/`filled`/`separated`) — web → Mantine `variant`; mobile → HeroUI `variant` (`default`, or `surface` for the boxed variants), via `mapAccordionVariantToHeroUiVariant`. *Renamed from the web-only `web_accordion_variant` in `Version20260619183601`; clearable.*
+- `accordion_variant` (shared, select: `default`/`contained`/`filled`/`separated`) — web → Mantine `variant`; mobile → HeroUI `variant` (`default`, or `surface` for the boxed variants), via `mapAccordionVariantToHeroUiVariant`. *Renamed from the web-only `web_accordion_variant`; clearable.*
 - `multiple` (shared, checkbox) — single vs multiple open; read by both platforms.
 - `radius` (shared, slider) — web → Mantine `radius`; mobile → surface container border radius.
 - `web_accordion_chevron_position`, `web_accordion_chevron_size`, `web_accordion_disable_chevron_rotation`, `web_accordion_loop`, `web_accordion_transition_duration`, `web_accordion_default_value` (web-only Mantine presentation; the mobile chevron is HeroUI's animated `Accordion.Indicator`).
@@ -46,7 +46,7 @@ the matching item children inside it.
 **Distinctive fields.**
 
 - `label` (content, markdown-inline) — the clickable header text.
-- `description` (content, textarea) — optional subtitle under the label; empty = hidden. *Added in `Version20260619183601`.*
+- `description` (content, textarea) — optional subtitle under the label; empty = hidden. *Added to the catalogue.*
 - `disabled` (common, checkbox) — disables the panel.
 - `web_accordion_item_value` (web, text) — unique key used by the accordion's web default-open feature.
 - `web_accordion_item_icon` (web, select-icon) — header icon (web only).

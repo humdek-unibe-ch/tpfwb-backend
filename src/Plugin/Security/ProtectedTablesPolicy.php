@@ -26,7 +26,7 @@ namespace App\Plugin\Security;
  *     protected table as `dataAccess.ownedTables`.
  *
  * Table names MUST match the canonical schema in
- * `migrations/Version20260501000000.php`. There were historic
+ * `migrations/Version20261222090234.php`. There were historic
  * mismatches (`users_groups` vs `rel_groups_users`, `users_roles`
  * vs `rel_roles_users`, `rel_groups_acls` (no such table) …) which
  * silently bypassed the guard whenever a plugin happened to use the

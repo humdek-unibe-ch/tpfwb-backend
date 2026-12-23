@@ -61,12 +61,12 @@ final class LegacyPlaceholderRegressionTest extends TestCase
     /**
      * Slice 0: the seeded reset-password mail copy must use canonical Mustache
      * placeholders, not the legacy `@project` / `@link` tokens. Scoped to the
-     * single baseline migration that owns this copy so unrelated migration
-     * PHPDoc (`@link`, `@param`, ...) can never false-positive.
+     * seed file that owns this copy so unrelated PHPDoc (`@link`, `@param`, ...)
+     * can never false-positive.
      */
     public function testResetPasswordSeedUsesCanonicalPlaceholders(): void
     {
-        $file = \dirname(__DIR__, 2) . '/migrations/Version20260501000600.php';
+        $file = \dirname(__DIR__, 2) . '/db/seed/texts.sql';
         self::assertFileExists($file);
 
         $contents = file_get_contents($file);

@@ -98,7 +98,7 @@ $entityManager->createQueryBuilder()
 
 ## Database Indexes Added
 
-The canonical schema (Doctrine baseline + seed migrations) already declares the indexes below using canonical table/column names. They are reproduced here for reference; create new follow-up indexes only through a new Doctrine migration class:
+The canonical schema (`migrations/Version20261222090234.php`) already declares the indexes below using canonical table/column names. They are reproduced here for reference; create new follow-up indexes only through a new Doctrine migration class:
 
 ### API Route Loading Indexes
 ```sql

@@ -162,8 +162,8 @@ the same change wave:
 > every style-schema field that drives the frontend inspector grouping, and the
 > shared_/web_ field split with the duplicate `pages.id_platform` removed in
 > favour of the existing page access type), the alert/badge/avatar/button/login
-> authoring-polish wave (migration `Version20260619131830`), **and** the
-> field-naming unification (migration `Version20260622165615`): the `shared_`
+> authoring-polish wave, **and** the
+> field-naming unification: the `shared_`
 > prefix is dropped from 47 style props (`shared_color` → `color`,
 > `shared_variant` → `variant`, `shared_radius` → `radius`, …;
 > `shared_height`/`shared_width`/`shared_icon` are kept as reserved-name
@@ -239,7 +239,7 @@ the same change wave:
 > `GET …/update/mobile-preview/preflight`, `POST …/update/mobile-preview/request`
 > (reads reuse `admin.system.read`, the request reuses `admin.system.update`) —
 > plus the `mobile-preview` `SystemUpdateOperation` kind and a
-> `target_mobile_preview_version` column (migration `Version20260623180726`). The
+> `target_mobile_preview_version` column. The
 > preflight applies the preview ⇄ core gate (the target preview's
 > `backendCompatibility.requiredCoreRange` must admit the running core; an
 > unreadable signed release degrades to a warning, never a fabricated block) and
@@ -257,7 +257,7 @@ the same change wave:
 > executed and rolled-back (on a failed health check) exactly like the CLI path.
 
 > **Core 0.1.21 (CMS Live Preview entitlement):** core `0.1.21` seeds the live
-> preview entitlement (migration `Version20260623193630`, granted to the admin
+> preview entitlement (granted to the admin
 > role; renamed to `admin.mobile_preview.read` in core 0.1.48). It is the
 > dedicated entitlement for the frontend's full-screen **Live Preview** surface —
 > a new-tab, free-navigation mobile/web preview to test the real flow — kept
@@ -311,10 +311,10 @@ the same change wave:
 > shows and inserts the readable input name, never the opaque key) moved out of
 > the cached `getSection` payload into its own `GET
 > /cms-api/v1/admin/sections/{section_id}/data-variables` endpoint (permission
-> `admin.page.read`, migration `Version20260629063147`) so a column added by a
+> `admin.page.read`) so a column added by a
 > later submission appears without re-saving the section. A new
 > `PATCH /cms-api/v1/admin/data/tables/{tableName}/columns/display-name`
-> (permission `admin.data.update_columns`, migration `Version20260626121351`)
+> (permission `admin.data.update_columns`)
 > curates labels without touching the storage key. **Frontend 0.1.48** reads the
 > new column shape and fetches the token/label picker endpoint, so **both floors move in
 > lockstep**: frontend `supports.core` `0.1.21 → 0.1.23` and backend
@@ -329,9 +329,9 @@ the same change wave:
 > **Core 0.1.24 (display-name propagation + admin lock):** additive issue #56
 > follow-up — renaming a form input propagates to its `section_<id>` column's
 > auto label on save, `data_tables` gains the same `auto|manual` provenance FK
-> (migration `Version20260629074004`) with a new
+> with a new
 > `PATCH /cms-api/v1/admin/data/tables/{tableName}/display-name` (permission
-> `admin.data.update_tables`, migration `Version20260629074552`), and a `locked`
+> `admin.data.update_tables`), and a `locked`
 > flag + form-section `data_table` inspector block are exposed. All additive, so
 > backend `supports.frontend` stayed `>=0.1.48`; **frontend 0.1.49** adopted the
 > lock UI and raised its `supports.core` `0.1.23 → 0.1.24`.
@@ -356,8 +356,7 @@ the same change wave:
 > **Core 0.1.26 (unified interpolation picker + mail namespacing ⇄ frontend
 > 0.1.53):** additive Interpolation v2 follow-up. A single context-aware endpoint
 > `GET /cms-api/v1/admin/interpolation/variables` (route
-> `admin_interpolation_variables_get`, permission `admin.page.read`, migration
-> `Version20260629110606`) serves the `{{ }}` picker catalog for any context
+> `admin_interpolation_variables_get`, permission `admin.page.read`) serves the `{{ }}` picker catalog for any context
 > (`section` | `page` | `action` | `global`) via `InterpolationVariableService`
 > over `DataVariableResolver`'s per-context catalogs; the seeded auth mail
 > templates move onto the shared `system.*` namespace
@@ -378,8 +377,8 @@ the same change wave:
 > **Core 0.1.27 (type-driven editors + standard columns ⇄ frontend 0.1.54):**
 > the admin columns endpoint now **prepends** the always-present projection
 > columns (`id`/`id_users`/`user_name`/`record_id`/`entry_date`/`id_users_deleted`,
-> flagged `standard:true`/`id:null`/`locked:true`), and migration
-> `Version20260629143116` retypes overloaded fields so the frontend editor is
+> flagged `standard:true`/`id:null`/`locked:true`), and the catalogue
+> retypes overloaded fields so the frontend editor is
 > chosen purely from the field type (7 structured-config blobs `textarea → json`;
 > `html_tag_content` `textarea → code`; the short message fields
 > `error_text`/`empty_text`/`loading_text`/`confirm_message`/`delete_modal_body`
@@ -396,9 +395,9 @@ the same change wave:
 > **Core 0.1.28 (rich-text content fields + field-catalog cleanup ⇄ frontend
 > 0.1.55):** the free-form display fields `text` (shared by the `text` +
 > `highlight` styles) and `blockquote_content` are retyped `markdown-inline →
-> textarea` (migration `Version20260629153921`) so admins author them in the full
+> textarea` so admins author them in the full
 > rich-text editor (Enter, headings, lists, links, alignment); the field catalog
-> is cleaned up (migration `Version20260629150730` unlinks the `multi_select_data`
+> is cleaned up (the catalogue unlinks the `multi_select_data`
 > duplicate from `select` and deletes the dead `web_combobox_data`/`items`/`labels`
 > fields, plus enriches structured-field help). **Frontend 0.1.55** renders the
 > **block** structure of those fields (`TextStyle`/`BlockquoteStyle` render the
@@ -415,8 +414,8 @@ the same change wave:
 > the legacy `GET /cms-api/v1/admin/sections/{section_id}/data-variables` route
 > (added 0.1.23, permission `admin.page.read`) is removed — controller action,
 > `AdminSectionService` wrapper, and `section_data_variables` schema deleted;
-> migration `Version20260629170535` drops the `api_routes` row + its permission
-> link (reversible). It was fully superseded by the unified
+> the `api_routes` row + its permission
+> link are gone. It was fully superseded by the unified
 > `GET /cms-api/v1/admin/interpolation/variables` (0.1.26), which every frontend
 > `>=0.1.53` already uses, so **no floor moves**: backend `supports.frontend`
 > stays `>=0.1.55` and frontend `supports.core` stays `>=0.1.28`. The live pairing
@@ -473,12 +472,11 @@ the same change wave:
 > page-property model is absent from the final consolidated history. Existing
 > page `icon` values are migrated to `navigation_menu_items.icon`; menu item
 > `icon` / `mobile_icon` and membership are then owned entirely by the menu
-> builder (`Version20260710093045`).
+> builder.
 
 > **Core 0.1.33 (navigation overhaul: strict contract v2 ⇄ frontend 0.1.59 —
 > breaking):** destructive pre-release cleanup of the menu-builder model into
-> one strict final contract. Migrations `Version20260710092337` and
-> `Version20260710093045` create and seed the final shape directly, including
+> one strict final contract. The schema and seed of a fresh install create and seed the final shape directly, including
 > `navigation_menu_items.layer` (`'top'`/NULL — top header row for `web_header`
 > root items on the double presets), drops the dead `id_child_source` /
 > `auto_include_depth` columns and the `navigationChildSources` lookup type,
@@ -511,7 +509,7 @@ the same change wave:
 > duplicate helpers deleted); its preview-image `supports.core` floor moves
 > `0.1.32 → 0.1.33` (see "Mobile ⇄ core coupling").
 > The same 0.1.33 wave also ships the **child-page navigation presentation**
-> contract (migration `Version20260710093045`): `navigationChildrenNavModes`
+> contract: `navigationChildrenNavModes`
 > lookups (`sidebar`/`pills`/`none`), menu-level `children_nav` default +
 > `show_breadcrumbs` toggle, per-item `children_nav` override, emitted on web
 > menus in `GET /navigation` and mirrored in the admin payloads + bundle v2.0.
@@ -521,8 +519,7 @@ the same change wave:
 > pages `title`/`titles` fields land in the same versions — no extra floor
 > moves beyond the 0.1.33 ⇄ 0.1.59 pairing above.
 > The wave's remaining additions are **additive inside the same pairing**:
-> anonymous page-view analytics + the admin dashboard API (migrations
-> `Version20260710092337` / `Version20260710093046`: `page_views`/`page_view_referrers` tables, the
+> anonymous page-view analytics + the admin dashboard API (`page_views`/`page_view_referrers` tables, the
 > `admin.analytics.read` permission, `GET /admin/analytics/summary` +
 > `GET /admin/analytics/today` consumed by the frontend 0.1.59 `/admin`
 > dashboard, which hides the widgets without the permission), the branding
@@ -535,7 +532,7 @@ the same change wave:
 > **CMS-in-CMS polish wave (same core 0.1.33 ⇄ frontend 0.1.59 pairing —
 > breaking style contract):** the list/detail feature ships polished in the same
 > release pair. The **`show-user-input` style is renamed `entry-form-list`**
-> (migration `Version20260710093048`; sections keep their `id_styles` FK) — a
+> (sections keep their `id_styles` FK) — a
 > breaking render-contract change, so the cross-layer anchor moves to
 > `@tpfwb/shared` **`1.21.5`** (breaking wave previously staged as shared 3.0.0: `IEntryTableStyle` /
 > `IEntryTableEntry` replace the `IShowUserInput*` types, `STYLE_REGISTRY` key
@@ -557,8 +554,7 @@ the same change wave:
 > the rename in the same wave via `@tpfwb/shared` `1.21.5`.
 
 > **Core 0.1.34 (first-class `cms_app` product unit ⇄ frontend 0.1.60 —
-> breaking):** CMS-in-CMS apps become a first-class entity. Migrations
-> `Version20260710092337` / `Version20260710093044` add the `cms_apps` table (hub FKs for form section +
+> breaking):** CMS-in-CMS apps become a first-class entity. The schema and seed of a fresh install add the `cms_apps` table (hub FKs for form section +
 > list/detail pages), `pages.id_cms_app` / `pages.cms_app_role` (strict roles
 > `form` / `cms_list` / `cms_detail` / `public_list` / `public_detail` / `other`;
 > primary roles unique per app), separate `admin.cms_app.*` permissions, and the
@@ -586,7 +582,7 @@ the same change wave:
 
 > **Open-in-modal sizing + import viewer-groups (additive, same 0.1.31 / 0.1.57
 > wave):** further additive issue #30 follow-up. Core adds two page-property
-> fields `modal_width` + `modal_height` (migration `Version20260710093044`, page
+> fields `modal_width` + `modal_height` (page
 > types `core` + `experiment`), projects them onto the single-page content
 > response (`get_page.json` `page.modal_width|modal_height`, free CSS length /
 > `auto` / null = default 80%), and accepts an additive `accessGroups` option on

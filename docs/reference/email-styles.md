@@ -8,7 +8,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: CMS administrators and developers.
 Status: active.
 Applies to: TPF Workbench Symfony backend (`tpfwb-mail-config` page + transactional emails).
-Last verified: 2026-12-10 (subject and body are system texts in `config/texts/mail.yaml`; `templates/emails/` is gone); 2026-12-09 (the seed migration wrote the page translations that `Version20261209075307` moved into `texts`); 2026-12-08 (the mail is rendered and sent by `EmailJobExecutor`, after the split of `JobSchedulerService`); 2026-12-07 (every body is a fragment; no full-document passthrough).
+Last verified: 2026-12-10 (subject and body are system texts in `config/texts/mail.yaml`; `templates/emails/` is gone); 2026-12-09 (the seed files hold the page texts in `texts`); 2026-12-08 (the mail is rendered and sent by `EmailJobExecutor`, after the split of `JobSchedulerService`); 2026-12-07 (every body is a fragment; no full-document passthrough).
 Source of truth: `src/Service/Auth/MailHtmlRenderer.php`, `config/texts/mail.yaml`, the frontend email-style extension (`tpfwb-frontend/src/app/components/shared/mentions/EmailStyleExtension.ts`), and `src/Service/Core/EmailJobExecutor.php`.
 
 This page is the contract for the small, named set of **email style presets**

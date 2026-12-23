@@ -96,7 +96,7 @@ Every install ships with a system-managed plugin source named
 `humdek-public`. The stored URL of that row is empty. The live URL is
 always `TPFWB_PLUGIN_DEFAULT_REGISTRY_URL` (default
 <https://humdek-unibe-ch.github.io/tpfwb-registry/>). It is
-seeded by Doctrine migration `Version20260522110723` with
+seeded by `db/seed/plugin_sources.sql` with
 `trust_level = official`, `enabled = 1`, and `is_system = 1`. The
 admin API rejects edits/deletes against system rows; only the
 `enabled` flag can be toggled. Disable the row to hide the official

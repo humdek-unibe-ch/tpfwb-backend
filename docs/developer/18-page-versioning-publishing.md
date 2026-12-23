@@ -6,7 +6,7 @@ Applies to: TPF Workbench Symfony backend.
 Last verified: 2026-12-22 (publishing refuses two inputs of one form with the same name, `409 duplicate_input_name`); 2026-12-17 (sixth section setting `track_clicks`; D321); 2026-12-10 (text store part 3: `tpfwb-mobile-config` stays without fields; its texts are the `mobile.update_*` system texts, shown in place by the configuration editor); 2026-12-09 (text store, task `2026-12-04-text-store` part 2: the texts of menu items, the logo, assets, actions and global values have no draft and are live at once); 2026-12-09 (text store, task `2026-12-04-text-store` part 1: a version holds every page field, the texts under `page.fields` and the properties under `page.properties`, and on a section node the texts under `translations`, the stored properties under `properties` and the five settings flat; languages are numbered from 1 and there is no row for "all"; the old list of versioned page fields is gone); 2026-12-08 (section restore from a published version is `SectionVersionRestorer` after the part 9 split; `PageService` split by job: the payload is built by `PagePayloadBuilder`, the cache scopes by `PageRenderCache`; the page payload reads the section tree through `PageSectionsReader`, which caches `SectionRepository::fetchSectionsHierarchicalByPageId()`); 2026-12-04 (a stored translation is `{content}`, the field `meta` is retired; `tpfwb-mobile-config` is a live settings page; the version reads need the read grant on the page).
 Source of truth: Runtime code, configuration, migrations, and tests in this repository.
 
-> **Since `Version20261128064938` (December 2026 rework, part 2):** a version is a revision of kind `page` in the
+> **Since the December 2026 rework, part 2:** a version is a revision of kind `page` in the
 > revision journal ([record-history.md](./record-history.md)); the table `page_versions` and the column
 > `pages.id_published_page_versions` are gone. What visitors are served is a live copy on the page itself
 > (`pages.published_json`, `pages.published_version`) that only publish, publish-version and unpublish write.
@@ -330,8 +330,7 @@ ALTER TABLE `pages`
 | `deleted_at`, `id_deleted_by_users` | the deleted marker (contract C3): a marked page answers 404 and keeps its draft, its versions and its history |
 | `keyword_live` | a generated column (`keyword` while the page is live, NULL once it is marked) behind the unique index: a keyword is unique among live pages only |
 
-The two copy columns replace `id_published_page_versions`, and the table `page_versions` was dropped by
-`Version20261128064938` (nothing was copied: before 1.0 every environment starts from a new database).
+The two copy columns replace `id_published_page_versions`, and the table `page_versions` is gone (nothing was copied: before 1.0 every environment starts from a new database).
 
 ### The live copy and the journal
 

@@ -3,7 +3,7 @@
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-14 (PHP 8.5 / Node 26 pins, task 6-12-14-runtime-and-brand\ P2); 2026-12-12 (task `2026-12-11-database-fixes` fix 3: page ACL from `AclRepository::getUserAcl()`, query only).
+Last verified: 2026-12-23 (a fresh install runs `Version20261222090234` and `Version20261222090237`; MySQL 8.4; D343, D344, D345); 2026-12-14 (PHP 8.5 / Node 26 pins, task 2026-12-14-runtime-and-brand P2); 2026-12-12 (task `2026-12-11-database-fixes` fix 3: page ACL from `AclRepository::getUserAcl()`, query only).
 Source of truth: Runtime code, configuration, migrations, and tests in this repository.
 
 ## Core Patterns & Best Practices
@@ -25,13 +25,13 @@ Request → Firewall → JWT Auth → Route Permissions → ACL → Business Log
 ```
 - **JWT Authentication**: Stateless token-based authentication with refresh tokens
 - **Route-Level Permissions**: Database-driven permission checks per endpoint
-- **Page ACL**: group-based `select` right per page (`page_acl_groups`, read through `AclRepository::getUserAcl()`, a query; no stored procedure since `Version20261211235651`, D270)
+- **Page ACL**: group-based `select` right per page (`page_acl_groups`, read through `AclRepository::getUserAcl()`, a query). No stored procedure exists (D270).
 - **Data access**: per-role grants on single pages, data tables, assets and groups (`role_data_access`)
 - **Comprehensive Audit**: data changes logged via TransactionService, history in the revision journal
 
 ### 3. **Strict Version Management**
 - **Semantic Versioning**: the core version lives in `config/services.yaml` (`tpfwb_cms_version_default`), `CHANGELOG.md` and the git tag; see [07-versioning-strategy.md](./07-versioning-strategy.md)
-- **Database Versioning**: Doctrine migrations only; there is no `version` table and no SQL update script
+- **Database Versioning**: Doctrine migrations only; there is no `version` table and no SQL update script. A fresh install runs `Version20261222090234` (schema) and `Version20261222090237` (rows from `db/seed/<table>.sql`), then every later migration. After the run the system pages are published. The supported version is MySQL 8.4; 9.1 is also tested (D345). Before release 0.1.0 a schema or seed change may be made in the two files; after it, only in a new generated migration. An existing database from before 2026-12 is created again (`composer fresh-test-install`; it drops the database).
 - **API Versioning**: URL-based (`/cms-api/v1`) with namespace separation
 - **Before 1.0**: breaking schema and API changes are allowed; no data is migrated
 
@@ -299,7 +299,7 @@ Column detail: [04-database-design.md](./04-database-design.md).
 3. **Default Deny**: no row means no access; a page the caller may not see answers 404
 
 ### ACL query
-Page ACL rows come from `AclRepository::getUserAcl($userId, $pageId)` (a repository query). It returns `acl_select` (and page columns) for the pages the user may see; there is no stored procedure since `Version20261211235651` (D270).
+Page ACL rows come from `AclRepository::getUserAcl($userId, $pageId)` (a repository query). It returns `acl_select` (and page columns) for the pages the user may see. No stored procedure exists (D270).
 
 ## Transaction Logging
 
@@ -373,8 +373,8 @@ The core is pre-1.0 (`0.x`): every minor may break. See [07-versioning-strategy.
 - `config/routes/dynamic_api.yaml` - Dynamic route loading (`src/Routing/ApiRouteLoader.php`)
 
 ### Database
-- `migrations/` - Doctrine migrations (the canonical schema: baseline + seed migrations)
-- `db/seed/` - TPF Workbench seed files, one `<table>.sql` per table, loaded by the seed migrations through `migrations/SeedFilesTrait.php`
+- `migrations/` - Doctrine migrations (the canonical schema: the schema migration, the seed migration, then every later one)
+- `db/seed/` - TPF Workbench seed files, one `<table>.sql` per table, loaded by the seed migration through `migrations/SeedFilesTrait.php`
 
 ### Schemas
 - `config/schemas/api/v1/` - JSON validation schemas

@@ -23,7 +23,7 @@ use Symfony\Component\HttpFoundation\Response;
  *
  * `AdminCmsPreferenceController::getCmsPreferences()` (GET /admin/cms-preferences)
  * was implemented but never registered in `api_routes`, so the frontend
- * `useCmsPreferences()` hook resolved to a 404. `Version20260602134124` wires
+ * `useCmsPreferences()` hook resolved to a 404. `db/seed/api_routes.sql` wires
  * the route and guards it with `admin.cms_preferences.read` (admin-only). These
  * tests assert the read contract the frontend `ICMSPreferences` type consumes
  * plus the negative-permission matrix.

@@ -399,7 +399,7 @@ unified `useInterpolationVariables('section', …)`, REAL_TIME tier), so a new
 column/rename appears in the picker immediately without re-saving the section.
 (The former per-section `GET /admin/sections/{section_id}/data-variables` route
 was removed in core 0.1.29 once every supported frontend had moved to the
-unified endpoint — migration `Version20260629170535`.)
+unified endpoint.)
 
 ### Standard projection columns (always present)
 
@@ -452,7 +452,7 @@ markup stays valid and the URL resolves at send time.
 > **Field types are part of this contract.** Because the editor is type-driven,
 > a field's `fieldType` must match how it should be authored: prose →
 > `textarea`, short label → `text`, structured config blob → `json`, raw HTML →
-> `code`. Migration `Version20260629143116` retyped the previously
+> `code`. The catalogue retyped the previously
 > `textarea`-overloaded JSON config fields to `json`, `html_tag_content` to
 > `code`, and the short message fields (`error_text`, `empty_text`,
 > `loading_text`, `confirm_message`, `delete_modal_body`) to `textarea` so they

@@ -4,7 +4,7 @@ Audience: Developers and integrators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
 Last verified: 2026-11-26.
-Source of truth: `AdminPluginSettingsController`, `PluginSettingsService`, `PluginSettingsCrypto`, `PluginSettingsInterface`, schemas `requests/admin/plugins/put_plugin_settings.json` and `responses/admin/plugins/plugin_settings.json`, routes `admin_plugins_settings_get` and `admin_plugins_settings_put`, migration `Version20261126133108`.
+Source of truth: `AdminPluginSettingsController`, `PluginSettingsService`, `PluginSettingsCrypto`, `PluginSettingsInterface`, schemas `requests/admin/plugins/put_plugin_settings.json` and `responses/admin/plugins/plugin_settings.json`, routes `admin_plugins_settings_get` and `admin_plugins_settings_put`, `migrations/Version20261222090234.php`.
 
 ## Overview
 

@@ -15,7 +15,7 @@ The application is built with a modular architecture where:
 
 - **Framework**: Symfony 7.4
 - **PHP**: 8.5+
-- **Database**: MySQL 8.0+ with Doctrine ORM 3.6 / DBAL 4.4
+- **Database**: MySQL 8.4 (9.1 is also tested) with Doctrine ORM 3.6 / DBAL 4.4
 - **API**: RESTful API with JWT authentication
 - **UI Components**: Mantine UI library integration
 - **Security**: Role-based access control (RBAC)
@@ -110,7 +110,7 @@ Everything below is the **manual developer setup** of this backend repository.
 - **PHP**: 8.5 or higher with `pdo_mysql`, `xml`, `mbstring`,
   `intl`, `curl`, `zip`, `gd`, `opcache`
 - **Composer**: 2.x
-- **Database**: MySQL 8.0+
+- **Database**: MySQL 8.4 (9.1 is also tested)
 - **Docker** (for the local support stack: Redis, Mercure, Mailpit, scheduler)
 - No Node.js needed for the backend itself (`node` is only used for optional
   utility scripts under `scripts/`)
@@ -190,22 +190,24 @@ JWT_PUBLIC_KEY=%kernel.project_dir%/config/jwt/public.pem
 
 ## Database Bootstrap (migrations-only)
 
-> **Heads up — pre-release breaking cutover.** Fresh installs no longer load
-> a SelfHelp 1 SQL dump or any other SQL dump. The full schema, all stored
-> procedures, and every seed row (lookups, languages, fields, styles, API
-> routes, system pages, default groups, …) are built end-to-end by Doctrine
-> migrations. The seed migrations read their rows from the TPF Workbench seed files
-> `db/seed/<table>.sql` (through `migrations/SeedFilesTrait.php`), one file per
-> table; no SelfHelp 1 dump is part of the repository.
+> A fresh install runs `migrations/Version20261222090234.php` (the schema)
+> and `migrations/Version20261222090237.php` (the rows from
+> `db/seed/<table>.sql`, through `migrations/SeedFilesTrait.php`), then every
+> later migration. After the run the system pages are published. No stored
+> procedure exists. The supported version is MySQL 8.4; 9.1 is also tested.
+> Before release 0.1.0 a schema or seed change may be made in the two files;
+> after it, only in a new generated migration. An existing database from
+> before 2026-12 is created again (`composer fresh-test-install`; it drops
+> the database).
 
 ```bash
 # 1) Create an empty database (see "Database Setup" above for grants).
 # 2) Configure DATABASE_URL in .env / .env.local.
 # 3) Run every migration. This will:
-#      - apply Version20260601000000        → canonical baseline schema +
-#                                              5 stored procedures
-#      - apply Version20260601000100..400   → seed lookups, fields, styles,
-#                                              api_routes, system pages, …
+#      - apply Version20261222090234        → schema of a fresh install
+#      - apply Version20261222090237        → rows from db/seed/<table>.sql
+#      - apply every later migration
+#      - publish the system pages
 php bin/console doctrine:migrations:migrate --no-interaction
 
 # 4) Confirm the schema is in sync with the entity mappings.
@@ -237,9 +239,10 @@ The new schema is enforced under strict `lowercase_snake_case`:
 | Indexes / FKs / uniques | `pk_*`, `fk_*`, `idx_*`, `uq_*`                        |
 
 
-Adding a new table, column, or API route post-baseline → create a new
-Doctrine migration on top of the canonical baseline. Do not edit the baseline
-migration or any seed migration in place once they have been applied.
+Adding a new table, column, or API route: before release 0.1.0 the change may
+be made in the schema migration and the seed files, and the database is created
+again. After it, create a new generated Doctrine migration on top of the two
+install migrations and leave those and `db/seed/` as they are.
 
 ## Create Admin User
 

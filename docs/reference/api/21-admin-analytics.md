@@ -4,7 +4,7 @@ Audience: Developers and integrators.
 Status: active.
 Applies to: TPF Workbench backend `0.1.33+`.
 Last verified: 2026-12-08 (the tracker reads the request through the request context); 2026-11-30.
-Source of truth: `src/Controller/Api/V1/Admin/AdminAnalyticsController.php`, `src/Service/CMS/Admin/AdminAnalyticsService.php`, `src/Service/CMS/Frontend/PageViewTrackerService.php`, schemas under `config/schemas/api/v1/responses/admin/analytics/`, and migrations `Version20260710092337` / `Version20260710093046`.
+Source of truth: `src/Controller/Api/V1/Admin/AdminAnalyticsController.php`, `src/Service/CMS/Admin/AdminAnalyticsService.php`, `src/Service/CMS/Frontend/PageViewTrackerService.php`, schemas under `config/schemas/api/v1/responses/admin/analytics/`, `migrations/Version20261222090234.php`, and `db/seed/api_routes.sql`.
 
 Read-only aggregates that power the `/admin` dashboard: anonymous page-view
 analytics (split by web/mobile) and a "today's operations" snapshot. Both
@@ -112,7 +112,7 @@ that reached `done` today.
 ## Permissions and routes
 
 Both routes are DB-backed (`api_routes` rows `admin_analytics_summary` and
-`admin_analytics_today`, seeded by migration `Version20260710093046`) and
+`admin_analytics_today`, seeded by `db/seed/api_routes.sql`) and
 linked to the `admin.analytics.read` permission. Users without the permission
 receive `403`; the frontend hides the dashboard widgets via
 `canReadAnalytics()`.
@@ -126,5 +126,3 @@ receive `403`; the frontend hides the dashboard widgets via
 
 - `tests/Integration/CMS/Admin/AdminAnalyticsTest.php` — permission matrix,
   tracked-view aggregation, platform split, referrer validation.
-- `tests/Integration/Migrations/Version20260710093046RoundTripTest.php` —
-  migration up/down round trip.

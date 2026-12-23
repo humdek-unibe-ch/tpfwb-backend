@@ -147,8 +147,8 @@ as confirmation.
 |------|---------|
 | `src/Service/Auth/ProfileService.php` | Name/timezone/password/communication-preferences/delete operations. |
 | `src/Controller/Api/V1/Auth/ProfileController.php` | Profile endpoints. |
-| `migrations/Version20260605083956.php` | Seeds the communication-preferences CMS fields/translations. |
-| `migrations/Version20261217075246.php` | Seeds `activity_share_label` and `activity_share_description` on `profile`, the field `label_logout`, and the English and German texts of the profile fields on `profile-sys-profile`. |
+| `db/seed/rel_fields_styles.sql`, `db/seed/texts.sql` | Seeds the communication-preferences CMS fields/translations. |
+| `db/seed/rel_fields_styles.sql`, `db/seed/texts.sql` | Seeds `activity_share_label` and `activity_share_description` on `profile`, the field `label_logout`, and the English and German texts of the profile fields on `profile-sys-profile`. |
 | `tpfwb-frontend/.../styles/ProfileStyle.tsx` | Web renderer. |
 | `tpfwb-mobile/components/styles/auth/Profile.tsx` | Mobile CMS renderer (+ `CommunicationPreferences.tsx`). |
 

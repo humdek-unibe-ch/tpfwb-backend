@@ -712,7 +712,7 @@ the "SSR rendered as admin while client refetched as target" hydration
 mismatch we saw before this rule was made consistent.
 
 > **Note on `/lookups` (route name `system_lookups`).** The canonical
-> `Version20260501000300` API-routes seed (a) ships the route as
+> The API-routes seed `db/seed/api_routes.sql` (a) ships the route as
 > `system_lookups` at `/lookups` (no longer under `/admin/`), and
 > (b) does NOT attach the `admin.access` permission to it.
 > The endpoint exposes pure reference data (timezones, type codes,

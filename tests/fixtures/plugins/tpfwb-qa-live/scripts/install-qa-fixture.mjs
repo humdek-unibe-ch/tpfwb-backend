@@ -87,7 +87,7 @@ function resolveInstallDatabaseUrl() {
         return withTestDbSuffix(process.env.DATABASE_URL);
     }
     // Legacy local default: already the final schema name (APP_ENV=dev, no suffix).
-    return 'mysql://root:@127.0.0.1:3306/tpfwb_test?serverVersion=8.0.32&charset=utf8mb4';
+    return 'mysql://root:@127.0.0.1:3306/tpfwb_test?serverVersion=8.4.0&charset=utf8mb4';
 }
 
 function phpEnv(extraEnv = {}) {

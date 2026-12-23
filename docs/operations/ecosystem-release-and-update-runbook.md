@@ -222,7 +222,7 @@ Never auto-merge this PR — the human merge IS the publish gate.
 | `channel` | `stable` | `stable` |
 | `seed_from` | `releases/core/tpfwb-core-0.1.1.json` | `releases/frontend/tpfwb-frontend-0.1.3.json` |
 | `digests` | `{"backend":"sha256:…","worker":"sha256:…","scheduler":"sha256:…"}` | `{"image":"sha256:…"}` |
-| `metadata` | `{"minUpgradeFrom":"0.1.0","frontendRange":">=0.1.0 <0.2.0","migrationRange":"Version20260501000000..Version20260610124237"}` | `{"requiredCoreRange":">=0.1.0 <0.2.0","requiredApiVersion":"0.1.0","sharedPackageVersion":"1.5.0"}` |
+| `metadata` | `{"minUpgradeFrom":"0.1.0","frontendRange":">=0.1.0 <0.2.0","migrationRange":"Version20261222090234..Version20261222090237"}` | `{"requiredCoreRange":">=0.1.0 <0.2.0","requiredApiVersion":"0.1.0","sharedPackageVersion":"1.5.0"}` |
 
 ### 4.5 Plugins (fully automatic after the tag)
 

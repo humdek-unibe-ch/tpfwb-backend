@@ -9,7 +9,7 @@ Audience: Developers, technical operators, and researchers who plan a study.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
 Last verified: 2026-12-22 (the request log keeps field names of this call, never the body; D353); 2026-12-18 (history of the activity settings, D319; German profile texts, F720); 2026-12-17 (five layers, ingest, admin read, retention, erase; D321, D323, F694, F421).
-Source of truth: `src/Service/Activity/`, `src/Controller/Api/V1/Frontend/ActivityController.php`, `src/Controller/Api/V1/Admin/AdminActivityController.php`, `src/Controller/Api/V1/Auth/ProfileController.php`, `src/Service/Auth/UserDataService.php`, `src/Service/CMS/Frontend/PageService.php`, `src/Service/Core/UserDataCleanerService.php`, `migrations/Version20261217075246.php`.
+Source of truth: `src/Service/Activity/`, `src/Controller/Api/V1/Frontend/ActivityController.php`, `src/Controller/Api/V1/Admin/AdminActivityController.php`, `src/Controller/Api/V1/Auth/ProfileController.php`, `src/Service/Auth/UserDataService.php`, `src/Service/CMS/Frontend/PageService.php`, `src/Service/Core/UserDataCleanerService.php`, `migrations/Version20261222090234.php`.
 
 Web and the mobile app can report which pages a signed-in participant opened, how long those pages stayed visible, and completed clicks on sections marked for click tracking. The server stores an event only when every layer below allows it. Guests are never tracked.
 
@@ -55,7 +55,7 @@ Saving activity settings invalidates the `cms_preferences` and user-data caches 
 
 ## What is stored
 
-Table `activity_events` (migration `Version20261217075246`):
+Table `activity_events` (`migrations/Version20261222090234.php`):
 
 | Column | Meaning |
 | --- | --- |

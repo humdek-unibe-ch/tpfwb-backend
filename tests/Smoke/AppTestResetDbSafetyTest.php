@@ -91,7 +91,7 @@ final class AppTestResetDbSafetyTest extends TestCase
 
     public function testRefusesWhenDatabaseUrlLooksLikeProduction(): void
     {
-        $_SERVER['DATABASE_URL'] = 'mysql://user:pass@localhost:3306/tpfwb_production_test?serverVersion=8.0';
+        $_SERVER['DATABASE_URL'] = 'mysql://user:pass@localhost:3306/tpfwb_production_test?serverVersion=8.4';
         $tester = $this->tester('test', 'tpfwb_test', 'localhost');
 
         self::assertSame(Command::FAILURE, $tester->execute(['--force' => true]));
@@ -113,7 +113,7 @@ final class AppTestResetDbSafetyTest extends TestCase
 
     private function setSafeDatabaseUrl(): void
     {
-        $_SERVER['DATABASE_URL'] = 'mysql://user:pass@localhost:3306/tpfwb_test?serverVersion=8.0';
+        $_SERVER['DATABASE_URL'] = 'mysql://user:pass@localhost:3306/tpfwb_test?serverVersion=8.4';
         $_ENV['DATABASE_URL'] = $_SERVER['DATABASE_URL'];
     }
 

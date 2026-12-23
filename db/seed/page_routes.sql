@@ -1,0 +1,20 @@
+-- TPF Workbench seed: table `page_routes`. One statement, one row per line, ids fixed.
+INSERT INTO `page_routes` (`id`, `path_pattern`, `requirements`, `is_canonical`, `priority`, `created_at`, `id_pages`) VALUES
+(1, '/login', NULL, 1, 100, UTC_TIMESTAMP(), 1),
+(2, '/home', NULL, 1, 100, UTC_TIMESTAMP(), 2),
+(3, '/', NULL, 0, 10, UTC_TIMESTAMP(), 2),
+(4, '/missing', NULL, 1, 100, UTC_TIMESTAMP(), 6),
+(5, '/no-access', NULL, 1, 100, UTC_TIMESTAMP(), 7),
+(6, '/no-access-guest', NULL, 1, 100, UTC_TIMESTAMP(), 8),
+(7, '/agb', NULL, 1, 100, UTC_TIMESTAMP(), 30),
+(8, '/impressum', NULL, 1, 100, UTC_TIMESTAMP(), 31),
+(9, '/disclaimer', NULL, 1, 100, UTC_TIMESTAMP(), 32),
+(10, '/privacy', NULL, 1, 100, UTC_TIMESTAMP(), 88),
+(11, '/profile', NULL, 1, 100, UTC_TIMESTAMP(), 90),
+(12, '/register', NULL, 1, 100, UTC_TIMESTAMP(), 91),
+(13, '/maintenance', NULL, 1, 100, UTC_TIMESTAMP(), 93),
+(14, '/two-factor-authentication', NULL, 1, 100, UTC_TIMESTAMP(), 84),
+(15, '/validate/{token}', '{"token": "[a-f0-9]{32}"}', 1, 50, UTC_TIMESTAMP(), 33),
+(16, '/reset', NULL, 1, 100, UTC_TIMESTAMP(), 35),
+(17, '/reset/{token}', '{"token": "[a-f0-9]{64}"}', 0, 50, UTC_TIMESTAMP(), 35),
+(18, '/reset-password', NULL, 0, 90, UTC_TIMESTAMP(), 35);

@@ -1658,7 +1658,7 @@ The ACL system uses a repository for the query and the service for the cache, so
 
 1. **AclRepository**: Repository for efficient ACL queries
    - Located at `src/Repository/AclRepository.php`
-   - Runs `getUserAcl()` as a repository query (no stored procedure since `Version20261211235651`, D270)
+   - Runs `getUserAcl()` as a repository query (no stored procedure exists, D270)
    - Holds no cache
 
 2. **ACLService**: Service for ACL operations
@@ -2306,7 +2306,7 @@ private function cachedUserAcl(int $userId, ?int $pageId = -1): array
 
 ### Canonical ACL Source: AclRepository::getUserAcl()
 
-- All access checks in Symfony use `AclRepository::getUserAcl($userId, $pageId)` (a repository query; no stored procedure since `Version20261211235651`, D270).
+- All access checks in Symfony use `AclRepository::getUserAcl($userId, $pageId)` (a repository query; no stored procedure exists, D270).
 - The query returns `acl_select` plus page columns (group grants union open-access pages).
 - Page ACL is the `select` bit only; the check is whether `acl_select` is `1`.
 - `ACLService` caches the rows (permissions category, user scope) through `cachedUserAcl()`; the boolean itself is never cached (F01).
@@ -2375,7 +2375,7 @@ INSERT INTO `api_routes` (`route_name`,`version`,`path`,...) VALUES
 ### Entities
 
 ### Page Entity Update (Step 879)
-- Aligned the `Page` entity with the canonical `pages` table baseline (`migrations/Version20260501000000.php`).
+- Aligned the `Page` entity with the canonical `pages` table baseline (`migrations/Version20261222090234.php`).
 - Foreign keys are exposed via Doctrine ManyToOne associations using the canonical column names: `id_page_types`, `id_page_access_types`, `id_parent_page`, `id_actions`, `id_navigation_section`.
 - Ensured all ORM attributes match the canonical SQL table, including column types, nullability, and relationships:
   - ManyToOne relationships for `action` (Lookup), `navigationSection` (Section), `parentPage` (self-referencing Page), `pageType` (PageType), and `pageAccessType` (Lookup).

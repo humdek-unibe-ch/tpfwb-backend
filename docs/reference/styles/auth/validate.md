@@ -4,7 +4,7 @@ Audience: Developers and integrators.
 Status: active.
 Applies to: TPF Workbench (account-activation API, `@tpfwb/shared`, frontend renderer).
 Last verified: 2026-12-22 (text fields have no default; an empty one takes the system text); 2026-12-16 (the page route is `/validate/{token}`, token `[a-f0-9]{32}`; D313); 2026-12-09 (the field flag is `translatable` (was `display`); the note on the removed names no longer prints a field name that no style links, text store part 2); 2026-06-30.
-Source of truth: `IValidateStyle` in `@tpfwb/shared`, `ValidateStyle.tsx`, the token-validation endpoints, `migrations/Version20260604111011.php` (lifecycle status fields), and the seeded `page_routes` (migration `Version20260710093044`).
+Source of truth: `IValidateStyle` in `@tpfwb/shared`, `ValidateStyle.tsx`, the token-validation endpoints, `db/seed/rel_fields_styles.sql` (lifecycle status fields), and the seeded `page_routes` (`db/seed/page_routes.sql`).
 
 ## Summary
 
@@ -22,7 +22,7 @@ self-registered user (open or code-required) finishes onboarding.
 ## Lifecycle states
 
 The component renders one of four states; the status text for each is now
-CMS-managed (fields added by `Version20260604111011`), with the system text
+CMS-managed (fields in `db/seed/rel_fields_styles.sql`), with the system text
 as the fallback:
 
 | State | Trigger | Fields used |
@@ -108,7 +108,7 @@ so the placeholder is mandatory for the countdown to show.
 
 | File | Purpose |
 |------|---------|
-| `migrations/Version20260604111011.php` | Seeds the seven lifecycle status fields (+ translations). |
+| `db/seed/rel_fields_styles.sql`, `db/seed/texts.sql` | Seeds the seven lifecycle status fields (+ translations). |
 | `docs/reference/api/03-user-validation.md` | Token + complete-validation API contract. |
 | `tpfwb-frontend/.../styles/__tests__/ValidateStyle.test.tsx` | Loading + invalid-link label coverage. |
 
@@ -119,4 +119,4 @@ so the placeholder is mandatory for the countdown to show.
   renderer reads `route_params` from `GET /pages/resolve` instead of parsing the
   slug.
 - `2026-06-04` — Made the activation lifecycle status text (loading / invalid
-  link / success / redirect countdown) CMS-managed (`Version20260604111011`).
+  link / success / redirect countdown) CMS-managed.

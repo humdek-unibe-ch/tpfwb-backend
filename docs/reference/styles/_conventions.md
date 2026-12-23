@@ -52,7 +52,7 @@ to both web and mobile. There is no separate `shared_` prefix: the cross-platfor
 presentation fields (`size`, `radius`, `spacing`, `color`, `variant`, `gap`, …)
 are plain unprefixed `common`-scope fields, the same scope as cross-platform
 behaviour/data fields (`value`, `name`, `url`). Only `web_` and `mobile_` mark a
-field as platform-specific. (Migration `Version20260622165615` dropped the
+field as platform-specific. (The catalogue dropped the
 redundant `shared_` prefix from 47 fields — see the reserved-name note below.)
 
 | Field | `translatable` | Scope | Examples | Meaning |
@@ -241,7 +241,7 @@ Each style entry on a category page has:
 - **Children** — whether the style can contain child sections.
 
 > Defaults and `help` text are owned by the database. This reference describes
-> **purpose and behaviour**; treat the seed migrations and the live
+> **purpose and behaviour**; treat the seed files in `db/seed/` and the live
 > `admin/styles/schema` endpoint as the authoritative source for exact default
 > values and per-field help.
 

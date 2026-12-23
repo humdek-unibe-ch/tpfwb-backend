@@ -115,8 +115,7 @@ class AuthEventsController extends AbstractController
      * Issue a Mercure subscriber JWT scoped to the topics the caller may read.
      *
      * Wired to `GET /auth/events` via the `auth_events_stream_v1` row in
-     * the `api_routes` table (see `migrations/Version20260601000300.php`,
-     * `seedMissingRoutes()`).
+     * the `api_routes` table (see `db/seed/api_routes.sql`).
      *
      * Method name is intentionally `events()` and not `stream()` because
      * `AbstractController` already declares a `stream(string $view, ...)`

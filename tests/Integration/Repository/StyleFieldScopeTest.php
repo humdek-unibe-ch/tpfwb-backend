@@ -24,7 +24,7 @@ use App\Tests\Support\QaKernelTestCase;
  *   - translatable fields (translatable=1) are always `content`, even when prefixed;
  *   - property fields (translatable=0) split into common/web/mobile by prefix,
  *     matching only at the start of the name (no `shared` scope: the redundant
- *     `shared_` prefix was retired in Version20260622165615, so cross-platform
+ *     `shared_` prefix was retired, so cross-platform
  *     presentation is plain `common`, incl. the reserved shared_height/width/icon);
  *   - every field in the established catalog emits a valid scope equal to the
  *     central derivation for its (name, translatable) pair;
@@ -52,7 +52,7 @@ final class StyleFieldScopeTest extends QaKernelTestCase
         self::assertSame('common', StyleRepository::deriveFieldScope('value', false));
         self::assertSame('common', StyleRepository::deriveFieldScope('name', false));
         // unprefixed cross-platform presentation -> common (the redundant shared_
-        // prefix was retired in Version20260622165615: no prefix = both platforms)
+        // prefix was retired: no prefix = both platforms)
         self::assertSame('common', StyleRepository::deriveFieldScope('size', false));
         self::assertSame('common', StyleRepository::deriveFieldScope('spacing', false));
         self::assertSame('common', StyleRepository::deriveFieldScope('text_align', false));

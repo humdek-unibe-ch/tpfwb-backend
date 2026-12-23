@@ -4,7 +4,7 @@ Audience: Developers and integrators.
 Status: active.
 Applies to: TPF Workbench (<repos that render/seed this style>).
 Last verified: <YYYY-MM-DD>.
-Source of truth: `styles` / `fields` / `rel_fields_styles` rows in the seed migrations, the `@tpfwb/shared` type, and the renderer component(s).
+Source of truth: `styles` / `fields` / `rel_fields_styles` rows in `db/seed/`, the `@tpfwb/shared` type, and the renderer component(s).
 
 > Copy this file to `docs/reference/styles/<category>/<style-name>.md`, fill in
 > every section, and link it from `docs/reference/styles/index.md` (replace the

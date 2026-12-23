@@ -6,7 +6,7 @@
 # This is the PR-tier functional gate that proves the QA test foundation
 # works end to end on a clean machine, and that the whole Integration
 # testsuite (not only `--group=security`) runs on the supported engine
-# MySQL 8.0 (F155, F321):
+# MySQL 8.4 (D345, F321):
 #
 #   1. Reset an isolated test database (drop -> create -> migrate -> seed
 #      the QA baseline fixture) via `composer test:reset-db`.
@@ -48,11 +48,11 @@ concurrency:
   cancel-in-progress: true
 
 # Shared service containers and env for every job that touches the DB.
-# MySQL 8.0 is the supported engine (F155); do not switch to 9.x here.
+# MySQL 8.4 is the supported version (D345); migration-test.yml also runs on 9.1.
 env:
   APP_ENV: test
   APP_DEBUG: '0'
-  DATABASE_URL: "mysql://root:root@127.0.0.1:3306/tpfwb_ci?serverVersion=8.0&charset=utf8mb4"
+  DATABASE_URL: "mysql://root:root@127.0.0.1:3306/tpfwb_ci?serverVersion=8.4&charset=utf8mb4"
   REDIS_URL: "redis://127.0.0.1:6379"
   # The same throwaway test hub as docker-compose.test.yml (service `mercure`
   # below, port 3002) and the same public test secret as .env.test.local, so CI
@@ -73,7 +73,7 @@ jobs:
     # the anti-flakiness rule: wait for health checks, never sleep.
     services:
       mysql:
-        image: mysql:8.0
+        image: mysql:8.4
         env:
           MYSQL_ROOT_PASSWORD: root
         ports:
@@ -238,7 +238,7 @@ jobs:
   # F321: the Integration testsuite (tests/Integration + Controller + Service +
   # Api) used to run only with --group=security. Split into shards so each job
   # stays near 10 minutes. Migration round-trips stay in migration-test.yml
-  # (--exclude-group migration). MySQL 8.0 (F155).
+  # (--exclude-group migration). MySQL 8.4 (D345).
   integration:
     name: Integration (${{ matrix.name }})
     runs-on: ubuntu-latest
@@ -259,7 +259,7 @@ jobs:
 
     services:
       mysql:
-        image: mysql:8.0
+        image: mysql:8.4
         env:
           MYSQL_ROOT_PASSWORD: root
         ports:

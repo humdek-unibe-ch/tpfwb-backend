@@ -302,7 +302,7 @@ To roll back this specific migration after it has been applied, migrate to the p
 The reminder metadata table (`scheduled_job_reminders`) ships in the
 canonical baseline:
 
-- `migrations/Version20260501000000.php`
+- `migrations/Version20261222090234.php`
 
 ## Execution Surfaces
 
@@ -714,5 +714,5 @@ Check:
 - `docker/scheduler/entrypoint.sh`, `docker/scheduler/prod-entrypoint.sh`, `config/packages/scheduled_jobs.yaml`
 - `src/Controller/Api/V1/Admin/AdminScheduledJobRunnerController.php`
 - `src/Entity/ScheduledJob.php`, `ScheduledJobRecipient.php`, `ScheduledJobRunnerSetting.php`, `ScheduledJobRunnerRun.php`
-- `migrations/Version20260501000000.php` (canonical baseline; defines `scheduled_jobs` + `scheduled_job_reminders`)
-- `migrations/Version20260605081254.php` (communication preferences + Docker runner schema/lookups/permission/routes)
+- `migrations/Version20261222090234.php` (canonical baseline; defines `scheduled_jobs` + `scheduled_job_reminders`)
+- `db/seed/lookups.sql`, `db/seed/permissions.sql`, `db/seed/api_routes.sql` (communication preferences + Docker runner lookups, permission and routes)

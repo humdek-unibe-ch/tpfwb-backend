@@ -233,7 +233,7 @@ X7QP1NR4,Participants,Used,2026-06-01 08:00:00,2026-06-01 09:15:22,person@exampl
 | `admin.registration_code.read`      | `GET /admin/registration-codes/{id}/history`       |
 | `admin.registration_code.create`    | `POST /admin/registration-codes/generate`          |
 
-Both permissions are granted to the `admin` role by default (see migrations `Version20260529074436`, `Version20260601120000`, and `Version20260721085447` for the stats route).
+Both permissions are granted to the `admin` role by default (see `db/seed/rel_permissions_roles.sql` and `db/seed/api_routes.sql` for the stats route).
 
 ## Related
 

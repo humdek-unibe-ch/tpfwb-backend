@@ -269,7 +269,7 @@ There is one right, `select`. There are no per-user rows and no insert, update o
 
 ### Role editors and the permission catalogue (F224)
 
-`GET /admin/permissions` (route `admin_permissions_get_all`) passes for `admin.permission.read` **or** `admin.role.update` (migration `Version20261120083532`). A role editor who does not hold the catalogue right still needs the permission names and, per permission, `can_assign` (the caller holds it, so may hand it out) and `implied_read`. A caller who may only create roles or change a role's permission list (`admin.role.create`, `admin.role.permissions`) does not get the catalogue through this route.
+`GET /admin/permissions` (route `admin_permissions_get_all`) passes for `admin.permission.read` **or** `admin.role.update` (`db/seed/api_routes.sql`). A role editor who does not hold the catalogue right still needs the permission names and, per permission, `can_assign` (the caller holds it, so may hand it out) and `implied_read`. A caller who may only create roles or change a role's permission list (`admin.role.create`, `admin.role.permissions`) does not get the catalogue through this route.
 
 ### Per-caller role flags (rules 4.6f, 4.11; F219)
 

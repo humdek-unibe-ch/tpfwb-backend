@@ -3,7 +3,7 @@
 **Audience:** Developers and security reviewers  
 **Status:** Active  
 **Applies to:** `tpfwb-backend` with the data query engine (`App\Service\CMS\DataQuery\*`)  
-**Last verified:** 2026-12-18 (preview rows, D332); 2026-12-16 (filters are structured groups; the SQL-text translator and `DataTableFilterService` are gone, D304, D322); 2026-12-12 (task `2026-12-11-database-fixes` fix 3: `get_data_table_*` procedures dropped by `Version20261211235651`, D270); 2026-12-08 (call site 3 is `SectionDataApplicator::fetchData()` after the part 9 split of `SectionUtilityService`; the reads of call sites 4, 5 and 7 are `DataReadService` and `DataBrowserReader`, after the split of `DataService` and `AdminDataController`; the entry rows and the `data_config` interpolation moved out of `PageService` into `LoopRowResolver` and `SectionDataConfigLoader`); 2026-12-07 (`data_config.table` on entry holders is a helper scope, not a legacy row binding)  
+**Last verified:** 2026-12-18 (preview rows, D332); 2026-12-16 (filters are structured groups; the SQL-text translator and `DataTableFilterService` are gone, D304, D322); 2026-12-12 (task `2026-12-11-database-fixes` fix 3: `get_data_table_*` procedures dropped, D270); 2026-12-08 (call site 3 is `SectionDataApplicator::fetchData()` after the part 9 split of `SectionUtilityService`; the reads of call sites 4, 5 and 7 are `DataReadService` and `DataBrowserReader`, after the split of `DataService` and `AdminDataController`; the entry rows and the `data_config` interpolation moved out of `PageService` into `LoopRowResolver` and `SectionDataConfigLoader`); 2026-12-07 (`data_config.table` on entry holders is a helper scope, not a legacy row binding)  
 **Source of truth:** `App\Service\CMS\DataQuery\DataConfigValidator`, `App\Service\CMS\DataQuery\DataFilterJson`, `App\Service\CMS\DataQuery\DataQueryEngine`, `App\Service\CMS\DataQuery\DataConfigQueryBuilder`, `App\Service\CMS\DataRead\DataReadService`, `App\Service\CMS\Admin\DataBrowserReader`
 
 Authors write structured filter groups in the CMS (`data_config.filter`, the
@@ -12,8 +12,7 @@ from the CMS UI or from a bundle import. A group is parsed by `DataFilterJson`,
 checked on save by `DataConfigValidator` (a `data_config` entry) or the list
 validators, and the engine binds every value as a parameter and allowlists every
 column against the table's own columns. There is no SQL-like filter text path.
-The three `get_data_table_*` stored procedures were dropped by
-`Version20261211235651` (D270).
+No stored procedure exists (D270).
 
 ## Contract
 
