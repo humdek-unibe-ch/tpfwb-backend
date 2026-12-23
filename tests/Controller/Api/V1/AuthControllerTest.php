@@ -183,7 +183,7 @@ final class AuthControllerTest extends QaWebTestCase
         self::assertSame(Response::HTTP_UNAUTHORIZED, $this->client->getResponse()->getStatusCode());
         $this->assertEnvelope401($verify);
         self::assertSame('two_factor_invalid', $this->coerceString($verify['error'] ?? ''));
-        self::assertSame('Invalid or expired verification code', $this->coerceString($verify['message'] ?? ''));
+        self::assertSame('Der Bestätigungscode ist ungültig oder abgelaufen.', $this->coerceString($verify['message'] ?? ''));
     }
 
     public function testLoginRefusedInRequestedLanguage(): void
@@ -361,7 +361,7 @@ final class AuthControllerTest extends QaWebTestCase
         self::assertSame(Response::HTTP_BAD_REQUEST, $this->client->getResponse()->getStatusCode());
         $this->assertEnvelope400($envelope);
         self::assertSame('invalid_language', $this->coerceString($envelope['error'] ?? ''));
-        self::assertSame('Invalid language ID', $this->coerceString($envelope['message'] ?? ''));
+        self::assertSame('Diese Sprache gibt es nicht.', $this->coerceString($envelope['message'] ?? ''));
     }
 
     public function testSetLanguageBelowOneIsRejectedAndTheLanguageStays(): void

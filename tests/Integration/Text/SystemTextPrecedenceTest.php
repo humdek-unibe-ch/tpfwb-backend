@@ -19,7 +19,7 @@ use PHPUnit\Framework\Attributes\Group;
 /**
  * The precedence of a system text (P3-A1), one test per row of the table: override in the requested language,
  * shipped default for it, override in the default language, shipped default for that, shipped English.
- * `mail.confirm.subject` ships English and German, `server.auth.invalid_credentials` English only.
+ * `mail.confirm.subject` and `server.auth.invalid_credentials` both ship English and German.
  */
 #[Group('text-store')]
 final class SystemTextPrecedenceTest extends QaKernelTestCase
@@ -67,11 +67,11 @@ final class SystemTextPrecedenceTest extends QaKernelTestCase
         $this->assertPick('mail.confirm.subject', self::GERMAN, 'Jetzt bestätigen', 'override');
     }
 
-    public function testRow4WithoutShippedGermanTheEnglishOverrideIsInherited(): void
+    public function testRow4TheShippedGermanBeatsAnEnglishOverride(): void
     {
         $this->texts->write(TextStore::OWNER_SYSTEM, 0, 'server.auth.invalid_credentials', self::ENGLISH, 'Invalid login');
 
-        $this->assertPick('server.auth.invalid_credentials', self::GERMAN, 'Invalid login', 'inherited_override');
+        $this->assertPick('server.auth.invalid_credentials', self::GERMAN, 'E-Mail-Adresse oder Passwort ist falsch.', 'shipped');
     }
 
     public function testRow5FrenchWithoutShippedFrenchReadsTheShippedEnglishOfTheDefault(): void

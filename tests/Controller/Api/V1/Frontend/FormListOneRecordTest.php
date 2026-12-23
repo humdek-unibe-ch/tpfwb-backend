@@ -143,7 +143,7 @@ final class FormListOneRecordTest extends QaWebTestCase
             ));
             $section = $this->sectionOf($missingPage, (int) $world['view']->getId());
             self::assertSame(404, $this->at($section, 'list_error')['status'] ?? null);
-            self::assertSame('Record not found', $this->at($section, 'list_error')['message'] ?? null);
+            self::assertSame('Der Eintrag wurde nicht gefunden.', $this->at($section, 'list_error')['message'] ?? null);
 
             return;
         }
