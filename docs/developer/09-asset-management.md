@@ -93,8 +93,8 @@ delivered as `text/vtt`. It may sniff as `text/vtt` or `text/plain`, and its byt
 start with the word `WEBVTT`, after an optional UTF-8 byte-order mark; anything else, an
 empty file included, is refused like a disguised file (`400 file_content_mismatch`). The field
 `captions_src` of the `video` style (field type `select-captions`) lists the caption files
-the caller manages, by the same rules as the image and video pickers
-(`SectionFieldService::getCaptionFiles()`). A typed value is allowed, for a variable;
+the caller manages, all of them, by the same rules as the image and video pickers
+(`SectionFieldService::getAssetOptions()`). A typed value is allowed, for a variable;
 browsers do not load captions from another website.
 
 ## Folder rules (`AdminAssetFolderService::saveFolder()`, `deleteFolder()`)

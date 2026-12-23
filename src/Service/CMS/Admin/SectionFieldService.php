@@ -51,6 +51,16 @@ class SectionFieldService extends BaseService
      */
     private const PICKER_FIELD_TYPES = ['select-group', 'select-data_table', 'select-page-keyword', 'select-image', 'select-video', 'select-captions'];
 
+    /** The kinds of asset a picker offers: the start of the MIME type, and the extensions of an asset without one. */
+    private const ASSET_PICKERS = [
+        'select-image' => ['image/', ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg']],
+        'select-video' => ['video/', ['mp4', 'avi', 'mov', 'wmv', 'flv', 'webm']],
+        'select-captions' => ['text/vtt', ['vtt']],
+    ];
+
+    /** How many assets a picker reads at a time; it reads until there are no more. */
+    private const ASSET_BATCH = 1000;
+
     public function __construct(
         private readonly EntityManagerInterface $entityManager,
         private readonly DataTableService $dataTableService,
@@ -252,17 +262,9 @@ class SectionFieldService extends BaseService
             // format ["value" => "page_id", "text" => "page_keyword"]
             $options = $this->getPageKeywords();
         }
-        if ($fieldType === 'select-image') {
-            // format ["value" => "file_path", "text" => "file_name"]
-            $options = $this->getImages();
-        }
-        if ($fieldType === 'select-video') {
-            // format ["value" => "file_path", "text" => "file_name"]
-            $options = $this->getVideos();
-        }
-        if ($fieldType === 'select-captions') {
-            // format ["value" => "file_path", "text" => "file_name"]
-            $options = $this->getCaptionFiles();
+        if (isset(self::ASSET_PICKERS[$fieldType])) {
+            // format ["value" => "delivery URL", "text" => "file_name"]
+            $options = $this->getAssetOptions($fieldType);
         }
         $config = [];
 
@@ -386,36 +388,35 @@ class SectionFieldService extends BaseService
     }
 
     /**
-     * Get images for select-image field type
+     * The options of an asset picker: every asset of its kind the caller manages, newest first.
      *
-     * @return list<array<string, mixed>> The images formatted as options with relative paths
+     * @return list<array<string, mixed>> format ["value" => delivery URL, "text" => file name]
      */
-    private function getImages(): array
+    private function getAssetOptions(string $fieldType): array
     {
-        $cacheKey = "images_list_" . $this->assetScopeKey();
+        [$mimePrefix, $extensions] = self::ASSET_PICKERS[$fieldType];
+
         return $this->cache
             ->withCategory(CacheService::CATEGORY_ASSETS)
             ->getList(
-                $cacheKey,
-                function () {
-                    // Get all assets and filter for image types
-                    $allAssets = $this->adminAssetService->getAllAssets(1, 1000); // Get first 1000 assets for initial load
-                    /** @var list<array<string, mixed>> $assetList */
-                    $assetList = is_array($allAssets['assets'] ?? null) ? $allAssets['assets'] : [];
+                $fieldType . '_list_' . $this->assetScopeKey(),
+                function () use ($mimePrefix, $extensions): array {
+                    $options = [];
+                    $page = 1;
+                    do {
+                        $result = $this->adminAssetService->getAllAssets($page++, self::ASSET_BATCH);
+                        /** @var list<array<string, mixed>> $assets */
+                        $assets = is_array($result['assets'] ?? null) ? $result['assets'] : [];
+                        foreach ($assets as $asset) {
+                            if ($this->assetIsOfKind($asset, $mimePrefix, $extensions)) {
+                                // The ACL-enforced delivery URL, not the raw storage
+                                // path: assets no longer live under the document root.
+                                $options[] = ['value' => $asset['url'] ?? null, 'text' => $this->assetPickerLabel($asset)];
+                            }
+                        }
+                    } while (count($assets) === self::ASSET_BATCH);
 
-                    $images = array_filter(
-                        $assetList,
-                        fn (array $asset): bool => $this->assetIsOfKind($asset, 'image/', ['jpg', 'jpeg', 'png', 'gif', 'webp', 'svg'])
-                    );
-
-                    return array_map(function (array $image): array {
-                        return [
-                            // The ACL-enforced delivery URL, not the raw storage
-                            // path: assets no longer live under the document root.
-                            'value' => $image['url'] ?? null,
-                            'text' => $this->assetPickerLabel($image)
-                        ];
-                    }, array_values($images));
+                    return $options;
                 }
             );
     }
@@ -465,74 +466,6 @@ class SectionFieldService extends BaseService
         $extension = strtolower(pathinfo($this->asString($asset['name'] ?? ''), PATHINFO_EXTENSION));
 
         return in_array($extension, $extensions, true);
-    }
-
-    /**
-     * Get videos for select-video field type
-     *
-     * @return list<array<string, mixed>> The videos formatted as options with relative paths
-     */
-    private function getVideos(): array
-    {
-        $cacheKey = "videos_list_" . $this->assetScopeKey();
-        return $this->cache
-            ->withCategory(CacheService::CATEGORY_ASSETS)
-            ->getList(
-                $cacheKey,
-                function () {
-                    // Get all assets and filter for video types
-                    $allAssets = $this->adminAssetService->getAllAssets(1, 1000); // Get first 1000 assets for initial load
-                    /** @var list<array<string, mixed>> $assetList */
-                    $assetList = is_array($allAssets['assets'] ?? null) ? $allAssets['assets'] : [];
-
-                    $videos = array_filter(
-                        $assetList,
-                        fn (array $asset): bool => $this->assetIsOfKind($asset, 'video/', ['mp4', 'avi', 'mov', 'wmv', 'flv', 'webm'])
-                    );
-
-                    return array_map(function (array $video): array {
-                        return [
-                            // The ACL-enforced delivery URL, not the raw storage
-                            // path: assets no longer live under the document root.
-                            'value' => $video['url'] ?? null,
-                            'text' => $this->assetPickerLabel($video)
-                        ];
-                    }, array_values($videos));
-                }
-            );
-    }
-
-
-    /**
-     * Get WebVTT files for select-captions field type
-     *
-     * @return list<array<string, mixed>> The caption files formatted as options with relative paths
-     */
-    private function getCaptionFiles(): array
-    {
-        $cacheKey = "captions_list_" . $this->assetScopeKey();
-        return $this->cache
-            ->withCategory(CacheService::CATEGORY_ASSETS)
-            ->getList(
-                $cacheKey,
-                function () {
-                    $allAssets = $this->adminAssetService->getAllAssets(1, 1000);
-                    /** @var list<array<string, mixed>> $assetList */
-                    $assetList = is_array($allAssets['assets'] ?? null) ? $allAssets['assets'] : [];
-
-                    $captions = array_filter(
-                        $assetList,
-                        fn (array $asset): bool => $this->assetIsOfKind($asset, 'text/vtt', ['vtt'])
-                    );
-
-                    return array_map(function (array $caption): array {
-                        return [
-                            'value' => $caption['url'] ?? null,
-                            'text' => $this->assetPickerLabel($caption)
-                        ];
-                    }, array_values($captions));
-                }
-            );
     }
 
     /**

@@ -9,6 +9,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Controller\Api\V1\Admin;
 
+use App\Entity\Asset;
+use App\Entity\Lookup;
 use App\Entity\Role;
 use App\Service\ACL\ACLService;
 use App\Service\Cache\Core\CacheService;
@@ -134,6 +136,28 @@ final class SectionPickerOptionsTest extends QaWebTestCase
         self::assertSame('/cms-api/v1/assets/' . $this->asString($captions['uuid']), $options['qa_picker_talk.vtt'] ?? null);
         self::assertArrayNotHasKey('qa_picker_notes.txt', $options);
         self::assertTrue($config['creatable'], 'Like the other asset pickers, it also takes a typed value, such as a variable.');
+    }
+
+    public function testThePickerOffersEveryAssetHoweverManyThereAre(): void
+    {
+        $em = $this->entityManager();
+        $type = $this->service(LookupService::class)->findByTypeAndCode(LookupService::ASSET_TYPES, LookupService::ASSET_TYPES_ASSET);
+        self::assertInstanceOf(Lookup::class, $type);
+        // Newest first: the picture is behind a full batch of 1000 other files
+        for ($i = 0; $i <= 1000; $i++) {
+            $em->persist((new Asset(new \DateTimeImmutable('2026-12-23 12:00:00')))
+                ->setUuid(sprintf('0a1b2c3d-0000-4000-9000-%012d', $i))
+                ->setName($i === 0 ? 'qa-picker-oldest' : 'qa-picker-filler-' . $i)
+                ->setMimeType($i === 0 ? 'image/png' : 'text/plain')
+                ->setExtension($i === 0 ? 'png' : 'txt')
+                ->setAssetType($type));
+        }
+        $em->flush();
+        $this->service(CacheService::class)->withCategory(CacheService::CATEGORY_ASSETS)->invalidateAllListsInCategory();
+
+        $admin = ['HTTP_AUTHORIZATION' => 'Bearer ' . $this->loginAsQaAdmin()];
+        self::assertTrue($this->pickerOffers($admin, 'qa-picker-oldest'));
+        self::assertFalse($this->pickerOffers($admin, 'qa-picker-filler-1'));
     }
 
     /**

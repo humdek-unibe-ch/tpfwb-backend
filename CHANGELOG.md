@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- F813: the image, video and captions pickers offer every asset the editor manages, not only the newest 1000
 - F423: new system texts `web.a11y.skip_to_content`, `web.media.transcript`, `web.media.captions`, `mobile.media.transcript`
 - F423: `GET /admin/pages/{page_id}/versions/has-changes` answers `missing_alt`, the images of the draft without an alternative text
 - F423: a video takes a captions file (`captions_src`, WebVTT; `vtt` is an allowed asset type) and a translated `transcript`; an audio takes a `transcript`
