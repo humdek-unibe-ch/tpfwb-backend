@@ -13,10 +13,10 @@ use App\Entity\User;
 use App\Plugin\ScheduledJob\PluginActionJobTypes;
 use App\Repository\DataTableRepository;
 use App\Repository\UserRepository;
-use App\Service\CMS\CmsPreferenceService;
 use App\Service\Core\BaseService;
 use App\Service\Core\JobSchedulerService;
 use App\Service\Core\LookupService;
+use App\Service\Core\ParticipantTimezone;
 use App\Service\Core\UserClock;
 use App\Util\ActionConfig;
 use Doctrine\ORM\EntityManagerInterface;
@@ -46,7 +46,7 @@ class ActionSchedulerService extends BaseService
         private readonly UserRepository $userRepository,
         private readonly DataTableRepository $dataTableRepository,
         private readonly ActionJobContentBuilder $content,
-        private readonly CmsPreferenceService $cmsPreferenceService,
+        private readonly ParticipantTimezone $participantTimezone,
         private readonly UserClock $clock,
         private readonly EntityManagerInterface $entityManager,
         // The job types of enabled plugins (C12). Optional so a scheduler built by hand plans core jobs only.
@@ -88,17 +88,38 @@ class ActionSchedulerService extends BaseService
         $firstBlock = $this->toConfigArray($blocksConfig[0] ?? null);
         $firstBlockJobs = array_values($this->asArray($firstBlock[ActionConfig::JOBS] ?? null));
         $firstJob = $this->toConfigArray($firstBlockJobs[0] ?? null);
-        try {
-            $firstJobDates = $this->scheduleCalculator->calculateDates(
-                $runtimeConfig,
-                $firstJob,
-                $this->clock->realNow(),
-                ActionScheduleContext::forTimezone('UTC', $this->clock->realNow(), $context->submittedValues),
-            );
-        } catch (ActionScheduleException) {
-            $firstJobDates = [];
+        $firstJobDateCount = 0;
+        if (($runtimeConfig[ActionConfig::REPEAT_UNTIL_DATE] ?? false) === true) {
+            foreach ($recipientUserIds as $recipientUserId) {
+                $recipientUser = $this->userRepository->find($recipientUserId);
+                $clockUserId = $this->clock->isTestUser($context->userId) ? $context->userId : $recipientUserId;
+                $planningNow = $this->clock->now($clockUserId);
+                $scheduleContext = ActionScheduleContext::forTimezone(
+                    $this->resolveRecipientTimezoneId($recipientUser instanceof User ? $recipientUser : null),
+                    $planningNow,
+                    $context->submittedValues,
+                );
+                try {
+                    $recipientDates = $this->scheduleCalculator->calculateDates($runtimeConfig, $firstJob, $planningNow, $scheduleContext);
+                } catch (ActionScheduleException) {
+                    $recipientDates = [];
+                }
+                $firstJobDateCount = max($firstJobDateCount, count($recipientDates));
+            }
+        } else {
+            try {
+                $firstJobDates = $this->scheduleCalculator->calculateDates(
+                    $runtimeConfig,
+                    $firstJob,
+                    $this->clock->realNow(),
+                    ActionScheduleContext::forTimezone('UTC', $this->clock->realNow(), $context->submittedValues),
+                );
+            } catch (ActionScheduleException) {
+                $firstJobDates = [];
+            }
+            $firstJobDateCount = count($firstJobDates);
         }
-        $iterations = $this->configRuntimeService->getIterationCount($runtimeConfig, count($firstJobDates));
+        $iterations = $this->configRuntimeService->getIterationCount($runtimeConfig, $firstJobDateCount);
 
         for ($iteration = 0; $iteration < $iterations; $iteration++) {
             foreach ($blocksConfig as $blockIndex => $blockRaw) {
@@ -157,7 +178,14 @@ class ActionSchedulerService extends BaseService
                             $reasons[$e->reason] = true;
                             continue;
                         }
-                        $executionDate = $executionDates[$iteration] ?? end($executionDates);
+                        if ($executionDates === []) {
+                            if ($iteration === 0) {
+                                $outcomes->jobSkipped($blockIndex, $jobIndex, $recipientUserId, ActionScheduleException::NO_MATCHING_DATE);
+                                $reasons[ActionScheduleException::NO_MATCHING_DATE] = true;
+                            }
+                            continue;
+                        }
+                        $executionDate = $executionDates[$iteration] ?? null;
                         if (!$executionDate instanceof \DateTimeImmutable) {
                             continue;
                         }
@@ -313,7 +341,7 @@ class ActionSchedulerService extends BaseService
             'reminder_session_start' => $reminderSessionStart,
             'reminder_session_end' => $reminderSessionEnd,
             'condition' => $this->normalizeExecutionCondition($onJobExecute[ActionConfig::CONDITION] ?? null),
-            'schedule' => $this->buildScheduleMetadata($job, $user, $scheduleContext, $executionDate),
+            'schedule' => $this->buildScheduleMetadata($job, $user, $scheduleContext, $executionDate, $runtimeConfig),
             'action_job_type' => $actionJobType,
             'is_reminder' => $parentJob !== null,
         ];
@@ -485,17 +513,19 @@ class ActionSchedulerService extends BaseService
      * @param \DateTimeImmutable $executionDate
      *   The resolved UTC execution instant, used to derive the wall-clock
      *   `local_datetime` intent for the recipient timezone.
+     * @param array<string, mixed> $runtimeConfig
+     *   The action runtime config, so a repeat-until-date job is marked wall-clock.
      *
      * @return array<string, mixed>
      *   The schedule metadata stored under `config.schedule`.
      */
-    private function buildScheduleMetadata(array $job, User $user, ?ActionScheduleContext $scheduleContext, \DateTimeImmutable $executionDate): array
+    private function buildScheduleMetadata(array $job, User $user, ?ActionScheduleContext $scheduleContext, \DateTimeImmutable $executionDate, array $runtimeConfig = []): array
     {
         $scheduleRule = $this->toConfigArray($job[ActionConfig::SCHEDULE_TIME] ?? null);
         $timezone = $scheduleContext->timezone ?? new \DateTimeZone('UTC');
         $userTz = $user->getTimezone()?->getLookupCode();
         $timezoneSource = (is_string($userTz) && $userTz !== '') ? 'user' : 'cms_default';
-        $isWallClock = $scheduleContext !== null && $this->scheduleCalculator->isWallClockSchedule($scheduleRule);
+        $isWallClock = $scheduleContext !== null && $this->scheduleCalculator->isWallClockSchedule($scheduleRule, $runtimeConfig);
 
         return [
             'wall_clock' => $isWallClock,
@@ -606,14 +636,7 @@ class ActionSchedulerService extends BaseService
      */
     private function resolveRecipientTimezoneId(?User $user): string
     {
-        $userTz = $user?->getTimezone()?->getLookupCode();
-        if (is_string($userTz) && $userTz !== '') {
-            return $userTz;
-        }
-
-        $default = $this->cmsPreferenceService->getDefaultTimezoneCode();
-
-        return $default !== '' ? $default : 'UTC';
+        return $this->participantTimezone->zoneOf($user?->getId())->getName();
     }
 
     /**

@@ -10,7 +10,7 @@ declare(strict_types=1);
 namespace App\Service\Action;
 
 /**
- * The draw of contract C9, algorithm `hmac-sha256-v1`: a pure function of (seed, sequence, position, candidates).
+ * The draw of contract C9, algorithm `hmac-sha256-v2`: a pure function of (seed, sequence, position, candidates).
  *
  * The candidates are shuffled with Fisher-Yates. Every random number comes from the stream
  * `HMAC-SHA256(key = seed, message = "<sequence>:<position>:<counter>")`, eight bytes at a time (counter 0, 1, 2, ...),

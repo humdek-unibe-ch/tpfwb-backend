@@ -3,7 +3,7 @@
 Audience: Developers and integrators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-16 (a form's table travels as `@form:<page keyword>/<section name>`, F607); 2026-12-09 (text store, task `2026-12-04-text-store` part 2: the texts of an action are rows of the text store, owner `action`; a notification subject or body holds a text key and a literal text answers `400 action_text_literal`, an index key `400 action_text_index_key`; the two bundle routes `GET /admin/actions/export` and `POST /admin/actions/import`; there is no language-independent row, so `language_independent_not_translatable` is gone); 2026-12-04 (an action condition has one shape, the text the action editor saves, and any other shape is refused on save); 2026-12-01 (the refusal of an action text under language id `1` and the Translations screen's save; the rest as verified on 2026-11-28).
+Last verified: 2026-12-22 (repeat until a date, `no_matching_date`, even-presentation fill-up, `hmac-sha256-v2`); 2026-12-16 (a form's table travels as `@form:<page keyword>/<section name>`, F607); 2026-12-09 (text store, task `2026-12-04-text-store` part 2: the texts of an action are rows of the text store, owner `action`; a notification subject or body holds a text key and a literal text answers `400 action_text_literal`, an index key `400 action_text_index_key`; the two bundle routes `GET /admin/actions/export` and `POST /admin/actions/import`; there is no language-independent row, so `language_independent_not_translatable` is gone); 2026-12-04 (an action condition has one shape, the text the action editor saves, and any other shape is refused on save); 2026-12-01 (the refusal of an action text under language id `1` and the Translations screen's save; the rest as verified on 2026-11-28).
 Source of truth: Controllers, JSON schemas, route definitions, and exported types in this repository.
 
 ## Overview
@@ -447,11 +447,15 @@ Use:
 Use:
 
 - `repeat_until_date: true`
-- `repeater_until_date.deadline`
-- `repeater_until_date.repeat_every`
-- `repeater_until_date.frequency`
-- optional `schedule_at`
-- optional weekday/monthday restrictions
+- `repeater_until_date.deadline` (required; without it the action plans no date)
+- `repeater_until_date.repeat_every` (at least 1; for weeks and months it counts from the first matching week or month)
+- `repeater_until_date.frequency` (`day`, `week` or `month`)
+- optional `schedule_at` (`HH:MM` in the recipient's timezone; without it the planning time of day is used)
+- optional `daysOfWeek` / `daysOfMonth`; when they are empty a week uses the weekday of the first candidate and a month uses that day of the month
+
+The calculator walks each local calendar day until the deadline and keeps the local time across a clock change. If
+`schedule_at` has already passed today, the first date is tomorrow. When no day matches, or the deadline has passed,
+the planner creates no job and the trigger log names `no_matching_date`. Each recipient is dated in their own timezone.
 
 ## Target Groups
 
@@ -489,11 +493,14 @@ Useful for resubmits and edits where older queued jobs should not still fire.
 
 `randomize: true` makes the action draw blocks for each participant: of its `blocks` it plans only `randomizer.random_elements`
 (default 1). `randomizer.even_presentation: true` draws the least presented blocks first, from counts the server keeps for real
-participants (they cannot be edited). `randomization_mode` is `sticky` (the default: a participant keeps the blocks of the first
+participants (they cannot be edited). When more than one block is drawn and the least-used blocks are fewer than that number,
+the remaining places are filled from the next least-used blocks; ties at one count are decided by the seeded draw. Drawing one
+block is unchanged. `randomization_mode` is `sticky` (the default: a participant keeps the blocks of the first
 draw for every later trigger) or `per_trigger` (every trigger draws again).
 
 The draws can be reproduced. The action gets a `random_seed` when it is created and keeps it. Draw number *n* of a sequence is a
-pure function of the seed, the sequence and *n* (`hmac-sha256-v1`: a Fisher-Yates shuffle driven by HMAC-SHA256), so the same
+pure function of the seed, the sequence and *n* (`hmac-sha256-v2`: a Fisher-Yates shuffle driven by HMAC-SHA256, called once
+per count level when even presentation fills up), so the same
 seed and the same order of participants give the same assignments. Real participants and [test participants](#test-participants)
 draw from separate sequences: a test participant never changes what a real participant gets and is not counted. The draw is
 made in the planning transaction with the sequence locked, so two triggers at the same moment never share a position. A

@@ -111,7 +111,7 @@ class ActionConfigRuntimeService extends BaseService
      * @param array<string, mixed> $config
      *   The runtime action config.
      * @param int $firstJobDateCount
-     *   The number of dates generated for the first job in the action.
+     *   For a repeat-until-date action, the largest number of dates over the recipients' timezones.
      *
      * @return int
      *   The number of block/job iterations to run.

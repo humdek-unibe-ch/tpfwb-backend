@@ -77,7 +77,7 @@ class ActionAssignment
     #[ORM\Column(name: 'action_ref', type: 'string', length: 191)]
     private string $actionRef = '';
 
-    /** The version of the draw's mapping (`hmac-sha256-v1`). */
+    /** The version of the draw's mapping (`hmac-sha256-v2`; rows drawn before it say `hmac-sha256-v1`). */
     #[ORM\Column(name: 'algorithm', type: 'string', length: 32)]
     private string $algorithm = '';
 
