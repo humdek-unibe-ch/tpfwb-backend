@@ -3,7 +3,7 @@
 Audience: Developers and maintainers.
 Status: outdated (historical snapshot; see the banner).
 Applies to: the 90 core CMS styles and their 473 distinct in-use fields.
-Last verified: 2026-12-10 (text store part 4: the JSON regenerated from the migrated test database after `@tpfwb/shared` 1.38.0 reconciled its style types; section 4 lists the drift that remains and why); 2026-12-09 (text store part 2: the companion JSON is regenerated from the migrated seed (93 styles, 511 fields) and the carousel row names no field the seed does not link; the rest of the tables is still the snapshot of 2026-06-22); 2026-12-09 (the flag is `translatable` (was `display`); the texts are `texts` rows); 2026-06-22.
+Last verified: 2026-12-23 (the companion JSON is regenerated from the current seed: 87 styles, 491 fields; `captions_src` and `transcript` are still only in the shared types; the tables below stay the old snapshot); 2026-12-10 (text store part 4: the JSON regenerated from the migrated test database after `@tpfwb/shared` 1.38.0 reconciled its style types; section 4 lists the drift that remains and why); 2026-12-09 (text store part 2: the companion JSON is regenerated from the migrated seed (93 styles, 511 fields) and the carousel row names no field the seed does not link; the rest of the tables is still the snapshot of 2026-06-22); 2026-12-09 (the flag is `translatable` (was `display`); the texts are `texts` rows); 2026-06-22.
 Source of truth: the live DB catalog (`admin/styles/schema`), `@tpfwb/shared` (registry + types + mapper), the web + mobile dispatch maps. Machine-readable companion: [`style-field-audit.generated.json`](./style-field-audit.generated.json), produced by `scripts/build-style-audit.php`.
 
 
