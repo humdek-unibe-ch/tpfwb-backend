@@ -38,30 +38,6 @@ class FormRecordReader
     }
 
     /**
-     * Get the last record of a data table
-     *
-     * @param string $dataTableName Data table name
-     * @return array<array-key, mixed>
-     */
-    public function getFormRecordData(string $dataTableName): array
-    {
-        $dataTable = $this->dataTableRepository->findOneBy(['name' => $dataTableName, 'deletedAt' => null]);
-        if (!$dataTable) {
-            return [];
-        }
-        $dataTableId = (int) $dataTable->getId();
-        $data = $this->dataRead->rows(new DataQuery(
-            tableId: $dataTableId,
-            ownerScope: DataQuery::OWNER_USER,
-            userId: $this->userContextService->getCurrentUser()?->getId(),
-            sorts: [new DataSort('record_id', DataSort::DESC)],
-            limit: 1,
-            excludeDeleted: true,
-        ));
-        return $data;
-    }
-
-    /**
      * Get form record data with all languages
      *
      * @param string $dataTableName Data table name

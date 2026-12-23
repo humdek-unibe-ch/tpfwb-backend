@@ -122,10 +122,7 @@ class PromptTemplateService
             $canHave = !empty($meta['can_have_children']);
             $rawDescription = $meta['description'] ?? null;
             $description = is_scalar($rawDescription) ? trim((string) $rawDescription) : '';
-            $renderTarget = $this->scalarToString($meta['renderTarget'] ?? 'both');
-            if ($renderTarget === '') {
-                $renderTarget = 'both';
-            }
+            $renderTarget = $this->scalarToString($meta['renderTarget'] ?? null);
 
             $header = sprintf(
                 '### %s (%s, renderTarget=%s)%s',
