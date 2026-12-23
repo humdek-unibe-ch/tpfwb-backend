@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- F423: `GET /admin/pages/{page_id}/versions/has-changes` answers `missing_alt`, the images of the draft without an alternative text
 - F423: a video takes a captions file (`captions_src`, WebVTT; `vtt` is an allowed asset type) and a translated `transcript`; an audio takes a `transcript`
 - Leftovers: six section settings in the plugin manifest schema; unused `entry_table` system texts removed except the two keys the clients still read; image default `SYMFONY_TRUSTED_PROXIES`; Applies to 0.1.0 (F701, F741, F690, F801)
 - Release readiness: GitHub Actions pinned by commit (D374)

@@ -24,9 +24,23 @@
                 "current_published_version_number": {
                     "type": ["integer", "null"],
                     "description": "The version number of the currently published version, null if no version is published."
+                },
+                "missing_alt": {
+                    "type": "array",
+                    "description": "The image, figure and avatar sections of the draft that show an image without an alternative text, neither their own nor the default alt of their asset. Empty when there is none. A warning: publishing is not blocked.",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "section_id": { "type": "integer" },
+                            "section_name": { "type": "string" },
+                            "style": { "type": "string", "enum": ["image", "figure", "avatar"] }
+                        },
+                        "required": ["section_id", "section_name", "style"],
+                        "additionalProperties": false
+                    }
                 }
             },
-            "required": ["page_id", "has_unpublished_changes", "current_published_version_id", "current_published_version_number"]
+            "required": ["page_id", "has_unpublished_changes", "current_published_version_id", "current_published_version_number", "missing_alt"]
         }
     },
     "required": ["data"]

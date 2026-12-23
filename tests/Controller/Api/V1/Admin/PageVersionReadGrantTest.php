@@ -10,11 +10,15 @@ declare(strict_types=1);
 namespace App\Tests\Controller\Api\V1\Admin;
 
 use App\Entity\Lookup;
+use App\Entity\Page;
 use App\Entity\Role;
 use App\Entity\RoleDataAccess;
+use App\Service\ACL\ACLService;
+use App\Service\Cache\Core\CacheService;
 use App\Service\Core\LookupService;
 use App\Service\Security\DataAccessSecurityService;
 use App\Tests\Support\AssertsResponseSchema;
+use App\Tests\Support\Factories\PageSectionFactory;
 use App\Tests\Support\Factories\RoleFactory;
 use App\Tests\Support\Factories\UserFactory;
 use App\Tests\Support\QaWebTestCase;
@@ -123,6 +127,31 @@ final class PageVersionReadGrantTest extends QaWebTestCase
             );
         }
         self::assertArrayHasKey('field_info', $readable, 'include_page_json adds the field info of the styles the page uses.');
+    }
+
+    public function testTheChangesCheckNamesTheImagesWithoutAnAlternativeText(): void
+    {
+        [$pageId] = $this->pageWithTwoVersions('qa_version_read_alt');
+        $this->grantOnPage($this->readerRole, $pageId, DataAccessSecurityService::PERMISSION_READ);
+        $uri = '/cms-api/v1/admin/pages/' . $pageId . '/versions/has-changes';
+
+        $described = $this->assertEnvelopeSuccess($this->jsonRequest('GET', $uri, null, $this->readerToken));
+        $this->assertLastResponseMatchesSchema('responses/admin/page_has_changes');
+        self::assertSame([], $described['missing_alt'] ?? null, 'Always there, empty when nothing is missing.');
+
+        $pages = new PageSectionFactory($this->em, $this->service(ACLService::class), $this->service(LookupService::class), $this->service(CacheService::class));
+        $page = $this->em->getRepository(Page::class)->find($pageId);
+        self::assertInstanceOf(Page::class, $page);
+        $image = $pages->createSection('qa_version_read_alt_image', 'image');
+        $pages->linkSectionToPage($page, $image, 10);
+        $pages->setSectionField($image, 'img_src', 'https://example.org/picture.png');
+
+        $missing = $this->assertEnvelopeSuccess($this->jsonRequest('GET', $uri, null, $this->readerToken));
+        $this->assertLastResponseMatchesSchema('responses/admin/page_has_changes');
+        self::assertSame(
+            [['section_id' => (int) $image->getId(), 'section_name' => 'qa_version_read_alt_image', 'style' => 'image']],
+            $missing['missing_alt'] ?? null,
+        );
     }
 
     /**

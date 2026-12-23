@@ -327,6 +327,8 @@ class PageVersionController extends AbstractController
      * 
      * Perfect for real-time UI status indicators without the overhead of full comparison.
      * 
+     * `missing_alt` names the images of the draft without an alternative text (a warning, it never blocks publishing).
+     * 
      * GET /cms-api/v1/admin/pages/{page_id}/versions/has-changes
      * 
      * @param Request $request
@@ -345,7 +347,8 @@ class PageVersionController extends AbstractController
                     'page_id' => $page_id,
                     'has_unpublished_changes' => $hasChanges,
                     'current_published_version_id' => $publishedVersion,
-                    'current_published_version_number' => $publishedVersion
+                    'current_published_version_number' => $publishedVersion,
+                    'missing_alt' => $this->pageVersionService->imagesWithoutAlt($page_id)
                 ],
                 'responses/admin/page_has_changes',
                 Response::HTTP_OK

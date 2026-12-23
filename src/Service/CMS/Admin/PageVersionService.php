@@ -69,6 +69,7 @@ class PageVersionService extends BaseService
         private readonly StylesFieldRepository $stylesFieldRepository,
         private readonly ClockInterface $clock,
         private readonly PageInputNameCheck $inputNames,
+        private readonly PageMissingAltCheck $missingAlt,
     ) {
     }
 
@@ -423,6 +424,22 @@ class PageVersionService extends BaseService
             // Whatever goes wrong, assume there are changes (fail-safe)
             return true;
         }
+    }
+
+    /**
+     * The images of the draft without an alternative text, for the warning shown before publishing. It never blocks.
+     *
+     * @return list<array{section_id: int, section_name: string, style: string}>
+     * @throws ServiceException 404 when the page does not exist
+     */
+    public function imagesWithoutAlt(int $pageId): array
+    {
+        $page = $this->pageRepository->find($pageId);
+        if (!$page) {
+            $this->throwNotFound("Page with ID {$pageId} not found");
+        }
+
+        return $this->missingAlt->missing($page);
     }
 
     /**
