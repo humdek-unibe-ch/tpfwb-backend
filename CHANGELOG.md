@@ -5,9 +5,6 @@
 - F788: every access token carries a random id (jti), so a log-out blocks only that token
 - F786: the profile style no longer has the field profile_password_reset_success; the text after a password change is a system text (D369)
 - F790: the throwaway test servers have their own Compose project, tpfwb_migration
-- F788: every access token carries a random id (jti), so a log-out blocks only that token
-- F790: the throwaway test servers have their own Compose project, tpfwb_migration
-- F790: the throwaway test servers have their own Compose project, tpfwb_migration
 - Fixed: the local scheduler container starts on Windows again; its image is Debian-based, because Alpine PHP missed source files on a Windows folder mount
 - The 193 migrations are two: the schema and the rows of a fresh install (`db/seed`); an existing database is created again (D343, D344)
 - Changed: a second record of a one-record form answers `409 record_exists` with the stored record; publishing a page with two inputs of one form that share a name answers `409 duplicate_input_name`; registration of a known address answers the same as a new one; a password change or reset ends every session of that person; the request log keeps no contents, only the facts; `POST /admin/users/{userId}/clean-data` answers `removed` and `detached` (contract C2)
