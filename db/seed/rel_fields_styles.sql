@@ -720,7 +720,7 @@ INSERT INTO `rel_fields_styles` (`id_styles`, `id_fields`, `default_value`, `hel
 (114, 804, NULL, 'Show debug information for this section.', 0, 0, 'Debug'),
 (114, 819, NULL, 'Record completed clicks on this section when click tracking is on.', 0, 0, 'Record clicks'),
 (115, 30, NULL, 'Sets the alt text for the avatar image. For more information check https://mantine.dev/core/avatar', 0, 0, 'Alt Text'),
-(115, 53, NULL, 'Sets the image source for the avatar. Has priority over icon and initials fields. Either img_src, icon, or initials can be used. If img_src contains a URL, it will be used as the avatar image. If img_src contains text, it will generate initials. For more information check https://mantine.dev/core/avatar', 0, 0, 'Image Source'),
+(115, 53, NULL, 'Sets the image source for the avatar. Has priority over icon and initials fields. For initials, leave it empty and fill in the name or the initials. For more information check https://mantine.dev/core/avatar', 0, 0, 'Image Source'),
 (115, 57, NULL, 'Name of the person. When no image is set it is shown as initials and seeds an auto-generated colour.', 0, 0, 'Name'),
 (115, 242, '', 'Sets the margin and padding of the Avatar component', 0, 0, 'Spacing'),
 (115, 262, 'light', 'Sets the variant of the avatar. For more information check https://mantine.dev/core/avatar', 0, 0, 'Variant'),

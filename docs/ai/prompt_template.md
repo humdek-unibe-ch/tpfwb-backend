@@ -446,7 +446,7 @@ Everything below is regenerated from the live DB schema
 type, default and enum options. Do not edit by hand.
 
 <!-- CATALOG:BEGIN -->
-> Catalog regenerated: 2026-12-23T18:02:59+00:00
+> Catalog regenerated: 2026-12-23T18:04:52+00:00
 
 Content languages — author EVERY text (content-scope field) in EACH of these locales. A text
 missing the default language renders EMPTY for the default audience (render-time fallback only
@@ -602,7 +602,7 @@ Fields:
 - css_mobile (common, select-css, default=null) — help: CSS classes for mobile viewports and the native app.
 - data_config (common, data-config, default=null) — help: JSON that loads data for this section so it can be used as {{scope.field}}.
 - debug (common, checkbox, default=null) — help: Show debug information for this section.
-- img_src (content, select-image, default=null) — help: Sets the image source for the avatar. Has priority over icon and initials fields. Either img_src, icon, or initials can be used. If img_src…
+- img_src (content, select-image, default=null) — help: Sets the image source for the avatar. Has priority over icon and initials fields. For initials, leave it empty and fill in the name or the…
 - name (common, text, default=null) — help: Name of the person. When no image is set it is shown as initials and seeds an auto-generated colour.
 - radius (common, slider, default="full") — options: "none" | "sm" | "md" | "lg" | "full" — help: Sets the border radius of the avatar. For more information check https://mantine.dev/core/avatar
 - size (common, slider, default="sm") — options: "sm" | "md" | "lg" — help: Sets the size of the avatar. For more information check https://mantine.dev/core/avatar
