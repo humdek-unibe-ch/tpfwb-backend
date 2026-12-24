@@ -70,7 +70,7 @@ final class CacheResourceScopeTest extends TestCase
                 ->getItem('definition', static function () use (&$loads, $id): string {
                     $loads[$id]++;
 
-                    return sprintf('definition-%d-v%d', $id, $loads[$id]);
+                    return strtolower(sprintf('definition-%d-v%d', $id, $loads[$id]));
                 });
         };
 

@@ -3,7 +3,7 @@
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-22 (publishing refuses two inputs of one form with the same name, `409 duplicate_input_name`); 2026-12-17 (sixth section setting `track_clicks`; D321); 2026-12-10 (text store part 3: `tpfwb-mobile-config` stays without fields; its texts are the `mobile.update_*` system texts, shown in place by the configuration editor); 2026-12-09 (text store, task `2026-12-04-text-store` part 2: the texts of menu items, the logo, assets, actions and global values have no draft and are live at once); 2026-12-09 (text store, task `2026-12-04-text-store` part 1: a version holds every page field, the texts under `page.fields` and the properties under `page.properties`, and on a section node the texts under `translations`, the stored properties under `properties` and the five settings flat; languages are numbered from 1 and there is no row for "all"; the old list of versioned page fields is gone); 2026-12-08 (section restore from a published version is `SectionVersionRestorer` after the part 9 split; `PageService` split by job: the payload is built by `PagePayloadBuilder`, the cache scopes by `PageRenderCache`; the page payload reads the section tree through `PageSectionsReader`, which caches `SectionRepository::fetchSectionsHierarchicalByPageId()`); 2026-12-04 (a stored translation is `{content}`, the field `meta` is retired; `tpfwb-mobile-config` is a live settings page; the version reads need the read grant on the page).
+Last verified: 2026-12-23 (`has-changes` answers `missing_alt`); 2026-12-22 (publishing refuses two inputs of one form with the same name, `409 duplicate_input_name`); 2026-12-17 (sixth section setting `track_clicks`; D321); 2026-12-10 (text store part 3: `tpfwb-mobile-config` stays without fields; its texts are the `mobile.update_*` system texts, shown in place by the configuration editor); 2026-12-09 (text store, task `2026-12-04-text-store` part 2: the texts of menu items, the logo, assets, actions and global values have no draft and are live at once); 2026-12-09 (text store, task `2026-12-04-text-store` part 1: a version holds every page field, the texts under `page.fields` and the properties under `page.properties`, and on a section node the texts under `translations`, the stored properties under `properties` and the five settings flat; languages are numbered from 1 and there is no row for "all"; the old list of versioned page fields is gone); 2026-12-08 (section restore from a published version is `SectionVersionRestorer` after the part 9 split; `PageService` split by job: the payload is built by `PagePayloadBuilder`, the cache scopes by `PageRenderCache`; the page payload reads the section tree through `PageSectionsReader`, which caches `SectionRepository::fetchSectionsHierarchicalByPageId()`); 2026-12-04 (a stored translation is `{content}`, the field `meta` is retired; `tpfwb-mobile-config` is a live settings page; the version reads need the read grant on the page).
 Source of truth: Runtime code, configuration, migrations, and tests in this repository.
 
 > **Since the December 2026 rework, part 2:** a version is a revision of kind `page` in the
@@ -561,10 +561,21 @@ GET /cms-api/v1/admin/pages/{page_id}/versions/has-changes
     "page_id": 123,
     "has_unpublished_changes": true,
     "current_published_version_id": 45,
-    "current_published_version_number": 3
+    "current_published_version_number": 3,
+    "missing_alt": [
+      { "section_id": 12, "section_name": "Hero", "style": "image" }
+    ]
   }
 }
 ```
+
+`missing_alt` names the sections of the **draft** that show an image without an
+alternative text (`PageMissingAltCheck`), in page order, a section once. It is always
+present, `[]` when nothing is missing. Checked are the styles `image`, `figure` and
+`avatar` whose `img_src` is set. An own `alt` in any live language counts, and so does the
+default alt of the asset in any live language; when a section shows another image per
+language, each of them needs one. An external image has no default alt. It is a warning for
+the editor and never blocks publishing: a decorative image has no text on purpose.
 
 **Performance:** < 50ms typical, 100% accurate binary detection.
 

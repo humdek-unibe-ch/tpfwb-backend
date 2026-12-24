@@ -250,10 +250,10 @@ final class ManifestResolver
             try {
                 $recomputed = $this->signedPayloadBuilder->build($payloadInput);
             } catch (\Throwable $e) {
-                throw new \RuntimeException('Failed to recompute canonical signed payload: ' . $e->getMessage(), 0, $e);
+                throw new PluginSignatureException('Failed to recompute canonical signed payload: ' . $e->getMessage(), 0, $e);
             }
             if (!hash_equals($recomputed, $signedPayload)) {
-                throw new \RuntimeException(
+                throw new PluginSignatureException(
                     'Canonical signed payload mismatch: the registry entry or manifest do not reproduce the bytes the publisher signed. Refusing install.',
                 );
             }

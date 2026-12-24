@@ -1,18 +1,18 @@
 {
-  "generated_at": "2026-12-10T13:00:38+00:00",
+  "generated_at": "2026-12-23T18:05:04+00:00",
   "generator": "scripts/build-style-audit.php",
   "note": "Source of truth = live DB catalog + cross-repo TS. Regenerate after schema/renderer changes.",
   "warnings": [],
   "totals": {
-    "styles_db": 93,
-    "styles_shared_registry": 93,
-    "styles_web_renderer": 93,
-    "styles_mobile_renderer": 93,
-    "distinct_fields_in_use": 511,
+    "styles_db": 87,
+    "styles_shared_registry": 87,
+    "styles_web_renderer": 87,
+    "styles_mobile_renderer": 87,
+    "distinct_fields_in_use": 493,
     "scope_field_instances": {
-      "content": 304,
-      "common": 993,
-      "web": 232,
+      "content": 292,
+      "common": 1013,
+      "web": 225,
       "mobile": 12
     }
   },
@@ -25,66 +25,66 @@
     "in_db_not_registry": []
   },
   "most_shared_fields": {
-    "condition": 93,
-    "css": 93,
-    "css_mobile": 93,
-    "data_config": 93,
-    "debug": 93,
-    "spacing": 79,
+    "condition": 87,
+    "css": 87,
+    "css_mobile": 87,
+    "data_config": 87,
+    "debug": 87,
+    "track_clicks": 87,
+    "spacing": 77,
     "color": 35,
     "radius": 35,
     "size": 30,
     "label": 28,
     "name": 23,
     "disabled": 22,
-    "description": 20,
     "value": 20,
-    "title": 18,
+    "description": 19,
     "is_required": 17,
+    "title": 16,
     "web_left_icon": 14,
     "placeholder": 9,
-    "own_entries_only": 8,
     "web_right_icon": 8,
     "shared_height": 8,
-    "alert_success": 7,
-    "data_table": 7,
     "web_variant": 7,
     "shared_width": 7,
+    "alert_success": 6,
     "locked_after_submit": 6,
     "orientation": 6,
     "variant": 5,
-    "btn_cancel_color": 5,
-    "btn_save_color": 5,
-    "buttons_order": 5,
-    "buttons_position": 5,
-    "buttons_radius": 5,
-    "buttons_size": 5,
-    "buttons_variant": 5,
-    "redirect_at_end": 5,
     "content": 5,
     "alt": 5,
     "img_src": 5,
     "web_height": 5,
     "gap": 5,
     "alert_fail": 4,
-    "btn_cancel_url": 4,
-    "alert_error": 4,
-    "alert_error_title": 4,
-    "alert_success_title": 4,
-    "btn_cancel_label": 4,
-    "btn_save_label": 4,
-    "confirm_message": 4,
-    "confirm_submit": 4,
+    "btn_cancel_color": 4,
+    "btn_save_color": 4,
+    "buttons_order": 4,
+    "buttons_position": 4,
+    "buttons_radius": 4,
+    "buttons_size": 4,
+    "buttons_variant": 4,
+    "redirect_at_end": 4,
     "translatable": 4,
     "align": 4,
     "justify": 4,
-    "scope": 4,
     "alert_rate_limited": 3,
     "label_pw": 3,
     "button_label": 3,
     "message": 3,
     "show_icon": 3,
-    "web_shadow": 3
+    "web_shadow": 3,
+    "btn_cancel_url": 3,
+    "web_border": 3,
+    "data_table": 3,
+    "own_entries_only": 3,
+    "alert_error": 3,
+    "alert_error_title": 3,
+    "alert_success_title": 3,
+    "btn_cancel_label": 3,
+    "btn_save_label": 3,
+    "confirm_message": 3
   },
   "styles": {
     "login": {
@@ -99,10 +99,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 16,
+      "field_count": 17,
       "scope_counts": {
         "content": 9,
-        "common": 7,
+        "common": 8,
         "web": 0,
         "mobile": 0
       },
@@ -117,7 +117,7 @@
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Too many failed attempts. Please try again in {minutes} min."
+          "default": null
         },
         "label_login": {
           "type": "text",
@@ -141,7 +141,7 @@
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Create account"
+          "default": null
         },
         "label_user": {
           "type": "text",
@@ -202,9 +202,17 @@
           "scope": "common",
           "translatable": 0,
           "default": ""
+        },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -220,10 +228,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 13,
+      "field_count": 14,
       "scope_counts": {
         "content": 3,
-        "common": 9,
+        "common": 10,
         "web": 1,
         "mobile": 0
       },
@@ -294,6 +302,12 @@
           "translatable": 0,
           "default": "1"
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "variant": {
           "type": "select",
           "scope": "common",
@@ -307,7 +321,9 @@
           "default": ""
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -323,10 +339,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 15,
+      "field_count": 16,
       "scope_counts": {
         "content": 4,
-        "common": 10,
+        "common": 11,
         "web": 1,
         "mobile": 0
       },
@@ -409,6 +425,12 @@
           "translatable": 0,
           "default": "0"
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "variant": {
           "type": "select",
           "scope": "common",
@@ -422,7 +444,9 @@
           "default": ""
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -438,10 +462,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 14,
+      "field_count": 15,
       "scope_counts": {
         "content": 4,
-        "common": 9,
+        "common": 10,
         "web": 1,
         "mobile": 0
       },
@@ -450,19 +474,19 @@
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Back to home"
+          "default": null
         },
         "login_label": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Sign in"
+          "default": null
         },
         "message": {
           "type": "markdown",
           "scope": "content",
           "translatable": 1,
-          "default": "The page you are looking for does not exist or has been moved."
+          "default": null
         },
         "title": {
           "type": "markdown-inline",
@@ -518,6 +542,12 @@
           "translatable": 0,
           "default": "1"
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "variant": {
           "type": "select",
           "scope": "common",
@@ -531,7 +561,9 @@
           "default": ""
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -547,379 +579,397 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 76,
+      "field_count": 79,
       "scope_counts": {
-        "content": 62,
-        "common": 14,
+        "content": 64,
+        "common": 15,
         "web": 0,
         "mobile": 0
       },
       "fields": {
+        "activity_share_description": {
+          "type": "text",
+          "scope": "content",
+          "translatable": 1,
+          "default": null
+        },
+        "activity_share_label": {
+          "type": "text",
+          "scope": "content",
+          "translatable": 1,
+          "default": null
+        },
+        "label_logout": {
+          "type": "text",
+          "scope": "content",
+          "translatable": 1,
+          "default": null
+        },
         "profile_account_info_title": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Account Information"
+          "default": null
         },
         "profile_communication_preferences_button": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Update Preferences"
+          "default": null
         },
         "profile_communication_preferences_description": {
           "type": "textarea",
           "scope": "content",
           "translatable": 1,
-          "default": "<p>Choose which messages TPF Workbench may send you. Account and security messages are always delivered.</p>"
+          "default": null
         },
         "profile_communication_preferences_error_general": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Failed to update communication preferences. Please try again."
+          "default": null
         },
         "profile_communication_preferences_success": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Communication preferences updated successfully!"
+          "default": null
         },
         "profile_communication_preferences_title": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Communication Preferences"
+          "default": null
         },
         "profile_delete_alert_text": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "This action cannot be undone. All your data will be permanently deleted."
+          "default": null
         },
         "profile_delete_button": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Delete Account"
+          "default": null
         },
         "profile_delete_description": {
           "type": "textarea",
           "scope": "content",
           "translatable": 1,
-          "default": "<p>Permanently delete your account and all associated data. This action cannot be undone.</p>"
+          "default": null
         },
         "profile_delete_error_email_mismatch": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Email does not match your account email"
+          "default": null
         },
         "profile_delete_error_email_required": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Email confirmation is required"
+          "default": null
         },
         "profile_delete_error_general": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Failed to delete account. Please try again."
+          "default": null
         },
         "profile_delete_label_email": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Confirm Email"
+          "default": null
         },
         "profile_delete_modal_warning": {
           "type": "textarea",
           "scope": "content",
           "translatable": 1,
-          "default": "<p>Deleting your account will permanently remove all your data, including profile information, preferences, and any content you have created.</p>"
+          "default": null
         },
         "profile_delete_placeholder_email": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Enter your email to confirm"
+          "default": null
         },
         "profile_delete_success": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Account deleted successfully."
+          "default": null
         },
         "profile_delete_title": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Delete Account"
+          "default": null
         },
         "profile_label_created": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Account Created"
+          "default": null
         },
         "profile_label_email": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Email"
+          "default": null
         },
         "profile_label_last_login": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Last Login"
+          "default": null
         },
         "profile_label_name": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Full Name"
+          "default": null
         },
         "profile_label_timezone": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Timezone"
+          "default": null
         },
         "profile_label_username": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Username"
+          "default": null
         },
         "profile_name_change_button": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Update Display Name"
+          "default": null
         },
         "profile_name_change_description": {
           "type": "textarea",
           "scope": "content",
           "translatable": 1,
-          "default": "<p>Update your display name. This will be visible to other users.</p>"
+          "default": null
         },
         "profile_name_change_error_general": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Failed to update display name. Please try again."
+          "default": null
         },
         "profile_name_change_error_invalid": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Display name contains invalid characters"
+          "default": null
         },
         "profile_name_change_error_required": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Display name is required"
+          "default": null
         },
         "profile_name_change_label": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "New Display Name"
+          "default": null
         },
         "profile_name_change_placeholder": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Enter new display name"
+          "default": null
         },
         "profile_name_change_success": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Display name updated successfully!"
+          "default": null
         },
         "profile_name_change_title": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Change Display Name"
+          "default": null
         },
         "profile_password_reset_button": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Update Password"
+          "default": null
         },
         "profile_password_reset_description": {
           "type": "textarea",
           "scope": "content",
           "translatable": 1,
-          "default": "<p>Set a new password for your account. Make sure it is strong and secure.</p>"
+          "default": null
         },
         "profile_password_reset_error_confirm_required": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Password confirmation is required"
+          "default": null
         },
         "profile_password_reset_error_current_required": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Current password is required"
+          "default": null
         },
         "profile_password_reset_error_current_wrong": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Current password is incorrect"
+          "default": null
         },
         "profile_password_reset_error_general": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Failed to update password. Please try again."
+          "default": null
         },
         "profile_password_reset_error_mismatch": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "New passwords do not match"
+          "default": null
         },
         "profile_password_reset_error_new_required": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "New password is required"
+          "default": null
         },
         "profile_password_reset_error_weak": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Password is too weak. Please choose a stronger password."
+          "default": null
         },
         "profile_password_reset_label_confirm": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Confirm New Password"
+          "default": null
         },
         "profile_password_reset_label_current": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Current Password"
+          "default": null
         },
         "profile_password_reset_label_new": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "New Password"
+          "default": null
         },
         "profile_password_reset_placeholder_confirm": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Confirm new password"
+          "default": null
         },
         "profile_password_reset_placeholder_current": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Enter current password"
+          "default": null
         },
         "profile_password_reset_placeholder_new": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Enter new password"
+          "default": null
         },
         "profile_password_reset_title": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Change Password"
+          "default": null
         },
         "profile_receive_emails_description": {
           "type": "textarea",
           "scope": "content",
           "translatable": 1,
-          "default": "Allow scheduled (non-essential) emails from TPF Workbench."
+          "default": null
         },
         "profile_receive_emails_label": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Receive emails"
+          "default": null
         },
         "profile_receive_notifications_description": {
           "type": "textarea",
           "scope": "content",
           "translatable": 1,
-          "default": "Allow scheduled push notifications from TPF Workbench."
+          "default": null
         },
         "profile_receive_notifications_label": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Receive notifications"
+          "default": null
         },
         "profile_timezone_change_button": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Update Timezone"
+          "default": null
         },
         "profile_timezone_change_description": {
           "type": "textarea",
           "scope": "content",
           "translatable": 1,
-          "default": "<p>Select your preferred timezone. This will affect how dates and times are displayed.</p>"
+          "default": null
         },
         "profile_timezone_change_error_general": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Failed to update timezone. Please try again."
+          "default": null
         },
         "profile_timezone_change_error_required": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Timezone is required"
+          "default": null
         },
         "profile_timezone_change_label": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Timezone"
+          "default": null
         },
         "profile_timezone_change_placeholder": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Select a timezone"
+          "default": null
         },
         "profile_timezone_change_success": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Timezone updated successfully!"
+          "default": null
         },
         "profile_timezone_change_title": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Change Timezone"
+          "default": null
         },
         "profile_title": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "My Profile"
+          "default": null
         },
         "condition": {
           "type": "condition",
@@ -1004,9 +1054,17 @@
           "scope": "common",
           "translatable": 0,
           "default": ""
+        },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -1022,10 +1080,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 20,
+      "field_count": 21,
       "scope_counts": {
         "content": 11,
-        "common": 9,
+        "common": 10,
         "web": 0,
         "mobile": 0
       },
@@ -1046,25 +1104,25 @@
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Enter your code"
+          "default": null
         },
         "label_code": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Validation Code"
+          "default": null
         },
         "label_go_home": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Go Home"
+          "default": null
         },
         "label_go_to_login": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Go to Login"
+          "default": null
         },
         "label_pw": {
           "type": "text",
@@ -1149,9 +1207,17 @@
           "scope": "common",
           "translatable": 0,
           "default": ""
+        },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -1167,10 +1233,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 13,
+      "field_count": 14,
       "scope_counts": {
         "content": 7,
-        "common": 6,
+        "common": 7,
         "web": 0,
         "mobile": 0
       },
@@ -1179,43 +1245,43 @@
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Invalid verification code. Please try again."
+          "default": null
         },
         "alert_rate_limited": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Too many failed attempts. Please try again in {minutes} min."
+          "default": null
         },
         "label_code": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Code"
+          "default": null
         },
         "label_expiration_2fa": {
           "type": "markdown-inline",
           "scope": "content",
           "translatable": 1,
-          "default": "Code expires in"
+          "default": null
         },
         "label_submit": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Verify"
+          "default": null
         },
         "text_md": {
           "type": "markdown",
           "scope": "content",
           "translatable": 1,
-          "default": "Please enter the 6-digit code sent to your email"
+          "default": null
         },
         "title": {
           "type": "markdown-inline",
           "scope": "content",
           "translatable": 1,
-          "default": "Two-Factor Authentication"
+          "default": null
         },
         "condition": {
           "type": "condition",
@@ -1252,9 +1318,17 @@
           "scope": "common",
           "translatable": 0,
           "default": ""
+        },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -1270,10 +1344,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 43,
+      "field_count": 44,
       "scope_counts": {
         "content": 23,
-        "common": 17,
+        "common": 18,
         "web": 3,
         "mobile": 0
       },
@@ -1282,97 +1356,97 @@
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Validation failed. Please check your information and try again."
+          "default": null
         },
         "alert_success": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Account validated successfully! Welcome to our platform."
+          "default": null
         },
         "anonymous_user_name_description": {
           "type": "markdown",
           "scope": "content",
           "translatable": 1,
-          "default": "This name will be visible to other users"
+          "default": null
         },
         "error_heading": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Account validation failed"
+          "default": null
         },
         "error_text": {
           "type": "textarea",
           "scope": "content",
           "translatable": 1,
-          "default": "This validation link is invalid or has expired. Please request a new validation email."
+          "default": null
         },
         "error_title": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Invalid Validation Link"
+          "default": null
         },
         "label_activate": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Activate Account"
+          "default": null
         },
         "label_cancel": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Cancel"
+          "default": null
         },
         "label_name": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Name"
+          "default": null
         },
         "label_pw": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Password"
+          "default": null
         },
         "label_pw_confirm": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Confirm Password"
+          "default": null
         },
         "label_save": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Save"
+          "default": null
         },
         "label_timezone": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Timezone"
+          "default": null
         },
         "label_update": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Update"
+          "default": null
         },
         "loading_text": {
           "type": "textarea",
           "scope": "content",
           "translatable": 1,
-          "default": "Please wait while we validate your account activation link..."
+          "default": null
         },
         "loading_title": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Validating Link"
+          "default": null
         },
         "name_description": {
           "type": "markdown-inline",
@@ -1384,37 +1458,37 @@
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Enter your full name"
+          "default": null
         },
         "pw_placeholder": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Enter your password"
+          "default": null
         },
         "redirect_text": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Redirecting to login in {seconds}s..."
+          "default": null
         },
         "subtitle": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Please complete your account setup to activate your account"
+          "default": null
         },
         "success_title": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Success"
+          "default": null
         },
         "title": {
           "type": "markdown-inline",
           "scope": "content",
           "translatable": 1,
-          "default": "Account Validation"
+          "default": null
         },
         "btn_cancel_color": {
           "type": "color-picker",
@@ -1518,6 +1592,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "web_border": {
           "type": "checkbox",
           "scope": "web",
@@ -1537,7 +1617,9 @@
           "default": "sm"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -1553,10 +1635,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 13,
+      "field_count": 14,
       "scope_counts": {
         "content": 8,
-        "common": 5,
+        "common": 6,
         "web": 0,
         "mobile": 0
       },
@@ -1565,49 +1647,49 @@
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Mobile app"
+          "default": null
         },
         "label_filter": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Filter"
+          "default": null
         },
         "label_frameworks": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Frameworks"
+          "default": null
         },
         "label_libraries": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Libraries"
+          "default": null
         },
         "label_no_match": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Nothing matches the filter."
+          "default": null
         },
         "label_plugins": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Plugins"
+          "default": null
         },
         "label_web": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Website"
+          "default": null
         },
         "title": {
           "type": "markdown-inline",
           "scope": "content",
           "translatable": 1,
-          "default": "About this platform"
+          "default": null
         },
         "condition": {
           "type": "condition",
@@ -1638,9 +1720,17 @@
           "scope": "common",
           "translatable": 0,
           "default": null
+        },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [
         "about"
       ],
@@ -1658,10 +1748,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 20,
+      "field_count": 28,
       "scope_counts": {
-        "content": 3,
-        "common": 17,
+        "content": 5,
+        "common": 23,
         "web": 0,
         "mobile": 0
       },
@@ -1670,19 +1760,37 @@
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Nothing to show yet."
+          "default": ""
+        },
+        "label_export": {
+          "type": "text",
+          "scope": "content",
+          "translatable": 1,
+          "default": ""
+        },
+        "label_not_found": {
+          "type": "text",
+          "scope": "content",
+          "translatable": 1,
+          "default": ""
         },
         "label_search": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Search"
+          "default": ""
         },
         "title": {
           "type": "markdown-inline",
           "scope": "content",
           "translatable": 1,
           "default": ""
+        },
+        "allow_export": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": "0"
         },
         "condition": {
           "type": "condition",
@@ -1768,6 +1876,12 @@
           "translatable": 0,
           "default": "[{\"field\":\"entry_date\",\"direction\":\"desc\"}]"
         },
+        "load_record_from": {
+          "type": "text",
+          "scope": "common",
+          "translatable": 0,
+          "default": "record_id"
+        },
         "own_entries_only": {
           "type": "checkbox",
           "scope": "common",
@@ -1780,17 +1894,44 @@
           "translatable": 0,
           "default": "25"
         },
+        "show_language_preview": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": "0"
+        },
         "spacing": {
           "type": "spacing",
           "scope": "common",
           "translatable": 0,
           "default": ""
+        },
+        "text_length": {
+          "type": "number",
+          "scope": "common",
+          "translatable": 0,
+          "default": "0"
+        },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
+        "view_mode": {
+          "type": "select",
+          "scope": "common",
+          "translatable": 0,
+          "default": "list"
         }
       },
       "drift_db_fields_missing_from_type": [
         "label_empty",
+        "label_export",
+        "label_not_found",
         "label_search",
         "title",
+        "allow_export",
         "data_table",
         "list_columns",
         "list_controls",
@@ -1798,8 +1939,13 @@
         "list_key",
         "list_layout",
         "list_sort",
+        "load_record_from",
         "own_entries_only",
-        "page_size"
+        "page_size",
+        "show_language_preview",
+        "text_length",
+        "track_clicks",
+        "view_mode"
       ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
@@ -1816,10 +1962,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 46,
+      "field_count": 51,
       "scope_counts": {
-        "content": 13,
-        "common": 33,
+        "content": 14,
+        "common": 37,
         "web": 0,
         "mobile": 0
       },
@@ -1828,13 +1974,13 @@
           "type": "textarea",
           "scope": "content",
           "translatable": 1,
-          "default": "An error occurred while saving the record"
+          "default": null
         },
         "alert_error_title": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Error"
+          "default": null
         },
         "alert_success": {
           "type": "text",
@@ -1846,55 +1992,61 @@
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Success"
+          "default": null
         },
         "btn_cancel_label": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Cancel"
+          "default": null
         },
         "btn_save_label": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Save"
+          "default": null
         },
         "btn_update_label": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Update"
+          "default": null
         },
         "confirm_message": {
           "type": "textarea",
           "scope": "content",
           "translatable": 1,
-          "default": "Are you sure you want to submit?"
+          "default": null
         },
         "label_add": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Add entry"
+          "default": ""
         },
         "label_confirm_delete": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Delete this entry?"
+          "default": ""
         },
         "label_empty": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "No entries yet."
+          "default": ""
+        },
+        "label_export": {
+          "type": "text",
+          "scope": "content",
+          "translatable": 1,
+          "default": ""
         },
         "label_search": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Search"
+          "default": ""
         },
         "title": {
           "type": "markdown-inline",
@@ -1913,6 +2065,12 @@
           "scope": "common",
           "translatable": 0,
           "default": "1"
+        },
+        "allow_export": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": "0"
         },
         "allow_on_behalf": {
           "type": "checkbox",
@@ -2094,11 +2252,29 @@
           "translatable": 0,
           "default": "0"
         },
+        "show_language_preview": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": "0"
+        },
         "spacing": {
           "type": "spacing",
           "scope": "common",
           "translatable": 0,
           "default": ""
+        },
+        "text_length": {
+          "type": "number",
+          "scope": "common",
+          "translatable": 0,
+          "default": "0"
+        },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
         }
       },
       "drift_db_fields_missing_from_type": [
@@ -2111,8 +2287,10 @@
         "btn_update_label",
         "confirm_message",
         "label_empty",
+        "label_export",
         "label_search",
         "title",
+        "allow_export",
         "allow_on_behalf",
         "btn_cancel_color",
         "btn_save_color",
@@ -2133,7 +2311,10 @@
         "name",
         "own_entries_only",
         "page_size",
-        "redirect_at_end"
+        "redirect_at_end",
+        "show_language_preview",
+        "text_length",
+        "track_clicks"
       ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
@@ -2150,10 +2331,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 29,
+      "field_count": 30,
       "scope_counts": {
         "content": 9,
-        "common": 20,
+        "common": 21,
         "web": 0,
         "mobile": 0
       },
@@ -2162,13 +2343,13 @@
           "type": "textarea",
           "scope": "content",
           "translatable": 1,
-          "default": "An error occurred while submitting the form"
+          "default": null
         },
         "alert_error_title": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Error"
+          "default": null
         },
         "alert_success": {
           "type": "text",
@@ -2180,25 +2361,25 @@
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Success"
+          "default": null
         },
         "btn_cancel_label": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Cancel"
+          "default": null
         },
         "btn_save_label": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Save"
+          "default": null
         },
         "confirm_message": {
           "type": "textarea",
           "scope": "content",
           "translatable": 1,
-          "default": "Are you sure you want to submit?"
+          "default": null
         },
         "description": {
           "type": "textarea",
@@ -2331,6 +2512,12 @@
           "scope": "common",
           "translatable": 0,
           "default": ""
+        },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
         }
       },
       "drift_db_fields_missing_from_type": [
@@ -2355,7 +2542,8 @@
         "close_modal_on_save",
         "confirm_submit",
         "redirect_at_end",
-        "redirect_on_save"
+        "redirect_on_save",
+        "track_clicks"
       ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
@@ -2372,10 +2560,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 32,
+      "field_count": 33,
       "scope_counts": {
         "content": 10,
-        "common": 22,
+        "common": 23,
         "web": 0,
         "mobile": 0
       },
@@ -2384,13 +2572,13 @@
           "type": "textarea",
           "scope": "content",
           "translatable": 1,
-          "default": "An error occurred while saving the record"
+          "default": null
         },
         "alert_error_title": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Error"
+          "default": null
         },
         "alert_success": {
           "type": "text",
@@ -2402,31 +2590,31 @@
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Success"
+          "default": null
         },
         "btn_cancel_label": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Cancel"
+          "default": null
         },
         "btn_save_label": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Save"
+          "default": null
         },
         "btn_update_label": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Update"
+          "default": null
         },
         "confirm_message": {
           "type": "textarea",
           "scope": "content",
           "translatable": 1,
-          "default": "Are you sure you want to submit?"
+          "default": null
         },
         "description": {
           "type": "textarea",
@@ -2571,6 +2759,12 @@
           "scope": "common",
           "translatable": 0,
           "default": ""
+        },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
         }
       },
       "drift_db_fields_missing_from_type": [
@@ -2595,7 +2789,8 @@
         "close_modal_on_save",
         "confirm_submit",
         "redirect_at_end",
-        "redirect_on_save"
+        "redirect_on_save",
+        "track_clicks"
       ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
@@ -2612,10 +2807,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 21,
+      "field_count": 22,
       "scope_counts": {
         "content": 2,
-        "common": 16,
+        "common": 17,
         "web": 3,
         "mobile": 0
       },
@@ -2710,6 +2905,12 @@
           "translatable": 0,
           "default": "sm"
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "translatable": {
           "type": "checkbox",
           "scope": "common",
@@ -2747,7 +2948,9 @@
           "default": "default"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -2763,10 +2966,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 20,
+      "field_count": 21,
       "scope_counts": {
         "content": 2,
-        "common": 17,
+        "common": 18,
         "web": 0,
         "mobile": 1
       },
@@ -2781,7 +2984,7 @@
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Select an option"
+          "default": null
         },
         "clearable": {
           "type": "checkbox",
@@ -2885,6 +3088,12 @@
           "translatable": 0,
           "default": "sm"
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "value": {
           "type": "text",
           "scope": "common",
@@ -2892,7 +3101,9 @@
           "default": null
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -2908,10 +3119,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 29,
+      "field_count": 30,
       "scope_counts": {
         "content": 3,
-        "common": 19,
+        "common": 20,
         "web": 5,
         "mobile": 2
       },
@@ -3048,6 +3259,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "translatable": {
           "type": "checkbox",
           "scope": "common",
@@ -3091,7 +3308,9 @@
           "default": "default"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -3107,10 +3326,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 23,
+      "field_count": 24,
       "scope_counts": {
         "content": 16,
-        "common": 7,
+        "common": 8,
         "web": 0,
         "mobile": 0
       },
@@ -3119,7 +3338,7 @@
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Too many reset requests. Please try again in {minutes} min."
+          "default": null
         },
         "alert_success": {
           "type": "text",
@@ -3143,73 +3362,73 @@
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Your password has been reset."
+          "default": null
         },
         "reset_error_invalid_token": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "This reset link is invalid or has expired. Please request a new one."
+          "default": null
         },
         "reset_error_pw_mismatch": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "The two passwords do not match."
+          "default": null
         },
         "reset_error_pw_short": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Your new password must be at least 8 characters long."
+          "default": null
         },
         "reset_label_pw": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "New password"
+          "default": null
         },
         "reset_label_pw_confirm": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Confirm new password"
+          "default": null
         },
         "reset_label_submit": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Set new password"
+          "default": null
         },
         "reset_pw_confirm_placeholder": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Repeat your new password"
+          "default": null
         },
         "reset_pw_placeholder": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Choose a new password"
+          "default": null
         },
         "reset_redirect_text": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Redirecting to sign in in {seconds}s..."
+          "default": null
         },
         "reset_success_title": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Password updated"
+          "default": null
         },
         "reset_title": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Set a new password"
+          "default": null
         },
         "color": {
           "type": "color-picker",
@@ -3252,9 +3471,17 @@
           "scope": "common",
           "translatable": 0,
           "default": ""
+        },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -3270,10 +3497,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 26,
+      "field_count": 27,
       "scope_counts": {
         "content": 5,
-        "common": 16,
+        "common": 17,
         "web": 4,
         "mobile": 1
       },
@@ -3282,13 +3509,13 @@
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "OK"
+          "default": null
         },
         "confirmation_message": {
           "type": "textarea",
           "scope": "content",
           "translatable": 1,
-          "default": "Do you want to continue?"
+          "default": null
         },
         "confirmation_title": {
           "type": "text",
@@ -3398,6 +3625,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "url": {
           "type": "text",
           "scope": "common",
@@ -3435,7 +3668,9 @@
           "default": null
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -3451,10 +3686,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 13,
+      "field_count": 14,
       "scope_counts": {
         "content": 1,
-        "common": 9,
+        "common": 10,
         "web": 3,
         "mobile": 0
       },
@@ -3513,6 +3748,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "url": {
           "type": "text",
           "scope": "common",
@@ -3538,7 +3779,9 @@
           "default": null
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -3554,10 +3797,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 15,
+      "field_count": 16,
       "scope_counts": {
         "content": 0,
-        "common": 9,
+        "common": 10,
         "web": 6,
         "mobile": 0
       },
@@ -3616,6 +3859,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "web_accordion_chevron_position": {
           "type": "segment",
           "scope": "web",
@@ -3653,7 +3902,9 @@
           "default": "200"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -3669,10 +3920,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 11,
+      "field_count": 12,
       "scope_counts": {
         "content": 2,
-        "common": 7,
+        "common": 8,
         "web": 2,
         "mobile": 0
       },
@@ -3731,6 +3982,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "web_accordion_item_icon": {
           "type": "select-icon",
           "scope": "web",
@@ -3744,7 +4001,9 @@
           "default": null
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -3760,10 +4019,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 17,
+      "field_count": 18,
       "scope_counts": {
         "content": 1,
-        "common": 13,
+        "common": 14,
         "web": 3,
         "mobile": 0
       },
@@ -3852,6 +4111,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "web_action_icon_loading": {
           "type": "checkbox",
           "scope": "web",
@@ -3871,7 +4136,9 @@
           "default": "subtle"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -3887,10 +4154,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 13,
+      "field_count": 14,
       "scope_counts": {
         "content": 2,
-        "common": 9,
+        "common": 10,
         "web": 2,
         "mobile": 0
       },
@@ -3961,6 +4228,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "web_left_icon": {
           "type": "select-icon",
           "scope": "web",
@@ -3974,7 +4247,9 @@
           "default": "light"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -3990,10 +4265,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 7,
+      "field_count": 8,
       "scope_counts": {
         "content": 0,
-        "common": 6,
+        "common": 7,
         "web": 1,
         "mobile": 0
       },
@@ -4034,6 +4309,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "web_aspect_ratio": {
           "type": "select",
           "scope": "web",
@@ -4041,7 +4322,9 @@
           "default": "16/9"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -4057,10 +4340,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 15,
+      "field_count": 16,
       "scope_counts": {
         "content": 2,
-        "common": 10,
+        "common": 11,
         "web": 3,
         "mobile": 0
       },
@@ -4069,7 +4352,7 @@
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Avatar"
+          "default": null
         },
         "img_src": {
           "type": "select-image",
@@ -4137,6 +4420,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "web_avatar_initials": {
           "type": "text",
           "scope": "web",
@@ -4156,7 +4445,9 @@
           "default": "light"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -4172,10 +4463,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 8,
+      "field_count": 9,
       "scope_counts": {
         "content": 1,
-        "common": 7,
+        "common": 8,
         "web": 0,
         "mobile": 0
       },
@@ -4227,9 +4518,17 @@
           "scope": "common",
           "translatable": 0,
           "default": ""
+        },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -4245,10 +4544,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 16,
+      "field_count": 17,
       "scope_counts": {
         "content": 1,
-        "common": 11,
+        "common": 12,
         "web": 4,
         "mobile": 0
       },
@@ -4319,6 +4618,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "variant": {
           "type": "select",
           "scope": "common",
@@ -4350,7 +4655,9 @@
           "default": ""
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -4366,10 +4673,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 11,
+      "field_count": 12,
       "scope_counts": {
         "content": 2,
-        "common": 7,
+        "common": 8,
         "web": 2,
         "mobile": 0
       },
@@ -4428,6 +4735,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "web_icon_size": {
           "type": "select",
           "scope": "web",
@@ -4441,7 +4754,9 @@
           "default": null
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -4457,10 +4772,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 7,
+      "field_count": 8,
       "scope_counts": {
         "content": 1,
-        "common": 6,
+        "common": 7,
         "web": 0,
         "mobile": 0
       },
@@ -4506,9 +4821,17 @@
           "scope": "common",
           "translatable": 0,
           "default": ""
+        },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -4524,10 +4847,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 11,
+      "field_count": 12,
       "scope_counts": {
         "content": 2,
-        "common": 8,
+        "common": 9,
         "web": 1,
         "mobile": 0
       },
@@ -4592,6 +4915,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "web_card_shadow": {
           "type": "slider",
           "scope": "web",
@@ -4599,7 +4928,9 @@
           "default": "sm"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -4615,10 +4946,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 8,
+      "field_count": 9,
       "scope_counts": {
         "content": 0,
-        "common": 7,
+        "common": 8,
         "web": 1,
         "mobile": 0
       },
@@ -4665,6 +4996,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "web_segment_inherit_padding": {
           "type": "checkbox",
           "scope": "web",
@@ -4672,7 +5009,9 @@
           "default": "0"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -4688,10 +5027,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 24,
+      "field_count": 25,
       "scope_counts": {
         "content": 0,
-        "common": 11,
+        "common": 12,
         "web": 13,
         "mobile": 0
       },
@@ -4761,6 +5100,12 @@
           "scope": "common",
           "translatable": 0,
           "default": ""
+        },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
         },
         "web_carousel_align": {
           "type": "segment",
@@ -4841,7 +5186,9 @@
           "default": "0"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -4857,10 +5204,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 13,
+      "field_count": 14,
       "scope_counts": {
         "content": 0,
-        "common": 12,
+        "common": 13,
         "web": 1,
         "mobile": 0
       },
@@ -4937,6 +5284,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "web_center_inline": {
           "type": "checkbox",
           "scope": "web",
@@ -4944,7 +5297,9 @@
           "default": "0"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -4960,10 +5315,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 24,
+      "field_count": 25,
       "scope_counts": {
         "content": 2,
-        "common": 17,
+        "common": 18,
         "web": 4,
         "mobile": 1
       },
@@ -5082,6 +5437,12 @@
           "translatable": 0,
           "default": "0"
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "value": {
           "type": "text",
           "scope": "common",
@@ -5113,7 +5474,9 @@
           "default": "0"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -5129,10 +5492,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 21,
+      "field_count": 22,
       "scope_counts": {
         "content": 1,
-        "common": 17,
+        "common": 18,
         "web": 3,
         "mobile": 0
       },
@@ -5239,6 +5602,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "value": {
           "type": "text",
           "scope": "common",
@@ -5264,7 +5633,9 @@
           "default": "top"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [
         "tooltip"
       ],
@@ -5282,10 +5653,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 10,
+      "field_count": 11,
       "scope_counts": {
         "content": 1,
-        "common": 9,
+        "common": 10,
         "web": 0,
         "mobile": 0
       },
@@ -5349,9 +5720,17 @@
           "scope": "common",
           "translatable": 0,
           "default": ""
+        },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -5367,10 +5746,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 19,
+      "field_count": 20,
       "scope_counts": {
         "content": 3,
-        "common": 12,
+        "common": 13,
         "web": 4,
         "mobile": 0
       },
@@ -5391,7 +5770,7 @@
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Pick a color"
+          "default": null
         },
         "condition": {
           "type": "condition",
@@ -5459,6 +5838,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "value": {
           "type": "text",
           "scope": "common",
@@ -5490,7 +5875,9 @@
           "default": "1"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -5506,10 +5893,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 19,
+      "field_count": 20,
       "scope_counts": {
         "content": 5,
-        "common": 11,
+        "common": 12,
         "web": 3,
         "mobile": 0
       },
@@ -5518,19 +5905,19 @@
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Alpha"
+          "default": null
         },
         "color_picker_hue_label": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Hue"
+          "default": null
         },
         "color_picker_saturation_label": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Saturation"
+          "default": null
         },
         "description": {
           "type": "textarea",
@@ -5604,6 +5991,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "value": {
           "type": "text",
           "scope": "common",
@@ -5629,7 +6022,9 @@
           "default": "7"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -5645,10 +6040,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 21,
+      "field_count": 22,
       "scope_counts": {
         "content": 3,
-        "common": 11,
+        "common": 12,
         "web": 6,
         "mobile": 1
       },
@@ -5669,7 +6064,7 @@
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Select option"
+          "default": null
         },
         "combobox_options": {
           "type": "json",
@@ -5737,6 +6132,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "value": {
           "type": "text",
           "scope": "common",
@@ -5780,7 +6181,9 @@
           "default": null
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -5796,10 +6199,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 8,
+      "field_count": 9,
       "scope_counts": {
         "content": 0,
-        "common": 7,
+        "common": 8,
         "web": 1,
         "mobile": 0
       },
@@ -5846,6 +6249,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "web_fluid": {
           "type": "checkbox",
           "scope": "web",
@@ -5853,7 +6262,9 @@
           "default": "0"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -5869,10 +6280,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 32,
+      "field_count": 33,
       "scope_counts": {
         "content": 3,
-        "common": 10,
+        "common": 11,
         "web": 19,
         "mobile": 0
       },
@@ -5948,6 +6359,12 @@
           "scope": "common",
           "translatable": 0,
           "default": ""
+        },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
         },
         "value": {
           "type": "text",
@@ -6070,7 +6487,9 @@
           "default": "0"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [
         "size",
         "radius"
@@ -6089,10 +6508,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 12,
+      "field_count": 13,
       "scope_counts": {
         "content": 1,
-        "common": 11,
+        "common": 12,
         "web": 0,
         "mobile": 0
       },
@@ -6168,9 +6587,17 @@
           "scope": "common",
           "translatable": 0,
           "default": ""
+        },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -6186,10 +6613,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 10,
+      "field_count": 11,
       "scope_counts": {
         "content": 1,
-        "common": 8,
+        "common": 9,
         "web": 1,
         "mobile": 0
       },
@@ -6248,6 +6675,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "web_fieldset_variant": {
           "type": "select",
           "scope": "web",
@@ -6255,7 +6688,9 @@
           "default": "default"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -6271,10 +6706,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 23,
+      "field_count": 24,
       "scope_counts": {
         "content": 3,
-        "common": 12,
+        "common": 13,
         "web": 8,
         "mobile": 0
       },
@@ -6295,7 +6730,7 @@
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Select files"
+          "default": null
         },
         "condition": {
           "type": "condition",
@@ -6369,6 +6804,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "web_file_input_accept": {
           "type": "select",
           "scope": "web",
@@ -6418,7 +6859,9 @@
           "default": null
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -6434,10 +6877,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 13,
+      "field_count": 14,
       "scope_counts": {
         "content": 0,
-        "common": 13,
+        "common": 14,
         "web": 0,
         "mobile": 0
       },
@@ -6514,6 +6957,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "wrap": {
           "type": "segment",
           "scope": "common",
@@ -6521,7 +6970,9 @@
           "default": "nowrap"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -6537,10 +6988,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 13,
+      "field_count": 14,
       "scope_counts": {
         "content": 0,
-        "common": 12,
+        "common": 13,
         "web": 1,
         "mobile": 0
       },
@@ -6617,6 +7068,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "web_grid_overflow": {
           "type": "segment",
           "scope": "web",
@@ -6624,7 +7081,9 @@
           "default": "visible"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -6640,10 +7099,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 12,
+      "field_count": 13,
       "scope_counts": {
         "content": 0,
-        "common": 12,
+        "common": 13,
         "web": 0,
         "mobile": 0
       },
@@ -6719,9 +7178,17 @@
           "scope": "common",
           "translatable": 0,
           "default": ""
+        },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -6737,10 +7204,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 13,
+      "field_count": 14,
       "scope_counts": {
         "content": 0,
-        "common": 11,
+        "common": 12,
         "web": 2,
         "mobile": 0
       },
@@ -6811,6 +7278,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "web_group_grow": {
           "type": "checkbox",
           "scope": "web",
@@ -6824,7 +7297,9 @@
           "default": "0"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -6840,10 +7315,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 9,
+      "field_count": 10,
       "scope_counts": {
         "content": 2,
-        "common": 7,
+        "common": 8,
         "web": 0,
         "mobile": 0
       },
@@ -6852,13 +7327,13 @@
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "highlight"
+          "default": null
         },
         "text": {
           "type": "textarea",
           "scope": "content",
           "translatable": 1,
-          "default": "Highlight some text in this content"
+          "default": null
         },
         "color": {
           "type": "color-picker",
@@ -6901,9 +7376,17 @@
           "scope": "common",
           "translatable": 0,
           "default": ""
+        },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -6919,10 +7402,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 16,
+      "field_count": 17,
       "scope_counts": {
         "content": 1,
-        "common": 8,
+        "common": 9,
         "web": 7,
         "mobile": 0
       },
@@ -6981,6 +7464,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "web_border": {
           "type": "checkbox",
           "scope": "web",
@@ -7024,7 +7513,9 @@
           "default": "10"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -7040,10 +7531,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 8,
+      "field_count": 9,
       "scope_counts": {
         "content": 1,
-        "common": 7,
+        "common": 8,
         "web": 0,
         "mobile": 0
       },
@@ -7095,9 +7586,17 @@
           "scope": "common",
           "translatable": 0,
           "default": ""
+        },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -7113,10 +7612,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 13,
+      "field_count": 14,
       "scope_counts": {
         "content": 0,
-        "common": 7,
+        "common": 8,
         "web": 6,
         "mobile": 0
       },
@@ -7163,6 +7662,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "web_list_center": {
           "type": "checkbox",
           "scope": "web",
@@ -7200,7 +7705,9 @@
           "default": "0"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -7216,10 +7723,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 8,
+      "field_count": 9,
       "scope_counts": {
         "content": 1,
-        "common": 6,
+        "common": 7,
         "web": 1,
         "mobile": 0
       },
@@ -7266,6 +7773,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "web_list_item_icon": {
           "type": "select-icon",
           "scope": "web",
@@ -7273,7 +7786,9 @@
           "default": null
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -7289,10 +7804,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 14,
+      "field_count": 15,
       "scope_counts": {
         "content": 2,
-        "common": 10,
+        "common": 11,
         "web": 2,
         "mobile": 0
       },
@@ -7363,6 +7878,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "web_border": {
           "type": "checkbox",
           "scope": "web",
@@ -7382,7 +7903,9 @@
           "default": "1"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -7398,10 +7921,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 25,
+      "field_count": 26,
       "scope_counts": {
         "content": 3,
-        "common": 12,
+        "common": 13,
         "web": 10,
         "mobile": 0
       },
@@ -7422,7 +7945,7 @@
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Enter number"
+          "default": null
         },
         "condition": {
           "type": "condition",
@@ -7489,6 +8012,12 @@
           "scope": "common",
           "translatable": 0,
           "default": ""
+        },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
         },
         "value": {
           "type": "text",
@@ -7557,7 +8086,9 @@
           "default": "1"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -7573,10 +8104,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 10,
+      "field_count": 11,
       "scope_counts": {
         "content": 1,
-        "common": 8,
+        "common": 9,
         "web": 1,
         "mobile": 0
       },
@@ -7635,6 +8166,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "web_paper_shadow": {
           "type": "slider",
           "scope": "web",
@@ -7642,7 +8179,9 @@
           "default": "sm"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -7658,10 +8197,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 13,
+      "field_count": 14,
       "scope_counts": {
         "content": 0,
-        "common": 10,
+        "common": 11,
         "web": 3,
         "mobile": 0
       },
@@ -7720,6 +8259,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "value": {
           "type": "text",
           "scope": "common",
@@ -7745,7 +8290,9 @@
           "default": "200"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -7761,10 +8308,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 9,
+      "field_count": 10,
       "scope_counts": {
         "content": 0,
-        "common": 8,
+        "common": 9,
         "web": 1,
         "mobile": 0
       },
@@ -7817,6 +8364,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "web_progress_auto_contrast": {
           "type": "checkbox",
           "scope": "web",
@@ -7824,7 +8377,9 @@
           "default": "0"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -7840,10 +8395,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 13,
+      "field_count": 14,
       "scope_counts": {
         "content": 2,
-        "common": 8,
+        "common": 9,
         "web": 3,
         "mobile": 0
       },
@@ -7902,6 +8457,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "value": {
           "type": "text",
           "scope": "common",
@@ -7927,7 +8488,9 @@
           "default": "top"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -7943,10 +8506,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 23,
+      "field_count": 24,
       "scope_counts": {
         "content": 3,
-        "common": 15,
+        "common": 16,
         "web": 5,
         "mobile": 0
       },
@@ -8053,6 +8616,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "value": {
           "type": "text",
           "scope": "common",
@@ -8090,7 +8659,9 @@
           "default": "1"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -8106,10 +8677,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 22,
+      "field_count": 23,
       "scope_counts": {
         "content": 2,
-        "common": 13,
+        "common": 14,
         "web": 6,
         "mobile": 1
       },
@@ -8204,6 +8775,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "value": {
           "type": "text",
           "scope": "common",
@@ -8247,7 +8824,9 @@
           "default": "1"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -8263,10 +8842,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 20,
+      "field_count": 21,
       "scope_counts": {
         "content": 2,
-        "common": 12,
+        "common": 13,
         "web": 6,
         "mobile": 0
       },
@@ -8349,6 +8928,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "value": {
           "type": "text",
           "scope": "common",
@@ -8392,7 +8977,9 @@
           "default": "0"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -8408,10 +8995,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 18,
+      "field_count": 19,
       "scope_counts": {
         "content": 3,
-        "common": 11,
+        "common": 12,
         "web": 4,
         "mobile": 0
       },
@@ -8432,7 +9019,7 @@
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Start writing..."
+          "default": null
         },
         "condition": {
           "type": "condition",
@@ -8488,6 +9075,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "translatable": {
           "type": "checkbox",
           "scope": "common",
@@ -8525,7 +9118,9 @@
           "default": "default"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -8541,10 +9136,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 11,
+      "field_count": 12,
       "scope_counts": {
         "content": 0,
-        "common": 7,
+        "common": 8,
         "web": 4,
         "mobile": 0
       },
@@ -8591,23 +9186,29 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "web_scroll_area_offset_scrollbars": {
           "type": "checkbox",
           "scope": "web",
           "translatable": 0,
           "default": "0"
         },
-        "web_scroll_area_scrollbar_size": {
-          "type": "select",
-          "scope": "web",
-          "translatable": 0,
-          "default": "8"
-        },
         "web_scroll_area_scroll_hide_delay": {
           "type": "select",
           "scope": "web",
           "translatable": 0,
           "default": "1000"
+        },
+        "web_scroll_area_scrollbar_size": {
+          "type": "select",
+          "scope": "web",
+          "translatable": 0,
+          "default": "8"
         },
         "web_scroll_area_type": {
           "type": "segment",
@@ -8616,7 +9217,9 @@
           "default": "hover"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -8632,10 +9235,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 19,
+      "field_count": 20,
       "scope_counts": {
         "content": 2,
-        "common": 16,
+        "common": 17,
         "web": 1,
         "mobile": 0
       },
@@ -8742,6 +9345,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "value": {
           "type": "text",
           "scope": "common",
@@ -8755,7 +9364,9 @@
           "default": "0"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [
         "fullwidth"
       ],
@@ -8773,10 +9384,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 14,
+      "field_count": 15,
       "scope_counts": {
         "content": 0,
-        "common": 11,
+        "common": 12,
         "web": 3,
         "mobile": 0
       },
@@ -8841,6 +9452,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "vertical_spacing": {
           "type": "slider",
           "scope": "common",
@@ -8866,7 +9483,9 @@
           "default": null
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -8882,10 +9501,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 25,
+      "field_count": 26,
       "scope_counts": {
         "content": 2,
-        "common": 15,
+        "common": 16,
         "web": 7,
         "mobile": 1
       },
@@ -8992,6 +9611,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "value": {
           "type": "text",
           "scope": "common",
@@ -9041,7 +9666,9 @@
           "default": "1"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [
         "web_slider_thumb_size"
       ],
@@ -9059,10 +9686,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 8,
+      "field_count": 9,
       "scope_counts": {
         "content": 0,
-        "common": 8,
+        "common": 9,
         "web": 0,
         "mobile": 0
       },
@@ -9114,9 +9741,17 @@
           "scope": "common",
           "translatable": 0,
           "default": ""
+        },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -9132,10 +9767,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 10,
+      "field_count": 11,
       "scope_counts": {
         "content": 2,
-        "common": 7,
+        "common": 8,
         "web": 1,
         "mobile": 0
       },
@@ -9144,13 +9779,13 @@
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Hide"
+          "default": null
         },
         "spoiler_show_label": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Show more"
+          "default": null
         },
         "color": {
           "type": "color-picker",
@@ -9194,6 +9829,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "web_height": {
           "type": "select",
           "scope": "web",
@@ -9201,7 +9842,9 @@
           "default": "200"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -9217,10 +9860,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 11,
+      "field_count": 12,
       "scope_counts": {
         "content": 0,
-        "common": 11,
+        "common": 12,
         "web": 0,
         "mobile": 0
       },
@@ -9290,9 +9933,17 @@
           "scope": "common",
           "translatable": 0,
           "default": ""
+        },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -9308,10 +9959,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 22,
+      "field_count": 23,
       "scope_counts": {
         "content": 4,
-        "common": 13,
+        "common": 14,
         "web": 5,
         "mobile": 0
       },
@@ -9332,13 +9983,13 @@
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "Off"
+          "default": null
         },
         "switch_on_label": {
           "type": "text",
           "scope": "content",
           "translatable": 1,
-          "default": "On"
+          "default": null
         },
         "color": {
           "type": "color-picker",
@@ -9412,6 +10063,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "value": {
           "type": "text",
           "scope": "common",
@@ -9449,7 +10106,9 @@
           "default": "0"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [
         "web_switch_off_value"
       ],
@@ -9467,10 +10126,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 12,
+      "field_count": 13,
       "scope_counts": {
         "content": 1,
-        "common": 6,
+        "common": 7,
         "web": 5,
         "mobile": 0
       },
@@ -9517,6 +10176,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "web_height": {
           "type": "select",
           "scope": "web",
@@ -9548,7 +10213,9 @@
           "default": null
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -9564,10 +10231,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 16,
+      "field_count": 17,
       "scope_counts": {
         "content": 0,
-        "common": 9,
+        "common": 10,
         "web": 7,
         "mobile": 0
       },
@@ -9626,6 +10293,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "web_height": {
           "type": "select",
           "scope": "web",
@@ -9669,7 +10342,9 @@
           "default": null
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [
         "web_tabs_orientation",
         "web_tabs_radius"
@@ -9688,10 +10363,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 20,
+      "field_count": 21,
       "scope_counts": {
         "content": 1,
-        "common": 9,
+        "common": 10,
         "web": 10,
         "mobile": 0
       },
@@ -9756,6 +10431,12 @@
           "translatable": 0,
           "default": "left"
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "web_text_font_style": {
           "type": "segment",
           "scope": "web",
@@ -9817,7 +10498,9 @@
           "default": "default"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -9833,10 +10516,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 24,
+      "field_count": 25,
       "scope_counts": {
         "content": 3,
-        "common": 14,
+        "common": 15,
         "web": 3,
         "mobile": 4
       },
@@ -9955,6 +10638,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "translatable": {
           "type": "checkbox",
           "scope": "common",
@@ -9986,7 +10675,9 @@
           "default": "default"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -10002,10 +10693,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 11,
+      "field_count": 12,
       "scope_counts": {
         "content": 0,
-        "common": 9,
+        "common": 10,
         "web": 2,
         "mobile": 0
       },
@@ -10064,6 +10755,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "web_left_icon": {
           "type": "select-icon",
           "scope": "web",
@@ -10077,7 +10774,9 @@
           "default": "filled"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -10093,10 +10792,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 11,
+      "field_count": 12,
       "scope_counts": {
         "content": 0,
-        "common": 7,
+        "common": 8,
         "web": 4,
         "mobile": 0
       },
@@ -10143,6 +10842,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "web_timeline_active": {
           "type": "select",
           "scope": "web",
@@ -10168,7 +10873,9 @@
           "default": "2"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -10184,10 +10891,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 9,
+      "field_count": 10,
       "scope_counts": {
         "content": 1,
-        "common": 6,
+        "common": 7,
         "web": 2,
         "mobile": 0
       },
@@ -10234,6 +10941,12 @@
           "translatable": 0,
           "default": null
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "web_timeline_item_bullet": {
           "type": "select-icon",
           "scope": "web",
@@ -10247,7 +10960,9 @@
           "default": "solid"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -10263,10 +10978,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 12,
+      "field_count": 13,
       "scope_counts": {
         "content": 1,
-        "common": 10,
+        "common": 11,
         "web": 1,
         "mobile": 0
       },
@@ -10337,6 +11052,12 @@
           "translatable": 0,
           "default": "1"
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "web_title_text_wrap": {
           "type": "segment",
           "scope": "web",
@@ -10344,7 +11065,9 @@
           "default": "wrap"
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -10360,10 +11083,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 6,
+      "field_count": 7,
       "scope_counts": {
         "content": 0,
-        "common": 6,
+        "common": 7,
         "web": 0,
         "mobile": 0
       },
@@ -10403,9 +11126,17 @@
           "scope": "common",
           "translatable": 0,
           "default": ""
+        },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -10421,10 +11152,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 11,
+      "field_count": 13,
       "scope_counts": {
-        "content": 2,
-        "common": 9,
+        "content": 3,
+        "common": 10,
         "web": 0,
         "mobile": 0
       },
@@ -10437,6 +11168,12 @@
         },
         "sources": {
           "type": "json",
+          "scope": "content",
+          "translatable": 1,
+          "default": null
+        },
+        "transcript": {
+          "type": "textarea",
           "scope": "content",
           "translatable": 1,
           "default": null
@@ -10494,9 +11231,17 @@
           "scope": "common",
           "translatable": 0,
           "default": ""
+        },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -10512,10 +11257,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 10,
+      "field_count": 11,
       "scope_counts": {
         "content": 4,
-        "common": 6,
+        "common": 7,
         "web": 0,
         "mobile": 0
       },
@@ -10579,9 +11324,17 @@
           "scope": "common",
           "translatable": 0,
           "default": ""
+        },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -10597,10 +11350,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 15,
+      "field_count": 16,
       "scope_counts": {
         "content": 4,
-        "common": 8,
+        "common": 9,
         "web": 3,
         "mobile": 0
       },
@@ -10677,6 +11430,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "web_height": {
           "type": "select",
           "scope": "web",
@@ -10696,7 +11455,9 @@
           "default": null
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -10712,10 +11473,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 14,
+      "field_count": 17,
       "scope_counts": {
-        "content": 2,
-        "common": 12,
+        "content": 3,
+        "common": 14,
         "web": 0,
         "mobile": 0
       },
@@ -10730,6 +11491,18 @@
           "type": "select-image",
           "scope": "content",
           "translatable": 1,
+          "default": null
+        },
+        "transcript": {
+          "type": "textarea",
+          "scope": "content",
+          "translatable": 1,
+          "default": null
+        },
+        "captions_src": {
+          "type": "select-captions",
+          "scope": "common",
+          "translatable": 0,
           "default": null
         },
         "condition": {
@@ -10798,6 +11571,12 @@
           "translatable": 0,
           "default": ""
         },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
+        },
         "video_src": {
           "type": "select-video",
           "scope": "common",
@@ -10805,7 +11584,9 @@
           "default": null
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -10821,10 +11602,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 7,
+      "field_count": 8,
       "scope_counts": {
         "content": 1,
-        "common": 6,
+        "common": 7,
         "web": 0,
         "mobile": 0
       },
@@ -10870,9 +11651,17 @@
           "scope": "common",
           "translatable": 0,
           "default": "div"
+        },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -10888,10 +11677,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 7,
+      "field_count": 8,
       "scope_counts": {
         "content": 0,
-        "common": 7,
+        "common": 8,
         "web": 0,
         "mobile": 0
       },
@@ -10937,9 +11726,17 @@
           "scope": "common",
           "translatable": 0,
           "default": ""
+        },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     },
@@ -10955,10 +11752,10 @@
       "has_shared_type": true,
       "web_renderer": true,
       "mobile_renderer": true,
-      "field_count": 5,
+      "field_count": 6,
       "scope_counts": {
         "content": 0,
-        "common": 5,
+        "common": 6,
         "web": 0,
         "mobile": 0
       },
@@ -10992,9 +11789,17 @@
           "scope": "common",
           "translatable": 0,
           "default": null
+        },
+        "track_clicks": {
+          "type": "checkbox",
+          "scope": "common",
+          "translatable": 0,
+          "default": null
         }
       },
-      "drift_db_fields_missing_from_type": [],
+      "drift_db_fields_missing_from_type": [
+        "track_clicks"
+      ],
       "drift_type_fields_missing_from_db": [],
       "duplicate_candidates": []
     }

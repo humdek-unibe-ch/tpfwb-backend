@@ -596,8 +596,6 @@ admin sees the unmet requirement in the install request UI.
 | Host CMS             | SemVer. Declared via `compatibility.tpfwb` (npm-style range).        |
 | Lock file            | `schemaVersion` is part of the lock JSON. Currently `1.0`.             |
 
-`assertPluginVersionSemantics(prev, next, { hasMigration })` runs in
-plugin CI to catch SemVer rule violations before publishing.
 `assertCmsCompatibility(cmsVersion, range)` runs at install time on
 the host.
 

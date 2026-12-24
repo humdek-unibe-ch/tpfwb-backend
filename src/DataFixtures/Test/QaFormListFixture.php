@@ -376,8 +376,11 @@ final class QaFormListFixture extends Fixture implements FixtureGroupInterface
         $kinds = ['text-input', 'text-input', 'textarea', 'select', 'text-input', 'checkbox', 'text-input', 'number-input'];
         $kind = $n === 24 ? 'switch' : ($n === 23 ? 'radio' : $kinds[($n - 1) % count($kinds)]);
         $input = $this->input($form, sprintf('%s-input-%02d', str_replace('_', '-', $prefix), $n), $kind, sprintf('%s_%02d', $prefix, $n), $this->longLabel($n), $n * 10);
-        if ($kind === 'select' || $kind === 'radio') {
+        // Select draws `options`. Radio draws `radio_options`; the style default there is option1/option2/option3.
+        if ($kind === 'select') {
             $this->structure($input, 'options', 'value', [['value' => 'a', 'label' => 'Option A'], ['value' => 'b', 'label' => 'Option B'], ['value' => 'c', 'label' => 'Option C']]);
+        } elseif ($kind === 'radio') {
+            $this->structure($input, 'radio_options', 'value', [['value' => 'a', 'label' => 'Option A'], ['value' => 'b', 'label' => 'Option B'], ['value' => 'c', 'label' => 'Option C']]);
         }
         // The first, a middle and the last text-like input must be filled in: the error summary has to name inputs
         // that are far apart, with their long labels, and keyboard focus has to go to the first one that is wrong.

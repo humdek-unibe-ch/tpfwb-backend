@@ -28,6 +28,7 @@ final class AssetFileTypes
         'pdf', // Documents
         'mp4', 'avi', 'mov', 'wmv', 'flv', 'webm', // Videos
         'mp3', 'wav', 'ogg', // Audio
+        'vtt', // Captions
         'css', 'js', // Web files
         'zip', 'rar', '7z', 'gz', 'tar', // Archives
         'json', 'txt', 'csv', 'tsv', 'rtf', // Text and data
@@ -58,6 +59,7 @@ final class AssetFileTypes
         'mp3' => ['audio/mpeg', 'audio/mp3', 'audio/x-mpeg', 'audio/mpeg3', 'audio/x-mpeg-3'],
         'wav' => ['audio/x-wav', 'audio/wav', 'audio/vnd.wave', 'audio/wave'],
         'ogg' => ['audio/ogg', 'application/ogg', 'video/ogg'],
+        'vtt' => ['text/vtt', 'text/plain'],
         'css' => ['text/css', 'text/plain', self::EMPTY_FILE],
         'js' => ['text/javascript', 'application/javascript', 'application/x-javascript', 'text/plain', self::EMPTY_FILE],
         'zip' => ['application/zip', 'application/x-zip-compressed'],
@@ -106,7 +108,7 @@ final class AssetFileTypes
      * delivered as an attachment.
      */
     private const INLINE_MIME_PREFIXES = ['image/', 'audio/', 'video/'];
-    private const INLINE_MIME_TYPES = ['application/pdf', 'text/plain'];
+    private const INLINE_MIME_TYPES = ['application/pdf', 'text/plain', 'text/vtt'];
 
     public static function isAllowed(string $extension): bool
     {
@@ -114,9 +116,9 @@ final class AssetFileTypes
     }
 
     /**
-     * Whether the sniffed type (and, for a ZIP-based format, the first bytes
-     * at `$path`) is plausible for the extension. An extension outside the
-     * allowlist and an unknown sniff are never plausible.
+     * Whether the sniffed type (and, for a ZIP-based format and a caption file,
+     * the first bytes at `$path`) is plausible for the extension. An extension
+     * outside the allowlist and an unknown sniff are never plausible.
      */
     public static function contentMatches(string $extension, ?string $sniffedMimeType, string $path): bool
     {
@@ -126,6 +128,9 @@ final class AssetFileTypes
         }
         if (!in_array($sniffedMimeType, $accepted, true)) {
             return false;
+        }
+        if ($extension === 'vtt') {
+            return self::startsLikeWebVtt($path);
         }
 
         return $sniffedMimeType !== 'application/octet-stream'
@@ -177,14 +182,35 @@ final class AssetFileTypes
 
     private static function startsLikeZip(string $path): bool
     {
-        $handle = @fopen($path, 'rb');
-        if ($handle === false) {
-            return false;
-        }
-        $head = fread($handle, 4);
-        fclose($handle);
+        $head = self::firstBytes($path, 4);
 
         // Local file header, or the end record of an empty archive.
         return $head === "PK\x03\x04" || $head === "PK\x05\x06";
+    }
+
+    /**
+     * A caption file starts with the word `WEBVTT`, after an optional UTF-8 byte-order mark. Players refuse
+     * anything else, `WEBVTTX` included.
+     */
+    private static function startsLikeWebVtt(string $path): bool
+    {
+        $head = self::firstBytes($path, 10);
+
+        return preg_match('/^(?:\xEF\xBB\xBF)?WEBVTT(?:[ \t\r\n]|$)/D', $head) === 1;
+    }
+
+    /**
+     * @param int<1, max> $length
+     */
+    private static function firstBytes(string $path, int $length): string
+    {
+        $handle = @fopen($path, 'rb');
+        if ($handle === false) {
+            return '';
+        }
+        $head = fread($handle, $length);
+        fclose($handle);
+
+        return $head === false ? '' : $head;
     }
 }

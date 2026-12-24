@@ -570,6 +570,14 @@ services:
         arguments:
             $topicPrefix: '%mercure_topic_prefix%'
 
+    # The subscriber token the endpoint below hands out. Its `aud` is the public hub URL, which every
+    # hub gets as `resource_identifier`.
+    App\Service\Mercure\SubscriberTokenFactory:
+        arguments:
+            $mercurePublicUrl: '%env(MERCURE_PUBLIC_URL)%'
+            $mercureJwtSecret: '%env(MERCURE_JWT_SECRET)%'
+            $mercureSubscriberTtl: '%mercure_subscriber_ttl%'
+
     # Auth events controller â€” issues short-lived Mercure subscriber JWTs.
     # The hub URL is the *public* URL the browser-side BFF connects to (the
     # internal `MERCURE_URL` is only used by Symfony to publish to the hub).

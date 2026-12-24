@@ -142,7 +142,7 @@ final class PageLockDeletePublishTest extends QaWebTestCase
         $this->assertEnvelopeSuccess(
             $this->jsonRequest('POST', self::BASE . $this->pageId . '/versions/unpublish', null, $this->tokenPublish),
         );
-        self::assertSame($versionBefore, $this->versionOf($this->pageId));
+        self::assertSame($versionBefore, $this->draftVersionNow());
     }
 
     public function testCallersWithoutTheActionRightNeverLearnTheHolder(): void
@@ -200,6 +200,11 @@ final class PageLockDeletePublishTest extends QaWebTestCase
     private function versionOf(int $pageId): int
     {
         return self::asInt($this->em->getConnection()->fetchOne('SELECT draft_version FROM pages WHERE id = ?', [$pageId]));
+    }
+
+    private function draftVersionNow(): int
+    {
+        return $this->versionOf($this->pageId);
     }
 
     private function createPage(string $keyword, string $token): int

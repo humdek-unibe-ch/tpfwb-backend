@@ -38,8 +38,8 @@ final class AuthRateLimitTest extends QaWebTestCase
     private const LOGIN_LIMIT = 15;
     private const FORGOT_LIMIT = 3;
     private const UNKNOWN_EMAIL = 'qa.ratelimit.unknown@tpfwb.test';
-    private const VISITOR = '198.51.100.23';
-    private const OTHER_VISITOR = '198.51.100.24';
+    private const VISITOR = '8.8.8.8';
+    private const OTHER_VISITOR = '8.8.4.4';
     private const CLIENT_DEFAULT_ADDRESS = '127.0.0.1';
 
     protected function setUp(): void

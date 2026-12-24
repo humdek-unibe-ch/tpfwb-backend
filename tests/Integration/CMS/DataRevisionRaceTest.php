@@ -109,22 +109,19 @@ final class DataRevisionRaceTest extends QaKernelTestCase
 
         $results = [$this->finish($a), $this->finish($b)];
 
-        $winner = null;
-        $loser = null;
-        $wins = 0;
+        $winners = [];
+        $losers = [];
         foreach ($results as $result) {
             if ($result['ok']) {
-                $winner = $result;
-                ++$wins;
+                $winners[] = $result;
             } else {
-                $loser = $result;
+                $losers[] = $result;
             }
         }
-        self::assertSame(1, $wins, 'Exactly one of two saves of the same version succeeds: ' . json_encode($results));
-        self::assertNotNull($winner);
-        self::assertNotNull($loser, 'The other save was refused.');
-        self::assertSame(409, $loser['code'] ?? null);
-        self::assertSame(2, $winner['version'] ?? null);
+        self::assertCount(1, $winners, 'Exactly one of two saves of the same version succeeds: ' . json_encode($results));
+        self::assertCount(1, $losers, 'The other save was refused.');
+        self::assertSame(409, $losers[0]['code'] ?? null);
+        self::assertSame(2, $winners[0]['version'] ?? null);
 
         self::assertSame(2, $this->storedVersion());
         self::assertContains($this->storedTitle(), ['writer A', 'writer B']);

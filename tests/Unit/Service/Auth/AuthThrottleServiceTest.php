@@ -27,8 +27,8 @@ use Symfony\Component\RateLimiter\Storage\InMemoryStorage;
 final class AuthThrottleServiceTest extends TestCase
 {
     private const LIMIT = 3;
-    private const VISITOR = '203.0.113.9';
-    private const OTHER_VISITOR = '203.0.113.10';
+    private const VISITOR = '8.8.8.8';
+    private const OTHER_VISITOR = '8.8.4.4';
     private const PROXY = '10.0.0.5';
 
     /** @var array<string> */
@@ -94,8 +94,8 @@ final class AuthThrottleServiceTest extends TestCase
         );
 
         // A trusted proxy that is itself listed by a public address is no visitor either.
-        Request::setTrustedProxies(['198.51.100.0/24'], Request::HEADER_X_FORWARDED_FOR);
-        self::assertNull($this->service()->visitorAddress($this->request('198.51.100.7')), 'Public proxy, no header');
+        Request::setTrustedProxies(['1.1.1.0/24'], Request::HEADER_X_FORWARDED_FOR);
+        self::assertNull($this->service()->visitorAddress($this->request('1.1.1.7')), 'Public proxy, no header');
     }
 
     public function testAPrivateOrReservedAddressIsInfrastructureNotAVisitor(): void
@@ -122,9 +122,9 @@ final class AuthThrottleServiceTest extends TestCase
     {
         $service = $this->service();
 
-        $first = $service->visitorAddress($this->request('2001:db8:1:2:aaaa:bbbb:cccc:dddd'));
-        $sameNetwork = $service->visitorAddress($this->request('2001:db8:1:2:1111:2222:3333:4444'));
-        $otherNetwork = $service->visitorAddress($this->request('2001:db8:1:3:aaaa:bbbb:cccc:dddd'));
+        $first = $service->visitorAddress($this->request('2001:4860:4860:1:aaaa:bbbb:cccc:dddd'));
+        $sameNetwork = $service->visitorAddress($this->request('2001:4860:4860:1:1111:2222:3333:4444'));
+        $otherNetwork = $service->visitorAddress($this->request('2001:4860:4860:2:aaaa:bbbb:cccc:dddd'));
 
         self::assertNotNull($first);
         self::assertSame($first, $sameNetwork, 'Rotating inside one /64 does not dodge the limit');

@@ -24,7 +24,7 @@ This repository is the Symfony backend for the TPF Workbench platform. It provid
 - Lexik JWT Authentication
 - Mercure for realtime updates
 - JSON Schema validation for API requests/responses
-- PHPUnit 12, PHPStan level max
+- PHPUnit 13, PHPStan level max
 - No root `package.json`; JavaScript usage is limited to utility scripts
 
 ## Repository Structure

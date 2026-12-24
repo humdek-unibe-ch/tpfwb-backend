@@ -242,7 +242,7 @@ final class FormRecordEditModeTest extends QaWebTestCase
         $table = $this->em->getRepository(DataTable::class)->findOneBy(['name' => (string) $section->getId()]);
         self::assertInstanceOf(DataTable::class, $table, 'The form submission must have created its data table.');
 
-        return array_values($this->em->getRepository(DataRow::class)->findBy(['dataTable' => $table]));
+        return $this->em->getRepository(DataRow::class)->findBy(['dataTable' => $table]);
     }
 
     private function tableId(Section $section): int

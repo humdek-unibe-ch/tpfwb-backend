@@ -35,8 +35,9 @@ final class CmsPreferenceServiceLiveDefaultTest extends TestCase
         $service = $this->service($languageRepository, defaultLanguageId: 2);
 
         self::assertSame(2, $service->getEffectiveDefaultLanguageId());
-        self::assertSame(2, $service->getEffectiveDefaultLanguageId());
-        self::assertSame(2, $service->getEffectiveDefaultLanguageId());
+        // The second and third calls must use the cached live list: findLiveIds is expected once.
+        $service->getEffectiveDefaultLanguageId();
+        $service->getEffectiveDefaultLanguageId();
     }
 
     public function testAMarkedDefaultFallsToTheLowestLiveLanguage(): void

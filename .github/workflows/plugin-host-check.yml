@@ -12,7 +12,7 @@
 # code included) at level max, which supersedes the old baselined
 # plugin-scope check. See docs/developer/24-core-phpstan-gate.md.
 #
-# It boots the real application against a throwaway MySQL 8.4 + Redis 7 so
+# It boots the real application against a throwaway MySQL 8.4 + Redis 8 so
 # the checks exercise the same code paths a developer hits locally. The
 # full reference (what each step does, how to reproduce locally, strict
 # vs advisory, and the documented blockers) lives in
@@ -34,9 +34,7 @@
 #   - tpfwb:plugin:doctor --ci (exits non-zero only on ERROR-level
 #     findings; warnings are printed but do not fail the build)
 #
-# Advisory steps (printed, never block the merge):
-#   - composer audit (transitive CVEs are tracked but not gated here;
-#     see the docs for the current advisories and rationale)
+# Holes in packages are checked by package-audit.yml (D373).
 #
 # NOTE on plugin migrations: plugin-owned Doctrine migrations are run by
 # the install/update Messenger worker (PluginMigrationRunner), NOT here.
@@ -85,7 +83,7 @@ jobs:
           --health-timeout=5s
           --health-retries=20
       redis:
-        image: redis:7-alpine
+        image: redis:8-alpine
         ports:
           - 6379:6379
         options: >-
@@ -113,10 +111,10 @@ jobs:
 
     steps:
       - name: Checkout backend
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up PHP 8.5
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.5'
           extensions: ctype, iconv, intl, mbstring, json, pdo, pdo_mysql, redis, sodium
@@ -124,7 +122,7 @@ jobs:
           tools: composer:v2
 
       - name: Set up Node 26 (for ajv-cli JSON Schema validation)
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: '26'
 
@@ -136,7 +134,7 @@ jobs:
         run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
 
       - name: Cache Composer downloads
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
           key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
@@ -167,15 +165,6 @@ jobs:
           # service that resolves the Lexik config eagerly.
           php bin/console lexik:jwt:generate-keypair --skip-if-exists --no-interaction
           echo "Test environment prepared."
-
-      - name: Dependency vulnerability audit (advisory)
-        # Advisory only: `composer audit` currently reports transitive
-        # twig/twig advisories that are not host-exploitable from this API
-        # backend and are out of scope to bump here. Tracked in
-        # docs/developer/23-ci-quality-gate.md; promote to strict once the
-        # upstream constraints allow a clean tree.
-        continue-on-error: true
-        run: composer audit --no-interaction
 
       - name: License headers (SPDX)
         run: composer headers:check
@@ -234,7 +223,7 @@ jobs:
           [ "${#res[@]}" -gt 0 ] || { echo "::error::No response schemas in $res_dir"; exit 1; }
           for schema in "${res[@]}"; do
             echo "==> $schema"
-            php -r 'json_decode(file_get_contents($argv[1]), true, 512, JSON_THROW_ON_ERROR);' "$schema"
+            php -r "json_decode(file_get_contents(\$argv[1]), true, 512, JSON_THROW_ON_ERROR);" "$schema"
           done
           echo "Validated ${#res[@]} response schema fragments."
 

@@ -3,7 +3,7 @@
 Audience: Developers and CMS administrators.
 Status: active.
 Applies to: TPF Workbench media styles (`@tpfwb/shared` `media` category).
-Last verified: 2026-12-09 (text store part 2: alt is translatable (F423), the default alt of an asset is a text of the asset per language, every field named under "Distinctive fields" is linked by its style in the seed; the slides of a `carousel` are its child sections); 2026-12-08 (the default alt is added by `PageServeTimeAdditions` after the `PageService` split); the rest 2026-11-03.
+Last verified: 2026-12-23 (captions and transcript of `video`, transcript of `audio`); 2026-12-09 (text store part 2: alt is translatable (F423), the default alt of an asset is a text of the asset per language, every field named under "Distinctive fields" is linked by its style in the seed; the slides of a `carousel` are its child sections); 2026-12-08 (the default alt is added by `PageServeTimeAdditions` after the `PageService` split); the rest 2026-11-03.
 Source of truth: `src/types/styles/media.ts`, `src/registry/styles.registry.ts`, the `admin/styles/schema` endpoint, and `src/app/components/frontend/styles/` renderers.
 
 Media styles embed images, video, and audio. Read
@@ -48,7 +48,9 @@ default alt in the language of the request, so web and mobile read only `alt`.
 
 **Developers.** Renders `<video src={video_src} poster={poster_src} controls={has_controls} loop muted autoplay>`. Toggles are `'0' | '1'` strings; precedence is the literal field value → default. `video_src`/`poster_src` resolve through the asset URL resolver.
 
-**Distinctive fields.** `video_src` (source), `poster_src` (poster image), `alt`, `is_fluid`, `has_controls`, `media_loop`, `media_autoplay`, `media_muted`.
+**Captions and transcript.** `captions_src` holds the address of one WebVTT file (`.vtt`) in the language spoken in the video; it is a property, the same for every language (field type `select-captions`, whose picker lists the caption files the editor manages, see [asset management](../../developer/09-asset-management.md#caption-files)). `transcript` is translatable rich text (field type `textarea`, stored as HTML): what is said and shown, meant to stand below the player. The page payload carries both on the section as `{ "content": "..." }`; the content is `null` when the field is empty, as for every field. A client sanitizes the transcript like every rich text. `parseWebVtt` and `activeCueText` of `@tpfwb/shared` read the captions file for a player that draws no captions itself.
+
+**Distinctive fields.** `video_src` (source), `poster_src` (poster image), `captions_src` (WebVTT file), `transcript` (translatable), `alt` (a short description for people who cannot see the video), `is_fluid`, `has_controls`, `media_loop`, `media_autoplay`, `media_muted`.
 
 **Children.** No.
 
@@ -60,9 +62,9 @@ default alt in the language of the request, so web and mobile read only `alt`.
 
 **Administrators.** Embed an audio player. Set the source(s) and the playback toggles `has_controls`, `media_loop`, `media_autoplay`.
 
-**Developers.** Renders an audio player from `sources`. Toggles are `'0' | '1'` strings mapped to `controls`/`loop`/`autoplay`.
+**Developers.** Renders an audio player from `sources`. Toggles are `'0' | '1'` strings mapped to `controls`/`loop`/`autoplay`. `transcript` is the same field as on [`video`](#video): translatable rich text. An audio has no captions file.
 
-**Distinctive fields.** `sources` (list of audio sources), `alt`, `has_controls`, `media_loop`, `media_autoplay`.
+**Distinctive fields.** `sources` (list of audio sources), `transcript` (translatable), `alt` (a short description for people who cannot hear the recording), `has_controls`, `media_loop`, `media_autoplay`.
 
 **Children.** No.
 

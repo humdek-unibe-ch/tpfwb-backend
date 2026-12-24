@@ -27,7 +27,7 @@ use App\Service\Text\TextStore;
  * of a `tpfwb/page-bundle` (the envelope is {@see BundleEnvelope}).
  *
  * A node is `{ section_name, style_name, properties?, texts?, children? }`:
- *  - `properties`: field name => value, the section's properties (the five section settings among them);
+ *  - `properties`: field name => value, the section's properties (the six section settings among them);
  *  - `texts`: text key => locale => text, the section's texts in every language it has one;
  *  - a property that equals the style's default is left out (the import reads an absent property as the default), and
  *    so is every empty member; a text is written as stored, also when it equals the style's default, because the

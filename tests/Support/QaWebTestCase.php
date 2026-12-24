@@ -335,4 +335,13 @@ abstract class QaWebTestCase extends WebTestCase
     {
         return $user->getPublicId();
     }
+
+    /**
+     * The last response status. Read through a helper so a later request is not
+     * treated as still holding the status an earlier assertion already checked.
+     */
+    protected function assertResponseStatusCode(int $expected, string $message = ''): void
+    {
+        self::assertSame($expected, $this->client->getResponse()->getStatusCode(), $message);
+    }
 }

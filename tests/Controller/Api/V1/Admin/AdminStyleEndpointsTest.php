@@ -45,7 +45,6 @@ final class AdminStyleEndpointsTest extends QaWebTestCase
         // not this read-only coverage slice.
         self::assertNotEmpty($data, 'Style schema catalog must not be empty.');
         $firstKey = array_key_first($data);
-        self::assertNotNull($firstKey);
         $first = $data[$firstKey];
         self::assertIsArray($first, 'Each style schema entry must be an object.');
         self::assertArrayHasKey('fields', $first, 'Each style schema entry exposes its fields.');
@@ -369,6 +368,25 @@ final class AdminStyleEndpointsTest extends QaWebTestCase
         self::assertSame('common', $audio['has_controls']['scope'] ?? null, 'audio.has_controls must be common.');
         self::assertSame('common', $audio['media_loop']['scope'] ?? null, 'audio.media_loop must be common.');
         self::assertSame('common', $audio['media_autoplay']['scope'] ?? null, 'audio.media_autoplay must be common.');
+    }
+
+    public function testCaptionsAreAFieldOfVideoAndATranscriptOfVideoAndAudio(): void
+    {
+        $envelope = $this->jsonRequest('GET', '/cms-api/v1/admin/styles/schema', null, $this->loginAsQaAdmin());
+        $schema = $this->assertEnvelopeSuccess($envelope);
+
+        $withField = static fn (string $field): array => array_keys(array_filter(
+            $schema,
+            static fn (mixed $style): bool => is_array($style) && is_array($style['fields'] ?? null) && isset($style['fields'][$field]),
+        ));
+        self::assertSame(['video'], $withField('captions_src'));
+        self::assertEqualsCanonicalizing(['audio', 'video'], $withField('transcript'));
+
+        $video = $this->fieldsOf($schema, 'video');
+        self::assertSame('select-captions', $video['captions_src']['type'] ?? null);
+        self::assertSame('common', $video['captions_src']['scope'] ?? null, 'One captions file for every language.');
+        self::assertSame('textarea', $video['transcript']['type'] ?? null);
+        self::assertSame('content', $video['transcript']['scope'] ?? null, 'A transcript is translated.');
     }
 
     /**

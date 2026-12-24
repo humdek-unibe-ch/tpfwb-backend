@@ -262,7 +262,11 @@ $out = [
 ];
 
 $target = $root . '/docs/reference/styles/style-field-audit.generated.json';
-file_put_contents($target, json_encode($out, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) . "\n");
+$json = json_encode($out, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+// The committed file is indented by 2 spaces, PHP writes 4. A line break inside a JSON string is escaped, so only
+// indentation starts a line.
+$json = (string) preg_replace_callback('/^ +/m', static fn (array $m): string => str_repeat(' ', intdiv(strlen($m[0]), 2)), $json);
+file_put_contents($target, $json . "\n");
 
 printf(
     "Wrote %s\n  styles: db=%d registry=%d web=%d mobile=%d | fields=%d | scopes=%s\n",

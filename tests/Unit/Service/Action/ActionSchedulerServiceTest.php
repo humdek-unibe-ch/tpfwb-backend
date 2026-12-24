@@ -242,7 +242,8 @@ final class ActionSchedulerServiceTest extends TestCase
 
         $captured = [];
         $jobScheduler = $this->createMock(JobSchedulerService::class);
-        $jobScheduler->method('scheduleJobStrict')
+        $jobScheduler->expects(self::atLeastOnce())
+            ->method('scheduleJobStrict')
             ->with(self::callback(function (array $jobData) use (&$captured): bool {
                 $captured = self::asArray($jobData['email_config'] ?? []);
 
@@ -285,7 +286,8 @@ final class ActionSchedulerServiceTest extends TestCase
 
         $captured = [];
         $jobScheduler = $this->createMock(JobSchedulerService::class);
-        $jobScheduler->method('scheduleJobStrict')
+        $jobScheduler->expects(self::atLeastOnce())
+            ->method('scheduleJobStrict')
             ->with(self::callback(function (array $jobData) use (&$captured): bool {
                 $captured = self::asArray($jobData['email_config'] ?? []);
 
@@ -328,7 +330,8 @@ final class ActionSchedulerServiceTest extends TestCase
 
         $captured = [];
         $jobScheduler = $this->createMock(JobSchedulerService::class);
-        $jobScheduler->method('scheduleJobStrict')
+        $jobScheduler->expects(self::atLeastOnce())
+            ->method('scheduleJobStrict')
             ->with(self::callback(function (array $jobData) use (&$captured): bool {
                 $captured = self::asArray($jobData['email_config'] ?? []);
 
@@ -371,7 +374,8 @@ final class ActionSchedulerServiceTest extends TestCase
 
         $captured = [];
         $jobScheduler = $this->createMock(JobSchedulerService::class);
-        $jobScheduler->method('scheduleJobStrict')
+        $jobScheduler->expects(self::atLeastOnce())
+            ->method('scheduleJobStrict')
             ->with(self::callback(function (array $jobData) use (&$captured): bool {
                 $captured = self::asArray($jobData['email_config'] ?? []);
 
@@ -408,7 +412,8 @@ final class ActionSchedulerServiceTest extends TestCase
 
         $captured = [];
         $jobScheduler = $this->createMock(JobSchedulerService::class);
-        $jobScheduler->method('scheduleJobStrict')
+        $jobScheduler->expects(self::atLeastOnce())
+            ->method('scheduleJobStrict')
             ->with(self::callback(function (array $jobData) use (&$captured): bool {
                 $captured = self::asArray($jobData['email_config'] ?? []);
 
@@ -497,7 +502,8 @@ final class ActionSchedulerServiceTest extends TestCase
 
         $captured = [];
         $jobScheduler = $this->createMock(JobSchedulerService::class);
-        $jobScheduler->method('scheduleJobStrict')
+        $jobScheduler->expects(self::atLeastOnce())
+            ->method('scheduleJobStrict')
             ->with(self::callback(function (array $jobData) use (&$captured): bool {
                 $captured = self::asArray($jobData['email_config'] ?? []);
 

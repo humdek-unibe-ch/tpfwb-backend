@@ -3,7 +3,7 @@
 Audience: Developers and technical operators.
 Status: outdated. Dated design notes from 2025; kept for reference until a decision is taken to archive it.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-18 (own id is the public id, D329); 2026-12-14 (PHP 8.5 / Node 26 pins, task 2026-12-14-runtime-and-brand P2); 2026-12-12 (task `2026-12-11-database-fixes` fix 3: `findLowestLiveLanguageId` / `findLiveLanguages`; ACL from `AclRepository::getUserAcl()`); 2026-12-11 (`texts.id_text_owner_kinds` replaces `owner_kind`, task `2026-12-11-text-store-history` part 1); 2026-12-10 (the error samples answer a code in `error` and the text in `message`, F515); 2026-12-09 (language and translation-table statements match the text store); 2026-12-08 (class locations and the ACL cache owner after the layer cleanup, and the `PageService` split by job in `src/Service/CMS/Frontend/`, task `2026-12-08-architecture-cleanup`; the callers of `User::bumpAclVersion()` after the split of `AdminUserService`; otherwise still outdated); 2026-12-07 (user overview matches the admin user schemas; no removed lookup fields).
+Last verified: 2026-12-24 (Mercure 1.0: access tokens, `match`, hub 1.1.9, D375); 2026-12-18 (own id is the public id, D329); 2026-12-14 (PHP 8.5 / Node 26 pins, task 2026-12-14-runtime-and-brand P2); 2026-12-12 (task `2026-12-11-database-fixes` fix 3: `findLowestLiveLanguageId` / `findLiveLanguages`; ACL from `AclRepository::getUserAcl()`); 2026-12-11 (`texts.id_text_owner_kinds` replaces `owner_kind`, task `2026-12-11-text-store-history` part 1); 2026-12-10 (the error samples answer a code in `error` and the text in `message`, F515); 2026-12-09 (language and translation-table statements match the text store); 2026-12-08 (class locations and the ACL cache owner after the layer cleanup, and the `PageService` split by job in `src/Service/CMS/Frontend/`, task `2026-12-08-architecture-cleanup`; the callers of `User::bumpAclVersion()` after the split of `AdminUserService`; otherwise still outdated); 2026-12-07 (user overview matches the admin user schemas; no removed lookup fields).
 Source of truth: Runtime code, configuration, migrations, and tests in this repository.
 
 > **Outdated (checked 2026-11-30).** This page is a log of 2025 design notes. Many
@@ -532,7 +532,7 @@ Three moving parts:
    `GET /cms-api/v1/auth/events` →
    `App\Controller\Api\V1\Auth\AuthEventsController::events`.**
    Mints a short-lived HMAC-SHA256 JWT (via
-   `Symfony\Component\Mercure\Jwt\LcobucciFactory`) scoped to the topics
+   `App\Service\Mercure\SubscriberTokenFactory`) scoped to the topics
    the caller may read. Returns `{ hubUrl, impersonationTopic,
    systemUpdateTopic, syncTopics, pluginTopics, token, expiresIn }` —
    the discovery payload the frontend BFF needs to subscribe. Endpoint is
@@ -556,7 +556,7 @@ to the hub — no Mercure wiring required at the call site.
 
 Frontend wire contract: `useAclEventStream` opens a same-origin
 `EventSource('/api/auth/events')`; the BFF route there calls the bootstrap
-endpoint, opens one upstream `${hubUrl}?topic=…` request (one `topic` per
+endpoint, opens one upstream `${hubUrl}?match=…` request (one `match` per
 entry of the payload) with `Authorization: Bearer ${token}`, and pipes the
 bytes back to the browser. The hook listens for the `changed` notice, and
 for a notice with the tag `acl` invalidates `['user-data']`, which cascades

@@ -3,7 +3,7 @@
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-17 (`/auth/events` returns `topics` with the event names of D318); 2026-12-12 (task `2026-12-11-database-fixes` part 1: `AclRepository::getUserAcl()` replaces the `get_user_acl` procedure); 2026-12-08 (the admin page list is `AdminPageLister::getFilteredPages` after the part 9 split of `AdminPageService`).
+Last verified: 2026-12-24 (Mercure 1.0: access tokens, `match`, hub 1.1.9, D375); 2026-12-17 (`/auth/events` returns `topics` with the event names of D318); 2026-12-12 (task `2026-12-11-database-fixes` part 1: `AclRepository::getUserAcl()` replaces the `get_user_acl` procedure); 2026-12-08 (the admin page list is `AdminPageLister::getFilteredPages` after the part 9 split of `AdminPageService`).
 Source of truth: Runtime code, configuration, migrations, and tests in this repository.
 
 ## Overview
@@ -110,7 +110,7 @@ Topic format is centralised in
 #### Subscriber bootstrap: `GET /cms-api/v1/auth/events`
 
 `AuthEventsController::events` mints a short-lived HMAC-SHA256 JWT
-(via `Symfony\Component\Mercure\Jwt\LcobucciFactory`) scoped to the
+(via `App\Service\Mercure\SubscriberTokenFactory`) scoped to the
 topics the caller may read (their own sync topic, one per group, one per
 role, the public one, the private impersonation and system-update
 topics, plugin topics, and the plugin state topic for a plugin admin)
@@ -135,7 +135,7 @@ There are two supported subscriber shapes:
 
 - **Next.js web frontend** — the BFF (`/api/auth/events/route.ts`) calls
   this endpoint, opens an upstream request to
-  `${hubUrl}?topic=${encodeURIComponent(topic)}&…` (one `topic` per
+  `${hubUrl}?match=${encodeURIComponent(topic)}&…` (one `match` per
   entry) with `Authorization: Bearer ${token}`, and pipes the byte
   stream straight back to the browser as same-origin SSE.
 - **Expo mobile app / Expo Web preview** — the app calls this endpoint

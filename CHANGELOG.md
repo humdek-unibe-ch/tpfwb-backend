@@ -2,6 +2,22 @@
 
 ## Unreleased
 
+- Fixed: installing or updating a plugin with a missing or wrong signature answers `422 plugin_signature_invalid` with the reason, not an unexpected error; it was refused before too
+- Fixed: a fresh install no longer stops when the plugin worker created its queue table before the first migration (F800)
+- `package-audit` fails a pull request on a high or critical hole in a shipped package; updates arrive as one pull request a week (D373)
+- The nightly `ecosystem-compat` web job reads the backend route table (F796)
+- Live updates use Mercure protocol 1.0 with hub 1.1.9 (D375): tokens are access tokens (`at+jwt`) with the person's public id, the cookie of the app's web build is `__Secure-mercure_access_token` (`mercure_access_token` over plain HTTP); one token names at most 100 topics, plugin topics are left out first
+- Fixed: the local scheduler names the same public hub address as the backend, which the hub now checks
+- F815: `StyleAuditFreshnessTest` fails when `style-field-audit.generated.json` is older than the seed; the generator writes 2-space JSON
+- F814: the help of the avatar image no longer promises initials from a text
+- F813: the image, video and captions pickers offer every asset the editor manages, not only the newest 1000
+- F423: new system texts `web.a11y.skip_to_content`, `web.media.transcript`, `web.media.captions`, `mobile.media.transcript`
+- F423: `GET /admin/pages/{page_id}/versions/has-changes` answers `missing_alt`, the images of the draft without an alternative text
+- F423: a video takes a captions file (`captions_src`, WebVTT; `vtt` is an allowed asset type) and a translated `transcript`; an audio takes a `transcript`
+- Leftovers: six section settings in the plugin manifest schema; unused `entry_table` system texts removed except the two keys the clients still read; image default `SYMFONY_TRUSTED_PROXIES`; Applies to 0.1.0 (F701, F741, F690, F801)
+- Release readiness: GitHub Actions pinned by commit (D374)
+- Release readiness: Redis 8 in every stack and workflow (D375)
+- Release readiness: Symfony 7.4 packages at the newest 7.4 patch, PHPUnit 13 (D372); job mail header is `X-TPF-Workbench-Job` (the previous name had a space, which Symfony mime now refuses)
 - F788: every access token carries a random id (jti), so a log-out blocks only that token
 - F786: the profile style no longer has the field profile_password_reset_success; the text after a password change is a system text (D369)
 - Fixed: an export that fails halfway leaves no archive with participant data in the server's temporary folder

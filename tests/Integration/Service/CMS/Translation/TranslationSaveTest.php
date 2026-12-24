@@ -184,7 +184,7 @@ final class TranslationSaveTest extends QaKernelTestCase
         $value = $cache->getItem('qa_tf_probe_' . $category . '_' . $scopeId, static function () use (&$computes): string {
             ++$computes;
 
-            return 'computed-' . $computes;
+            return strtolower('computed-' . $computes);
         });
 
         return $value;

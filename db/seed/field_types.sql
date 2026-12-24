@@ -37,4 +37,5 @@ INSERT INTO `field_types` (`id`, `name`, `position`) VALUES
 (48, 'select-data_table_columns', 8),
 (49, 'select-data_table_column', 8),
 (50, 'entry-filter', 12),
-(51, 'fields-map', 46);
+(51, 'fields-map', 46),
+(52, 'select-captions', 8);

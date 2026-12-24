@@ -35,6 +35,7 @@ use App\Plugin\Registry\Unified\PluginRelease;
 use App\Plugin\Registry\Unified\PluginReleaseResolver;
 use App\Plugin\Registry\Unified\PluginResolution;
 use App\Plugin\Registry\Unified\UnifiedRegistryClient;
+use App\Plugin\Security\PluginSignatureException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
@@ -788,10 +789,31 @@ final class PluginAdminService extends BaseService
     }
 
     /**
+     * Resolves the plugin of an install or update request. A missing or wrong signature is a refusal the admin can
+     * read, whichever source the plugin comes from, never an unexpected error.
+     *
+     * @param array<string,mixed> $input
+     * @return array{manifest: PluginManifest, resolved: ResolvedSource}
+     *
+     * @throws ServiceException 422 `plugin_signature_invalid`
+     */
+    private function resolveSource(array $input, ?UploadedFile $archive): array
+    {
+        try {
+            return $this->resolveSourceByKind($input, $archive);
+        } catch (\RuntimeException $e) {
+            if ($e instanceof PluginSignatureException || $e->getPrevious() instanceof PluginSignatureException) {
+                throw ServiceException::withText('plugin_signature_invalid', $e->getMessage(), Response::HTTP_UNPROCESSABLE_ENTITY);
+            }
+            throw $e;
+        }
+    }
+
+    /**
      * @param array<string,mixed> $input
      * @return array{manifest: PluginManifest, resolved: ResolvedSource}
      */
-    private function resolveSource(array $input, ?UploadedFile $archive): array
+    private function resolveSourceByKind(array $input, ?UploadedFile $archive): array
     {
         $source = $this->asString($input['source'] ?? '');
         switch ($source) {

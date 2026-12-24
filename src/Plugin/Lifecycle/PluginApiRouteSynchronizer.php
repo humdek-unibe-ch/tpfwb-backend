@@ -481,7 +481,7 @@ final class PluginApiRouteSynchronizer
             }
         }
 
-        if ($bestPrefix === null || $bestDir === null) {
+        if ($bestPrefix === null) {
             return null;
         }
 

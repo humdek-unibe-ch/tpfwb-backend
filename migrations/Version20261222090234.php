@@ -490,8 +490,10 @@ final class Version20261222090234 extends AbstractMigration
                 KEY `idx_lookups_id_plugins` (`id_plugins`)
             ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci
         SQL);
+        // The plugin worker may start before this migration and create its queue table itself (`auto_setup=true`,
+        // `config/packages/messenger.yaml`). A plain CREATE TABLE loses that race on a fresh install (F800).
         $this->addSql(<<<'SQL'
-            CREATE TABLE `messenger_messages` (
+            CREATE TABLE IF NOT EXISTS `messenger_messages` (
                 `id` bigint NOT NULL AUTO_INCREMENT,
                 `body` longtext NOT NULL,
                 `headers` longtext NOT NULL,

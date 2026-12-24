@@ -31,7 +31,7 @@ services:
   #
   # See README.md "Cache (Redis)" for the full operational guide.
   redis:
-    image: redis:7-alpine
+    image: redis:8-alpine
     container_name: tpfwb_redis
     restart: unless-stopped
     ports:
@@ -88,7 +88,9 @@ services:
       # so a host-based dev SMTP (e.g. the published Mailpit on :1025, or a real
       # provider in .env/.env.local) is reachable from inside the container.
       MERCURE_URL: http://mercure/.well-known/mercure
-      MERCURE_PUBLIC_URL: http://mercure/.well-known/mercure
+      # The same value as the backend's and the hub's `resource_identifier`: the hub refuses a notice whose
+      # token names another address. The scheduler itself only calls MERCURE_URL.
+      MERCURE_PUBLIC_URL: ${MERCURE_PUBLIC_URL:-http://127.0.0.1:3001/.well-known/mercure}
       SCHEDULED_JOBS_TICK_SECONDS: ${SCHEDULED_JOBS_TICK_SECONDS:-60}
       # How many due jobs run at the same time (`execute-due --concurrency`).
       SCHEDULED_JOBS_CONCURRENCY: ${SCHEDULED_JOBS_CONCURRENCY:-4}
@@ -111,7 +113,7 @@ services:
   #
   # See README.md "Real-time push (Mercure)" for the full operational guide.
   mercure:
-    image: dunglas/mercure:v0.16
+    image: dunglas/mercure:v1.1.9
     container_name: tpfwb_mercure
     restart: unless-stopped
     environment:
@@ -121,6 +123,9 @@ services:
       # MERCURE_JWT_SECRET feeds *both* publisher and subscriber tokens.
       MERCURE_PUBLISHER_JWT_KEY: ${MERCURE_JWT_SECRET:-!ChangeThisMercureHubJWTSecretKey!}
       MERCURE_SUBSCRIBER_JWT_KEY: ${MERCURE_JWT_SECRET:-!ChangeThisMercureHubJWTSecretKey!}
+      # The hub takes only tokens of this issuer (`iss`, SubscriberTokenFactory::ISSUER) that are made
+      # for its `resource_identifier` below (`aud`, the backend's MERCURE_PUBLIC_URL).
+      MERCURE_TRUSTED_ISSUERS: "https://tpfwb.internal"
       # Allow:
       #   - the Next.js BFF (web frontend, default `http://localhost:3000`)
       #   - the Expo Web dev preview (mobile app, default
@@ -133,9 +138,12 @@ services:
       # BFF / mobile build. Native iOS/Android builds do not send an
       # `Origin` header so CORS does not affect them; only browser
       # subscribers need to be allow-listed here.
+      # Plain HTTP: a browser drops a `__Secure-` cookie here, so the cookie name has no prefix.
+      # Without the directive `anonymous` a subscriber needs a token.
       MERCURE_EXTRA_DIRECTIVES: |
+        resource_identifier ${MERCURE_PUBLIC_URL:-http://127.0.0.1:3001/.well-known/mercure}
+        cookie_name mercure_access_token
         cors_origins ${MERCURE_CORS_ORIGINS:-http://localhost:3000 http://127.0.0.1:3000 http://localhost:8081 http://127.0.0.1:8081 https://mobile-preview.example.com}
-        anonymous false
         publish_origins http://localhost http://127.0.0.1
         subscriptions
     ports:
@@ -143,7 +151,7 @@ services:
       # in .env.dev (`http://127.0.0.1:3001/.well-known/mercure`).
       - "3001:80"
     healthcheck:
-      test: ["CMD", "wget", "--quiet", "--spider", "http://localhost/healthz"]
+      test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1:2019/mercure/health/ready"]
       interval: 10s
       timeout: 3s
       retries: 5

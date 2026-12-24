@@ -10,7 +10,7 @@ declare(strict_types=1);
 namespace App\Tests\Support;
 
 use App\Entity\ScheduledJob;
-use Doctrine\Common\EventManager;
+use Doctrine\Common\EventManagerInterface;
 use Doctrine\ORM\Event\PrePersistEventArgs;
 use Doctrine\ORM\Events;
 
@@ -58,12 +58,12 @@ final class FailingPersistListener
         return $this->seen;
     }
 
-    public function register(EventManager $events): void
+    public function register(EventManagerInterface $events): void
     {
         $events->addEventListener(Events::prePersist, $this);
     }
 
-    public function remove(EventManager $events): void
+    public function remove(EventManagerInterface $events): void
     {
         $events->removeEventListener(Events::prePersist, $this);
     }

@@ -57,7 +57,7 @@ final class PluginResolution
     public function newerExistsButIncompatible(): bool
     {
         if ($this->latestOverall === null || $this->latestCompatible === null) {
-            return $this->latestOverall !== null && $this->latestCompatible === null;
+            return $this->latestOverall !== null;
         }
         return \App\Plugin\Versioning\SemverHelper::compare(
             $this->latestOverall->version,

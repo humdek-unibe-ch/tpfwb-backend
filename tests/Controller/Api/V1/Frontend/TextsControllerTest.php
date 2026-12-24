@@ -62,6 +62,15 @@ final class TextsControllerTest extends QaWebTestCase
         self::assertSame('Eintrag hinzufügen', self::asArray($data['texts'])['web.form_list.add']);
     }
 
+    public function testTheAccessibilityTextsAreServedInGerman(): void
+    {
+        $web = $this->texts('web', self::GERMAN);
+        self::assertSame('Zum Inhalt springen', $web['web.a11y.skip_to_content'] ?? null);
+        self::assertSame('Transkript', $web['web.media.transcript'] ?? null);
+        self::assertSame('Untertitel', $web['web.media.captions'] ?? null);
+        self::assertSame('Transkript', $this->texts('mobile', self::GERMAN)['mobile.media.transcript'] ?? null);
+    }
+
     public function testAnOverrideWriteClearsTheCachedTexts(): void
     {
         $before = $this->texts('web', self::GERMAN)['web.form_list.add'];

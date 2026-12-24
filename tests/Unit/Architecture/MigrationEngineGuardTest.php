@@ -52,6 +52,18 @@ final class MigrationEngineGuardTest extends TestCase
     }
 
     /**
+     * The plugin worker may start before the first migration and create its queue table itself (`auto_setup=true`,
+     * `config/packages/messenger.yaml`). A plain CREATE TABLE then stops a fresh install (F800).
+     */
+    public function testTheQueueTableMayExistBeforeTheFirstMigration(): void
+    {
+        $source = (string) file_get_contents(\dirname(__DIR__, 3) . '/migrations/Version20261222090234.php');
+
+        self::assertSame(1, preg_match_all('/CREATE TABLE[^(]*`messenger_messages`/', $source, $matches));
+        self::assertSame(['CREATE TABLE IF NOT EXISTS `messenger_messages`'], $matches[0]);
+    }
+
+    /**
      * The text from each `CREATE TABLE` (not `CREATE TEMPORARY TABLE`) that opens an SQL string or a heredoc line (a
      * comment is skipped) to the end of its statement: the closing quote of a one-line `addSql('...')` or the end of a
      * heredoc (`SQL);`).

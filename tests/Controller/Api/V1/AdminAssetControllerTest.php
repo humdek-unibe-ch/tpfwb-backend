@@ -380,9 +380,9 @@ class AdminAssetControllerTest extends BaseControllerTest
 
         $this->bulkMove(['asset_ids' => [$asset['id']], 'folder_id' => null]);
         $this->client->request('DELETE', '/cms-api/v1/admin/asset-folders/' . $child, [], [], $this->adminHeaders());
-        $this->assertSame(Response::HTTP_OK, $this->client->getResponse()->getStatusCode());
+        $this->assertResponseStatusCode(Response::HTTP_OK);
         $this->client->request('DELETE', '/cms-api/v1/admin/asset-folders/' . $parent, [], [], $this->adminHeaders());
-        $this->assertSame(Response::HTTP_OK, $this->client->getResponse()->getStatusCode());
+        $this->assertResponseStatusCode(Response::HTTP_OK);
         $remaining = array_map(fn (mixed $row): mixed => $this->asArray($row)['id'], $this->asList($this->decodeArray()['data']));
         $this->assertNotContains($child, $remaining);
         $this->assertNotContains($parent, $remaining);

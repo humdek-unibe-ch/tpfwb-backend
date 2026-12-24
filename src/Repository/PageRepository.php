@@ -32,14 +32,17 @@ class PageRepository extends ServiceEntityRepository
 
     public function find(mixed $id, LockMode|int|null $lockMode = null, int|null $lockVersion = null): ?Page
     {
-        $page = parent::find($id, $lockMode, $lockVersion);
+        // DoctrineBundle 3.4 deprecates a null lock mode; omit it unless a lock was asked.
+        $page = $lockMode === null && $lockVersion === null
+            ? parent::find($id)
+            : parent::find($id, $lockMode ?? LockMode::NONE, $lockVersion);
 
         return $page instanceof Page && !$page->isDeleted() ? $page : null;
     }
 
     /**
      * @param array<string, mixed> $criteria
-     * @param array<string, string>|null $orderBy
+     * @param array<string, 'ASC'|'asc'|'DESC'|'desc'>|null $orderBy
      */
     public function findOneBy(array $criteria, ?array $orderBy = null): ?Page
     {
@@ -48,12 +51,12 @@ class PageRepository extends ServiceEntityRepository
 
     /**
      * @param array<string, mixed> $criteria
-     * @param array<string, string>|null $orderBy
+     * @param array<string, 'ASC'|'asc'|'DESC'|'desc'>|null $orderBy
      * @return list<Page>
      */
     public function findBy(array $criteria, ?array $orderBy = null, ?int $limit = null, ?int $offset = null): array
     {
-        return array_values(parent::findBy($this->liveCriteria($criteria), $orderBy, $limit, $offset));
+        return parent::findBy($this->liveCriteria($criteria), $orderBy, $limit, $offset);
     }
 
     /**

@@ -79,9 +79,9 @@ final class AssetManagementAccessTest extends QaWebTestCase
         $this->client->request('GET', '/cms-api/v1/admin/assets/' . $id, [], [], $other);
         self::assertSame(403, $this->client->getResponse()->getStatusCode());
         $this->client->request('POST', '/cms-api/v1/admin/assets/' . $id, ['translations' => '[{"language_id":1,"alt":"qa hijack"}]'], [], $other);
-        self::assertSame(403, $this->client->getResponse()->getStatusCode());
+        $this->assertResponseStatusCode(403);
         $this->client->request('DELETE', '/cms-api/v1/admin/assets/' . $id, [], [], $other);
-        self::assertSame(403, $this->client->getResponse()->getStatusCode());
+        $this->assertResponseStatusCode(403);
 
         // The admin role manages every asset.
         $admin = ['HTTP_AUTHORIZATION' => 'Bearer ' . $this->loginAsQaAdmin()];
@@ -90,14 +90,14 @@ final class AssetManagementAccessTest extends QaWebTestCase
 
         // Shared with the other role, it becomes theirs to manage too.
         $this->client->request('POST', '/cms-api/v1/admin/assets/' . $id, ['role_ids' => $this->ownerRoleId() . ',' . $this->otherRoleId], [], $owner);
-        self::assertSame(200, $this->client->getResponse()->getStatusCode());
+        $this->assertResponseStatusCode(200);
         $this->client->request('GET', '/cms-api/v1/admin/assets/' . $id, [], [], $other);
-        self::assertSame(200, $this->client->getResponse()->getStatusCode());
+        $this->assertResponseStatusCode(200);
 
         // Deleting only marks the asset (rule 5.6c): it leaves the lists of the people who managed it, and the
         // admin can still read it, as a marked one (the grants and the file stay for the restore).
         $this->client->request('DELETE', '/cms-api/v1/admin/assets/' . $id, [], [], $other);
-        self::assertSame(200, $this->client->getResponse()->getStatusCode());
+        $this->assertResponseStatusCode(200);
         $this->client->request('GET', '/cms-api/v1/admin/assets', ['search' => 'qa-owned'], [], $other);
         self::assertSame([], $this->data()['assets']);
         $this->client->request('GET', '/cms-api/v1/admin/assets/' . $id, [], [], $admin);
@@ -137,7 +137,7 @@ final class AssetManagementAccessTest extends QaWebTestCase
         $this->client->request('POST', '/cms-api/v1/admin/assets/' . $id, ['translations' => '[{"language_id":1,"alt":"qa not allowed"}]'], [], $other);
         self::assertSame(403, $this->client->getResponse()->getStatusCode());
         $this->client->request('DELETE', '/cms-api/v1/admin/assets/' . $id, [], [], $other);
-        self::assertSame(403, $this->client->getResponse()->getStatusCode());
+        $this->assertResponseStatusCode(403);
 
         // Limit viewing to a group neither caller is in. The owner still
         // manages the asset but cannot open the file, and the delivery URL

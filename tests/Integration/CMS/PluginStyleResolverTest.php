@@ -209,8 +209,9 @@ final class PluginStyleResolverTest extends QaWebTestCase
         self::assertContains(SyncTag::table($tableId), $sync['depends_on']);
         self::assertNotContains('res:not_a_registered_type:9', $sync['depends_on']);
         self::assertNotContains(SyncTag::table(2_147_483_647), $sync['depends_on']);
-        $last = $sync['depends_on'] === [] ? null : $sync['depends_on'][count($sync['depends_on']) - 1];
-        self::assertSame(SyncTag::GLOBAL_VALUES, $last);
+        $dependsOn = $sync['depends_on'];
+        self::assertNotSame([], $dependsOn);
+        self::assertSame(SyncTag::GLOBAL_VALUES, $dependsOn[count($dependsOn) - 1]);
     }
 
     public function testDraftAndPublishedPayloadsEachListTheirOwnResourceReferences(): void

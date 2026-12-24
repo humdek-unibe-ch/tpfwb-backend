@@ -84,7 +84,7 @@ jobs:
           --health-timeout=5s
           --health-retries=20
       redis:
-        image: redis:7-alpine
+        image: redis:8-alpine
         ports:
           - 6379:6379
         options: >-
@@ -93,12 +93,16 @@ jobs:
           --health-timeout=5s
           --health-retries=20
       mercure:
-        image: dunglas/mercure:v0.16
+        image: dunglas/mercure:v1.1.9
         env:
           SERVER_NAME: ":80"
           MERCURE_PUBLISHER_JWT_KEY: "!ChangeThisTestMercureHubJWTSecretKey!"
           MERCURE_SUBSCRIBER_JWT_KEY: "!ChangeThisTestMercureHubJWTSecretKey!"
+          # The hub takes only tokens of this issuer (`iss`) made for this address (`aud` = MERCURE_PUBLIC_URL).
+          MERCURE_TRUSTED_ISSUERS: "https://tpfwb.internal"
           MERCURE_EXTRA_DIRECTIVES: |
+            resource_identifier http://127.0.0.1:3002/.well-known/mercure
+            cookie_name mercure_access_token
             anonymous
             cors_origins *
             publish_origins *
@@ -106,17 +110,17 @@ jobs:
         ports:
           - 3002:80
         options: >-
-          --health-cmd="wget --quiet --spider http://localhost/healthz"
+          --health-cmd="wget --quiet --spider http://127.0.0.1:2019/mercure/health/ready"
           --health-interval=5s
           --health-timeout=5s
           --health-retries=20
 
     steps:
       - name: Checkout backend
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up PHP 8.5
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.5'
           # zip: ZipArchive builds the xlsx and bulk zip exports (AdminDataController).
@@ -132,7 +136,7 @@ jobs:
         run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
 
       - name: Cache Composer downloads
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
           key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
@@ -194,7 +198,7 @@ jobs:
           echo "Resolved tpfwb-frontend ref: ${REF} (build branch: ${BRANCH})"
 
       - name: Checkout frontend admin screens (for the permission catalogue)
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: humdek-unibe-ch/tpfwb-frontend
           ref: ${{ steps.frontend-ref.outputs.ref }}
@@ -224,7 +228,7 @@ jobs:
 
       - name: Upload failure artifacts (PHPUnit logs + app logs)
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: backend-tests-foundation-artifacts
           # PHPUnit JUnit XML + any Symfony test-env logs. Retained only on
@@ -270,7 +274,7 @@ jobs:
           --health-timeout=5s
           --health-retries=20
       redis:
-        image: redis:7-alpine
+        image: redis:8-alpine
         ports:
           - 6379:6379
         options: >-
@@ -279,12 +283,16 @@ jobs:
           --health-timeout=5s
           --health-retries=20
       mercure:
-        image: dunglas/mercure:v0.16
+        image: dunglas/mercure:v1.1.9
         env:
           SERVER_NAME: ":80"
           MERCURE_PUBLISHER_JWT_KEY: "!ChangeThisTestMercureHubJWTSecretKey!"
           MERCURE_SUBSCRIBER_JWT_KEY: "!ChangeThisTestMercureHubJWTSecretKey!"
+          # The hub takes only tokens of this issuer (`iss`) made for this address (`aud` = MERCURE_PUBLIC_URL).
+          MERCURE_TRUSTED_ISSUERS: "https://tpfwb.internal"
           MERCURE_EXTRA_DIRECTIVES: |
+            resource_identifier http://127.0.0.1:3002/.well-known/mercure
+            cookie_name mercure_access_token
             anonymous
             cors_origins *
             publish_origins *
@@ -292,17 +300,17 @@ jobs:
         ports:
           - 3002:80
         options: >-
-          --health-cmd="wget --quiet --spider http://localhost/healthz"
+          --health-cmd="wget --quiet --spider http://127.0.0.1:2019/mercure/health/ready"
           --health-interval=5s
           --health-timeout=5s
           --health-retries=20
 
     steps:
       - name: Checkout backend
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
       - name: Set up PHP 8.5
-        uses: shivammathur/setup-php@v2
+        uses: shivammathur/setup-php@c91f2a269170e088f7ac26baf75b2ed61772ce8a # 2.41.0
         with:
           php-version: '8.5'
           # zip: ZipArchive builds the xlsx and bulk zip exports (AdminDataController).
@@ -318,7 +326,7 @@ jobs:
         run: echo "dir=$(composer config cache-files-dir)" >> "$GITHUB_OUTPUT"
 
       - name: Cache Composer downloads
-        uses: actions/cache@v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ steps.composer-cache.outputs.dir }}
           key: composer-${{ runner.os }}-${{ hashFiles('composer.lock') }}
@@ -352,7 +360,7 @@ jobs:
           echo "Resolved tpfwb-frontend ref: ${REF} (build branch: ${BRANCH})"
 
       - name: Checkout frontend admin screens (for the permission catalogue)
-        uses: actions/checkout@v4
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: humdek-unibe-ch/tpfwb-frontend
           ref: ${{ steps.frontend-ref.outputs.ref }}
@@ -371,7 +379,7 @@ jobs:
 
       - name: Upload failure artifacts
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: backend-tests-integration-${{ matrix.name }}-artifacts
           path: |

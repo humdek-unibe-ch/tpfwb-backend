@@ -57,15 +57,21 @@ final class PluginRateLimiter implements PluginRateLimiterInterface
             throw new \InvalidArgumentException('A call costs 1 token or more.');
         }
 
-        $limit = $this->factory($pluginId, $name)->create($key)->consume($tokens);
+        [$factory, $interval] = $this->factory($pluginId, $name);
+        $limit = $factory->create($key)->consume($tokens);
         if ($limit->isAccepted()) {
             return;
         }
 
-        throw new PluginRateLimitedException($pluginId, $name, max(1, $limit->getRetryAfter()->getTimestamp() - $this->clock->now()->getTimestamp()));
+        // Symfony 7.4.26 rounds a refused retry instant up, so the integer difference can be one second past the window.
+        $wait = max(1, $limit->getRetryAfter()->getTimestamp() - $this->clock->now()->getTimestamp());
+        throw new PluginRateLimitedException($pluginId, $name, min($wait, $this->intervalSeconds($interval)));
     }
 
-    private function factory(string $pluginId, string $name): RateLimiterFactory
+    /**
+     * @return array{0: RateLimiterFactory, 1: string}
+     */
+    private function factory(string $pluginId, string $name): array
     {
         $plugin = $this->registry->findByPluginId($pluginId);
         if ($plugin === null || !$plugin->isEnabled()) {
@@ -85,14 +91,24 @@ final class PluginRateLimiter implements PluginRateLimiterInterface
             }
 
             $id = sprintf('plugin-%s-%s', $pluginId, $name);
-
-            return $this->factories[sprintf('%s|%s|%d|%s', $id, $policy, $limit, $interval)] ??= new RateLimiterFactory(
+            $key = sprintf('%s|%s|%d|%s', $id, $policy, $limit, $interval);
+            $factory = $this->factories[$key] ??= new RateLimiterFactory(
                 ['id' => $id, 'policy' => $policy, 'limit' => $limit, 'interval' => $interval],
                 new CacheStorage($this->pool),
                 $this->lockFactory,
             );
+
+            return [$factory, $interval];
         }
 
         throw new \InvalidArgumentException(sprintf('Plugin "%s" declares no rate limit "%s".', $pluginId, $name));
+    }
+
+    private function intervalSeconds(string $interval): int
+    {
+        $parsed = \DateInterval::createFromDateString($interval);
+        $now = $this->clock->now();
+
+        return max(1, $now->add($parsed)->getTimestamp() - $now->getTimestamp());
     }
 }

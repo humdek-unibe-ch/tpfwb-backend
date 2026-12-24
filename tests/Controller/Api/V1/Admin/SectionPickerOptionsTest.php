@@ -9,15 +9,19 @@ declare(strict_types=1);
 
 namespace App\Tests\Controller\Api\V1\Admin;
 
+use App\Entity\Asset;
+use App\Entity\Lookup;
 use App\Entity\Role;
 use App\Service\ACL\ACLService;
 use App\Service\Cache\Core\CacheService;
 use App\Service\Core\LookupService;
 use App\Service\Security\DataAccessSecurityService;
+use App\Tests\Support\AssetFixtures;
 use App\Tests\Support\Factories\PageSectionFactory;
 use App\Tests\Support\Factories\RoleDataAccessFactory;
 use App\Tests\Support\Factories\RoleFactory;
 use App\Tests\Support\Factories\UserFactory;
+use App\Tests\Support\InteractsWithAssetApi;
 use App\Tests\Support\QaWebTestCase;
 use Doctrine\ORM\EntityManagerInterface;
 use PHPUnit\Framework\Attributes\Group as TestGroup;
@@ -34,6 +38,8 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 #[TestGroup('security')]
 final class SectionPickerOptionsTest extends QaWebTestCase
 {
+    use InteractsWithAssetApi;
+
     private const OWNER_EMAIL = 'qa.picker.owner@tpfwb.test';
     private const OTHER_EMAIL = 'qa.picker.other@tpfwb.test';
     private const OWNER_ROLE = 'qa_picker_owner_role';
@@ -107,6 +113,51 @@ final class SectionPickerOptionsTest extends QaWebTestCase
             $this->client->request('DELETE', '/cms-api/v1/admin/assets/' . $assetId, [], [], $owner);
         }
         self::assertSame(200, $this->client->getResponse()->getStatusCode());
+    }
+
+    public function testTheCaptionsPickerOfAVideoOffersWebVttFilesOnly(): void
+    {
+        $em = $this->entityManager();
+        $pages = new PageSectionFactory($em, $this->service(ACLService::class), $this->service(LookupService::class), $this->service(CacheService::class));
+        $page = $em->getRepository(\App\Entity\Page::class)->find($this->pageId);
+        self::assertInstanceOf(\App\Entity\Page::class, $page);
+        $video = $pages->createSection('qa_picker_video', 'video');
+        $pages->linkSectionToPage($page, $video, 20);
+
+        $token = $this->loginAsQaAdmin();
+        $captions = $this->uploadAsset($token, AssetFixtures::upload('qa_picker_talk.vtt', "WEBVTT\n\n00:00.000 --> 00:01.000\nHi"));
+        $this->uploadAsset($token, AssetFixtures::upload('qa_picker_notes.txt', 'some notes'));
+
+        $section = $this->assertEnvelopeSuccess($this->jsonRequest('GET', sprintf('/cms-api/v1/admin/pages/%d/sections/%d', $this->pageId, (int) $video->getId()), null, $token));
+        $field = array_column($this->asList($section['fields']), null, 'name')['captions_src'] ?? null;
+        $config = $this->asArray($this->asArray($field)['config'] ?? null);
+        $options = array_column($this->asList($config['options']), 'value', 'text');
+
+        self::assertSame('/cms-api/v1/assets/' . $this->asString($captions['uuid']), $options['qa_picker_talk.vtt'] ?? null);
+        self::assertArrayNotHasKey('qa_picker_notes.txt', $options);
+        self::assertTrue($config['creatable'], 'Like the other asset pickers, it also takes a typed value, such as a variable.');
+    }
+
+    public function testThePickerOffersEveryAssetHoweverManyThereAre(): void
+    {
+        $em = $this->entityManager();
+        $type = $this->service(LookupService::class)->findByTypeAndCode(LookupService::ASSET_TYPES, LookupService::ASSET_TYPES_ASSET);
+        self::assertInstanceOf(Lookup::class, $type);
+        // Newest first: the picture is behind a full batch of 1000 other files
+        for ($i = 0; $i <= 1000; $i++) {
+            $em->persist((new Asset(new \DateTimeImmutable('2026-12-23 12:00:00')))
+                ->setUuid(sprintf('0a1b2c3d-0000-4000-9000-%012d', $i))
+                ->setName($i === 0 ? 'qa-picker-oldest' : 'qa-picker-filler-' . $i)
+                ->setMimeType($i === 0 ? 'image/png' : 'text/plain')
+                ->setExtension($i === 0 ? 'png' : 'txt')
+                ->setAssetType($type));
+        }
+        $em->flush();
+        $this->service(CacheService::class)->withCategory(CacheService::CATEGORY_ASSETS)->invalidateAllListsInCategory();
+
+        $admin = ['HTTP_AUTHORIZATION' => 'Bearer ' . $this->loginAsQaAdmin()];
+        self::assertTrue($this->pickerOffers($admin, 'qa-picker-oldest'));
+        self::assertFalse($this->pickerOffers($admin, 'qa-picker-filler-1'));
     }
 
     /**

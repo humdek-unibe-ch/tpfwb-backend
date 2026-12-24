@@ -4,7 +4,7 @@ This document describes how operators install, update, disable, and remove TPF W
 
 Audience: operators / DevOps. Plugin authors should read `developer-guide.md` first.
 
-Last verified: 2026-12-17 (enable publishes `plugin-state` with `change` `enabled` on `tpfwb/plugins/state`, D318); 2026-12-16 (safe mode is the lock file `var/plugin_safe_mode.lock` only, D316).
+Last verified: 2026-12-24 (a missing or wrong signature answers `422 plugin_signature_invalid`); 2026-12-17 (enable publishes `plugin-state` with `change` `enabled` on `tpfwb/plugins/state`, D318); 2026-12-16 (safe mode is the lock file `var/plugin_safe_mode.lock` only, D316).
 
 > **Looking for a step-by-step guide for a specific plugin?**
 > Each plugin ships its own install guide (`docs/operations/install.md` in the SurveyJS plugin) with three concrete recipes (UI registry, UI local paste, terminal one-liner) and explains exactly what the host does on each click. Example: [`tpfwb-pl-survey_js/docs/operations/install.md`](https://github.com/humdek-unibe-ch/tpfwb-pl-survey_js/blob/main/docs/operations/install.md).
@@ -441,6 +441,10 @@ inspects the existing `plugins` row and short-circuits via the
 | Same version        | `=`               | `already_installed`    | `200`  | **No-op.** Returns the existing row's version + a `message` for the UI. Nothing is queued, no migrations.    |
 | Older installed     | newer (semver)    | `update_dispatched`    | `202`  | Auto-routes to `PluginUpdater::request()` → `UpdatePluginMessage`. UI gets `existingVersion`, `requestedVersion`, `diffKind` so the toast reads `<id>: x.y.z → a.b.c`. Major bumps still require the `forceMajor` flag — the updater itself rejects with 422 + a force-major hint when it's missing. |
 | Newer installed     | older             | (refused)              | `422`  | `RequestValidationException` "refusing to install older version — use rollback".                              |
+
+A plugin whose signature is missing, wrong or from an unknown key is refused
+with `422 plugin_signature_invalid` for every source, on install and on
+update; `message` says what is wrong, and nothing is queued.
 
 The frontend's install dialog reads `installAction` and branches the
 notification copy (`Already installed` / `Update queued` /

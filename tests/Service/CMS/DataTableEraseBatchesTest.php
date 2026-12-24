@@ -67,14 +67,16 @@ final class DataTableEraseBatchesTest extends QaKernelTestCase
             ]);
         }
 
-        $this->listener->handled = [];
         $result = $this->service(DataTableService::class)->eraseDataTable($tableId, (string) $shownName);
         self::assertSame(1200, $result['records']);
 
-        $deleted = array_values(array_filter(
-            $this->listener->handled,
-            static fn (object $event): bool => $event instanceof RecordDeletedEvent,
-        ));
+        $handled = $this->listener->handled;
+        $deleted = [];
+        foreach ($handled as $event) {
+            if ($event instanceof RecordDeletedEvent) {
+                $deleted[] = $event;
+            }
+        }
         self::assertCount(1200, $deleted);
 
         $batches = (int) ceil(count($deleted) / 500);

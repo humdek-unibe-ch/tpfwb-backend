@@ -3,7 +3,7 @@
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-23 (access tokens carry a random `jti`, F788); 2026-12-22 (blocked accounts, session end on password change/reset/block, registration limits); 2026-12-18 (own id is the public id, D329); 2026-12-17 (logout optional `device_token` removes that device, D315); 2026-12-16 (two-factor verify keys the limiter on the challenge's user; the public body carries `challenge`, D313); 2026-12-12 (task `2026-12-11-database-fixes` fix 3: logout passes the plain refresh token; refresh looks up `hash('sha256', …)`; ACL from `AclRepository::getUserAcl()`); 2026-12-12 (refresh tokens stored as SHA-256; expired rows removed on issue, task `2026-12-11-database-fixes` P3); 2026-12-08.
+Last verified: 2026-12-24 (Mercure 1.0: access tokens, `match`, hub 1.1.9, D375); 2026-12-23 (access tokens carry a random `jti`, F788); 2026-12-22 (blocked accounts, session end on password change/reset/block, registration limits); 2026-12-18 (own id is the public id, D329); 2026-12-17 (logout optional `device_token` removes that device, D315); 2026-12-16 (two-factor verify keys the limiter on the challenge's user; the public body carries `challenge`, D313); 2026-12-12 (task `2026-12-11-database-fixes` fix 3: logout passes the plain refresh token; refresh looks up `hash('sha256', …)`; ACL from `AclRepository::getUserAcl()`); 2026-12-12 (refresh tokens stored as SHA-256; expired rows removed on issue, task `2026-12-11-database-fixes` P3); 2026-12-08.
 Source of truth: Runtime code, configuration, migrations, and tests in this repository.
 
 ## Security Architecture Overview
@@ -735,8 +735,9 @@ the same Mercure SSE infrastructure the live-sync notices use
 - `AuthEventsController::events()` mints a single subscriber JWT scoped
   to the caller's impersonation topic together with their other topics
   (system update, live-sync, plugin topics). The BFF multiplexes the
-  event streams over one upstream Mercure socket (Mercure accepts
-  repeated `topic=` query params).
+  event streams over one upstream Mercure socket (one `match=`
+  query parameter per topic). Token and topics:
+  [31-live-sync-change-notices.md](31-live-sync-change-notices.md#subscriber-bootstrap).
 - The stream is scoped to the session's **effective identity**:
   normal sessions bootstrap `/auth/events` with `tpfwb_auth`, while active
   impersonation sessions bootstrap it with `tpfwb_impersonate`. That means

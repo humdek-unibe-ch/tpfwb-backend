@@ -45,7 +45,7 @@ final class AclStampHeaderTest extends QaWebTestCase
 
         // An error response carries it too.
         $this->jsonRequest('GET', '/cms-api/v1/pages/by-keyword/qa_no_such_page_for_stamp', null, $token);
-        self::assertSame($header, $this->stampHeader());
+        self::assertSame($header, $this->stampAgain());
     }
 
     public function testTheStampIsTheDocumentedFingerprint(): void
@@ -165,6 +165,11 @@ final class AclStampHeaderTest extends QaWebTestCase
         self::assertIsString($header, 'The response carries X-Acl-Stamp.');
 
         return $header;
+    }
+
+    private function stampAgain(): string
+    {
+        return $this->stampHeader();
     }
 
     private function em(): EntityManagerInterface

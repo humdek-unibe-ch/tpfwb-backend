@@ -1605,33 +1605,6 @@ texts:
     defaults:
       en-GB: "No pages available"
       de-CH: "Keine Seiten verfügbar"
-  - key: mobile.entry_table.empty
-    format: text
-    audience: mobile
-    group: entry_table
-    placeholders: []
-    required_placeholders: []
-    defaults:
-      en-GB: "No entries found."
-      de-CH: "Keine Einträge gefunden."
-  - key: mobile.entry_table.delete_title
-    format: text
-    audience: mobile
-    group: entry_table
-    placeholders: []
-    required_placeholders: []
-    defaults:
-      en-GB: "Delete entry"
-      de-CH: "Eintrag löschen"
-  - key: mobile.entry_table.delete_body
-    format: text
-    audience: mobile
-    group: entry_table
-    placeholders: []
-    required_placeholders: []
-    defaults:
-      en-GB: "This action cannot be undone."
-      de-CH: "Diese Aktion kann nicht rückgängig gemacht werden."
   - key: mobile.entry_table.error_title
     format: text
     audience: mobile
@@ -1641,78 +1614,6 @@ texts:
     defaults:
       en-GB: "Error"
       de-CH: "Fehler"
-  - key: mobile.entry_table.delete_failed
-    format: text
-    audience: mobile
-    group: entry_table
-    placeholders: []
-    required_placeholders: []
-    defaults:
-      en-GB: "Failed to delete entry."
-      de-CH: "Der Eintrag konnte nicht gelöscht werden."
-  - key: mobile.entry_table.cancel
-    format: text
-    audience: mobile
-    group: entry_table
-    placeholders: []
-    required_placeholders: []
-    defaults:
-      en-GB: "Cancel"
-      de-CH: "Abbrechen"
-  - key: mobile.entry_table.delete
-    format: text
-    audience: mobile
-    group: entry_table
-    placeholders: []
-    required_placeholders: []
-    defaults:
-      en-GB: "Delete"
-      de-CH: "Löschen"
-  - key: mobile.entry_table.add_new_label
-    format: text
-    audience: mobile
-    group: entry_table
-    placeholders: []
-    required_placeholders: []
-    defaults:
-      en-GB: "Add new entry"
-      de-CH: "Neuen Eintrag hinzufügen"
-  - key: mobile.entry_table.add_new
-    format: text
-    audience: mobile
-    group: entry_table
-    placeholders: []
-    required_placeholders: []
-    defaults:
-      en-GB: "Add new"
-      de-CH: "Neu hinzufügen"
-  - key: mobile.entry_table.edit_entry
-    format: text
-    audience: mobile
-    group: entry_table
-    placeholders: [id]
-    required_placeholders: []
-    defaults:
-      en-GB: "Edit entry {{id}}"
-      de-CH: "Eintrag {{id}} bearbeiten"
-  - key: mobile.entry_table.edit
-    format: text
-    audience: mobile
-    group: entry_table
-    placeholders: []
-    required_placeholders: []
-    defaults:
-      en-GB: "Edit"
-      de-CH: "Bearbeiten"
-  - key: mobile.entry_table.delete_entry
-    format: text
-    audience: mobile
-    group: entry_table
-    placeholders: [id]
-    required_placeholders: []
-    defaults:
-      en-GB: "Delete entry {{id}}"
-      de-CH: "Eintrag {{id}} löschen"
   - key: mobile.system_surfaces.no_access_title
     format: text
     audience: mobile
@@ -3207,3 +3108,12 @@ texts:
     defaults:
       en-GB: "Enter a number"
       de-CH: "Zahl eingeben"
+  - key: mobile.media.transcript
+    format: text
+    audience: mobile
+    group: media
+    placeholders: []
+    required_placeholders: []
+    defaults:
+      en-GB: "Transcript"
+      de-CH: "Transkript"

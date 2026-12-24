@@ -2,8 +2,8 @@
 
 - **Audience:** backend developers.
 - **Status:** active.
-- **Applies to:** TPF Workbench backend 0.2.0.
-- **Last verified:** 2026-12-23 (`app:access:export --check --env=test`); 2026-11-30 (rewritten; the earlier guide described voters, `user_groups_permissions` and code that no longer exist).
+- **Applies to:** TPF Workbench backend 0.1.0.
+- **Last verified:** 2026-12-23 (Applies to 0.1.0, F801); 2026-12-23 (`app:access:export --check --env=test`); 2026-11-30 (rewritten; the earlier guide described voters, `user_groups_permissions` and code that no longer exist).
 - **Source of truth:** `src/EventListener/ApiSecurityListener.php`, `src/Service/CMS/UserPermissionService.php`, `src/Command/AccessExportCommand.php`, `migrations/`, `tests/Support/Security/PermissionMatrixProvider.php`.
 
 How a request is checked is in [api-security-architecture.md](api-security-architecture.md). This page says what to do when you add or change a route or permission. The rules behind it are rules 4.1, 4.9, 4.13 and 4.14 in `concepts/rules.md`.
