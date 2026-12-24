@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- Fixed: installing or updating a plugin with a missing or wrong signature answers `422 plugin_signature_invalid` with the reason, not an unexpected error; it was refused before too
+- Fixed: a fresh install no longer stops when the plugin worker created its queue table before the first migration (F800)
+- `package-audit` fails a pull request on a high or critical hole in a shipped package; updates arrive as one pull request a week (D373)
+- The nightly `ecosystem-compat` web job reads the backend route table (F796)
+- Live updates use Mercure protocol 1.0 with hub 1.1.9 (D375): tokens are access tokens (`at+jwt`) with the person's public id, the cookie of the app's web build is `__Secure-mercure_access_token` (`mercure_access_token` over plain HTTP); one token names at most 100 topics, plugin topics are left out first
+- Fixed: the local scheduler names the same public hub address as the backend, which the hub now checks
 - F815: `StyleAuditFreshnessTest` fails when `style-field-audit.generated.json` is older than the seed; the generator writes 2-space JSON
 - F814: the help of the avatar image no longer promises initials from a text
 - F813: the image, video and captions pickers offer every asset the editor manages, not only the newest 1000
