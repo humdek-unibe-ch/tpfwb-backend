@@ -11,11 +11,13 @@ namespace App\Tests\Controller\Api\V1\Auth;
 
 use App\DataFixtures\Test\QaBaselineFixture;
 use App\Entity\User;
+use App\Plugin\Event\PluginRealtimePermissionEvent;
 use App\Service\JSON\JsonSchemaValidationService;
 use App\Service\Mercure\MercureTopicResolver;
 use App\Service\Sync\AclStampService;
 use App\Tests\Support\QaWebTestCase;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Component\EventDispatcher\EventDispatcherInterface;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -25,7 +27,7 @@ use Symfony\Component\HttpFoundation\Response;
  * Asserts that a guest is served with the public sync topic only (never 401), the bearer-transport payload (hub URL +
  * per-user impersonation/system-update topics + a short-lived subscriber JWT, validated
  * against `responses/auth/events`; the retired `topic` key of the per-user ACL topic is not part of it), and the
- * cookie-transport variant (token moves into the `mercureAuthorization` cookie and is omitted from the body).
+ * cookie-transport variant (token moves into the hub's cookie and is omitted from the body).
  */
 final class AuthEventsControllerTest extends QaWebTestCase
 {
@@ -39,7 +41,7 @@ final class AuthEventsControllerTest extends QaWebTestCase
         $this->schema = $this->service(JsonSchemaValidationService::class);
     }
 
-    public function testAGuestGetsThePublicSyncTopicOnly(): void
+    public function testAGuestHearsOnlyThePublicTopic(): void
     {
         $envelope = $this->jsonRequest('GET', self::URI);
         $data = $this->assertEnvelopeSuccess($envelope);
@@ -56,6 +58,7 @@ final class AuthEventsControllerTest extends QaWebTestCase
         self::assertSame([], $data['pluginTopics'] ?? null);
         self::assertIsString($data['token'] ?? null);
         self::assertSame([$public], $this->subscribeClaim($this->coerceString($data['token'])), 'A guest token authorises the public sync topic and nothing else.');
+        self::assertSame('guest', $this->claims($this->coerceString($data['token']))['sub'] ?? null);
     }
 
     public function testASignedInCallerGetsTheirOwnGroupRoleAndPublicTopics(): void
@@ -81,6 +84,53 @@ final class AuthEventsControllerTest extends QaWebTestCase
         self::assertStringContainsString("/sync/users/{$publicId}", $this->coerceString($expected[0]));
         self::assertSame([], array_diff($expected, $this->subscribeClaim($this->coerceString($data['token'] ?? ''))), 'The token authorises every sync topic.');
         self::assertContains($this->coerceString($data['impersonationTopic'] ?? ''), $this->subscribeClaim($this->coerceString($data['token'] ?? '')));
+    }
+
+    public function testTheTokenNamesThePersonAndExactlyTheListedTopics(): void
+    {
+        $data = $this->assertEnvelopeSuccess($this->jsonRequest('GET', self::URI, null, $this->loginAsQaUser()));
+
+        $jwt = $this->coerceString($data['token'] ?? '');
+        $header = json_decode((string) base64_decode(strtr(explode('.', $jwt)[0], '-_', '+/'), true), true);
+        self::assertIsArray($header);
+        self::assertSame('at+jwt', $header['typ'] ?? null);
+        $claims = $this->claims($jwt);
+        self::assertSame($this->userPublicId(QaBaselineFixture::QA_USER_EMAIL), $claims['sub'] ?? null);
+        self::assertGreaterThan(0, $this->coerceInt($claims['exp'] ?? 0) - $this->coerceInt($claims['iat'] ?? 0));
+
+        self::assertIsArray($data['topics'] ?? null);
+        self::assertEqualsCanonicalizing(array_column($data['topics'], 'topic'), $this->subscribeClaim($jwt));
+    }
+
+    public function testAboveTheLimitOfTheHubThePluginTopicsAreLeftOutFirst(): void
+    {
+        $token = $this->loginAsQaUser();
+        $this->client->disableReboot();
+        $pluginTopics = array_map(static fn (int $i): string => 'https://tpfwb.app/plugins/qa/items/' . $i, range(1, 150));
+        $this->service(EventDispatcherInterface::class)->addListener(
+            PluginRealtimePermissionEvent::class,
+            static function (PluginRealtimePermissionEvent $event) use ($pluginTopics): void {
+                foreach ($pluginTopics as $topic) {
+                    $event->allowTopic($topic);
+                }
+            },
+        );
+
+        $data = $this->assertEnvelopeSuccess($this->jsonRequest('GET', self::URI, null, $token));
+
+        $granted = $this->subscribeClaim($this->coerceString($data['token'] ?? ''));
+        self::assertCount(100, $granted, 'The hub refuses a token with more than 100 topics.');
+        self::assertIsArray($data['syncTopics'] ?? null);
+        self::assertContains($this->topics()->syncUserTopic($this->userPublicId(QaBaselineFixture::QA_USER_EMAIL)), $data['syncTopics']);
+        foreach ($data['syncTopics'] as $topic) {
+            self::assertContains($topic, $granted, 'No topic of the host is left out.');
+        }
+        self::assertContains($data['impersonationTopic'] ?? null, $granted);
+        self::assertContains($data['systemUpdateTopic'] ?? null, $granted);
+        self::assertIsArray($data['pluginTopics'] ?? null);
+        self::assertSame(array_slice($pluginTopics, 0, count($data['pluginTopics'])), $data['pluginTopics']);
+        self::assertIsArray($data['topics'] ?? null);
+        self::assertEqualsCanonicalizing($granted, array_column($data['topics'], 'topic'), 'A client subscribes to the listed topics, so the list ends with the token.');
     }
 
     public function testNoSyncTopicOfAnotherUserIsListed(): void
@@ -161,7 +211,7 @@ final class AuthEventsControllerTest extends QaWebTestCase
             static fn ($c): string => $c->getName(),
             $response->headers->getCookies()
         );
-        self::assertContains('mercureAuthorization', $cookieNames, 'Cookie transport must set the mercureAuthorization cookie.');
+        self::assertContains('mercure_access_token', $cookieNames, 'Over plain HTTP the cookie of the hub has no `__Secure-` prefix.');
     }
 
     // -- helpers ------------------------------------------------------------
@@ -179,22 +229,33 @@ final class AuthEventsControllerTest extends QaWebTestCase
     }
 
     /**
-     * The `mercure.subscribe` claim of a subscriber JWT.
+     * The topics a subscriber token grants.
      *
      * @return list<string>
      */
     private function subscribeClaim(string $jwt): array
     {
+        $payload = $this->claims($jwt);
+        $details = $payload['authorization_details'] ?? null;
+        self::assertIsArray($details);
+        self::assertCount(1, $details, 'One authorization detail: what the person may hear.');
+        $detail = $details[0] ?? null;
+        self::assertIsArray($detail);
+        self::assertSame(['subscribe'], $detail['actions'] ?? null);
+        self::assertIsArray($detail['topics'] ?? null);
+
+        return array_map(static fn (mixed $topic): string => is_string($topic) ? $topic : '', array_column($detail['topics'], 'match'));
+    }
+
+    /** @return array<mixed> */
+    private function claims(string $jwt): array
+    {
         $parts = explode('.', $jwt);
         self::assertCount(3, $parts, 'A JWT has three parts.');
         $payload = json_decode((string) base64_decode(strtr($parts[1], '-_', '+/'), true), true);
         self::assertIsArray($payload);
-        $mercure = $payload['mercure'] ?? null;
-        self::assertIsArray($mercure);
-        $subscribe = $mercure['subscribe'] ?? null;
-        self::assertIsArray($subscribe);
 
-        return array_values(array_map(static fn (mixed $topic): string => is_string($topic) ? $topic : '', $subscribe));
+        return $payload;
     }
 
     private function userPublicId(string $email): string

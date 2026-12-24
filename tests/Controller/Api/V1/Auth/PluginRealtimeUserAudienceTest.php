@@ -289,7 +289,7 @@ final class PluginRealtimeUserAudienceTest extends QaWebTestCase
     }
 
     /**
-     * The `mercure.subscribe` claim of the subscriber JWT in an `auth/events` answer.
+     * The topics the subscriber token grants in an `auth/events` answer.
      *
      * @param array<string, mixed> $data
      *
@@ -303,10 +303,15 @@ final class PluginRealtimeUserAudienceTest extends QaWebTestCase
         self::assertCount(3, $parts, 'A JWT has three parts.');
         $payload = json_decode((string) base64_decode(strtr($parts[1], '-_', '+/'), true), true);
         self::assertIsArray($payload);
-        $mercure = $payload['mercure'] ?? null;
-        self::assertIsArray($mercure);
+        $details = $payload['authorization_details'] ?? null;
+        self::assertIsArray($details);
+        self::assertCount(1, $details, 'One authorization detail: what the person may hear.');
+        $detail = $details[0] ?? null;
+        self::assertIsArray($detail);
+        self::assertSame(['subscribe'], $detail['actions'] ?? null);
+        self::assertIsArray($detail['topics'] ?? null);
 
-        return $this->strings($mercure['subscribe'] ?? null);
+        return $this->strings(array_column($detail['topics'], 'match'));
     }
 
     /**

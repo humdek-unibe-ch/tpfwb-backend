@@ -8,7 +8,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: core 0.1.50 and later.
-Last verified: 2026-12-22 (`valid_until` uses the participant's timezone, F748); 2026-12-18 (own id is the public id, D329); 2026-12-18 (edit lock timed with `ClockInterface` / `MockClock`; ClockMock is gone); 2026-12-17 (tag `activity` when activity settings change; page payload `activity` next to `sync`; D321); 2026-12-17 (one stream, event names of D318, `topics` of `/auth/events`); 2026-12-15 (a job that throws still sends what it queued, D306); 2026-12-10 (the `texts` tag: `ChangeNoticeService::systemTextsChanged()`, sent by `SystemTextService` and `PluginTextsListener`); 2026-12-08 (the `sync` block is built in `PageService`, the cache entry that never outlives `valid_until` is `PageRenderCache::rememberUntilClockChanges()`, after the `PageService` split); 2026-12-04 (the per-user `acl-changed` event and the `topic` field of `/auth/events` are gone).
+Last verified: 2026-12-24 (Mercure 1.0: access tokens, `match`, hub 1.1.9, D375); 2026-12-22 (`valid_until` uses the participant's timezone, F748); 2026-12-18 (own id is the public id, D329); 2026-12-18 (edit lock timed with `ClockInterface` / `MockClock`; ClockMock is gone); 2026-12-17 (tag `activity` when activity settings change; page payload `activity` next to `sync`; D321); 2026-12-17 (one stream, event names of D318, `topics` of `/auth/events`); 2026-12-15 (a job that throws still sends what it queued, D306); 2026-12-10 (the `texts` tag: `ChangeNoticeService::systemTextsChanged()`, sent by `SystemTextService` and `PluginTextsListener`); 2026-12-08 (the `sync` block is built in `PageService`, the cache entry that never outlives `valid_until` is `PageRenderCache::rememberUntilClockChanges()`, after the `PageService` split); 2026-12-04 (the per-user `acl-changed` event and the `topic` field of `/auth/events` are gone).
 Source of truth: `src/Service/Sync/`, `src/EventListener/ChangeNoticeFlushListener.php`, `src/EventListener/AclStampResponseListener.php`, `src/Controller/Api/V1/Auth/AuthEventsController.php`, `src/Service/CMS/Frontend/PageService.php`, `src/Service/CMS/Frontend/PageRenderCache.php`, `src/EventListener/PluginStateMercurePublisher.php`, `src/Plugin/Realtime/PluginRealtimePublisher.php`.
 
 An open screen follows a change made elsewhere without polling. The server tells the clients that something changed (a **change notice**, pushed through Mercure). It never tells them what changed. A client that holds a matching tag fetches again through the normal API, so every read is checked by the ACL again.
@@ -104,7 +104,22 @@ Never put content in a notice, and never send to a topic the table above does no
 - guest: `syncTopics` is `[<prefix>/sync/public]`; `impersonationTopic` and `systemUpdateTopic` are `null`; `topics` lists that public topic with `["changed"]`;
 - signed in: `syncTopics` is `[user, each group, each role, public]`. `topics` lists every topic the token grants: those sync topics with `["changed"]`, the system-update topic with `["system-update"]`, the impersonation topic with `["impersonation-status"]`, the plugin state topic (only with `admin.plugins.manage`) with `["plugin-state", "plugin-operation-progress"]`, and each plugin topic with `["plugin", "changed"]`.
 
-The token's `mercure.subscribe` equals the granted topics. When a client receives `acl`, it fetches a new bootstrap and reconnects, so its topic list follows its groups and roles. Shape: [01-authentication.md](../reference/api/01-authentication.md#real-time-events-stream-mercure-subscriber-bootstrap).
+The token is a Mercure 1.0 access token (RFC 9068), written by `SubscriberTokenFactory`:
+
+| Part | Value |
+| --- | --- |
+| header `typ` | `at+jwt` |
+| `iss` | `https://tpfwb.internal` (`SubscriberTokenFactory::ISSUER`); the hub's `MERCURE_TRUSTED_ISSUERS` |
+| `aud` | `MERCURE_PUBLIC_URL`; the hub's `resource_identifier` |
+| `sub` | the person's public id, `guest` for a visitor (`backend` in the token the backend publishes with) |
+| `client_id`, `iat`, `exp`, `jti` | `tpfwb-backend`; now; now plus `MERCURE_SUBSCRIBER_TTL`; random |
+| `authorization_details` | one entry, action `subscribe`, one `{ "match": "<topic>" }` per granted topic |
+
+A client subscribes with one `match=<topic>` per topic. The hub answers 401 to a token that is expired, from another issuer or for another address, and 400 to the parameter `topic` of the old protocol.
+
+**At most 100 topics.** The hub refuses a token or a request with more (`SubscriberTokenFactory::MAX_TOPICS`), so above that number `AuthEventsController` leaves the last ones out, of the token and of the answer, and logs a warning. The host's topics come first (private topics, public, plugin state, own, groups, roles), the plugin topics last. A topic left out is not live; its data is read when the screen opens.
+
+When a client receives `acl`, it fetches a new bootstrap and reconnects, so its topic list follows its groups and roles. Shape: [01-authentication.md](../reference/api/01-authentication.md#real-time-events-stream-mercure-subscriber-bootstrap).
 
 ## The access stamp
 

@@ -287,8 +287,9 @@ echo "MERCURE_JWT_SECRET=\"$(openssl rand -base64 48)\"" >> .env.local
 docker compose up -d
 
 # 3. Verify the hub is running and reachable.
-curl -sS http://127.0.0.1:3001/healthz   # → "ok"
-docker compose ps
+#    The health address is http://127.0.0.1:2019/mercure/health/ready inside the
+#    container; `docker compose ps` shows its result as (healthy).
+docker compose ps mercure
 
 # 4. Tail the hub logs while you exercise the app (helpful when debugging
 #    "no events received" issues — every publish/subscribe is logged).
@@ -309,15 +310,29 @@ docker run -d --name tpfwb_mercure --rm \
   -e SERVER_NAME=":80" \
   -e MERCURE_PUBLISHER_JWT_KEY="$MERCURE_JWT_SECRET" \
   -e MERCURE_SUBSCRIBER_JWT_KEY="$MERCURE_JWT_SECRET" \
-  -e MERCURE_EXTRA_DIRECTIVES=$'cors_origins http://localhost:3000 http://127.0.0.1:3000 http://localhost:8081 http://127.0.0.1:8081 https://mobile-preview.example.com\nanonymous false\npublish_origins http://localhost http://127.0.0.1\nsubscriptions' \
-  dunglas/mercure:v0.16
+  -e MERCURE_TRUSTED_ISSUERS="https://tpfwb.internal" \
+  -e MERCURE_EXTRA_DIRECTIVES=$'resource_identifier http://127.0.0.1:3001/.well-known/mercure\ncookie_name mercure_access_token\ncors_origins http://localhost:3000 http://127.0.0.1:3000 http://localhost:8081 http://127.0.0.1:8081 https://mobile-preview.example.com\npublish_origins http://localhost http://127.0.0.1\nsubscriptions' \
+  dunglas/mercure:v1.1.9
 ```
+
+### What hub and backend must agree on
+
+The hub is Mercure 1.1.9 and speaks protocol 1.0. It answers 401 to every token when one of these differs:
+
+| Backend | Hub |
+|---------|-----|
+| `MERCURE_JWT_SECRET` | `MERCURE_PUBLISHER_JWT_KEY` and `MERCURE_SUBSCRIBER_JWT_KEY` |
+| issuer `https://tpfwb.internal` (`SubscriberTokenFactory::ISSUER`, no setting) | `MERCURE_TRUSTED_ISSUERS` |
+| `MERCURE_PUBLIC_URL`, the `aud` of every token, the same in every process that publishes (the scheduler too) | `resource_identifier` |
+
+Token, topics and the limit of 100 topics: [31-live-sync-change-notices.md](docs/developer/31-live-sync-change-notices.md#subscriber-bootstrap).
 
 ### Production notes
 
 - Put the hub behind your reverse proxy on the **same host/domain** as the application (e.g. `https://app.example.com/.well-known/mercure`) so browser cookie-based subscriptions work cleanly. Update `MERCURE_PUBLIC_URL` accordingly; `MERCURE_URL` (used by Symfony) can stay on the internal network.
 - Set `CORS_ALLOW_ORIGIN` to include every browser origin that talks to the Symfony API directly, including any stable Expo Web preview host.
 - Set `MERCURE_CORS_ORIGINS` / `cors_origins` to include every browser origin that subscribes to the hub directly. Expo native apps do not need this because they do not send an `Origin` header.
+- Behind a proxy that ends HTTPS the hub sees plain HTTP: set `resource_identifier` to the public `https://` address, `public_urls` to the `http://` addresses the hub is called at, and leave `cookie_name` out.
 - Replace `publish_origins` in `MERCURE_EXTRA_DIRECTIVES` with your real backend hostnames.
 - Issue the publisher and subscriber JWT secrets separately (do **not** reuse `MERCURE_JWT_SECRET` for both) for stronger isolation. Update `config/packages/mercure.yaml` accordingly.
 - For HA, point the hub at a Redis backend instead of the default in-memory transport — see [the Mercure docs](https://mercure.rocks/docs/hub/cluster).

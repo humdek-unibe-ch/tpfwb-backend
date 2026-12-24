@@ -51,7 +51,7 @@ services:
       retries: 20
 
   mercure:
-    image: dunglas/mercure:v0.16
+    image: dunglas/mercure:v1.1.9
     container_name: tpfwb_test_mercure
     environment:
       SERVER_NAME: ":80"
@@ -59,12 +59,16 @@ services:
       # is accepted by the hub.
       MERCURE_PUBLISHER_JWT_KEY: "!ChangeThisTestMercureHubJWTSecretKey!"
       MERCURE_SUBSCRIBER_JWT_KEY: "!ChangeThisTestMercureHubJWTSecretKey!"
+      # The hub takes only tokens of this issuer (`iss`) made for this address (`aud` = MERCURE_PUBLIC_URL).
+      MERCURE_TRUSTED_ISSUERS: "https://tpfwb.internal"
       # Permissive on purpose: this hub only ever sees throwaway test data.
       # `cors_origins` lists the browser origins instead of `*`: a browser refuses a wildcard answer for a
       # credentialed request, and the mobile web build subscribes with the hub cookie (`EventSource` with
       # credentials). Defaults: the frontend (3000 dev, 3100 QA stack) and the mobile web app (8190, `npm run
       # test:dev`). `MERCURE_TEST_CORS_ORIGINS` (space separated) replaces them, e.g. for a moved port.
       MERCURE_EXTRA_DIRECTIVES: |
+        resource_identifier http://127.0.0.1:3002/.well-known/mercure
+        cookie_name mercure_access_token
         anonymous
         cors_origins ${MERCURE_TEST_CORS_ORIGINS:-http://localhost:3000 http://127.0.0.1:3000 http://localhost:3100 http://127.0.0.1:3100 http://localhost:8190 http://127.0.0.1:8190}
         publish_origins *
@@ -72,7 +76,7 @@ services:
     ports:
       - "3002:80"
     healthcheck:
-      test: ["CMD", "wget", "--quiet", "--spider", "http://localhost/healthz"]
+      test: ["CMD", "wget", "--quiet", "--spider", "http://127.0.0.1:2019/mercure/health/ready"]
       interval: 2s
       timeout: 3s
       retries: 20

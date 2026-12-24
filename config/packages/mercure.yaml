@@ -3,6 +3,14 @@ mercure:
         default:
             url: '%env(default::MERCURE_URL)%'
             public_url: '%env(default::MERCURE_PUBLIC_URL)%'
+            protocol_version: '1.0'
             jwt:
                 secret: '%env(MERCURE_JWT_SECRET)%'
                 publish: '*'
+                # The hub accepts a token only from its trusted issuer (MERCURE_TRUSTED_ISSUERS) and for its
+                # resource_identifier, which is MERCURE_PUBLIC_URL.
+                claims:
+                    iss: !php/const App\Service\Mercure\SubscriberTokenFactory::ISSUER
+                    aud: '%env(default::MERCURE_PUBLIC_URL)%'
+                    sub: backend
+                    client_id: !php/const App\Service\Mercure\SubscriberTokenFactory::CLIENT_ID

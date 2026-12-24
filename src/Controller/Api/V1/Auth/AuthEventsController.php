@@ -16,14 +16,16 @@ use App\Service\Auth\UserContextService;
 use App\Service\CMS\UserPermissionService;
 use App\Service\Core\ApiResponseFormatter;
 use App\Service\Mercure\MercureTopicResolver;
+use App\Service\Mercure\SubscriberTokenFactory;
 use App\Service\Sync\AclStampService;
 use App\Service\Sync\RealtimeEventNames;
 use Psr\EventDispatcher\EventDispatcherInterface;
+use Psr\Log\LoggerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use Symfony\Component\Mercure\Jwt\LcobucciFactory;
+use Symfony\Component\Mercure\ProtocolVersion;
 
 /**
  * API V1 Auth Events Controller — Mercure subscriber bootstrap.
@@ -90,10 +92,15 @@ use Symfony\Component\Mercure\Jwt\LcobucciFactory;
 class AuthEventsController extends AbstractController
 {
     private const TRANSPORT_COOKIE = 'cookie';
-    private const MERCURE_AUTH_COOKIE = 'mercureAuthorization';
 
     /**
-     * @param int $mercureSubscriberTtl Lifetime in seconds for the subscriber JWT
+     * The cookie the hub reads over plain HTTP (its `cookie_name` there): a browser drops a `__Secure-`
+     * cookie that does not come over HTTPS. Over HTTPS the hub's default name is used.
+     */
+    private const PLAIN_HTTP_COOKIE = 'mercure_access_token';
+
+    /**
+     * @param int $mercureSubscriberTtl Lifetime in seconds of the subscriber token
      *                                  returned by this endpoint. Short on purpose
      *                                  so leaked tokens age out quickly; the BFF
      *                                  re-mints on every reconnect anyway.
@@ -105,6 +112,8 @@ class AuthEventsController extends AbstractController
         private readonly EventDispatcherInterface $eventDispatcher,
         private readonly AclStampService $aclStamp,
         private readonly UserPermissionService $userPermissions,
+        private readonly SubscriberTokenFactory $subscriberTokens,
+        private readonly LoggerInterface $logger,
         private readonly string $mercurePublicUrl,
         private readonly string $mercureJwtSecret,
         private readonly int $mercureSubscriberTtl
@@ -160,12 +169,6 @@ class AuthEventsController extends AbstractController
             return $this->responseFormatter->formatError('mercure_not_configured', Response::HTTP_INTERNAL_SERVER_ERROR, messageKey: 'server.events.mercure_not_configured');
         }
 
-        $factory = new LcobucciFactory(
-            $this->mercureJwtSecret,
-            'hmac.sha256',
-            $this->mercureSubscriberTtl
-        );
-
         // Ask plugin listeners for additional topic IRIs this user is
         // allowed to subscribe to. Deny-by-default: no grant ⇒ no
         // subscription. Plugin listeners use `PluginRealtimePublisher`
@@ -182,18 +185,16 @@ class AuthEventsController extends AbstractController
             }
         }
 
-        // One subscriber JWT, multiple topics. Mercure supports multiple
-        // `topic=` query params on a single SSE connection, so the BFF
-        // opens ONE upstream socket instead of N — half the RAM in the
-        // hub, half the file descriptors per logged-in user.
-        $token = $factory->create(
-            array_values(array_unique(array_merge(
-                array_values(array_filter([$impersonationTopic, $systemUpdateTopic], static fn (?string $topic): bool => $topic !== null)),
-                $syncTopics,
-                $pluginTopics,
-            ))),
-            null,
+        // One token and one hub connection for all topics (`match=` once per topic): half the RAM in
+        // the hub, half the file descriptors per logged-in user.
+        $granted = $this->withinHubLimit(
+            array_values(array_filter([$impersonationTopic, $systemUpdateTopic], static fn (?string $topic): bool => $topic !== null)),
+            $syncTopics,
+            $pluginTopics,
         );
+        $syncTopics = array_values(array_intersect($syncTopics, $granted));
+        $pluginTopics = array_values(array_intersect($pluginTopics, $granted));
+        $token = $this->subscriberTokens->create($granted, $user?->getPublicId() ?? SubscriberTokenFactory::GUEST_SUBJECT);
 
         if ($useCookieTransport && !$this->canIssueMercureCookie($hubUrl, $request)) {
             return $this->responseFormatter->formatError('mercure_host_mismatch', Response::HTTP_CONFLICT, messageKey: 'server.events.mercure_host_mismatch');
@@ -219,6 +220,40 @@ class AuthEventsController extends AbstractController
         }
 
         return $response;
+    }
+
+    /**
+     * The topics that go into the token. The hub refuses a token with more than
+     * {@see SubscriberTokenFactory::MAX_TOPICS} topics, and with it every live update of the person, so
+     * above that number the last ones are left out: the topics of the host come first, those of the plugins
+     * last. A topic left out is not live; what it would have announced is still read when a screen opens.
+     *
+     * @param list<string> $privateTopics
+     * @param list<string> $syncTopics
+     * @param list<string> $pluginTopics
+     *
+     * @return list<string>
+     */
+    private function withinHubLimit(array $privateTopics, array $syncTopics, array $pluginTopics): array
+    {
+        $pluginStateTopic = array_intersect($pluginTopics, [$this->topics->pluginAdminStateTopic()]);
+        $wanted = array_values(array_unique([
+            ...$privateTopics,
+            $this->topics->syncPublicTopic(),
+            ...array_values($pluginStateTopic),
+            ...$syncTopics,
+            ...$pluginTopics,
+        ]));
+        $granted = array_slice($wanted, 0, SubscriberTokenFactory::MAX_TOPICS);
+
+        if (count($granted) < count($wanted)) {
+            $this->logger->warning('Live updates: a person may hear more topics than one hub token can name; the last ones are left out.', [
+                'topics' => count($wanted),
+                'left_out' => count($wanted) - count($granted),
+            ]);
+        }
+
+        return $granted;
     }
 
     /**
@@ -307,7 +342,7 @@ class AuthEventsController extends AbstractController
         $path = (string) (parse_url($hubUrl, PHP_URL_PATH) ?: '/.well-known/mercure');
         $isSecure = strcasecmp($scheme, 'https') === 0;
 
-        return Cookie::create(self::MERCURE_AUTH_COOKIE)
+        return Cookie::create($isSecure ? ProtocolVersion::V1->getDefaultCookieName() : self::PLAIN_HTTP_COOKIE)
             ->withValue($token)
             ->withPath($path)
             ->withExpires(new \DateTimeImmutable(sprintf('+%d seconds', $this->mercureSubscriberTtl)))

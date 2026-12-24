@@ -12,6 +12,7 @@ namespace App\Tests\Support;
 use PHPUnit\Framework\Assert;
 use Symfony\Component\Mercure\HubInterface;
 use Symfony\Component\Mercure\Jwt\TokenFactoryInterface;
+use Symfony\Component\Mercure\ProtocolVersion;
 use Symfony\Component\Mercure\Update;
 
 /**
@@ -80,6 +81,16 @@ final class MercureTestRecorder implements HubInterface
     public function getFactory(): ?TokenFactoryInterface
     {
         return null;
+    }
+
+    public function getProtocolVersion(): ProtocolVersion
+    {
+        return ProtocolVersion::V1;
+    }
+
+    public function getCookieName(): string
+    {
+        return ProtocolVersion::V1->getDefaultCookieName();
     }
 
     public function publish(Update $update): string

@@ -3,7 +3,7 @@
 Audience: Developers and integrators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-22 (blocked accounts, sessions after a password change or reset, registration answer and limits); 2026-12-18 (own id is the public id, D329); 2026-12-17 (user-data `activity`, `PUT /auth/user/activity-preference`; D321); 2026-12-17 (`POST /auth/devices`, logout `device_token`, `/auth/events` `topics`, D315, D318); 2026-12-16 (two-factor login answers an opaque `challenge`; reset links and `POST /auth/reset-password` carry only the token, D313); 2026-12-08 (the code paths that bump `acl_version`, named after the split of `AdminUserService`, `AdminGroupService` and `AdminRoleService`); 2026-12-04 (`/auth/events` without the `topic` field and the `acl-changed` event; request bodies of timezone, password, account delete and validation checked against the schemas on 2026-11-30).
+Last verified: 2026-12-24 (Mercure 1.0: access tokens, `match`, hub 1.1.9, D375); 2026-12-22 (blocked accounts, sessions after a password change or reset, registration answer and limits); 2026-12-18 (own id is the public id, D329); 2026-12-17 (user-data `activity`, `PUT /auth/user/activity-preference`; D321); 2026-12-17 (`POST /auth/devices`, logout `device_token`, `/auth/events` `topics`, D315, D318); 2026-12-16 (two-factor login answers an opaque `challenge`; reset links and `POST /auth/reset-password` carry only the token, D313); 2026-12-08 (the code paths that bump `acl_version`, named after the split of `AdminUserService`, `AdminGroupService` and `AdminRoleService`); 2026-12-04 (`/auth/events` without the `topic` field and the `acl-changed` event; request bodies of timezone, password, account delete and validation checked against the schemas on 2026-11-30).
 Source of truth: Controllers, JSON schemas, route definitions, and exported types in this repository (auth-events: `src/Controller/Api/V1/Auth/AuthEventsController.php`, `src/Service/Mercure/MercureTopicResolver.php`, `src/EventListener/SystemUpdateMercurePublisher.php`, `config/schemas/api/v1/responses/auth/events.json`).
 
 ## Overview
@@ -476,7 +476,7 @@ The payload is wrapped in the standard `ApiResponseFormatter` envelope
     "topics": [
       { "topic": "https://tpfwb.app/sync/users/3f2b8c1e-9d4a-4b7e-8f21-0c6d5a4e3b00", "events": ["changed"] }
     ],
-    "token": "eyJhbGciOiJIUzI1NiJ9.eyJtZXJjdXJlIjp7InN1YnNjcmliZSI6Wy4uLl19fQ.…",
+    "token": "<signed access token>",
     "expiresIn": 3600
   }
 }
@@ -489,13 +489,13 @@ The payload is wrapped in the standard `ApiResponseFormatter` envelope
 | `systemUpdateTopic`  | string  | Per-user system-update progress topic IRI (`system-update` events) — fired when an update operation this user requested changes state (CMS request or manager write-back), so the System Maintenance page tracks progress live instead of polling. |
 | `pluginTopics`       | array   | Admin plugin-manager topic IRIs the user may subscribe to (empty for non-admins).                                            |
 | `syncTopics`         | array   | Live-sync topics (`changed` events): `[user, each group, each role, public]` for a signed-in user, `[public]` for a guest. For a guest `impersonationTopic` and `systemUpdateTopic` are `null` (never `401`). See [live sync](../../developer/31-live-sync-change-notices.md). |
-| `topics`             | array   | Every topic the token grants, as `{ "topic": string, "events": string[] }`. Sync topics: `["changed"]`. System-update: `["system-update"]`. Impersonation: `["impersonation-status"]`. Plugin state (only with `admin.plugins.manage`): `["plugin-state", "plugin-operation-progress"]`. Each plugin topic: `["plugin", "changed"]`. |
-| `token`              | string  | One HMAC-SHA256 JWT scoped to **all** the topics above; send as `Authorization: Bearer …`. One JWT ⇒ one upstream socket.    |
+| `topics`             | array   | Every topic the token grants (at most 100, the hub's limit; plugin topics are left out first), as `{ "topic": string, "events": string[] }`. Sync topics: `["changed"]`. System-update: `["system-update"]`. Impersonation: `["impersonation-status"]`. Plugin state (only with `admin.plugins.manage`): `["plugin-state", "plugin-operation-progress"]`. Each plugin topic: `["plugin", "changed"]`. |
+| `token`              | string  | One Mercure 1.0 access token (`typ: at+jwt`, HMAC-SHA256) for **all** the topics above; send as `Authorization: Bearer …`. `sub` is the person's public id, `guest` for a visitor. `null` with `?transport=cookie`. Claims: [live sync](../../developer/31-live-sync-change-notices.md#subscriber-bootstrap). |
 | `expiresIn`          | integer | Lifetime of `token` in seconds. The frontend should treat this as an upper bound and re-call `/auth/events` on every reconnect. |
 
 **Subscribing:** open a single `text/event-stream` request and pass each topic
-as a repeated `topic` query parameter
-(`${hubUrl}?topic=${enc(impersonationTopic)}&topic=${enc(systemUpdateTopic)}&topic=${enc(syncTopics[0])}…`)
+as a repeated `match` query parameter
+(`${hubUrl}?match=${enc(topics[0].topic)}&match=${enc(topics[1].topic)}…`)
 with the `Authorization` header set to `Bearer ${token}` — the one JWT authorises
 all of them, so the client holds **one** connection.
 
@@ -509,6 +509,11 @@ all of them, so the client holds **one** connection.
   this because they do not send a browser `Origin` header. Expo Web
   preview does, so its host must be present in both Symfony API CORS
   (`CORS_ALLOW_ORIGIN`) and the Mercure hub `cors_origins` allow-list.
+- The app's web build calls this endpoint with `?transport=cookie`, because a
+  browser's `EventSource` sends no header. The answer then sets the HttpOnly
+  cookie the hub reads: `__Secure-mercure_access_token` over HTTPS,
+  `mercure_access_token` over plain HTTP (the hub's `cookie_name` there). API
+  and hub must share the host name, else `409 mercure_host_mismatch`.
 
 **Hub events:**
 
@@ -522,14 +527,14 @@ all of them, so the client holds **one** connection.
 | `plugin`               | `{ "pluginId", "event", "payload" }` | Transient plugin state (presence, progress) on a plugin topic. |
 
 The Mercure hub also injects synthetic events of its own (`ping` keep-alives,
-`Last-Event-ID` cursor) — they are protocol-level bookkeeping the
+`Mercure-Last-Event-ID` response header) — they are protocol-level bookkeeping the
 browser's `EventSource` handles transparently.
 
 **Lifecycle:**
 
 - The hub holds the long-lived SSE connection — PHP only ever does
-  short publish POSTs. Subscribers can stay connected indefinitely
-  (no 5-minute self-termination, no PHP-FPM worker held open).
+  short publish POSTs. The hub ends a connection when the token expires or
+  its own write timeout is over; clients reconnect with a new token.
 - A guest gets `200` with `syncTopics: [public]` and a token for the public
   topic only; `impersonationTopic` and `systemUpdateTopic` are `null`.
 - If `MERCURE_JWT_SECRET` is not configured, the endpoint returns
