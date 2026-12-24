@@ -151,6 +151,29 @@ final class QaFormListFixtureSmokeTest extends QaKernelTestCase
         self::assertSame(QaFormListFixture::WIDE_PAGE_KEYWORD, $resolver->resolve(QaFormListFixture::WIDE_PAGE_URL)['keyword'] ?? null, 'The wide page must be reachable by its public path.');
     }
 
+    public function testTheWideRadioStoresItsCatalogueOnRadioOptions(): void
+    {
+        $reader = $this->service(FormListConfigReader::class);
+        $english = $this->em->getRepository(Language::class)->findOneBy(['locale' => 'en-GB']);
+        self::assertInstanceOf(Language::class, $english);
+
+        foreach (['qa-wide-input-23', 'qa-widepage-input-23'] as $name) {
+            $input = $this->em->getRepository(Section::class)->findOneBy(['name' => $name]);
+            self::assertInstanceOf(Section::class, $input, $name);
+            $fields = $reader->rawFields((int) $input->getId());
+            self::assertArrayNotHasKey('options', $fields, $name . ' does not store the catalogue on options.');
+            $stored = json_decode($fields['radio_options'][PropertyStore::NO_LANGUAGE] ?? '[]', true, 512, JSON_THROW_ON_ERROR);
+            self::assertSame(
+                [['value' => 'a'], ['value' => 'b'], ['value' => 'c']],
+                $stored,
+                $name . ' stores the three radio values without their labels.'
+            );
+            self::assertSame('Option A', $fields[TextKey::item('radio_options', 'a')][(int) $english->getId()] ?? null, $name);
+            self::assertSame('Option B', $fields[TextKey::item('radio_options', 'b')][(int) $english->getId()] ?? null, $name);
+            self::assertSame('Option C', $fields[TextKey::item('radio_options', 'c')][(int) $english->getId()] ?? null, $name);
+        }
+    }
+
     public function testTheEventsAreInTheGenericStore(): void
     {
         $count = $this->em->getConnection()->fetchOne(

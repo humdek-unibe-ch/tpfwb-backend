@@ -12222,9 +12222,6 @@
                                     "name": {
                                         "content": "qa_wide_23"
                                     },
-                                    "options": {
-                                        "content": "[{\"value\":\"a\",\"label\":\"Option A\"},{\"value\":\"b\",\"label\":\"Option B\"},{\"value\":\"c\",\"label\":\"Option C\"}]"
-                                    },
                                     "label": {
                                         "content": "Question 23: please describe in as much detail as you can how this request relates to the framework agreement that the department signed last year and to every amendment since, including the unbrokenreferencenumber0123456789012345678901234567890123456789012345678901234567890123456789"
                                     },
@@ -12259,7 +12256,7 @@
                                         "content": "vertical"
                                     },
                                     "radio_options": {
-                                        "content": "[{\"value\":\"option1\",\"text\":\"Option 1\",\"description\":\"First choice description\"},{\"value\":\"option2\",\"text\":\"Option 2\",\"description\":\"Second choice description\"},{\"value\":\"option3\",\"text\":\"Option 3\",\"description\":\"Third choice description\"}]"
+                                        "content": "[{\"value\":\"a\",\"label\":\"Option A\"},{\"value\":\"b\",\"label\":\"Option B\"},{\"value\":\"c\",\"label\":\"Option C\"}]"
                                     },
                                     "web_use_input_wrapper": {
                                         "content": "1"
@@ -14123,9 +14120,6 @@
                                     "name": {
                                         "content": "qa_widepage_23"
                                     },
-                                    "options": {
-                                        "content": "[{\"value\":\"a\",\"label\":\"Option A\"},{\"value\":\"b\",\"label\":\"Option B\"},{\"value\":\"c\",\"label\":\"Option C\"}]"
-                                    },
                                     "label": {
                                         "content": "Question 23: please describe in as much detail as you can how this request relates to the framework agreement that the department signed last year and to every amendment since, including the unbrokenreferencenumber0123456789012345678901234567890123456789012345678901234567890123456789"
                                     },
@@ -14160,7 +14154,7 @@
                                         "content": "vertical"
                                     },
                                     "radio_options": {
-                                        "content": "[{\"value\":\"option1\",\"text\":\"Option 1\",\"description\":\"First choice description\"},{\"value\":\"option2\",\"text\":\"Option 2\",\"description\":\"Second choice description\"},{\"value\":\"option3\",\"text\":\"Option 3\",\"description\":\"Third choice description\"}]"
+                                        "content": "[{\"value\":\"a\",\"label\":\"Option A\"},{\"value\":\"b\",\"label\":\"Option B\"},{\"value\":\"c\",\"label\":\"Option C\"}]"
                                     },
                                     "web_use_input_wrapper": {
                                         "content": "1"
