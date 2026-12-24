@@ -8,7 +8,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench ecosystem repositories (backend, shared, frontend, mobile, manager, plugin registry, plugin repos).
-Last verified: 2026-11-30 (workflow inventory: release workflows, `e2e-access.yml`, the frontend checkout of `backend-tests.yml`).
+Last verified: 2026-12-24 (`package-audit`, `e2e-a11y`, `e2e-web`, the weekly update; D373, D378); 2026-11-30 (workflow inventory: release workflows, `e2e-access.yml`, the frontend checkout of `backend-tests.yml`).
 Source of truth: the workflow files under each repo's `.github/workflows/` plus this document; when they disagree, the workflows win and this document must be updated.
 
 ## The problem this design solves
@@ -125,7 +125,8 @@ offline); its cross-repo needs only appear in the nightly/dispatch
 | backend | `migration-test.yml` | yes (migration paths) | none | migration up()+down() round-trips |
 | backend | `docker-release.yml` | no (`v*` tags + dispatch) | none | builds and pushes the backend images (boot smoke) |
 | backend | `post-deploy-smoke.yml` | no (after deploy) | none | health, login, page, job, Mercure against a deployed instance |
-| backend | `ecosystem-compat.yml` | no (nightly + dispatch) | shared, frontend, mobile (same-branch-or-main) | shared build + schema parity, backend smoke/golden, frontend+mobile vs locally built shared |
+| backend | `ecosystem-compat.yml` | no (nightly + dispatch) | shared, frontend, mobile (same-branch-or-main) | shared build + schema parity, backend smoke/golden, frontend+mobile vs locally built shared (the frontend job reads this repo's `docs/reference/access/api-routes.json`) |
+| every repo | `package-audit.yml` | yes (also nightly and on `main`) | the composite action of `tpfwb-shared`, by commit | no shipped package has a known high or critical hole, one step per lockfile |
 | shared | `shared-tests.yml` | yes | backend (same-branch-or-main) | typecheck, Vitest + coverage gate, schema parity vs backend |
 | shared | `plugin-sdk-check.yml` | yes | backend (same-branch-or-main) | headers, typecheck, tsup build, SDK exports, schema parity, unit tests |
 | shared | `publish.yml` | no (release) | none | npm publish via trusted publishing |
@@ -133,11 +134,13 @@ offline); its cross-repo needs only appear in the nightly/dispatch
 | frontend | `plugin-runtime-check.yml` | yes | none | tsc, plugins-sync dry-run, host-singleton check, Next build |
 | frontend | `e2e-golden.yml` | yes (e2e paths) | backend (same-branch-or-main) | Playwright golden flows against the real stack |
 | frontend | `e2e-access.yml` | yes (admin/access paths) | backend (same-branch-or-main) | least-privilege walk as the restricted QA personas (`npm run test:access`) |
+| frontend | `e2e-a11y.yml` | yes (paths of the public styles, the theme and the check) | backend (same-branch-or-main) | axe on the sign-in page, the QA form page, two admin screens and every public style, contrast included (`npm run test:a11y`) |
 | frontend | `publish-verify.yml` | no (`v*` tags, releases, dispatch) | none | build/publish verification |
 | frontend | `frontend-release.yml` | no (`v*` tags + dispatch) | none | builds and publishes the frontend image |
 | frontend | `visual-snapshots.yml` | label/dispatch | backend (same-branch-or-main) | visual regression baselines |
 | frontend | `lighthouse.yml` | dispatch | backend (same-branch-or-main) | performance budgets |
 | mobile | `plugin-mobile-check.yml` | yes | shared (same-branch-or-main) | headers, typecheck, renderer + style-registry parity, plugins-sync dry-run, web export |
+| mobile | `e2e-web.yml` | yes | backend, frontend, shared (same-branch-or-main) | the journeys of the app on its web export against the real stack |
 | mobile | `web-preview-release.yml` | no (release) | none | builds and publishes the mobile web preview image |
 | manager | `ci.yml` | yes | none | typecheck, lint, tests, schema+signature validation, license report, build, offline smoke |
 | manager | `e2e-docker.yml` | no (nightly + dispatch) | backend, frontend (input > same-branch > main) | real-Docker install/update/backup/restore/rollback journey |
@@ -146,6 +149,39 @@ offline); its cross-repo needs only appear in the nightly/dispatch
 | plugin survey-js | `validate-plugin.yml` | yes | backend (same-branch-or-main), shared (same-branch-or-main, built + packed) | manifest schema + ownership, DB naming, PHPStan + PHPUnit (incl. manifest certification), frontend/mobile typecheck + tests + build against the branch-built SDK, host-singleton policy |
 | plugin survey-js | `plugin-certification.yml` | release tier (`release/**`, tags) | shared (same-branch-or-main, built + packed) | PHPStan + full backend suite, Creator E2E, mobile parity |
 | plugin survey-js | `publish-to-registry.yml` | no (tags + dispatch) | registry repo | build, sign, validate manifest against the registry's vendored schema, publish |
+
+## When the package audit is red
+
+`package-audit` names each package with a high or critical hole (D373). It looks only
+at what we ship: development packages are left out. The check has one home,
+`.github/actions/package-audit` in `tpfwb-shared`; every repository names it by commit.
+
+1. **Update the package** in the same pull request, or in its own one first. Run the
+   repository's checks, because the update may change behaviour.
+2. **Only when no fix exists and our code does not reach the hole**, add an entry to
+   `.github/audit-exceptions.json` of that repository:
+
+   ```json
+   [{ "id": "GHSA-xxxx-xxxx-xxxx", "package": "name", "reason": "why our code does not reach it", "until": "2027-01-31" }]
+   ```
+
+   `until` is at most 90 days away. After that day the check is red again, so nobody
+   forgets the hole.
+3. A package that nobody maintains any more is removed, not forced to work.
+
+The check also runs every night on `main`: a hole can become known without a change here.
+
+## The weekly update
+
+`.github/dependabot.yml` opens one pull request per repository every Monday at 05:00
+(Zurich), with the packages, the GitHub Actions and the Docker base images together.
+**Nothing merges by itself.** A maintainer of the repository reads the pull request and
+merges it when every check is green, in the phase order below: backend, then shared and
+registry, then frontend and mobile, then the manager, then the plugins.
+
+Some versions are held back in that file, each with its reason: Symfony stays on 7.4
+(D372), TypeScript below 6.1, and in the app every package Expo decides, which is raised
+with `npx expo install --fix`. `@tpfwb/shared` is raised by hand after its release.
 
 ## Safe merge order
 

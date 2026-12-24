@@ -1,0 +1,37 @@
+# SPDX-FileCopyrightText: 2026 Humdek, University of Bern
+# SPDX-License-Identifier: MPL-2.0
+#
+# One pull request a week with every update of this repository (D373). Nothing merges
+# by itself: who merges it, and in which order, is in tpfwb-backend
+# docs/developer/branch-merge-order.md ("The weekly update").
+
+version: 2
+
+multi-ecosystem-groups:
+  weekly:
+    schedule: { interval: weekly, day: monday, time: "05:00", timezone: Europe/Zurich }
+
+updates:
+  - package-ecosystem: composer
+    directory: /
+    patterns: ["*"]
+    multi-ecosystem-group: weekly
+    ignore:
+      - { dependency-name: "symfony/*", versions: [">=8.0.0"] } # the long-term 7.4 stays (D372)
+
+  - package-ecosystem: docker
+    directory: /docker
+    patterns: ["*"]
+    multi-ecosystem-group: weekly
+
+  - package-ecosystem: docker
+    directory: /docker/scheduler
+    patterns: ["*"]
+    multi-ecosystem-group: weekly
+    ignore:
+      - { dependency-name: "php", update-types: ["version-update:semver-major", "version-update:semver-minor"] } # PHP 8.5 (D294)
+
+  - package-ecosystem: github-actions
+    directory: /
+    patterns: ["*"]
+    multi-ecosystem-group: weekly

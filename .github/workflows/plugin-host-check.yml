@@ -34,9 +34,7 @@
 #   - tpfwb:plugin:doctor --ci (exits non-zero only on ERROR-level
 #     findings; warnings are printed but do not fail the build)
 #
-# Advisory steps (printed, never block the merge):
-#   - composer audit (transitive CVEs are tracked but not gated here;
-#     see the docs for the current advisories and rationale)
+# Holes in packages are checked by package-audit.yml (D373).
 #
 # NOTE on plugin migrations: plugin-owned Doctrine migrations are run by
 # the install/update Messenger worker (PluginMigrationRunner), NOT here.
@@ -167,15 +165,6 @@ jobs:
           # service that resolves the Lexik config eagerly.
           php bin/console lexik:jwt:generate-keypair --skip-if-exists --no-interaction
           echo "Test environment prepared."
-
-      - name: Dependency vulnerability audit (advisory)
-        # Advisory only: `composer audit` currently reports transitive
-        # twig/twig advisories that are not host-exploitable from this API
-        # backend and are out of scope to bump here. Tracked in
-        # docs/developer/23-ci-quality-gate.md; promote to strict once the
-        # upstream constraints allow a clean tree.
-        continue-on-error: true
-        run: composer audit --no-interaction
 
       - name: License headers (SPDX)
         run: composer headers:check

@@ -8,7 +8,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-23 (current matrix snapshot at 0.1.0, F533); 2026-12-16 (current public ids and token-only auth links, D313; version floors stay, D324); 2026-12-14 (PHP 8.5 / Node 26 pins, task `2026-12-14-runtime-and-brand` P2); 2026-12-12 (TPF Workbench rebrand: every range and the plugin API restart at 0.1.0; mobile minimum and recommended 0.1.0); 2026-12-10 (fix 2: core 0.3.0, frontend floor 0.3.0, SurveyJS `compatibility.tpfwb` `>=0.3.0`); 2026-12-10 (text store part 3: plugin API 0.6.0, mobile minimum 0.3.0, system texts and the error contract); 2026-12-09 (the unreleased text store changes the contract of languages, texts, section settings and bundles; part 2 adds the owners menu item, logo, asset, action and global value and the navigation, asset and action bundles at `3.0`); 2026-12-05 (SurveyJS rows, registry has no plugin release); 2026-12-04 (plugin API 0.5.0 row, frontend floor 0.2.2); 2026-12-03.
+Last verified: 2026-12-24 (what `ecosystem-compat` and the gates per repository check, F796, D373); 2026-12-23 (current matrix snapshot at 0.1.0, F533); 2026-12-16 (current public ids and token-only auth links, D313; version floors stay, D324); 2026-12-14 (PHP 8.5 / Node 26 pins, task `2026-12-14-runtime-and-brand` P2); 2026-12-12 (TPF Workbench rebrand: every range and the plugin API restart at 0.1.0; mobile minimum and recommended 0.1.0); 2026-12-10 (fix 2: core 0.3.0, frontend floor 0.3.0, SurveyJS `compatibility.tpfwb` `>=0.3.0`); 2026-12-10 (text store part 3: plugin API 0.6.0, mobile minimum 0.3.0, system texts and the error contract); 2026-12-09 (the unreleased text store changes the contract of languages, texts, section settings and bundles; part 2 adds the owners menu item, logo, asset, action and global value and the navigation, asset and action bundles at `3.0`); 2026-12-05 (SurveyJS rows, registry has no plugin release); 2026-12-04 (plugin API 0.5.0 row, frontend floor 0.2.2); 2026-12-03.
 Source of truth: Runtime code, configuration, migrations, and tests in this repository.
 
 > For the end-to-end install/update/maintain picture (the Manager Docker path and
@@ -779,12 +779,15 @@ that runs the repos **together**:
    QA baseline, runs the smoke + golden suites.
 3. **frontend-vs-shared** — builds shared, installs it into the frontend as a
    local tarball, and runs the frontend type-check + Vitest against the
-   **unreleased** shared.
+   **unreleased** shared. It reads the route table
+   `docs/reference/access/api-routes.json` of this repository (`TPFWB_BACKEND_DIR`).
 4. **mobile-vs-shared** — same, for the Expo app (`tsc` + `node --test`).
 
 This catches the "green alone, broken together" class of bug: a backend schema
 change or a shared DTO change that compiles in its own repo but breaks a
-consumer.
+consumer. Holes in packages (`package-audit`), accessibility (`e2e-a11y` in the
+frontend) and the app journeys (`e2e-web` in the mobile repository) are checked per
+repository; see [branch-merge-order.md](./branch-merge-order.md).
 
 ## What to update when you change a contract
 

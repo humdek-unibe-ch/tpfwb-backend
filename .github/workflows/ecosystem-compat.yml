@@ -292,8 +292,19 @@ jobs:
         working-directory: tpfwb-frontend
         run: npm run tsc
 
+      # api-route-contract.test.ts compares the web's endpoints with this table (F796).
+      - name: Checkout backend route table (for the route contract test)
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          path: .backend-checkout
+          sparse-checkout: |
+            docs/reference/access/api-routes.json
+          sparse-checkout-cone-mode: false
+
       - name: Frontend unit/component tests
         working-directory: tpfwb-frontend
+        env:
+          TPFWB_BACKEND_DIR: ${{ github.workspace }}/.backend-checkout
         run: npm test
 
   # 4) Mobile compiles + tests against the UNRELEASED shared build.

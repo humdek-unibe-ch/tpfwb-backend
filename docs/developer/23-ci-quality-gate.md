@@ -8,7 +8,7 @@ SPDX-License-Identifier: MPL-2.0
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-23 (GitHub Actions pinned by commit, D374); 2026-12-23 (Redis 8, D375); 2026-12-23 (composer audit after the Symfony 7.4 update); 2026-12-23 (MySQL 8.4, D345); 2026-12-08 (Deptrac step added to `core-backend-check`; this doc's plugin-host steps unchanged).
+Last verified: 2026-12-24 (`package-audit` replaces the advisory audit step; `e2e-access`, `e2e-a11y` and `e2e-web` in the check lists; D373); 2026-12-23 (GitHub Actions pinned by commit, D374); 2026-12-23 (Redis 8, D375); 2026-12-23 (composer audit after the Symfony 7.4 update); 2026-12-23 (MySQL 8.4, D345); 2026-12-08 (Deptrac step added to `core-backend-check`; this doc's plugin-host steps unchanged).
 Source of truth: Runtime code, configuration, migrations, and tests in this repository.
 
 The workflow at `.github/workflows/plugin-host-check.yml` is the backend
@@ -32,20 +32,19 @@ database-backed checks.
 | 1 | `composer validate --strict` | strict | no |
 | 2 | `composer install` (cached, `--no-scripts`) | strict | no |
 | 3 | Prepare test env (`.env` + JWT keys) | setup | no |
-| 4 | `composer audit` | **advisory** | no |
-| 5 | License headers (`composer headers:check`) | strict | no |
-| 6 | PHP syntax lint (`php -l`, whole tree) | strict | no |
-| 7 | Self-contained JSON Schemas (manifest/registry/lock + request) compile as Draft-07 | strict | no |
-| 8 | Response JSON Schema fragments are well-formed + present | strict | no |
-| 9 | PHPUnit `unit` suite (DB-free plugin-host tests) | strict | no |
-| 10 | `lint:yaml config --parse-tags` | strict | no |
-| 11 | `lint:container` (whole DI graph) | strict | no |
-| 12 | Create test DB (`doctrine:database:create`) | strict | **yes** |
-| 13 | Run migrations (`doctrine:migrations:migrate`) | strict | **yes** |
-| 14 | `doctrine:schema:validate` (mapping **and** live-DB sync) | strict | **yes** |
-| 15 | Plugin CLI smoke (every required command + `--help`) | strict | yes (kernel) |
-| 16 | Plugin DI autowiring (key services wireable) | strict | yes (kernel) |
-| 17 | `tpfwb:plugin:doctor --ci` | strict (error-only) | **yes** |
+| 4 | License headers (`composer headers:check`) | strict | no |
+| 5 | PHP syntax lint (`php -l`, whole tree) | strict | no |
+| 6 | Self-contained JSON Schemas (manifest/registry/lock + request) compile as Draft-07 | strict | no |
+| 7 | Response JSON Schema fragments are well-formed + present | strict | no |
+| 8 | PHPUnit `unit` suite (DB-free plugin-host tests) | strict | no |
+| 9 | `lint:yaml config --parse-tags` | strict | no |
+| 10 | `lint:container` (whole DI graph) | strict | no |
+| 11 | Create test DB (`doctrine:database:create`) | strict | **yes** |
+| 12 | Run migrations (`doctrine:migrations:migrate`) | strict | **yes** |
+| 13 | `doctrine:schema:validate` (mapping **and** live-DB sync) | strict | **yes** |
+| 14 | Plugin CLI smoke (every required command + `--help`) | strict | yes (kernel) |
+| 15 | Plugin DI autowiring (key services wireable) | strict | yes (kernel) |
+| 16 | `tpfwb:plugin:doctor --ci` | strict (error-only) | **yes** |
 
 > **PHPStan and Deptrac are not run here.** Static analysis is the separate,
 > strict [`core-backend-check`](./24-core-phpstan-gate.md) gate, which runs
@@ -92,12 +91,9 @@ Mercure hub reachability probe (no hub runs in CI).
 
 - **Strict** steps fail the build. There is no `|| true` anywhere in the
   workflow.
-- **Advisory**: only `composer audit` (`continue-on-error: true`). After
-  the Symfony 7.4 package update of 2026-12-23, `composer audit --locked`
-  reports no advisory. The step stays advisory on this gate; a later
-  security-gate part of the release-readiness task may make a failing
-  audit block a pull request (D373). Everything the audit prints is still
-  visible in the logs.
+- There is no advisory step. Holes in packages are checked by the separate
+  `package-audit` workflow, which fails a pull request (D373); see
+  [When the package audit is red](./branch-merge-order.md#when-the-package-audit-is-red).
 
 ## Plugin doctor CI contract
 
@@ -135,6 +131,12 @@ with `composer phpstan` and `composer deptrac`.
 The status-check name GitHub matches is the **workflow `name:`** (or the job
 name when a workflow has multiple jobs). The names below are the workflow names.
 
+### Every repository
+
+| Check | Workflow | Gate | Required on |
+|-------|----------|------|-------------|
+| `package-audit` | `package-audit.yml` | no shipped package has a known high or critical hole (D373) | `main`, `release/*` |
+
 ### Backend (`tpfwb-backend`)
 
 | Check | Workflow | Gate | Required on |
@@ -160,6 +162,8 @@ name when a workflow has multiple jobs). The names below are the workflow names.
 | `frontend-tests` | `frontend-tests.yml` | Vitest + lint (coverage advisory) | `main`, `release/*` |
 | `plugin-runtime-check` | `plugin-runtime-check.yml` | plugin ESM runtime contract | `main`, `release/*` |
 | `e2e-golden` | `e2e-golden.yml` | Playwright golden + a11y (axe) | `release/*` |
+| `e2e-access` | `e2e-access.yml` | least-privilege walk of the admin | `release/*` (and on PRs that touch admin or access files) |
+| `e2e-a11y` | `e2e-a11y.yml` | axe on public pages, every public style and two admin screens | `release/*` (and on PRs that touch the public styles or the theme) |
 | `publish-verify` | `publish-verify.yml` | build/publish verification | `release/*` |
 | `lighthouse`, `visual-snapshots` | resp. workflows | performance / visual regression | **advisory** (promote when stable) |
 
@@ -168,6 +172,7 @@ name when a workflow has multiple jobs). The names below are the workflow names.
 | Check | Workflow | Gate | Required on |
 |-------|----------|------|-------------|
 | `mobile-parity` | `plugin-mobile-check.yml` | mobile renderer parity + `node --test` | `main`, `release/*` |
+| `e2e-web` | `e2e-web.yml` | the web journeys of the app, on its web export | `main`, `release/*` |
 
 ### Plugin repos
 
