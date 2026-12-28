@@ -3,7 +3,7 @@
 Audience: Operators, release engineers.
 Status: active.
 Applies to: TPF Workbench Symfony backend production images.
-Last verified: 2026-12-16 (scheduler per-run limit is `SCHEDULED_JOBS_LIMIT`, D316); 2026-11-30 (scheduler loop command).
+Last verified: 2026-12-24 (`pcntl`, F95); 2026-12-16 (scheduler per-run limit is `SCHEDULED_JOBS_LIMIT`, D316); 2026-11-30 (scheduler loop command).
 Source of truth: `docker/Dockerfile`, `docker/.env.image-defaults`, `.github/workflows/docker-release.yml`, `docker/license-policy.json`, `scripts/check-license-policy.php`.
 
 The backend ships three production Docker images that the unified registry's core
@@ -18,9 +18,11 @@ published, scanned, SBOM'd, license-checked, and signed by one CI workflow.
 | `worker` | `ghcr.io/<owner>/tpfwb-worker` | Messenger consumer | `messenger:consume plugin_ops` |
 | `scheduler` | `ghcr.io/<owner>/tpfwb-scheduler` | Due-jobs loop | `/usr/local/bin/tpfwb-scheduler` (`docker/scheduler/prod-entrypoint.sh`): `app:scheduled-jobs:execute-due --limit=$SCHEDULED_JOBS_LIMIT` (default 50) `--concurrency=$SCHEDULED_JOBS_CONCURRENCY` (default 4), then `app:scheduled-jobs:wait` up to `$SCHEDULED_JOBS_TICK_SECONDS` (default 60) |
 
-All three share the same `base` (FrankenPHP + `intl`, `pdo_mysql`, `zip`, `opcache`)
+All three share the same `base` (FrankenPHP + `intl`, `pdo_mysql`, `zip`, `opcache`, `pcntl`)
 and `vendor` (`composer install --no-dev --classmap-authoritative`) stages, so the
-source + dependencies are identical across them.
+source + dependencies are identical across them. `pcntl` lets the worker's Messenger
+consumer hear the stop signal of Docker, so it finishes its running plugin operation
+before it ends (F95).
 
 The web image is served by FrankenPHP (Caddy + PHP). Operators never write nginx or
 Caddy config; the TPF Workbench Manager's Traefik proxy terminates TLS and routes to port
