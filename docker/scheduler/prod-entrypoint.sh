@@ -20,13 +20,22 @@ echo "tpfwb-scheduler: due-job loop every ${tick_seconds}s (limit=${limit}, conc
 # limit is --limit from SCHEDULED_JOBS_LIMIT.
 woken=""
 
-while true; do
+# Docker stops the container with TERM. A running tick ends first, an idle wait ends at once (F95).
+stopping=""
+trap 'stopping=1' TERM INT
+wait_file="$(mktemp)"
+
+while [ -z "${stopping}" ]; do
   if ! php bin/console app:scheduled-jobs:execute-due --limit="${limit}" --concurrency="${concurrency}" ${woken} --env="${APP_ENV:-prod}" --no-interaction; then
     echo "tpfwb-scheduler: tick failed; continuing after ${tick_seconds}s" >&2
   fi
-  waited="$(php bin/console app:scheduled-jobs:wait --timeout="${tick_seconds}" --env="${APP_ENV:-prod}" --no-interaction || true)"
-  case "${waited}" in
+  if [ -n "${stopping}" ]; then break; fi
+  # In the background, because the shell runs a trap only after a foreground command has ended.
+  php bin/console app:scheduled-jobs:wait --timeout="${tick_seconds}" --env="${APP_ENV:-prod}" --no-interaction > "${wait_file}" &
+  wait $! || true
+  case "$(cat "${wait_file}")" in
     *woken*) woken="--woken" ;;
     *) woken="" ;;
   esac
 done
+echo "tpfwb-scheduler: stopped"

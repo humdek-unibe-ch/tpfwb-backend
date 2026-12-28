@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- F95: worker and scheduler finish their running plugin operation or tick when Docker stops them; the images have `pcntl`
 - Fixed: installing or updating a plugin with a missing or wrong signature answers `422 plugin_signature_invalid` with the reason, not an unexpected error; it was refused before too
 - Fixed: a fresh install no longer stops when the plugin worker created its queue table before the first migration (F800)
 - `package-audit` fails a pull request on a high or critical hole in a shipped package; updates arrive as one pull request a week (D373)
