@@ -34,10 +34,11 @@ WORKDIR /app
 
 # curl is used by the container HEALTHCHECK; the rest are PHP extensions the app
 # needs (Doctrine/MySQL, intl, zip) plus opcache for production.
+# pcntl lets the worker finish its running plugin operation when Docker stops it (F95).
 RUN apt-get update \
     && apt-get install -y --no-install-recommends curl \
     && rm -rf /var/lib/apt/lists/* \
-    && install-php-extensions intl pdo_mysql zip opcache
+    && install-php-extensions intl pdo_mysql zip opcache pcntl
 
 RUN cp "$PHP_INI_DIR/php.ini-production" "$PHP_INI_DIR/php.ini"
 COPY docker/php/conf.d/app.prod.ini $PHP_INI_DIR/conf.d/zz-app.ini

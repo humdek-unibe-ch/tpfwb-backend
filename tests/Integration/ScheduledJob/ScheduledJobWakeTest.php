@@ -172,6 +172,25 @@ final class ScheduledJobWakeTest extends QaKernelTestCase
         }
     }
 
+    /**
+     * F95: the loop ends after its running tick, and the image has the extension Messenger needs to hear the signal.
+     * CI's test job has no Docker, so this reads the text; `tests/fixtures/scheduler/fake-php.sh` runs the script for real.
+     */
+    public function testTheProductionLoopAndItsImageHandleTheStopSignal(): void
+    {
+        $root = dirname(__DIR__, 3);
+        $script = (string) file_get_contents($root . '/docker/scheduler/prod-entrypoint.sh');
+
+        self::assertStringContainsString("trap 'stopping=1' TERM INT", $script);
+        self::assertStringContainsString('wait $! || true', $script);
+        self::assertStringContainsString('while [ -z "${stopping}" ]', $script);
+        self::assertStringNotContainsString('while true', $script);
+        self::assertMatchesRegularExpression(
+            '/install-php-extensions[^\n]*\bpcntl\b/',
+            (string) file_get_contents($root . '/docker/Dockerfile'),
+        );
+    }
+
     // -- the tick after a wake -------------------------------------------------------------
 
     public function testATickAfterARunTakesADueNowJob(): void
