@@ -100,6 +100,7 @@ class AdminPageController extends AbstractController
             $pageWithFields = $this->adminPageService->getPageWithFields($page_id);
             // Per caller, after the cached page is read: what this person may do with it.
             $pageWithFields['rights'] = $this->adminPageService->pageRightsForCurrentUser($page_id);
+            $pageWithFields['seen_by'] = $this->adminPageService->groupsThatSee($page_id);
             // The draft version is read fresh, after the cached page: a client sends it back with its next write.
             $draftVersion = $this->draftVersions->current($page_id) ?? 1;
             $pageWithFields['draft_version'] = $draftVersion;

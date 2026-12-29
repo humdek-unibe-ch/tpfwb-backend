@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- `GET /admin/pages/{page_id}` names the groups that see the page (`seen_by`), for the new page editor
 - A local demo database: `app:demo:fill` (dev and test only) fills an empty database with three made-up studies
 - Fixed: the scheduled jobs list, a job's detail and cancelling a job no longer fail when the mail of an action holds an umlaut or an accent
 - Security: `egulias/email-validator` 4.0.7 (GHSA-gqww-hx7q-rvqm, GHSA-8fc8-4g95-gg3h) and `masterminds/html5` 2.13.1 (GHSA-c8mh-53w2-xfxq)

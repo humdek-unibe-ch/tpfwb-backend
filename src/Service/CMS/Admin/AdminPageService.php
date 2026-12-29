@@ -10,6 +10,7 @@ namespace App\Service\CMS\Admin;
 use App\Entity\Page;
 use App\Exception\NameTakenException;
 use App\Exception\ServiceException;
+use App\Repository\AclRepository;
 use App\Repository\PageRepository;
 use App\Repository\RoleDataAccessRepository;
 use App\Service\Auth\UserContextService;
@@ -75,6 +76,7 @@ class AdminPageService extends BaseService
         private readonly AdminPageWriter $writer,
         private readonly AdminPageLister $lister,
         private readonly ClockInterface $clock,
+        private readonly AclRepository $aclRepository,
     ) {
     }
 
@@ -182,6 +184,16 @@ class AdminPageService extends BaseService
         }
 
         return $rights;
+    }
+
+    /**
+     * The groups that see the page. Read fresh: a renamed or deleted group must not wait for the cached page.
+     *
+     * @return list<array{id: int, name: string}>
+     */
+    public function groupsThatSee(int $pageId): array
+    {
+        return $this->aclRepository->groupsThatSeePage($pageId);
     }
 
     /**

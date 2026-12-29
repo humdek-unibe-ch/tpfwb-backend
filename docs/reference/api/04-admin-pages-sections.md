@@ -3,7 +3,7 @@
 Audience: Developers and integrators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-17 (sixth section setting `track_clicks`; D321); 2026-12-16 (`GET /admin/pages/{page_id}/settings-history`, journal kind `settings_page`, D319; saving `data_config` runs `DataConfigValidator`; a string filter, a missing limit or sort, and a limit outside 1 to 1000 are refused, D304, D322); 2026-12-09 (text store, task `2026-12-04-text-store` part 1: the samples of a page and a section are real answers; a field has `translatable`; a text is saved per real language, a property has no language and no `language_id: 1`; the five settings of a section are properties; no `global_fields`; `itemTexts` and `item_texts` carry the words of an option or a list column; `reused_values`; the section bundle is `tpfwb/section-bundle` 3.0; part 2: `itemTexts` carry `childId` for the text of a child item, a choice of a list control or a field of a data source entry, a word inside the JSON of a structured property answers `400 text_in_structure`, and a list style answers `400 invalid_list_config` first); 2026-12-04 (the two add-section routes take `sections` only and answer an array; page kinds: list `is_system` / `is_settings`, `rights.can_delete`, delete 403 for system and settings, new pages type `content`); 2026-12-03 (the version routes also need the page grant).
+Last verified: 2026-12-29 (`GET /admin/pages/{page_id}`: `seen_by`); 2026-12-17 (sixth section setting `track_clicks`; D321); 2026-12-16 (`GET /admin/pages/{page_id}/settings-history`, journal kind `settings_page`, D319; saving `data_config` runs `DataConfigValidator`; a string filter, a missing limit or sort, and a limit outside 1 to 1000 are refused, D304, D322); 2026-12-09 (text store, task `2026-12-04-text-store` part 1: the samples of a page and a section are real answers; a field has `translatable`; a text is saved per real language, a property has no language and no `language_id: 1`; the five settings of a section are properties; no `global_fields`; `itemTexts` and `item_texts` carry the words of an option or a list column; `reused_values`; the section bundle is `tpfwb/section-bundle` 3.0; part 2: `itemTexts` carry `childId` for the text of a child item, a choice of a list control or a field of a data source entry, a word inside the JSON of a structured property answers `400 text_in_structure`, and a list style answers `400 invalid_list_config` first); 2026-12-04 (the two add-section routes take `sections` only and answer an array; page kinds: list `is_system` / `is_settings`, `rights.can_delete`, delete 403 for system and settings, new pages type `content`); 2026-12-03 (the version routes also need the page grant).
 Source of truth: Controllers, JSON schemas, route definitions, and exported types in this repository.
 
 ## Overview
@@ -166,6 +166,7 @@ Retrieve detailed information about a specific page including its fields and tra
     ],
     "routes": [],
     "rights": { "can_update": true, "can_delete": true, "can_publish": true },
+    "seen_by": [{ "id": 3, "name": "subject" }],
     "draft_version": 1
   }
 }
@@ -193,6 +194,11 @@ role gets all — except `can_delete`, which is always `false` for system and
 settings pages (page type kind), for every caller. It is computed per request
 after the cached page is read and is never cached with it. The server still
 checks every write on its own.
+
+**Who sees the page:** `data.seen_by` lists the live groups with `select` on the
+page, by name (`[]`: no group). A page with `openAccess: true` is seen by
+everybody, whatever stands there. Like `rights` it is read on every request and
+never cached with the page; it needs no group right, only the read of the page.
 
 List items (`GET /admin/pages`) also carry `is_system` and `is_settings`
 (booleans derived from `page_types.kind`) and `id_page_types` (the FK; clients

@@ -31,6 +31,19 @@
                     "required": ["can_update", "can_delete", "can_publish"],
                     "additionalProperties": false
                 },
+                "seen_by": {
+                    "type": "array",
+                    "description": "The live groups whose members see the page, by name; empty: no group. A page with openAccess is seen by everybody whatever stands here.",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": { "type": "integer" },
+                            "name": { "type": "string" }
+                        },
+                        "required": ["id", "name"],
+                        "additionalProperties": false
+                    }
+                },
                 "routes": {
                     "type": "array",
                     "description": "DB-driven public routes for this page (issue #30), round-tripped by the locked Routes panel",
@@ -52,7 +65,7 @@
                     }
                 }
             },
-            "required": ["page", "fields", "routes", "rights", "draft_version"]
+            "required": ["page", "fields", "routes", "rights", "seen_by", "draft_version"]
         }
     },
     "required": ["data"]

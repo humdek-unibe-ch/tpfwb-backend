@@ -111,4 +111,27 @@ class AclRepository extends ServiceEntityRepository
             ->fetchAllAssociative();
     }
 
+    /**
+     * The live groups whose members see the page, by name. Open access is not a group: the page says it itself.
+     *
+     * @return list<array{id: int, name: string}>
+     */
+    public function groupsThatSeePage(int $pageId): array
+    {
+        $rows = $this->getEntityManager()->getConnection()->executeQuery(
+            'SELECT g.id, g.name FROM page_acl_groups acl JOIN `groups` g ON g.id = acl.id_groups
+             WHERE acl.id_pages = :pageId AND acl.acl_select = 1 AND g.deleted_at IS NULL ORDER BY g.name, g.id',
+            ['pageId' => $pageId],
+            ['pageId' => ParameterType::INTEGER],
+        )->fetchAllAssociative();
+
+        return array_map(
+            static fn (array $row): array => [
+                'id' => is_numeric($row['id']) ? (int) $row['id'] : 0,
+                'name' => is_string($row['name']) ? $row['name'] : '',
+            ],
+            $rows,
+        );
+    }
+
 }

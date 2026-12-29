@@ -206,6 +206,41 @@ final class PageRightsTest extends QaWebTestCase
         self::assertNotSame(Response::HTTP_FORBIDDEN, $this->client->getResponse()->getStatusCode());
     }
 
+    /** The editor shows who sees a page: live groups by name, also for a caller without any group right. */
+    public function testThePageNamesTheLiveGroupsThatSeeIt(): void
+    {
+        $adminToken = $this->loginAsQaAdmin();
+        $group = $this->assertEnvelopeSuccess(
+            $this->jsonRequest('POST', '/cms-api/v1/admin/groups', [
+                'name' => 'qa_page_seen_by',
+                'description' => 'QA page seen by',
+                'add_to_new_pages' => true,
+            ], $adminToken),
+            Response::HTTP_CREATED,
+        );
+        $groupId = self::asInt($group['id'] ?? null);
+        $pageId = $this->createPage('qa_seen_by', $this->editorToken);
+
+        self::assertContains(['id' => $groupId, 'name' => 'qa_page_seen_by'], $this->seenBy($pageId, $this->editorToken));
+
+        // Marking the group deleted takes it off at once: the names never come from the cached page.
+        $this->assertEnvelopeSuccess(
+            $this->jsonRequest('DELETE', '/cms-api/v1/admin/groups/' . $groupId, null, $adminToken),
+        );
+        self::assertNotContains(['id' => $groupId, 'name' => 'qa_page_seen_by'], $this->seenBy($pageId, $this->editorToken));
+    }
+
+    /** @return array<mixed> */
+    private function seenBy(int $pageId, string $token): array
+    {
+        $this->rightsOf($pageId, $token); // also checks the answer against its schema
+        $data = $this->assertEnvelopeSuccess($this->jsonRequest('GET', '/cms-api/v1/admin/pages/' . $pageId, null, $token));
+        $seenBy = $data['seen_by'] ?? null;
+        self::assertIsArray($seenBy);
+
+        return $seenBy;
+    }
+
     private function publish(int $pageId, string $token): int
     {
         $published = $this->assertEnvelopeSuccess(
