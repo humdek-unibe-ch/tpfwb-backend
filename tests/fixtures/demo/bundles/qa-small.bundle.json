@@ -1,0 +1,88 @@
+{
+  "format": "tpfwb/page-bundle",
+  "version": "3.0",
+  "exported_at": "2026-12-29T00:00:00+00:00",
+  "core_version": "0.1.x",
+  "title": "QA demo",
+  "description": "A small demo page with a log form for the filler tests.",
+  "tags": ["qa"],
+  "data_tables": [
+    {
+      "owner_section_name": "qa-demo-form",
+      "columns": ["mood", "note"],
+      "rows": []
+    }
+  ],
+  "pages": [
+    {
+      "keyword": "qa-demo",
+      "surface": "public",
+      "page_access_type": "mobile_and_web",
+      "headless": false,
+      "open_access": false,
+      "url": "/qa-demo",
+      "parent_keyword": null,
+      "is_system": false,
+      "texts": {
+        "title": {
+          "de-CH": "QA Demo",
+          "en-GB": "QA Demo"
+        }
+      },
+      "routes": [
+        {
+          "path_pattern": "/qa-demo",
+          "requirements": null,
+          "is_canonical": true,
+          "is_active": true,
+          "priority": 0
+        }
+      ],
+      "sections": [
+        {
+          "section_name": "qa-demo-form",
+          "style_name": "form-log",
+          "properties": {
+            "track_clicks": "1"
+          },
+          "texts": {
+            "alert_success": {
+              "de-CH": "Gespeichert.",
+              "en-GB": "Saved."
+            }
+          },
+          "children": [
+            {
+              "section_name": "qa-demo-mood",
+              "style_name": "text-input",
+              "properties": {
+                "name": "mood",
+                "is_required": "1"
+              },
+              "texts": {
+                "label": {
+                  "de-CH": "Stimmung",
+                  "en-GB": "Mood"
+                }
+              }
+            },
+            {
+              "section_name": "qa-demo-note",
+              "style_name": "textarea",
+              "properties": {
+                "name": "note",
+                "rows": "3"
+              },
+              "texts": {
+                "label": {
+                  "de-CH": "Notiz",
+                  "en-GB": "Note"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

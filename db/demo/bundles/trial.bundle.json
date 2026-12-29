@@ -1,0 +1,284 @@
+{
+  "format": "tpfwb/page-bundle",
+  "version": "3.0",
+  "exported_at": "2026-12-29T00:00:00+00:00",
+  "core_version": "0.1.x",
+  "title": "Sleep trial",
+  "description": "A finished randomized sleep trial with a baseline and a follow-up record form.",
+  "tags": ["demo", "trial"],
+  "data_tables": [
+    {
+      "owner_section_name": "baseline-form",
+      "columns": ["quality", "caffeine", "comment"],
+      "rows": []
+    },
+    {
+      "owner_section_name": "followup-form",
+      "columns": ["quality", "caffeine", "comment"],
+      "rows": []
+    }
+  ],
+  "pages": [
+    {
+      "keyword": "sleep-trial",
+      "surface": "public",
+      "page_access_type": "mobile_and_web",
+      "headless": false,
+      "open_access": false,
+      "url": "/sleep-trial",
+      "parent_keyword": null,
+      "is_system": false,
+      "texts": {
+        "title": {
+          "de-CH": "Schlafstudie",
+          "en-GB": "Sleep trial"
+        }
+      },
+      "routes": [
+        {
+          "path_pattern": "/sleep-trial",
+          "requirements": null,
+          "is_canonical": true,
+          "is_active": true,
+          "priority": 0
+        }
+      ],
+      "sections": [
+        {
+          "section_name": "sleep-trial-title",
+          "style_name": "title",
+          "texts": {
+            "content": {
+              "de-CH": "Schlafstudie",
+              "en-GB": "Sleep trial"
+            }
+          }
+        },
+        {
+          "section_name": "sleep-trial-text",
+          "style_name": "text",
+          "texts": {
+            "text": {
+              "de-CH": "Diese Studie ist beendet. Die Zuteilung bleibt gespeichert.",
+              "en-GB": "This study is over. The allocation stays stored."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "keyword": "sleep-baseline",
+      "surface": "public",
+      "page_access_type": "mobile_and_web",
+      "headless": false,
+      "open_access": false,
+      "url": "/sleep-baseline",
+      "parent_keyword": null,
+      "is_system": false,
+      "texts": {
+        "title": {
+          "de-CH": "Schlaf: Ausgangslage",
+          "en-GB": "Sleep: baseline"
+        }
+      },
+      "routes": [
+        {
+          "path_pattern": "/sleep-baseline",
+          "requirements": null,
+          "is_canonical": true,
+          "is_active": true,
+          "priority": 0
+        }
+      ],
+      "sections": [
+        {
+          "section_name": "baseline-form",
+          "style_name": "form-record",
+          "properties": {
+            "name": "baseline-form",
+            "own_entries_only": "1"
+          },
+          "texts": {
+            "alert_success": {
+              "de-CH": "Gespeichert.",
+              "en-GB": "Saved."
+            }
+          },
+          "children": [
+            {
+              "section_name": "baseline-quality",
+              "style_name": "radio",
+              "properties": {
+                "name": "quality",
+                "is_required": "1",
+                "radio_options": [
+                  { "value": "1", "sort": 1 },
+                  { "value": "2", "sort": 2 },
+                  { "value": "3", "sort": 3 },
+                  { "value": "4", "sort": 4 },
+                  { "value": "5", "sort": 5 }
+                ]
+              },
+              "texts": {
+                "label": {
+                  "de-CH": "Schlafqualität",
+                  "en-GB": "Sleep quality"
+                },
+                "radio_options.1": { "de-CH": "1", "en-GB": "1" },
+                "radio_options.2": { "de-CH": "2", "en-GB": "2" },
+                "radio_options.3": { "de-CH": "3", "en-GB": "3" },
+                "radio_options.4": { "de-CH": "4", "en-GB": "4" },
+                "radio_options.5": { "de-CH": "5", "en-GB": "5" }
+              }
+            },
+            {
+              "section_name": "baseline-caffeine",
+              "style_name": "select",
+              "properties": {
+                "name": "caffeine",
+                "is_required": "1",
+                "options": [
+                  { "value": "none", "sort": 1 },
+                  { "value": "one", "sort": 2 },
+                  { "value": "two", "sort": 3 },
+                  { "value": "more", "sort": 4 }
+                ]
+              },
+              "texts": {
+                "label": {
+                  "de-CH": "Koffein am Vortag",
+                  "en-GB": "Caffeine the day before"
+                },
+                "options.none": { "de-CH": "keines", "en-GB": "none" },
+                "options.one": { "de-CH": "eine Tasse", "en-GB": "one cup" },
+                "options.two": { "de-CH": "zwei Tassen", "en-GB": "two cups" },
+                "options.more": { "de-CH": "mehr", "en-GB": "more" }
+              }
+            },
+            {
+              "section_name": "baseline-comment",
+              "style_name": "textarea",
+              "properties": {
+                "name": "comment",
+                "rows": "3"
+              },
+              "texts": {
+                "label": {
+                  "de-CH": "Kommentar",
+                  "en-GB": "Comment"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "keyword": "sleep-followup",
+      "surface": "public",
+      "page_access_type": "mobile_and_web",
+      "headless": false,
+      "open_access": false,
+      "url": "/sleep-followup",
+      "parent_keyword": null,
+      "is_system": false,
+      "texts": {
+        "title": {
+          "de-CH": "Schlaf: Nachkontrolle",
+          "en-GB": "Sleep: follow-up"
+        }
+      },
+      "routes": [
+        {
+          "path_pattern": "/sleep-followup",
+          "requirements": null,
+          "is_canonical": true,
+          "is_active": true,
+          "priority": 0
+        }
+      ],
+      "sections": [
+        {
+          "section_name": "followup-form",
+          "style_name": "form-record",
+          "properties": {
+            "name": "followup-form",
+            "own_entries_only": "1"
+          },
+          "texts": {
+            "alert_success": {
+              "de-CH": "Gespeichert.",
+              "en-GB": "Saved."
+            }
+          },
+          "children": [
+            {
+              "section_name": "followup-quality",
+              "style_name": "radio",
+              "properties": {
+                "name": "quality",
+                "is_required": "1",
+                "radio_options": [
+                  { "value": "1", "sort": 1 },
+                  { "value": "2", "sort": 2 },
+                  { "value": "3", "sort": 3 },
+                  { "value": "4", "sort": 4 },
+                  { "value": "5", "sort": 5 }
+                ]
+              },
+              "texts": {
+                "label": {
+                  "de-CH": "Schlafqualität",
+                  "en-GB": "Sleep quality"
+                },
+                "radio_options.1": { "de-CH": "1", "en-GB": "1" },
+                "radio_options.2": { "de-CH": "2", "en-GB": "2" },
+                "radio_options.3": { "de-CH": "3", "en-GB": "3" },
+                "radio_options.4": { "de-CH": "4", "en-GB": "4" },
+                "radio_options.5": { "de-CH": "5", "en-GB": "5" }
+              }
+            },
+            {
+              "section_name": "followup-caffeine",
+              "style_name": "select",
+              "properties": {
+                "name": "caffeine",
+                "is_required": "1",
+                "options": [
+                  { "value": "none", "sort": 1 },
+                  { "value": "one", "sort": 2 },
+                  { "value": "two", "sort": 3 },
+                  { "value": "more", "sort": 4 }
+                ]
+              },
+              "texts": {
+                "label": {
+                  "de-CH": "Koffein am Vortag",
+                  "en-GB": "Caffeine the day before"
+                },
+                "options.none": { "de-CH": "keines", "en-GB": "none" },
+                "options.one": { "de-CH": "eine Tasse", "en-GB": "one cup" },
+                "options.two": { "de-CH": "zwei Tassen", "en-GB": "two cups" },
+                "options.more": { "de-CH": "mehr", "en-GB": "more" }
+              }
+            },
+            {
+              "section_name": "followup-comment",
+              "style_name": "textarea",
+              "properties": {
+                "name": "comment",
+                "rows": "3"
+              },
+              "texts": {
+                "label": {
+                  "de-CH": "Kommentar",
+                  "en-GB": "Comment"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+[
+  { "screen": "page-editor", "what": "sections on two pages", "sql": "SELECT COUNT(*) FROM (SELECT id_sections FROM rel_pages_sections GROUP BY id_sections HAVING COUNT(DISTINCT id_pages) >= 2) shared", "min": 1 },
+  { "screen": "unused-sections", "what": "unused sections", "sql": "SELECT COUNT(*) FROM sections s WHERE NOT EXISTS (SELECT 1 FROM rel_sections_hierarchy h WHERE h.id_child_section = s.id) AND NOT EXISTS (SELECT 1 FROM rel_pages_sections p WHERE p.id_sections = s.id)", "min": 2 },
+  { "screen": "registration-codes", "what": "used codes", "sql": "SELECT COUNT(*) FROM validation_codes WHERE consumed IS NOT NULL OR id_users IS NOT NULL", "min": 3 },
+  { "screen": "translations", "what": "system texts", "sql": "SELECT COUNT(*) FROM texts t INNER JOIN lookups l ON l.id = t.id_text_owner_kinds WHERE l.type_code = 'textOwnerKinds' AND l.lookup_code = 'system'", "min": 5 },
+  { "screen": "global-values", "what": "global values", "sql": "SELECT COUNT(DISTINCT t.text_key) FROM texts t INNER JOIN lookups l ON l.id = t.id_text_owner_kinds WHERE l.type_code = 'textOwnerKinds' AND l.lookup_code = 'global'", "min": 8 },
+  { "screen": "page-editor", "what": "pages", "sql": "SELECT COUNT(*) FROM pages WHERE deleted_at IS NULL", "min": 46 },
+  { "screen": "page-editor", "what": "never published", "sql": "SELECT COUNT(*) FROM pages WHERE deleted_at IS NULL AND published_json IS NULL", "min": 3 },
+  { "screen": "page-editor", "what": "deleted pages", "sql": "SELECT COUNT(*) FROM pages WHERE deleted_at IS NOT NULL", "min": 1 },
+  { "screen": "assets", "what": "assets", "sql": "SELECT COUNT(*) FROM assets WHERE deleted_at IS NULL", "min": 22 },
+  { "screen": "assets", "what": "deleted assets", "sql": "SELECT COUNT(*) FROM assets WHERE deleted_at IS NOT NULL", "min": 2 },
+  { "screen": "assets", "what": "folders", "sql": "SELECT COUNT(*) FROM assets_folders WHERE deleted_at IS NULL", "min": 8 },
+  { "screen": "registration-codes", "what": "codes", "sql": "SELECT COUNT(*) FROM validation_codes", "min": 40 },
+  { "screen": "languages", "what": "languages", "sql": "SELECT COUNT(*) FROM languages WHERE deleted_at IS NULL", "min": 3 },
+  { "screen": "cms-apps", "what": "live apps", "sql": "SELECT COUNT(*) FROM cms_apps WHERE deleted_at IS NULL", "min": 5 },
+  { "screen": "menus", "what": "items of the web header menu", "sql": "SELECT COUNT(*) FROM navigation_menu_items i INNER JOIN navigation_menus m ON m.id = i.id_navigation_menus INNER JOIN lookups l ON l.id = m.id_navigation_menu_key WHERE l.type_code = 'navigationMenuKeys' AND l.lookup_code = 'web_header'", "min": 6 },
+  { "screen": "translations", "what": "missing translations", "sql": "SELECT COUNT(*) FROM texts t INNER JOIN languages en ON en.id = t.id_languages AND en.locale = 'en-GB' WHERE NOT EXISTS (SELECT 1 FROM texts f INNER JOIN languages fr ON fr.id = f.id_languages AND fr.locale = 'fr-CH' WHERE f.owner_id = t.owner_id AND f.text_key = t.text_key AND f.id_text_owner_kinds = t.id_text_owner_kinds)", "min": 20 }
+]

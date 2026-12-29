@@ -1,0 +1,1070 @@
+{
+    "format": "tpfwb/page-bundle",
+    "version": "3.0",
+    "exported_at": "2026-07-06T00:00:00+00:00",
+    "core_version": "0.1.x",
+    "title": "Team members",
+    "description": "A polished team directory: portrait cards and profile pages for visitors, and a managed list with portrait upload for editors.",
+    "tags": [
+        "cms-in-cms",
+        "list + detail",
+        "file upload",
+        "translatable"
+    ],
+    "_comment": "Flagship CMS-in-CMS template: a Team Members app in three pages. PUBLIC: /team-members renders a responsive card grid (portrait or initials, role badge, bio, contact links) and /team-members/{record_id} a shareable profile page; both read the table of the list through \"@section:team-members-cms-list\". CMS: /cms/team-members is ONE entry-form-list that is the form: search, filter by role, add and edit members in a dialog (including the portrait upload, which is public so the pages can show it), delete them and restore earlier versions. The inputs sit directly inside the list. data_tables[] carries the columns and sample rows (import with options.importData=true). The bio is translatable. Content locales: de-CH + en-GB. Pages are not open to guests until you set their access. Import via Admin > CMS Apps > Import template. NOT auto-seeded.",
+    "data_tables": [
+        {
+            "owner_section_name": "team-members-cms-list",
+            "columns": [
+                "name",
+                "role",
+                "email",
+                "bio",
+                "status"
+            ],
+            "rows": [
+                {
+                    "name": "Ada Lovelace",
+                    "role": "Lead",
+                    "email": "ada@example.test",
+                    "bio": {
+                        "en-GB": "Works on the analytical engine and wrote the first published algorithm. Loves turning hard problems into elegant, testable machines.",
+                        "de-CH": "Arbeitet an der analytischen Maschine und schrieb den ersten veröffentlichten Algorithmus. Verwandelt gern knifflige Probleme in elegante, testbare Maschinen."
+                    },
+                    "status": "published"
+                },
+                {
+                    "name": "Alan Turing",
+                    "role": "Researcher",
+                    "email": "alan@example.test",
+                    "bio": {
+                        "en-GB": "Computability, cryptanalysis and the foundations of computer science. Currently asking whether machines can think.",
+                        "de-CH": "Berechenbarkeit, Kryptoanalyse und die Grundlagen der Informatik. Fragt sich derzeit, ob Maschinen denken können."
+                    },
+                    "status": "published"
+                },
+                {
+                    "name": "Grace Hopper",
+                    "role": "Pioneer",
+                    "email": "grace@example.test",
+                    "bio": {
+                        "en-GB": "Built the first compiler and championed machine-independent programming languages. It is easier to ask forgiveness than permission.",
+                        "de-CH": "Baute den ersten Compiler und setzte sich für maschinenunabhängige Programmiersprachen ein. Vergebung erbitten ist einfacher als um Erlaubnis bitten."
+                    },
+                    "status": "published"
+                },
+                {
+                    "name": "Katherine Johnson",
+                    "role": "Analyst",
+                    "email": "katherine@example.test",
+                    "bio": {
+                        "en-GB": "Calculates orbital mechanics by hand and verifies what the machines print. Numbers do not lie when you check them twice.",
+                        "de-CH": "Berechnet Orbitalmechanik von Hand und prüft, was die Maschinen ausdrucken. Zahlen lügen nicht, wenn man sie zweimal kontrolliert."
+                    },
+                    "status": "published"
+                },
+                {
+                    "name": "Margaret Hamilton",
+                    "role": "Director",
+                    "email": "margaret@example.test",
+                    "bio": {
+                        "en-GB": "Leads on-board flight software and coined the term software engineering. Ships systems that keep working when everything else fails.",
+                        "de-CH": "Leitet die Bordsoftware und prägte den Begriff Software Engineering. Liefert Systeme, die weiterlaufen, wenn alles andere ausfällt."
+                    },
+                    "status": "published"
+                },
+                {
+                    "name": "Tim Berners-Lee",
+                    "role": "Architect",
+                    "email": "tim@example.test",
+                    "bio": {
+                        "en-GB": "Connected hypertext to the internet and gave the result away. Believes the web belongs to everyone.",
+                        "de-CH": "Verband Hypertext mit dem Internet und gab das Ergebnis frei. Ist überzeugt, dass das Web allen gehört."
+                    },
+                    "status": "published"
+                }
+            ]
+        }
+    ],
+    "pages": [
+        {
+            "keyword": "cms-team-members",
+            "surface": "cms",
+            "page_access_type": "mobile_and_web",
+            "headless": false,
+            "open_access": false,
+            "url": "/cms/team-members",
+            "parent_keyword": null,
+            "is_system": false,
+            "texts": {
+                "title": {
+                    "de-CH": "Team verwalten",
+                    "en-GB": "Manage team"
+                }
+            },
+            "routes": [
+                {
+                    "path_pattern": "/cms/team-members",
+                    "requirements": null,
+                    "is_canonical": true,
+                    "is_active": true,
+                    "priority": 0
+                }
+            ],
+            "cms_app_role": "cms_list",
+            "sections": [
+                {
+                    "section_name": "team-members-cms-list",
+                    "style_name": "entry-form-list",
+                    "properties": {
+                        "list_key": "team",
+                        "list_layout": "table",
+                        "form_presentation": "modal",
+                        "page_size": "25",
+                        "list_columns": [
+                            {
+                                "field": "name",
+                                "sortable": true,
+                                "searchable": true
+                            },
+                            {
+                                "field": "role",
+                                "sortable": true,
+                                "format": "badge"
+                            },
+                            {
+                                "field": "email",
+                                "searchable": true
+                            },
+                            {
+                                "field": "portrait",
+                                "format": "image"
+                            },
+                            {
+                                "field": "status",
+                                "sortable": true,
+                                "format": "badge"
+                            }
+                        ],
+                        "list_sort": [
+                            {
+                                "field": "name",
+                                "direction": "asc"
+                            }
+                        ],
+                        "list_controls": [
+                            {
+                                "id": "role",
+                                "type": "select",
+                                "field": "role",
+                                "options_from": "data"
+                            }
+                        ],
+                        "quick_actions": [
+                            {
+                                "id": "publish",
+                                "set": {
+                                    "status": "published"
+                                },
+                                "when": {
+                                    "mode": "and",
+                                    "children": [
+                                        {
+                                            "column": "status",
+                                            "operator": "eq",
+                                            "value": "draft"
+                                        }
+                                    ]
+                                }
+                            },
+                            {
+                                "id": "unpublish",
+                                "set": {
+                                    "status": "draft"
+                                },
+                                "when": {
+                                    "mode": "and",
+                                    "children": [
+                                        {
+                                            "column": "status",
+                                            "operator": "eq",
+                                            "value": "published"
+                                        }
+                                    ]
+                                }
+                            }
+                        ],
+                        "own_entries_only": "0",
+                        "allow_create": "1",
+                        "allow_update": "1",
+                        "allow_delete": "1",
+                        "show_history": "1"
+                    },
+                    "texts": {
+                        "title": {
+                            "de-CH": "Teammitglieder",
+                            "en-GB": "Team members"
+                        },
+                        "label_add": {
+                            "de-CH": "Mitglied hinzufügen",
+                            "en-GB": "Add member"
+                        },
+                        "label_empty": {
+                            "de-CH": "Noch keine Teammitglieder.",
+                            "en-GB": "No team members yet."
+                        },
+                        "label_search": {
+                            "de-CH": "Team durchsuchen",
+                            "en-GB": "Search team"
+                        },
+                        "label_confirm_delete": {
+                            "de-CH": "Dieses Mitglied löschen?",
+                            "en-GB": "Delete this member?"
+                        },
+                        "alert_success": {
+                            "de-CH": "Mitglied gespeichert.",
+                            "en-GB": "Member saved."
+                        },
+                        "btn_save_label": {
+                            "de-CH": "Speichern",
+                            "en-GB": "Save"
+                        },
+                        "btn_update_label": {
+                            "de-CH": "Aktualisieren",
+                            "en-GB": "Update"
+                        },
+                        "list_columns.name": {
+                            "de-CH": "Name",
+                            "en-GB": "Name"
+                        },
+                        "list_columns.role": {
+                            "de-CH": "Rolle",
+                            "en-GB": "Role"
+                        },
+                        "list_columns.email": {
+                            "de-CH": "E-Mail",
+                            "en-GB": "Email"
+                        },
+                        "list_columns.portrait": {
+                            "de-CH": "Porträt",
+                            "en-GB": "Portrait"
+                        },
+                        "list_columns.status": {
+                            "de-CH": "Status",
+                            "en-GB": "Status"
+                        },
+                        "list_controls.role": {
+                            "de-CH": "Rolle",
+                            "en-GB": "Role"
+                        },
+                        "quick_actions.publish": {
+                            "de-CH": "Veröffentlichen",
+                            "en-GB": "Publish"
+                        },
+                        "quick_actions.unpublish": {
+                            "de-CH": "Zurückziehen",
+                            "en-GB": "Unpublish"
+                        }
+                    },
+                    "children": [
+                        {
+                            "section_name": "team-members-form-name",
+                            "style_name": "text-input",
+                            "properties": {
+                                "name": "name",
+                                "is_required": "1"
+                            },
+                            "texts": {
+                                "label": {
+                                    "de-CH": "Name",
+                                    "en-GB": "Name"
+                                },
+                                "placeholder": {
+                                    "de-CH": "Vor- und Nachname",
+                                    "en-GB": "First and last name"
+                                }
+                            }
+                        },
+                        {
+                            "section_name": "team-members-form-role",
+                            "style_name": "select",
+                            "properties": {
+                                "name": "role",
+                                "options": [
+                                    {
+                                        "value": "Lead",
+                                        "sort": 1
+                                    },
+                                    {
+                                        "value": "Researcher",
+                                        "sort": 2
+                                    },
+                                    {
+                                        "value": "Pioneer",
+                                        "sort": 3
+                                    },
+                                    {
+                                        "value": "Analyst",
+                                        "sort": 4
+                                    },
+                                    {
+                                        "value": "Director",
+                                        "sort": 5
+                                    },
+                                    {
+                                        "value": "Architect",
+                                        "sort": 6
+                                    }
+                                ],
+                                "value": "Researcher"
+                            },
+                            "texts": {
+                                "label": {
+                                    "de-CH": "Rolle",
+                                    "en-GB": "Role"
+                                },
+                                "options.Lead": {
+                                    "de-CH": "Leitende Entwicklung",
+                                    "en-GB": "Lead Engineer"
+                                },
+                                "options.Researcher": {
+                                    "de-CH": "Forschung",
+                                    "en-GB": "Researcher"
+                                },
+                                "options.Pioneer": {
+                                    "de-CH": "Compiler-Pionierin",
+                                    "en-GB": "Compiler Pioneer"
+                                },
+                                "options.Analyst": {
+                                    "de-CH": "Trajektorienanalyse",
+                                    "en-GB": "Trajectory Analyst"
+                                },
+                                "options.Director": {
+                                    "de-CH": "Softwareleitung",
+                                    "en-GB": "Software Director"
+                                },
+                                "options.Architect": {
+                                    "de-CH": "Web-Architektur",
+                                    "en-GB": "Web Architect"
+                                }
+                            }
+                        },
+                        {
+                            "section_name": "team-members-form-email",
+                            "style_name": "text-input",
+                            "properties": {
+                                "name": "email"
+                            },
+                            "texts": {
+                                "label": {
+                                    "de-CH": "E-Mail",
+                                    "en-GB": "Email"
+                                },
+                                "placeholder": {
+                                    "de-CH": "name@example.test",
+                                    "en-GB": "name@example.test"
+                                }
+                            }
+                        },
+                        {
+                            "section_name": "team-members-form-bio",
+                            "style_name": "textarea",
+                            "properties": {
+                                "name": "bio",
+                                "translatable": "1",
+                                "rows": "4"
+                            },
+                            "texts": {
+                                "label": {
+                                    "de-CH": "Kurzbiografie",
+                                    "en-GB": "Short bio"
+                                },
+                                "description": {
+                                    "de-CH": "Übersetzbar — pro Sprache einen eigenen Text erfassen.",
+                                    "en-GB": "Translatable — enter a separate text per language."
+                                }
+                            }
+                        },
+                        {
+                            "section_name": "team-members-form-status",
+                            "style_name": "select",
+                            "properties": {
+                                "name": "status",
+                                "is_required": "1",
+                                "options": [
+                                    {
+                                        "value": "draft",
+                                        "sort": 1
+                                    },
+                                    {
+                                        "value": "published",
+                                        "sort": 2
+                                    }
+                                ],
+                                "value": "draft",
+                                "clearable": "0"
+                            },
+                            "texts": {
+                                "label": {
+                                    "de-CH": "Status",
+                                    "en-GB": "Status"
+                                },
+                                "options.draft": {
+                                    "de-CH": "Entwurf",
+                                    "en-GB": "Draft"
+                                },
+                                "options.published": {
+                                    "de-CH": "Veröffentlicht",
+                                    "en-GB": "Published"
+                                }
+                            }
+                        },
+                        {
+                            "section_name": "team-members-form-portrait",
+                            "style_name": "file-input",
+                            "properties": {
+                                "name": "portrait",
+                                "files_public": "1",
+                                "web_file_input_accept": "image/jpeg,image/png,image/webp,image/gif"
+                            },
+                            "texts": {
+                                "label": {
+                                    "de-CH": "Porträt",
+                                    "en-GB": "Portrait"
+                                },
+                                "description": {
+                                    "de-CH": "Optionales Bild (JPG oder PNG). Es ist öffentlich sichtbar.",
+                                    "en-GB": "Optional picture (JPG or PNG). It is publicly visible."
+                                }
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "keyword": "team-members",
+            "surface": "public",
+            "page_access_type": "mobile_and_web",
+            "headless": false,
+            "open_access": false,
+            "url": "/team-members",
+            "parent_keyword": null,
+            "is_system": false,
+            "texts": {
+                "title": {
+                    "de-CH": "Unser Team",
+                    "en-GB": "Our team"
+                }
+            },
+            "routes": [
+                {
+                    "path_pattern": "/team-members",
+                    "requirements": null,
+                    "is_canonical": true,
+                    "is_active": true,
+                    "priority": 0
+                }
+            ],
+            "sections": [
+                {
+                    "section_name": "team-members-page",
+                    "style_name": "container",
+                    "properties": {
+                        "size": "lg",
+                        "spacing": {
+                            "pt": "xl",
+                            "pb": "xl",
+                            "ps": "md",
+                            "pe": "md"
+                        },
+                        "css_mobile": "px-4 py-6"
+                    },
+                    "children": [
+                        {
+                            "section_name": "team-members-hero",
+                            "style_name": "stack",
+                            "properties": {
+                                "gap": "sm",
+                                "spacing": {
+                                    "mb": "xl"
+                                },
+                                "css": "relative overflow-hidden rounded-3xl px-6 py-10 md:px-10 md:py-14 bg-gradient-to-br from-sky-50 via-white to-indigo-50 dark:from-slate-900 dark:via-slate-950 dark:to-indigo-950 border border-sky-100/80 dark:border-slate-800 shadow-sm",
+                                "css_mobile": "flex flex-col gap-2 mb-6"
+                            },
+                            "children": [
+                                {
+                                    "section_name": "team-members-hero-eyebrow",
+                                    "style_name": "badge",
+                                    "properties": {
+                                        "variant": "light",
+                                        "color": "blue",
+                                        "size": "sm",
+                                        "radius": "xl"
+                                    },
+                                    "texts": {
+                                        "label": {
+                                            "de-CH": "Menschen & Expertise",
+                                            "en-GB": "People & craft"
+                                        }
+                                    }
+                                },
+                                {
+                                    "section_name": "team-members-hero-title",
+                                    "style_name": "title",
+                                    "properties": {
+                                        "title_order": "1",
+                                        "css": "tracking-tight text-4xl md:text-5xl font-semibold text-slate-900 dark:text-white max-w-3xl"
+                                    },
+                                    "texts": {
+                                        "content": {
+                                            "de-CH": "Unser Team",
+                                            "en-GB": "Meet the people building it"
+                                        }
+                                    }
+                                },
+                                {
+                                    "section_name": "team-members-hero-subtitle",
+                                    "style_name": "text",
+                                    "properties": {
+                                        "size": "lg",
+                                        "css": "max-w-2xl text-slate-600 dark:text-slate-300 leading-relaxed"
+                                    },
+                                    "texts": {
+                                        "text": {
+                                            "de-CH": "Forscherinnen, Ingenieurinnen und Architektinnen: öffnen Sie ein Profil für die ganze Geschichte.",
+                                            "en-GB": "Researchers, engineers and builders: open any profile for the full story."
+                                        }
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "section_name": "team-members-list",
+                            "style_name": "data-view",
+                            "properties": {
+                                "list_layout": "custom",
+                                "page_size": "12",
+                                "list_columns": [
+                                    {
+                                        "field": "name"
+                                    },
+                                    {
+                                        "field": "role",
+                                        "format": "badge"
+                                    },
+                                    {
+                                        "field": "email"
+                                    },
+                                    {
+                                        "field": "portrait",
+                                        "format": "image"
+                                    },
+                                    {
+                                        "field": "bio"
+                                    },
+                                    {
+                                        "field": "status",
+                                        "format": "badge"
+                                    }
+                                ],
+                                "own_entries_only": "0",
+                                "data_table": "@section:team-members-cms-list",
+                                "list_fixed_filter": {
+                                    "mode": "and",
+                                    "children": [
+                                        {
+                                            "column": "status",
+                                            "operator": "eq",
+                                            "value": "published"
+                                        }
+                                    ]
+                                },
+                                "detail_url": "",
+                                "list_row_css": "grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6 md:gap-8",
+                                "css_mobile": "flex flex-col gap-4"
+                            },
+                            "children": [
+                                {
+                                    "section_name": "team-members-list-card",
+                                    "style_name": "card",
+                                    "properties": {
+                                        "border": "1",
+                                        "radius": "xl",
+                                        "web_card_shadow": "md",
+                                        "css": "h-full transition duration-300 ease-out hover:-translate-y-1 hover:shadow-xl hover:border-sky-200 dark:hover:border-sky-800 bg-white/90 dark:bg-slate-900/80 backdrop-blur-sm",
+                                        "css_mobile": "mb-4 px-4 py-4"
+                                    },
+                                    "children": [
+                                        {
+                                            "section_name": "team-members-list-card-head",
+                                            "style_name": "group",
+                                            "properties": {
+                                                "gap": "sm",
+                                                "align": "center",
+                                                "web_group_wrap": "wrap",
+                                                "css_mobile": "flex flex-row items-center gap-3"
+                                            },
+                                            "children": [
+                                                {
+                                                    "section_name": "team-members-list-card-avatar",
+                                                    "style_name": "avatar",
+                                                    "properties": {
+                                                        "name": "{{name}}",
+                                                        "color": "initials",
+                                                        "size": "xl",
+                                                        "radius": "50%",
+                                                        "css": "ring-2 ring-sky-100 dark:ring-sky-900 shadow-sm"
+                                                    },
+                                                    "texts": {
+                                                        "img_src": {
+                                                            "de-CH": "{{portrait__url}}",
+                                                            "en-GB": "{{portrait__url}}"
+                                                        },
+                                                        "alt": {
+                                                            "de-CH": "Porträt von {{name}}",
+                                                            "en-GB": "Portrait of {{name}}"
+                                                        }
+                                                    }
+                                                },
+                                                {
+                                                    "section_name": "team-members-list-card-head-text",
+                                                    "style_name": "stack",
+                                                    "properties": {
+                                                        "gap": "xs",
+                                                        "css_mobile": "flex-1 flex flex-col items-start gap-2"
+                                                    },
+                                                    "children": [
+                                                        {
+                                                            "section_name": "team-members-list-card-name",
+                                                            "style_name": "title",
+                                                            "properties": {
+                                                                "title_order": "4",
+                                                                "css": "tracking-tight"
+                                                            },
+                                                            "texts": {
+                                                                "content": {
+                                                                    "de-CH": "{{name}}",
+                                                                    "en-GB": "{{name}}"
+                                                                }
+                                                            }
+                                                        },
+                                                        {
+                                                            "section_name": "team-members-list-card-role",
+                                                            "style_name": "badge",
+                                                            "properties": {
+                                                                "variant": "light",
+                                                                "color": "cyan",
+                                                                "radius": "xl"
+                                                            },
+                                                            "texts": {
+                                                                "label": {
+                                                                    "de-CH": "{{_role_label}}",
+                                                                    "en-GB": "{{_role_label}}"
+                                                                }
+                                                            }
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "section_name": "team-members-list-card-bio",
+                                            "style_name": "text",
+                                            "properties": {
+                                                "size": "sm",
+                                                "color": "gray",
+                                                "web_text_line_clamp": "3",
+                                                "spacing": {
+                                                    "mt": "sm"
+                                                },
+                                                "css_mobile": "mt-4"
+                                            },
+                                            "texts": {
+                                                "text": {
+                                                    "de-CH": "{{bio}}",
+                                                    "en-GB": "{{bio}}"
+                                                }
+                                            }
+                                        },
+                                        {
+                                            "section_name": "team-members-list-card-divider",
+                                            "style_name": "divider",
+                                            "properties": {
+                                                "spacing": {
+                                                    "mt": "sm",
+                                                    "mb": "sm"
+                                                },
+                                                "css_mobile": "mt-4 mb-4"
+                                            }
+                                        },
+                                        {
+                                            "section_name": "team-members-list-card-footer",
+                                            "style_name": "group",
+                                            "properties": {
+                                                "justify": "space-between",
+                                                "align": "center",
+                                                "css_mobile": "flex flex-row items-center justify-between gap-3"
+                                            },
+                                            "children": [
+                                                {
+                                                    "section_name": "team-members-list-card-email",
+                                                    "style_name": "link",
+                                                    "properties": {
+                                                        "url": "mailto:{{email}}"
+                                                    },
+                                                    "texts": {
+                                                        "label": {
+                                                            "de-CH": "{{email}}",
+                                                            "en-GB": "{{email}}"
+                                                        }
+                                                    }
+                                                },
+                                                {
+                                                    "section_name": "team-members-list-card-open",
+                                                    "style_name": "button",
+                                                    "properties": {
+                                                        "is_link": "1",
+                                                        "url": "/team-members/{{record_id}}",
+                                                        "variant": "filled",
+                                                        "size": "sm",
+                                                        "color": "blue",
+                                                        "radius": "xl"
+                                                    },
+                                                    "texts": {
+                                                        "label": {
+                                                            "de-CH": "Profil ansehen",
+                                                            "en-GB": "View profile"
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ],
+                            "texts": {
+                                "list_columns.name": {
+                                    "de-CH": "Name",
+                                    "en-GB": "Name"
+                                },
+                                "list_columns.role": {
+                                    "de-CH": "Rolle",
+                                    "en-GB": "Role"
+                                },
+                                "list_columns.email": {
+                                    "de-CH": "E-Mail",
+                                    "en-GB": "Email"
+                                },
+                                "list_columns.portrait": {
+                                    "de-CH": "Porträt",
+                                    "en-GB": "Portrait"
+                                },
+                                "list_columns.bio": {
+                                    "de-CH": "Bio",
+                                    "en-GB": "Bio"
+                                },
+                                "list_columns.status": {
+                                    "de-CH": "Status",
+                                    "en-GB": "Status"
+                                }
+                            }
+                        }
+                    ]
+                }
+            ],
+            "cms_app_role": "public_list"
+        },
+        {
+            "keyword": "team-members-record",
+            "surface": "public",
+            "page_access_type": "mobile_and_web",
+            "headless": false,
+            "open_access": false,
+            "url": "/team-members/{record_id}",
+            "parent_keyword": null,
+            "is_system": false,
+            "texts": {
+                "title": {
+                    "de-CH": "Teamprofil",
+                    "en-GB": "Team profile"
+                }
+            },
+            "routes": [
+                {
+                    "path_pattern": "/team-members/{record_id}",
+                    "requirements": {
+                        "record_id": "[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}"
+                    },
+                    "is_canonical": true,
+                    "is_active": true,
+                    "priority": 0
+                }
+            ],
+            "sections": [
+                {
+                    "section_name": "team-members-record-page",
+                    "style_name": "container",
+                    "properties": {
+                        "size": "lg",
+                        "spacing": {
+                            "pt": "xl",
+                            "pb": "xl",
+                            "ps": "md",
+                            "pe": "md"
+                        },
+                        "css_mobile": "mt-4 px-4 py-6"
+                    },
+                    "children": [
+                        {
+                            "section_name": "team-members-detail",
+                            "style_name": "data-view",
+                            "children": [
+                                {
+                                    "section_name": "team-members-detail-container",
+                                    "style_name": "container",
+                                    "properties": {
+                                        "size": "sm",
+                                        "spacing": {
+                                            "mt": "xl",
+                                            "mb": "xl"
+                                        }
+                                    },
+                                    "children": [
+                                        {
+                                            "section_name": "team-members-detail-card",
+                                            "style_name": "card",
+                                            "properties": {
+                                                "border": "1",
+                                                "radius": "xl",
+                                                "web_card_shadow": "md",
+                                                "css": "border border-sky-100/80 dark:border-slate-800 bg-gradient-to-b from-white to-sky-50/40 dark:from-slate-900 dark:to-slate-950",
+                                                "css_mobile": "flex flex-col mb-4 px-4 py-4"
+                                            },
+                                            "children": [
+                                                {
+                                                    "section_name": "team-members-detail-head",
+                                                    "style_name": "group",
+                                                    "properties": {
+                                                        "gap": "md",
+                                                        "align": "center",
+                                                        "web_group_wrap": "nowrap",
+                                                        "css_mobile": "flex flex-row items-center gap-3"
+                                                    },
+                                                    "children": [
+                                                        {
+                                                            "section_name": "team-members-detail-avatar",
+                                                            "style_name": "avatar",
+                                                            "properties": {
+                                                                "name": "{{name}}",
+                                                                "color": "initials",
+                                                                "size": "xl",
+                                                                "radius": "50%",
+                                                                "css": "ring-4 ring-sky-100 dark:ring-sky-900 shadow-md"
+                                                            },
+                                                            "texts": {
+                                                                "img_src": {
+                                                                    "de-CH": "{{portrait__url}}",
+                                                                    "en-GB": "{{portrait__url}}"
+                                                                },
+                                                                "alt": {
+                                                                    "de-CH": "Porträt von {{name}}",
+                                                                    "en-GB": "Portrait of {{name}}"
+                                                                }
+                                                            }
+                                                        },
+                                                        {
+                                                            "section_name": "team-members-detail-head-text",
+                                                            "style_name": "stack",
+                                                            "properties": {
+                                                                "gap": "xs",
+                                                                "css_mobile": "flex-1 flex flex-col items-start gap-2"
+                                                            },
+                                                            "children": [
+                                                                {
+                                                                    "section_name": "team-members-detail-name",
+                                                                    "style_name": "title",
+                                                                    "properties": {
+                                                                        "title_order": "2"
+                                                                    },
+                                                                    "texts": {
+                                                                        "content": {
+                                                                            "de-CH": "{{name}}",
+                                                                            "en-GB": "{{name}}"
+                                                                        }
+                                                                    }
+                                                                },
+                                                                {
+                                                                    "section_name": "team-members-detail-role",
+                                                                    "style_name": "badge",
+                                                                    "properties": {
+                                                                        "variant": "light",
+                                                                        "size": "lg"
+                                                                    },
+                                                                    "texts": {
+                                                                        "label": {
+                                                                            "de-CH": "{{_role_label}}",
+                                                                            "en-GB": "{{_role_label}}"
+                                                                        }
+                                                                    }
+                                                                }
+                                                            ]
+                                                        }
+                                                    ]
+                                                },
+                                                {
+                                                    "section_name": "team-members-detail-divider",
+                                                    "style_name": "divider",
+                                                    "properties": {
+                                                        "spacing": {
+                                                            "mt": "md",
+                                                            "mb": "md"
+                                                        },
+                                                        "css_mobile": "mt-4 mb-4"
+                                                    }
+                                                },
+                                                {
+                                                    "section_name": "team-members-detail-bio",
+                                                    "style_name": "text",
+                                                    "properties": {
+                                                        "size": "md",
+                                                        "css_mobile": "mt-2"
+                                                    },
+                                                    "texts": {
+                                                        "text": {
+                                                            "de-CH": "{{bio}}",
+                                                            "en-GB": "{{bio}}"
+                                                        }
+                                                    }
+                                                },
+                                                {
+                                                    "section_name": "team-members-detail-footer",
+                                                    "style_name": "group",
+                                                    "properties": {
+                                                        "justify": "space-between",
+                                                        "align": "center",
+                                                        "spacing": {
+                                                            "mt": "lg"
+                                                        },
+                                                        "css_mobile": "flex flex-row items-center justify-between gap-3 mt-4"
+                                                    },
+                                                    "children": [
+                                                        {
+                                                            "section_name": "team-members-detail-email",
+                                                            "style_name": "link",
+                                                            "properties": {
+                                                                "url": "mailto:{{email}}"
+                                                            },
+                                                            "texts": {
+                                                                "label": {
+                                                                    "de-CH": "{{email}}",
+                                                                    "en-GB": "{{email}}"
+                                                                }
+                                                            }
+                                                        },
+                                                        {
+                                                            "section_name": "team-members-detail-back",
+                                                            "style_name": "button",
+                                                            "properties": {
+                                                                "is_link": "1",
+                                                                "url": "/team-members",
+                                                                "variant": "subtle",
+                                                                "size": "sm"
+                                                            },
+                                                            "texts": {
+                                                                "label": {
+                                                                    "de-CH": "Zurück zur Übersicht",
+                                                                    "en-GB": "Back to the team"
+                                                                }
+                                                            }
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ],
+                            "properties": {
+                                "view_mode": "record",
+                                "load_record_from": "record_id",
+                                "own_entries_only": "0",
+                                "data_table": "@section:team-members-cms-list",
+                                "list_fixed_filter": {
+                                    "mode": "and",
+                                    "children": [
+                                        {
+                                            "column": "status",
+                                            "operator": "eq",
+                                            "value": "published"
+                                        }
+                                    ]
+                                },
+                                "list_columns": [
+                                    {
+                                        "field": "name"
+                                    },
+                                    {
+                                        "field": "role",
+                                        "format": "badge"
+                                    },
+                                    {
+                                        "field": "email"
+                                    },
+                                    {
+                                        "field": "portrait",
+                                        "format": "image"
+                                    },
+                                    {
+                                        "field": "bio"
+                                    },
+                                    {
+                                        "field": "status",
+                                        "format": "badge"
+                                    }
+                                ],
+                                "list_layout": "custom"
+                            },
+                            "texts": {
+                                "label_not_found": {
+                                    "de-CH": "Dieses Profil ist nicht verfügbar.",
+                                    "en-GB": "This profile is not available."
+                                },
+                                "list_columns.name": {
+                                    "de-CH": "Name",
+                                    "en-GB": "Name"
+                                },
+                                "list_columns.role": {
+                                    "de-CH": "Rolle",
+                                    "en-GB": "Role"
+                                },
+                                "list_columns.email": {
+                                    "de-CH": "E-Mail",
+                                    "en-GB": "Email"
+                                },
+                                "list_columns.portrait": {
+                                    "de-CH": "Porträt",
+                                    "en-GB": "Portrait"
+                                },
+                                "list_columns.bio": {
+                                    "de-CH": "Bio",
+                                    "en-GB": "Bio"
+                                },
+                                "list_columns.status": {
+                                    "de-CH": "Status",
+                                    "en-GB": "Status"
+                                }
+                            }
+                        }
+                    ]
+                }
+            ],
+            "cms_app_role": "public_detail"
+        }
+    ],
+    "cms_app": {
+        "name": "Team members",
+        "slug": "team-members",
+        "description": "Modern public team directory with profiles and portraits, managed in a list."
+    }
+}

@@ -1,0 +1,94 @@
+{
+  "format": "tpfwb/page-bundle",
+  "version": "3.0",
+  "exported_at": "2026-12-29T00:00:00+00:00",
+  "core_version": "0.1.x",
+  "title": "Memory study draft",
+  "description": "An unpublished draft study with three pages.",
+  "tags": ["demo", "draft"],
+  "pages": [
+    {
+      "keyword": "memory-study",
+      "surface": "public",
+      "page_access_type": "mobile_and_web",
+      "headless": false,
+      "open_access": false,
+      "url": "/memory-study",
+      "parent_keyword": null,
+      "is_system": false,
+      "texts": {
+        "title": { "de-CH": "Gedächtnisstudie", "en-GB": "Memory study" }
+      },
+      "routes": [
+        { "path_pattern": "/memory-study", "requirements": null, "is_canonical": true, "is_active": true, "priority": 0 }
+      ],
+      "sections": [
+        {
+          "section_name": "memory-study-title",
+          "style_name": "title",
+          "texts": { "content": { "de-CH": "Gedächtnisstudie", "en-GB": "Memory study" } }
+        },
+        {
+          "section_name": "memory-study-text",
+          "style_name": "text",
+          "texts": { "text": { "de-CH": "Dieser Entwurf ist noch nicht veröffentlicht.", "en-GB": "This draft is not published yet." } }
+        }
+      ]
+    },
+    {
+      "keyword": "memory-study-info",
+      "surface": "public",
+      "page_access_type": "mobile_and_web",
+      "headless": false,
+      "open_access": false,
+      "url": "/memory-study-info",
+      "parent_keyword": null,
+      "is_system": false,
+      "texts": {
+        "title": { "de-CH": "Gedächtnisstudie: Hinweise", "en-GB": "Memory study: notes" }
+      },
+      "routes": [
+        { "path_pattern": "/memory-study-info", "requirements": null, "is_canonical": true, "is_active": true, "priority": 0 }
+      ],
+      "sections": [
+        {
+          "section_name": "memory-study-info-text",
+          "style_name": "text",
+          "texts": { "text": { "de-CH": "Die Hinweise bleiben im Entwurf.", "en-GB": "The notes stay in the draft." } }
+        }
+      ]
+    },
+    {
+      "keyword": "memory-study-form",
+      "surface": "public",
+      "page_access_type": "mobile_and_web",
+      "headless": false,
+      "open_access": false,
+      "url": "/memory-study-form",
+      "parent_keyword": null,
+      "is_system": false,
+      "texts": {
+        "title": { "de-CH": "Gedächtnisstudie: Formular", "en-GB": "Memory study: form" }
+      },
+      "routes": [
+        { "path_pattern": "/memory-study-form", "requirements": null, "is_canonical": true, "is_active": true, "priority": 0 }
+      ],
+      "sections": [
+        {
+          "section_name": "memory-form",
+          "style_name": "form-record",
+          "properties": { "name": "memory-form", "own_entries_only": "1" },
+          "texts": { "alert_success": { "de-CH": "Gespeichert.", "en-GB": "Saved." } },
+          "children": [
+            {
+              "section_name": "memory-note",
+              "style_name": "textarea",
+              "properties": { "name": "note", "rows": "3" },
+              "texts": { "label": { "de-CH": "Notiz", "en-GB": "Note" } }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

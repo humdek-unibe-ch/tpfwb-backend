@@ -1,0 +1,8 @@
+{
+  "password": "QaPassw0rd!2026",
+  "admin": {
+    "email": "qa.admin@tpfwb.test",
+    "name": "QA Admin"
+  },
+  "staff": []
+}

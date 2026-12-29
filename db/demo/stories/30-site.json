@@ -1,0 +1,871 @@
+{
+  "name": "site",
+  "start_days_ago": 50,
+  "setup": [
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/languages",
+      "body": {
+        "locale": "fr-CH",
+        "language": "Français (Suisse)",
+        "csv_separator": ","
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/groups",
+      "body": {
+        "name": "site-readers",
+        "description": "People who may see the restricted site files"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/groups",
+      "body": {
+        "name": "invite-north",
+        "description": "Registration codes for the north group"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/groups",
+      "body": {
+        "name": "invite-south",
+        "description": "Registration codes for the south group"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/pages/import",
+      "bundle": "bundles/apps/news.bundle.json",
+      "options": {
+        "importData": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/pages/import",
+      "bundle": "bundles/apps/team-members.bundle.json",
+      "options": {
+        "importData": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/pages/import",
+      "bundle": "bundles/apps/events.bundle.json",
+      "options": {
+        "importData": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/pages/import",
+      "bundle": "bundles/apps/faq.bundle.json",
+      "options": {
+        "importData": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/pages/import",
+      "bundle": "bundles/apps/testimonials.bundle.json",
+      "options": {
+        "importData": false
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/pages/import",
+      "bundle": "bundles/apps/contact-directory.bundle.json",
+      "options": {
+        "importData": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/pages/${page:news}/versions/publish",
+      "body": {
+        "version_name": "First version"
+      },
+      "lock_page": "news"
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/pages/${page:news-record}/versions/publish",
+      "body": {
+        "version_name": "First version"
+      },
+      "lock_page": "news-record"
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/pages/${page:team-members}/versions/publish",
+      "body": {
+        "version_name": "First version"
+      },
+      "lock_page": "team-members"
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/pages/${page:team-members-record}/versions/publish",
+      "body": {
+        "version_name": "First version"
+      },
+      "lock_page": "team-members-record"
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/pages/${page:events}/versions/publish",
+      "body": {
+        "version_name": "First version"
+      },
+      "lock_page": "events"
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/pages/${page:events-record}/versions/publish",
+      "body": {
+        "version_name": "First version"
+      },
+      "lock_page": "events-record"
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/pages/${page:faq}/versions/publish",
+      "body": {
+        "version_name": "First version"
+      },
+      "lock_page": "faq"
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/pages/${page:testimonials}/versions/publish",
+      "body": {
+        "version_name": "First version"
+      },
+      "lock_page": "testimonials"
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/pages/${page:contacts}/versions/publish",
+      "body": {
+        "version_name": "First version"
+      },
+      "lock_page": "contacts"
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/navigation/import",
+      "bundle": "bundles/apps/menu-demo.bundle.json"
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/pages/import",
+      "bundle": "bundles/draft-study.bundle.json"
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/pages",
+      "body": {
+        "keyword": "showcase",
+        "pageAccessTypeCode": "mobile_and_web",
+        "url": "/showcase",
+        "openAccess": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/pages",
+      "body": {
+        "keyword": "showcase-reuse",
+        "pageAccessTypeCode": "mobile_and_web",
+        "url": "/showcase-reuse",
+        "openAccess": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/pages/${page:showcase}/sections/import",
+      "body_file": "bundles/showcase.section.json",
+      "lock_page": "showcase"
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/pages/${page:showcase}/versions/publish",
+      "body": {
+        "version_name": "First version"
+      },
+      "lock_page": "showcase"
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/admin/pages/${page:showcase}/sections",
+      "body": {
+        "sectionIds": [
+          "${section:showcase-drop-a}",
+          "${section:showcase-drop-b}"
+        ]
+      },
+      "lock_page": "showcase"
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/admin/pages/${page:showcase-reuse}/sections",
+      "body": {
+        "sections": [
+          {
+            "sectionId": "${section:shared-note}"
+          }
+        ]
+      },
+      "lock_page": "showcase-reuse"
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/pages/${page:showcase-reuse}/versions/publish",
+      "body": {
+        "version_name": "First version"
+      },
+      "lock_page": "showcase-reuse"
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/asset-folders",
+      "body": {
+        "name": "site",
+        "parent_id": null
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/asset-folders",
+      "body": {
+        "name": "site-images",
+        "parent_id": "${folder:site}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/asset-folders",
+      "body": {
+        "name": "site-images-team",
+        "parent_id": "${folder:site-images}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/asset-folders",
+      "body": {
+        "name": "site-docs",
+        "parent_id": "${folder:site}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/asset-folders",
+      "body": {
+        "name": "site-docs-forms",
+        "parent_id": "${folder:site-docs}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/asset-folders",
+      "body": {
+        "name": "site-data",
+        "parent_id": "${folder:site}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/asset-folders",
+      "body": {
+        "name": "site-captions",
+        "parent_id": "${folder:site}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/asset-folders",
+      "body": {
+        "name": "site-restricted",
+        "parent_id": "${folder:site}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/assets",
+      "body": {
+        "name": "site-image-01",
+        "folder_id": "${folder:site-images}",
+        "translations": "[{\"language_id\":${language:de-CH},\"alt\":\"Blaues Feld\"},{\"language_id\":${language:en-GB},\"alt\":\"Blue square\"}]"
+      },
+      "files": {
+        "file": "files/site/image-05.png"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/assets",
+      "body": {
+        "name": "site-image-02",
+        "folder_id": "${folder:site-images}",
+        "translations": "[{\"language_id\":${language:de-CH},\"alt\":\"Rotes Feld\"},{\"language_id\":${language:en-GB},\"alt\":\"Red square\"}]"
+      },
+      "files": {
+        "file": "files/site/image-02.png"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/assets",
+      "body": {
+        "name": "site-image-03",
+        "folder_id": "${folder:site-images-team}",
+        "translations": "[{\"language_id\":${language:de-CH},\"alt\":\"Grünes Feld\"},{\"language_id\":${language:en-GB},\"alt\":\"Green square\"}]"
+      },
+      "files": {
+        "file": "files/site/image-03.png"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/assets",
+      "body": {
+        "name": "site-image-04",
+        "folder_id": "${folder:site-images-team}",
+        "translations": "[{\"language_id\":${language:de-CH},\"alt\":\"Gelbes Feld\"},{\"language_id\":${language:en-GB},\"alt\":\"Yellow square\"}]"
+      },
+      "files": {
+        "file": "files/site/image-04.png"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/assets",
+      "body": {
+        "name": "site-image-05",
+        "folder_id": "${folder:site-images}"
+      },
+      "files": {
+        "file": "files/site/image-05.png"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/assets",
+      "body": {
+        "name": "site-image-06",
+        "folder_id": "${folder:site-images}"
+      },
+      "files": {
+        "file": "files/site/image-06.png"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/assets",
+      "body": {
+        "name": "site-image-07",
+        "folder_id": "${folder:site-restricted}",
+        "group_ids": "${group:site-readers}"
+      },
+      "files": {
+        "file": "files/site/image-07.png"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/assets",
+      "body": {
+        "name": "site-image-08",
+        "folder_id": "${folder:site-restricted}",
+        "group_ids": "${group:site-readers}"
+      },
+      "files": {
+        "file": "files/site/image-08.png"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/assets",
+      "body": {
+        "name": "site-image-09",
+        "folder_id": "${folder:site-restricted}",
+        "group_ids": "${group:site-readers}"
+      },
+      "files": {
+        "file": "files/site/image-09.png"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/assets",
+      "body": {
+        "name": "site-image-10",
+        "folder_id": "${folder:site-restricted}",
+        "group_ids": "${group:site-readers}"
+      },
+      "files": {
+        "file": "files/site/image-10.png"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/assets",
+      "body": {
+        "name": "site-image-11",
+        "folder_id": "${folder:site-restricted}",
+        "group_ids": "${group:site-readers}"
+      },
+      "files": {
+        "file": "files/site/image-11.png"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/assets",
+      "body": {
+        "name": "site-image-12",
+        "folder_id": "${folder:site-restricted}",
+        "group_ids": "${group:site-readers}"
+      },
+      "files": {
+        "file": "files/site/image-12.png"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/assets",
+      "body": {
+        "name": "site-doc-01",
+        "folder_id": "${folder:site-docs}"
+      },
+      "files": {
+        "file": "files/site/doc-05.pdf"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/assets",
+      "body": {
+        "name": "site-doc-02",
+        "folder_id": "${folder:site-docs}"
+      },
+      "files": {
+        "file": "files/site/doc-02.pdf"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/assets",
+      "body": {
+        "name": "site-doc-03",
+        "folder_id": "${folder:site-docs-forms}"
+      },
+      "files": {
+        "file": "files/site/doc-03.pdf"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/assets",
+      "body": {
+        "name": "site-doc-04",
+        "folder_id": "${folder:site-docs-forms}"
+      },
+      "files": {
+        "file": "files/site/doc-04.pdf"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/assets",
+      "body": {
+        "name": "site-doc-05",
+        "folder_id": "${folder:site-docs}"
+      },
+      "files": {
+        "file": "files/site/doc-05.pdf"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/assets",
+      "body": {
+        "name": "site-doc-06",
+        "folder_id": "${folder:site-docs}"
+      },
+      "files": {
+        "file": "files/site/doc-06.pdf"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/assets",
+      "body": {
+        "name": "site-table-01",
+        "folder_id": "${folder:site-data}"
+      },
+      "files": {
+        "file": "files/site/table-01.csv"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/assets",
+      "body": {
+        "name": "site-table-02",
+        "folder_id": "${folder:site-data}"
+      },
+      "files": {
+        "file": "files/site/table-02.csv"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/assets",
+      "body": {
+        "name": "site-table-03",
+        "folder_id": "${folder:site-data}"
+      },
+      "files": {
+        "file": "files/site/table-03.csv"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/assets",
+      "body": {
+        "name": "site-table-04",
+        "folder_id": "${folder:site-data}"
+      },
+      "files": {
+        "file": "files/site/table-04.csv"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/assets",
+      "body": {
+        "name": "site-caption-01",
+        "folder_id": "${folder:site-captions}"
+      },
+      "files": {
+        "file": "files/site/caption-01.vtt"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/assets",
+      "body": {
+        "name": "site-caption-02",
+        "folder_id": "${folder:site-captions}"
+      },
+      "files": {
+        "file": "files/site/caption-02.vtt"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/assets/${asset:site-image-01}",
+      "body": {
+        "name": "site-image-01"
+      },
+      "files": {
+        "file": "files/site/image-01.png"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/assets/${asset:site-doc-01}",
+      "body": {
+        "name": "site-doc-01"
+      },
+      "files": {
+        "file": "files/site/doc-01.pdf"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/admin/assets/${asset:site-doc-05}"
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/admin/assets/${asset:site-doc-06}"
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/registration-codes/generate",
+      "body": {
+        "count": 20,
+        "group_ids": [
+          "${group:invite-north}"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/registration-codes/generate",
+      "body": {
+        "count": 20,
+        "group_ids": [
+          "${group:invite-south}"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/auth/register",
+      "body": {
+        "page_id": "${page:register}",
+        "email": "nora.invite.1@demo.tpfwb.test",
+        "code": "${code:available:1}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/auth/register",
+      "body": {
+        "page_id": "${page:register}",
+        "email": "nils.invite.2@demo.tpfwb.test",
+        "code": "${code:available:1}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/auth/register",
+      "body": {
+        "page_id": "${page:register}",
+        "email": "nele.invite.3@demo.tpfwb.test",
+        "code": "${code:available:1}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/admin/texts/global",
+      "body": {
+        "entries": [
+          {
+            "key": "site_name",
+            "language_id": "${language:de-CH}",
+            "content": "TPF Demo",
+            "seen_hash": ""
+          },
+          {
+            "key": "site_name",
+            "language_id": "${language:en-GB}",
+            "content": "TPF Demo",
+            "seen_hash": ""
+          },
+          {
+            "key": "site_claim",
+            "language_id": "${language:de-CH}",
+            "content": "Eine erfundene Website für die Demo.",
+            "seen_hash": ""
+          },
+          {
+            "key": "site_claim",
+            "language_id": "${language:en-GB}",
+            "content": "A made-up website for the demo.",
+            "seen_hash": ""
+          },
+          {
+            "key": "site_city",
+            "language_id": "${language:de-CH}",
+            "content": "Bern",
+            "seen_hash": ""
+          },
+          {
+            "key": "site_city",
+            "language_id": "${language:en-GB}",
+            "content": "Bern",
+            "seen_hash": ""
+          },
+          {
+            "key": "site_mail",
+            "language_id": "${language:de-CH}",
+            "content": "hello@demo.tpfwb.test",
+            "seen_hash": ""
+          },
+          {
+            "key": "site_mail",
+            "language_id": "${language:en-GB}",
+            "content": "hello@demo.tpfwb.test",
+            "seen_hash": ""
+          },
+          {
+            "key": "site_phone",
+            "language_id": "${language:de-CH}",
+            "content": "031 000 00 00",
+            "seen_hash": ""
+          },
+          {
+            "key": "site_phone",
+            "language_id": "${language:en-GB}",
+            "content": "031 000 00 00",
+            "seen_hash": ""
+          },
+          {
+            "key": "site_hours",
+            "language_id": "${language:de-CH}",
+            "content": "Montag bis Freitag",
+            "seen_hash": ""
+          },
+          {
+            "key": "site_hours",
+            "language_id": "${language:en-GB}",
+            "content": "Monday to Friday",
+            "seen_hash": ""
+          },
+          {
+            "key": "site_team",
+            "language_id": "${language:de-CH}",
+            "content": "Demo-Team",
+            "seen_hash": ""
+          },
+          {
+            "key": "site_team",
+            "language_id": "${language:en-GB}",
+            "content": "Demo team",
+            "seen_hash": ""
+          },
+          {
+            "key": "site_long",
+            "language_id": "${language:de-CH}",
+            "content": "Dies ist ein langer globaler Wert mit genau vierhundert Zeichen, damit die Oberfläche einen langen Text zeigen kann. Er bleibt erfunden und nennt keine echte Person. Die Studie, die Website und die Dateien dieser Demo sind nur für die lokale Entwicklung gedacht und werden bei jedem Neuaufbau wieder aus den Geschichten erzeugt. Wer danach von Hand etwas eintippt, verliert es beim nächsten Neuaufbau oder beim Zurückspielen einer Sicherung. Der Text endet hier und zählt vierhundert Zeichen.",
+            "seen_hash": ""
+          },
+          {
+            "key": "site_long",
+            "language_id": "${language:en-GB}",
+            "content": "This is a long global value of exactly four hundred letters so a screen can show a long text. It stays invented and names no real person. The study, the website and the files of this demo exist only for local development and are made again from the stories at every rebuild. Anything typed in by hand after that is lost at the next rebuild or restore. The text ends here and counts four hundred letters....",
+            "seen_hash": ""
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/admin/texts/system",
+      "body": {
+        "entries": [
+          {
+            "key": "web.form_list.add",
+            "language_id": "${language:en-GB}",
+            "content": "Add a demo entry",
+            "seen_hash": ""
+          },
+          {
+            "key": "web.form_list.empty",
+            "language_id": "${language:en-GB}",
+            "content": "No demo entries yet.",
+            "seen_hash": ""
+          },
+          {
+            "key": "web.form_list.search",
+            "language_id": "${language:en-GB}",
+            "content": "Search demo",
+            "seen_hash": ""
+          },
+          {
+            "key": "web.form_list.add",
+            "language_id": "${language:de-CH}",
+            "content": "Demo-Eintrag hinzufügen",
+            "seen_hash": ""
+          },
+          {
+            "key": "web.form_list.empty",
+            "language_id": "${language:de-CH}",
+            "content": "Noch keine Demo-Einträge.",
+            "seen_hash": ""
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/admin/pages/${page:demo-partners}",
+      "lock_page": "demo-partners"
+    },
+    {
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/admin/cms-apps/${app:Testimonials}"
+    }
+  ]
+}

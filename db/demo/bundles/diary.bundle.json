@@ -1,0 +1,903 @@
+{
+  "format": "tpfwb/page-bundle",
+  "version": "3.0",
+  "exported_at": "2026-12-29T00:00:00+00:00",
+  "core_version": "0.1.x",
+  "title": "Diary study",
+  "description": "Pages of the running diary study.",
+  "tags": [
+    "diary"
+  ],
+  "data_tables": [
+    {
+      "owner_section_name": "diary-form",
+      "columns": [
+        "mood",
+        "stress",
+        "sleep",
+        "note"
+      ],
+      "rows": []
+    },
+    {
+      "owner_section_name": "weekly-form",
+      "columns": [
+        "satisfied",
+        "next_visit",
+        "comment"
+      ],
+      "rows": []
+    },
+    {
+      "owner_section_name": "assessment-form",
+      "columns": [
+        "short_note",
+        "long_note",
+        "hours_sleep",
+        "weight_kg",
+        "birth_date",
+        "last_meal",
+        "energy",
+        "caffeine",
+        "symptoms",
+        "consent",
+        "pain",
+        "upload",
+        "mood_level",
+        "comment",
+        "city",
+        "drinks"
+      ],
+      "rows": []
+    }
+  ],
+  "pages": [
+    {
+      "keyword": "diary",
+      "surface": "public",
+      "page_access_type": "mobile_and_web",
+      "headless": false,
+      "open_access": false,
+      "url": "/diary",
+      "parent_keyword": null,
+      "is_system": false,
+      "texts": {
+        "title": {
+          "de-CH": "Tagebuch",
+          "en-GB": "Diary"
+        }
+      },
+      "routes": [
+        {
+          "path_pattern": "/diary",
+          "requirements": null,
+          "is_canonical": true,
+          "is_active": true,
+          "priority": 0
+        }
+      ],
+      "sections": [
+        {
+          "section_name": "diary-title",
+          "style_name": "title",
+          "texts": {
+            "content": {
+              "de-CH": "Tagebuch",
+              "en-GB": "Diary"
+            }
+          }
+        },
+        {
+          "section_name": "diary-text",
+          "style_name": "text",
+          "texts": {
+            "text": {
+              "de-CH": "Tragen Sie jeden Tag ein, wie es Ihnen geht.",
+              "en-GB": "Write down each day how you feel."
+            }
+          }
+        },
+        {
+          "section_name": "diary-form",
+          "style_name": "form-log",
+          "properties": {
+            "allow_on_behalf": "1",
+            "track_clicks": "1"
+          },
+          "texts": {
+            "title": {
+              "de-CH": "Tägliches Tagebuch",
+              "en-GB": "Daily diary"
+            },
+            "btn_save_label": {
+              "de-CH": "Eintragen",
+              "en-GB": "Submit"
+            }
+          },
+          "children": [
+            {
+              "section_name": "diary-mood",
+              "style_name": "slider",
+              "properties": {
+                "name": "mood",
+                "web_numeric_min": "1",
+                "web_numeric_max": "9",
+                "web_numeric_step": "1",
+                "value": "5"
+              },
+              "texts": {
+                "label": {
+                  "de-CH": "Wie ging es Ihnen heute?",
+                  "en-GB": "How did you feel today?"
+                }
+              }
+            },
+            {
+              "section_name": "diary-stress",
+              "style_name": "slider",
+              "properties": {
+                "name": "stress",
+                "web_numeric_min": "1",
+                "web_numeric_max": "9",
+                "web_numeric_step": "1",
+                "value": "5"
+              },
+              "texts": {
+                "label": {
+                  "de-CH": "Wie gestresst waren Sie heute?",
+                  "en-GB": "How stressed were you today?"
+                }
+              }
+            },
+            {
+              "section_name": "diary-sleep",
+              "style_name": "select",
+              "properties": {
+                "name": "sleep",
+                "options": [
+                  {
+                    "value": "good",
+                    "sort": 1
+                  },
+                  {
+                    "value": "ok",
+                    "sort": 2
+                  },
+                  {
+                    "value": "bad",
+                    "sort": 3
+                  }
+                ]
+              },
+              "texts": {
+                "label": {
+                  "de-CH": "Wie haben Sie geschlafen?",
+                  "en-GB": "How did you sleep?"
+                },
+                "options.good": {
+                  "de-CH": "Gut",
+                  "en-GB": "Good"
+                },
+                "options.ok": {
+                  "de-CH": "Mittel",
+                  "en-GB": "OK"
+                },
+                "options.bad": {
+                  "de-CH": "Schlecht",
+                  "en-GB": "Bad"
+                }
+              }
+            },
+            {
+              "section_name": "diary-note",
+              "style_name": "textarea",
+              "properties": {
+                "name": "note",
+                "rows": "3"
+              },
+              "texts": {
+                "label": {
+                  "de-CH": "Notiz",
+                  "en-GB": "Note"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "keyword": "diary-weekly",
+      "surface": "public",
+      "page_access_type": "mobile_and_web",
+      "headless": false,
+      "open_access": false,
+      "url": "/diary-weekly",
+      "parent_keyword": null,
+      "is_system": false,
+      "texts": {
+        "title": {
+          "de-CH": "Wochenfragebogen",
+          "en-GB": "Weekly questionnaire"
+        }
+      },
+      "routes": [
+        {
+          "path_pattern": "/diary-weekly",
+          "requirements": null,
+          "is_canonical": true,
+          "is_active": true,
+          "priority": 0
+        }
+      ],
+      "sections": [
+        {
+          "section_name": "diary-weekly-title",
+          "style_name": "title",
+          "texts": {
+            "content": {
+              "de-CH": "Wochenfragebogen",
+              "en-GB": "Weekly questionnaire"
+            }
+          }
+        },
+        {
+          "section_name": "weekly-form",
+          "style_name": "form-record",
+          "properties": {
+            "name": "weekly_form",
+            "own_entries_only": "1"
+          },
+          "texts": {
+            "title": {
+              "de-CH": "Woche",
+              "en-GB": "Week"
+            },
+            "btn_save_label": {
+              "de-CH": "Speichern",
+              "en-GB": "Save"
+            },
+            "btn_update_label": {
+              "de-CH": "Aktualisieren",
+              "en-GB": "Update"
+            }
+          },
+          "children": [
+            {
+              "section_name": "weekly-satisfied",
+              "style_name": "radio",
+              "properties": {
+                "name": "satisfied",
+                "radio_options": [
+                  {
+                    "value": "1",
+                    "sort": 1
+                  },
+                  {
+                    "value": "2",
+                    "sort": 2
+                  },
+                  {
+                    "value": "3",
+                    "sort": 3
+                  },
+                  {
+                    "value": "4",
+                    "sort": 4
+                  },
+                  {
+                    "value": "5",
+                    "sort": 5
+                  }
+                ]
+              },
+              "texts": {
+                "label": {
+                  "de-CH": "Wie zufrieden sind Sie mit der letzten Woche?",
+                  "en-GB": "How satisfied are you with the last week?"
+                },
+                "radio_options.1": {
+                  "de-CH": "1",
+                  "en-GB": "1"
+                },
+                "radio_options.2": {
+                  "de-CH": "2",
+                  "en-GB": "2"
+                },
+                "radio_options.3": {
+                  "de-CH": "3",
+                  "en-GB": "3"
+                },
+                "radio_options.4": {
+                  "de-CH": "4",
+                  "en-GB": "4"
+                },
+                "radio_options.5": {
+                  "de-CH": "5",
+                  "en-GB": "5"
+                }
+              }
+            },
+            {
+              "section_name": "weekly-next-visit",
+              "style_name": "datepicker",
+              "properties": {
+                "name": "next_visit",
+                "web_datepicker_type": "date"
+              },
+              "texts": {
+                "label": {
+                  "de-CH": "Nächster Besuch",
+                  "en-GB": "Next visit"
+                }
+              }
+            },
+            {
+              "section_name": "weekly-comment",
+              "style_name": "textarea",
+              "properties": {
+                "name": "comment",
+                "rows": "3"
+              },
+              "texts": {
+                "label": {
+                  "de-CH": "Kommentar",
+                  "en-GB": "Comment"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "keyword": "diary-assessment",
+      "surface": "public",
+      "page_access_type": "mobile_and_web",
+      "headless": false,
+      "open_access": false,
+      "url": "/diary-assessment",
+      "parent_keyword": null,
+      "is_system": false,
+      "texts": {
+        "title": {
+          "de-CH": "Eingangsbefragung",
+          "en-GB": "Entry assessment"
+        }
+      },
+      "routes": [
+        {
+          "path_pattern": "/diary-assessment",
+          "requirements": null,
+          "is_canonical": true,
+          "is_active": true,
+          "priority": 0
+        }
+      ],
+      "sections": [
+        {
+          "section_name": "diary-assessment-title",
+          "style_name": "title",
+          "texts": {
+            "content": {
+              "de-CH": "Eingangsbefragung",
+              "en-GB": "Entry assessment"
+            }
+          }
+        },
+        {
+          "section_name": "assessment-form",
+          "style_name": "form-record",
+          "properties": {
+            "name": "assessment_form",
+            "own_entries_only": "1"
+          },
+          "texts": {
+            "title": {
+              "de-CH": "Befragung",
+              "en-GB": "Assessment"
+            },
+            "btn_save_label": {
+              "de-CH": "Absenden",
+              "en-GB": "Submit"
+            }
+          },
+          "children": [
+            {
+              "section_name": "assess-short",
+              "style_name": "text-input",
+              "properties": {
+                "name": "short_note",
+                "is_required": "1"
+              },
+              "texts": {
+                "label": {
+                  "de-CH": "Kurznotiz",
+                  "en-GB": "Short note"
+                }
+              }
+            },
+            {
+              "section_name": "assess-long",
+              "style_name": "textarea",
+              "properties": {
+                "name": "long_note",
+                "is_required": "1",
+                "rows": "4"
+              },
+              "texts": {
+                "label": {
+                  "de-CH": "Bitte beschreiben Sie in eigenen Worten, wie sich der letzte Tag angefühlt hat, auch Ungewöhnliches bei Schlaf, Stimmung oder Medikamenten",
+                  "en-GB": "Please describe in your own words how the last day felt, including anything unusual about sleep, mood or medication"
+                }
+              }
+            },
+            {
+              "section_name": "assess-hours",
+              "style_name": "number-input",
+              "properties": {
+                "name": "hours_sleep",
+                "web_number_input_decimal_scale": "0",
+                "web_numeric_step": "1"
+              },
+              "texts": {
+                "label": {
+                  "de-CH": "Schlafstunden",
+                  "en-GB": "Hours of sleep"
+                }
+              }
+            },
+            {
+              "section_name": "assess-weight",
+              "style_name": "number-input",
+              "properties": {
+                "name": "weight_kg",
+                "web_number_input_decimal_scale": "1",
+                "web_numeric_step": "0.1"
+              },
+              "texts": {
+                "label": {
+                  "de-CH": "Gewicht in kg",
+                  "en-GB": "Weight in kg"
+                }
+              }
+            },
+            {
+              "section_name": "assess-birth",
+              "style_name": "datepicker",
+              "properties": {
+                "name": "birth_date",
+                "web_datepicker_type": "date"
+              },
+              "texts": {
+                "label": {
+                  "de-CH": "Geburtsdatum",
+                  "en-GB": "Date of birth"
+                }
+              }
+            },
+            {
+              "section_name": "assess-meal",
+              "style_name": "datepicker",
+              "properties": {
+                "name": "last_meal",
+                "web_datepicker_type": "datetime"
+              },
+              "texts": {
+                "label": {
+                  "de-CH": "Letzte Mahlzeit",
+                  "en-GB": "Last meal"
+                }
+              }
+            },
+            {
+              "section_name": "assess-energy",
+              "style_name": "radio",
+              "properties": {
+                "name": "energy",
+                "radio_options": [
+                  {
+                    "value": "1",
+                    "sort": 1
+                  },
+                  {
+                    "value": "2",
+                    "sort": 2
+                  },
+                  {
+                    "value": "3",
+                    "sort": 3
+                  },
+                  {
+                    "value": "4",
+                    "sort": 4
+                  },
+                  {
+                    "value": "5",
+                    "sort": 5
+                  }
+                ],
+                "is_required": "1"
+              },
+              "texts": {
+                "label": {
+                  "de-CH": "Energie",
+                  "en-GB": "Energy"
+                },
+                "radio_options.1": {
+                  "de-CH": "1",
+                  "en-GB": "1"
+                },
+                "radio_options.2": {
+                  "de-CH": "2",
+                  "en-GB": "2"
+                },
+                "radio_options.3": {
+                  "de-CH": "3",
+                  "en-GB": "3"
+                },
+                "radio_options.4": {
+                  "de-CH": "4",
+                  "en-GB": "4"
+                },
+                "radio_options.5": {
+                  "de-CH": "5",
+                  "en-GB": "5"
+                }
+              }
+            },
+            {
+              "section_name": "assess-caffeine",
+              "style_name": "select",
+              "properties": {
+                "name": "caffeine",
+                "options": [
+                  {
+                    "value": "none",
+                    "sort": 1
+                  },
+                  {
+                    "value": "some",
+                    "sort": 2
+                  },
+                  {
+                    "value": "lot",
+                    "sort": 3
+                  }
+                ]
+              },
+              "texts": {
+                "label": {
+                  "de-CH": "Koffein",
+                  "en-GB": "Caffeine"
+                },
+                "options.none": {
+                  "de-CH": "Keins",
+                  "en-GB": "None"
+                },
+                "options.some": {
+                  "de-CH": "Etwas",
+                  "en-GB": "Some"
+                },
+                "options.lot": {
+                  "de-CH": "Viel",
+                  "en-GB": "A lot"
+                }
+              }
+            },
+            {
+              "section_name": "assess-symptoms",
+              "style_name": "select",
+              "properties": {
+                "name": "symptoms",
+                "is_multiple": "1",
+                "options": [
+                  {
+                    "value": "headache",
+                    "sort": 1
+                  },
+                  {
+                    "value": "nausea",
+                    "sort": 2
+                  },
+                  {
+                    "value": "none",
+                    "sort": 3
+                  }
+                ]
+              },
+              "texts": {
+                "label": {
+                  "de-CH": "Beschwerden",
+                  "en-GB": "Symptoms"
+                },
+                "options.headache": {
+                  "de-CH": "Kopfweh",
+                  "en-GB": "Headache"
+                },
+                "options.nausea": {
+                  "de-CH": "Übelkeit",
+                  "en-GB": "Nausea"
+                },
+                "options.none": {
+                  "de-CH": "Keine",
+                  "en-GB": "None"
+                }
+              }
+            },
+            {
+              "section_name": "assess-consent",
+              "style_name": "checkbox",
+              "properties": {
+                "name": "consent",
+                "is_required": "1"
+              },
+              "texts": {
+                "label": {
+                  "de-CH": "Einwilligung",
+                  "en-GB": "Consent"
+                }
+              }
+            },
+            {
+              "section_name": "assess-pain",
+              "style_name": "slider",
+              "properties": {
+                "name": "pain",
+                "web_numeric_min": "1",
+                "web_numeric_max": "9",
+                "web_numeric_step": "1",
+                "value": "1"
+              },
+              "texts": {
+                "label": {
+                  "de-CH": "Schmerz",
+                  "en-GB": "Pain"
+                }
+              }
+            },
+            {
+              "section_name": "assess-upload",
+              "style_name": "file-input",
+              "properties": {
+                "name": "upload"
+              },
+              "texts": {
+                "label": {
+                  "de-CH": "Datei",
+                  "en-GB": "File"
+                }
+              }
+            },
+            {
+              "section_name": "assess-mood",
+              "style_name": "slider",
+              "properties": {
+                "name": "mood_level",
+                "web_numeric_min": "1",
+                "web_numeric_max": "9",
+                "web_numeric_step": "1",
+                "value": "5"
+              },
+              "texts": {
+                "label": {
+                  "de-CH": "Stimmung",
+                  "en-GB": "Mood"
+                }
+              }
+            },
+            {
+              "section_name": "assess-comment",
+              "style_name": "textarea",
+              "properties": {
+                "name": "comment",
+                "rows": "3"
+              },
+              "texts": {
+                "label": {
+                  "de-CH": "Bitte nennen Sie den Ort, an dem Sie diese Befragung ausgefüllt haben, damit das Studienteam das Formular Ihrer Woche zuordnen kann",
+                  "en-GB": "Please name the town or place where you filled in this assessment so the study team can file the form with the rest of your week"
+                }
+              }
+            },
+            {
+              "section_name": "assess-city",
+              "style_name": "text-input",
+              "properties": {
+                "name": "city"
+              },
+              "texts": {
+                "label": {
+                  "de-CH": "Ort",
+                  "en-GB": "Town"
+                }
+              }
+            },
+            {
+              "section_name": "assess-drinks",
+              "style_name": "number-input",
+              "properties": {
+                "name": "drinks",
+                "web_number_input_decimal_scale": "0",
+                "web_numeric_step": "1"
+              },
+              "texts": {
+                "label": {
+                  "de-CH": "Getränke",
+                  "en-GB": "Drinks"
+                }
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "keyword": "diary-info",
+      "surface": "public",
+      "page_access_type": "mobile_and_web",
+      "headless": false,
+      "open_access": false,
+      "url": "/diary-info",
+      "parent_keyword": null,
+      "is_system": false,
+      "texts": {
+        "title": {
+          "de-CH": "Informationen zur Tagebuchstudie: tägliche Fragen, Kontakt zum Studienteam und Datenschutz",
+          "en-GB": "Information on the diary study: daily questions, contact to the team and data protection"
+        }
+      },
+      "routes": [
+        {
+          "path_pattern": "/diary-info",
+          "requirements": null,
+          "is_canonical": true,
+          "is_active": true,
+          "priority": 0
+        }
+      ],
+      "sections": [
+        {
+          "section_name": "diary-info-title",
+          "style_name": "title",
+          "texts": {
+            "content": {
+              "de-CH": "Studieninformation",
+              "en-GB": "Study information"
+            }
+          }
+        },
+        {
+          "section_name": "diary-info-text",
+          "style_name": "text",
+          "texts": {
+            "text": {
+              "de-CH": "Diese Studie beobachtet den Alltag. Füllen Sie das Tagebuch täglich aus.",
+              "en-GB": "This study watches daily life. Fill in the diary every day."
+            }
+          }
+        },
+        {
+          "section_name": "diary-info-lang",
+          "style_name": "text",
+          "properties": {
+            "condition": "{\"==\":[{\"var\":\"language\"},2]}"
+          },
+          "texts": {
+            "text": {
+              "de-CH": "Diese Seite ist auf Englisch sichtbar.",
+              "en-GB": "This note is visible in English."
+            }
+          }
+        },
+        {
+          "section_name": "diary-info-pilot",
+          "style_name": "text",
+          "properties": {
+            "condition": "{\"in\":[{\"var\":\"user_group\"},[\"diary-pilot\"]]}"
+          },
+          "texts": {
+            "text": {
+              "de-CH": "Sie sind in der Pilotgruppe.",
+              "en-GB": "You are in the pilot group."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "keyword": "diary-info-contact",
+      "surface": "public",
+      "page_access_type": "mobile_and_web",
+      "headless": false,
+      "open_access": false,
+      "url": "/diary-info/contact",
+      "parent_keyword": "diary-info",
+      "is_system": false,
+      "texts": {
+        "title": {
+          "de-CH": "Kontakt",
+          "en-GB": "Contact"
+        }
+      },
+      "routes": [
+        {
+          "path_pattern": "/diary-info/contact",
+          "requirements": null,
+          "is_canonical": true,
+          "is_active": true,
+          "priority": 0
+        }
+      ],
+      "sections": [
+        {
+          "section_name": "diary-info-contact-title",
+          "style_name": "title",
+          "texts": {
+            "content": {
+              "de-CH": "Kontakt",
+              "en-GB": "Contact"
+            }
+          }
+        },
+        {
+          "section_name": "diary-info-contact-text",
+          "style_name": "text",
+          "texts": {
+            "text": {
+              "de-CH": "Schreiben Sie dem Studienteam.",
+              "en-GB": "Write to the study team."
+            }
+          }
+        }
+      ]
+    },
+    {
+      "keyword": "diary-info-privacy",
+      "surface": "public",
+      "page_access_type": "mobile_and_web",
+      "headless": false,
+      "open_access": false,
+      "url": "/diary-info/privacy",
+      "parent_keyword": "diary-info",
+      "is_system": false,
+      "texts": {
+        "title": {
+          "de-CH": "Datenschutz",
+          "en-GB": "Privacy"
+        }
+      },
+      "routes": [
+        {
+          "path_pattern": "/diary-info/privacy",
+          "requirements": null,
+          "is_canonical": true,
+          "is_active": true,
+          "priority": 0
+        }
+      ],
+      "sections": [
+        {
+          "section_name": "diary-info-privacy-title",
+          "style_name": "title",
+          "texts": {
+            "content": {
+              "de-CH": "Datenschutz",
+              "en-GB": "Privacy"
+            }
+          }
+        },
+        {
+          "section_name": "diary-info-privacy-text",
+          "style_name": "text",
+          "texts": {
+            "text": {
+              "de-CH": "Ihre Einträge bleiben in der Studie.",
+              "en-GB": "Your entries stay in the study."
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

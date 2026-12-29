@@ -1,0 +1,304 @@
+[
+  {
+    "screen": "users",
+    "what": "people",
+    "sql": "SELECT COUNT(*) FROM users WHERE is_system = 0",
+    "min": 185
+  },
+  {
+    "screen": "users",
+    "what": "blocked",
+    "sql": "SELECT COUNT(*) FROM users WHERE blocked = 1",
+    "min": 3
+  },
+  {
+    "screen": "users",
+    "what": "invited",
+    "sql": "SELECT COUNT(*) FROM users u INNER JOIN lookups s ON s.id = u.id_status AND s.type_code = 'userStatus' AND s.lookup_code = 'invited'",
+    "min": 10
+  },
+  {
+    "screen": "users",
+    "what": "test",
+    "sql": "SELECT COUNT(*) FROM users WHERE is_test = 1",
+    "min": 8
+  },
+  {
+    "screen": "users",
+    "what": "with 10 groups",
+    "sql": "SELECT COUNT(*) FROM (SELECT id_users FROM rel_groups_users GROUP BY id_users HAVING COUNT(*) >= 10) t",
+    "min": 1
+  },
+  {
+    "screen": "users",
+    "what": "time zones",
+    "sql": "SELECT COUNT(DISTINCT id_timezones) FROM users WHERE id_timezones IS NOT NULL",
+    "min": 3
+  },
+  {
+    "screen": "users",
+    "what": "test people with a clock ahead",
+    "sql": "SELECT COUNT(*) FROM users WHERE is_test = 1 AND test_clock_offset_seconds > 0",
+    "min": 1
+  },
+  {
+    "screen": "users",
+    "what": "blocked test people",
+    "sql": "SELECT COUNT(*) FROM users WHERE is_test = 1 AND blocked = 1",
+    "min": 1
+  },
+  {
+    "screen": "audit-logs",
+    "what": "refusals",
+    "sql": "SELECT COUNT(*) FROM data_access_audits",
+    "min": 3
+  },
+  {
+    "screen": "roles",
+    "what": "live roles",
+    "sql": "SELECT COUNT(*) FROM roles WHERE deleted_at IS NULL",
+    "min": 6
+  },
+  {
+    "screen": "roles",
+    "what": "deleted roles",
+    "sql": "SELECT COUNT(*) FROM roles WHERE deleted_at IS NOT NULL",
+    "min": 1
+  },
+  {
+    "screen": "groups",
+    "what": "live groups",
+    "sql": "SELECT COUNT(*) FROM `groups` WHERE deleted_at IS NULL",
+    "min": 12
+  },
+  {
+    "screen": "groups",
+    "what": "groups without members",
+    "sql": "SELECT COUNT(*) FROM `groups` g WHERE g.deleted_at IS NULL AND NOT EXISTS (SELECT 1 FROM rel_groups_users r WHERE r.id_groups = g.id)",
+    "min": 1
+  },
+  {
+    "screen": "scheduled-jobs",
+    "what": "done",
+    "sql": "SELECT COUNT(*) FROM scheduled_jobs sj INNER JOIN lookups st ON st.id = sj.id_job_status AND st.lookup_code = 'done'",
+    "min": 1200
+  },
+  {
+    "screen": "scheduled-jobs",
+    "what": "queued in the future",
+    "sql": "SELECT COUNT(*) FROM scheduled_jobs sj INNER JOIN lookups st ON st.id = sj.id_job_status AND st.lookup_code = 'queued' WHERE sj.date_to_be_executed > UTC_TIMESTAMP()",
+    "min": 40
+  },
+  {
+    "screen": "scheduled-jobs",
+    "what": "failed",
+    "sql": "SELECT COUNT(*) FROM scheduled_jobs sj INNER JOIN lookups st ON st.id = sj.id_job_status AND st.lookup_code = 'failed'",
+    "min": 20
+  },
+  {
+    "screen": "scheduled-jobs",
+    "what": "cancelled",
+    "sql": "SELECT COUNT(*) FROM scheduled_jobs sj INNER JOIN lookups st ON st.id = sj.id_job_status AND st.lookup_code = 'cancelled'",
+    "min": 6
+  },
+  {
+    "screen": "scheduled-jobs",
+    "what": "skipped",
+    "sql": "SELECT COUNT(*) FROM scheduled_jobs sj INNER JOIN lookups st ON st.id = sj.id_job_status AND st.lookup_code = 'skipped'",
+    "min": 50
+  },
+  {
+    "screen": "actions",
+    "what": "trigger logs of Weekly feedback",
+    "sql": "SELECT COUNT(*) FROM action_trigger_logs l INNER JOIN actions a ON a.id = l.id_actions WHERE a.name = 'Weekly feedback'",
+    "min": 80
+  },
+  {
+    "screen": "actions",
+    "what": "jobs of its German block",
+    "sql": "SELECT COUNT(*) FROM scheduled_jobs sj INNER JOIN actions a ON a.id = sj.id_actions WHERE a.name = 'Weekly feedback' AND JSON_UNQUOTE(JSON_EXTRACT(sj.position, '$.block_key')) = 'germanfeed01'",
+    "min": 30
+  },
+  {
+    "screen": "actions",
+    "what": "jobs of its English block",
+    "sql": "SELECT COUNT(*) FROM scheduled_jobs sj INNER JOIN actions a ON a.id = sj.id_actions WHERE a.name = 'Weekly feedback' AND JSON_UNQUOTE(JSON_EXTRACT(sj.position, '$.block_key')) = 'englishfed01'",
+    "min": 15
+  },
+  {
+    "screen": "jobs-calendar",
+    "what": "days with a queued job in the next 14 days",
+    "sql": "SELECT COUNT(DISTINCT DATE(sj.date_to_be_executed)) FROM scheduled_jobs sj INNER JOIN lookups st ON st.id = sj.id_job_status AND st.lookup_code = 'queued' WHERE sj.date_to_be_executed > UTC_TIMESTAMP() AND sj.date_to_be_executed < DATE_ADD(UTC_TIMESTAMP(), INTERVAL 14 DAY)",
+    "min": 5
+  },
+  {
+    "screen": "attention",
+    "what": "open items",
+    "sql": "SELECT COUNT(*) FROM attention_items WHERE resolved_at IS NULL",
+    "min": 10
+  },
+  {
+    "screen": "attention",
+    "what": "kinds",
+    "sql": "SELECT COUNT(DISTINCT kind) FROM attention_items",
+    "min": 3
+  },
+  {
+    "screen": "attention",
+    "what": "resolved",
+    "sql": "SELECT COUNT(*) FROM attention_items WHERE resolved_at IS NOT NULL",
+    "min": 1
+  },
+  {
+    "screen": "actions",
+    "what": "live",
+    "sql": "SELECT COUNT(*) FROM actions WHERE deleted_at IS NULL AND paused_at IS NULL",
+    "min": 7
+  },
+  {
+    "screen": "actions",
+    "what": "paused",
+    "sql": "SELECT COUNT(*) FROM actions WHERE deleted_at IS NULL AND paused_at IS NOT NULL",
+    "min": 1
+  },
+  {
+    "screen": "actions",
+    "what": "deleted",
+    "sql": "SELECT COUNT(*) FROM actions WHERE deleted_at IS NOT NULL",
+    "min": 1
+  },
+  {
+    "screen": "actions",
+    "what": "with two versions",
+    "sql": "SELECT COUNT(*) FROM (SELECT item_id FROM revisions r INNER JOIN lookups k ON k.id = r.id_revision_kinds AND k.lookup_code = 'action' GROUP BY item_id HAVING COUNT(*) >= 2) t",
+    "min": 1
+  },
+  {
+    "screen": "data-browser",
+    "what": "records",
+    "sql": "SELECT COUNT(*) FROM data_rows WHERE deleted_at IS NULL",
+    "min": 1200
+  },
+  {
+    "screen": "data-browser",
+    "what": "excluded",
+    "sql": "SELECT COUNT(*) FROM data_rows WHERE excluded_at IS NOT NULL AND deleted_at IS NULL",
+    "min": 2
+  },
+  {
+    "screen": "data-browser",
+    "what": "deleted",
+    "sql": "SELECT COUNT(*) FROM data_rows WHERE deleted_at IS NOT NULL",
+    "min": 2
+  },
+  {
+    "screen": "data-browser",
+    "what": "assessments",
+    "sql": "SELECT COUNT(*) FROM data_rows r INNER JOIN data_tables t ON t.id = r.id_data_tables INNER JOIN sections s ON CAST(s.id AS CHAR) = t.name WHERE s.name LIKE 'assessment-form-%' AND r.deleted_at IS NULL",
+    "min": 40
+  },
+  {
+    "screen": "data-browser",
+    "what": "entered on behalf",
+    "sql": "SELECT COUNT(*) FROM revisions WHERE actor_kind = 'on_behalf'",
+    "min": 5
+  },
+  {
+    "screen": "data-browser",
+    "what": "with a file",
+    "sql": "SELECT COUNT(*) FROM data_cells WHERE value LIKE '%uploads/form-files/%'",
+    "min": 1
+  },
+  {
+    "screen": "page-editor",
+    "what": "pages of this study",
+    "sql": "SELECT COUNT(*) FROM pages WHERE keyword IN ('diary','diary-weekly','diary-assessment','diary-info','diary-info-contact','diary-info-privacy') AND deleted_at IS NULL",
+    "min": 6
+  },
+  {
+    "screen": "page-editor",
+    "what": "versions of diary",
+    "sql": "SELECT COUNT(*) FROM revisions r INNER JOIN lookups k ON k.id = r.id_revision_kinds AND k.lookup_code = 'page' INNER JOIN pages p ON p.id = r.item_id WHERE p.keyword = 'diary' AND r.published_at IS NOT NULL",
+    "min": 3
+  },
+  {
+    "screen": "activity-events",
+    "what": "page views",
+    "sql": "SELECT COUNT(*) FROM activity_events WHERE kind = 'page_view'",
+    "min": 1000
+  },
+  {
+    "screen": "activity-events",
+    "what": "clicks",
+    "sql": "SELECT COUNT(*) FROM activity_events WHERE kind = 'click'",
+    "min": 1000
+  },
+  {
+    "screen": "data-browser",
+    "what": "records of test people",
+    "sql": "SELECT COUNT(*) FROM data_rows r INNER JOIN users u ON u.id = r.id_users WHERE u.is_test = 1 AND r.deleted_at IS NULL",
+    "min": 50
+  },
+  {
+    "screen": "data-browser",
+    "what": "of these excluded",
+    "sql": "SELECT COUNT(*) FROM data_rows r INNER JOIN users u ON u.id = r.id_users WHERE u.is_test = 1 AND r.excluded_at IS NOT NULL AND r.deleted_at IS NULL",
+    "min": 1
+  },
+  {
+    "screen": "attention",
+    "what": "open items about test people",
+    "sql": "SELECT COUNT(*) FROM attention_items i INNER JOIN users u ON u.id = i.id_users WHERE i.resolved_at IS NULL AND u.is_test = 1",
+    "min": 3
+  },
+  {
+    "screen": "activity-events",
+    "what": "events of test people",
+    "sql": "SELECT COUNT(*) FROM activity_events e INNER JOIN users u ON u.id = e.id_users WHERE u.is_test = 1",
+    "min": 40
+  },
+  {
+    "screen": "timeline",
+    "what": "jobs of anna",
+    "sql": "SELECT COUNT(*) FROM scheduled_jobs sj INNER JOIN users u ON u.id = sj.id_users WHERE u.email LIKE 'anna.m%ller.%@demo.tpfwb.test' OR u.name = 'Anna Müller'",
+    "min": 12
+  },
+  {
+    "screen": "timeline",
+    "what": "most jobs of one test person",
+    "sql": "SELECT COALESCE(MAX(c),0) FROM (SELECT COUNT(*) AS c FROM scheduled_jobs sj INNER JOIN users u ON u.id = sj.id_users WHERE u.is_test = 1 GROUP BY u.id) t",
+    "min": 8
+  },
+  {
+    "screen": "activity-events",
+    "what": "different lengths of a page view",
+    "sql": "SELECT COUNT(DISTINCT visible_ms) FROM activity_events WHERE kind = 'page_view'",
+    "min": 6
+  },
+  {
+    "screen": "data-browser",
+    "what": "different weekly comments",
+    "sql": "SELECT COUNT(DISTINCT c.value) FROM data_cells c INNER JOIN data_cols k ON k.id = c.id_data_cols INNER JOIN sections s ON k.field_key = CONCAT('section_', s.id) WHERE s.name LIKE 'weekly-comment-%'",
+    "min": 10
+  },
+  {
+    "screen": "scheduled-jobs",
+    "what": "visit reminders done",
+    "sql": "SELECT COUNT(*) FROM scheduled_jobs sj INNER JOIN actions a ON a.id = sj.id_actions INNER JOIN lookups st ON st.id = sj.id_job_status AND st.lookup_code = 'done' WHERE a.name = 'Visit reminder'",
+    "min": 20
+  },
+  {
+    "screen": "timeline",
+    "what": "a visit of anna in the coming week",
+    "sql": "SELECT COUNT(*) FROM scheduled_jobs sj INNER JOIN actions a ON a.id = sj.id_actions INNER JOIN users u ON u.id = sj.id_users INNER JOIN lookups st ON st.id = sj.id_job_status AND st.lookup_code = 'queued' WHERE a.name = 'Visit reminder' AND u.email LIKE 'anna.mueller.%@demo.tpfwb.test' AND sj.date_to_be_executed BETWEEN UTC_TIMESTAMP() AND DATE_ADD(UTC_TIMESTAMP(), INTERVAL 7 DAY)",
+    "min": 1
+  },
+  {
+    "screen": "data-browser",
+    "what": "assessment fields with answers",
+    "sql": "SELECT COUNT(DISTINCT c.id_data_cols) FROM data_cells c INNER JOIN data_rows r ON r.id = c.id_data_rows INNER JOIN data_tables t ON t.id = r.id_data_tables INNER JOIN sections s ON CAST(s.id AS CHAR) = t.name WHERE s.name LIKE 'assessment-form-%' AND c.value <> ''",
+    "min": 15
+  },
+  {"screen": "data-browser", "what": "different days of a last meal", "sql": "SELECT COUNT(DISTINCT LEFT(c.value, 10)) FROM data_cells c INNER JOIN data_cols k ON k.id = c.id_data_cols INNER JOIN sections s ON k.field_key = CONCAT('section_', s.id) WHERE s.name LIKE 'assess-meal-%' AND c.value REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}'", "min": 5},
+  {"screen": "data-browser", "what": "different long notes of the assessment", "sql": "SELECT COUNT(DISTINCT c.value) FROM data_cells c INNER JOIN data_cols k ON k.id = c.id_data_cols INNER JOIN sections s ON k.field_key = CONCAT('section_', s.id) WHERE s.name LIKE 'assess-long-%'", "min": 10}
+]

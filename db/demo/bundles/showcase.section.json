@@ -1,0 +1,660 @@
+{
+  "format": "tpfwb/section-bundle",
+  "version": "3.0",
+  "sections": [
+    {
+      "section_name": "style-showcase",
+      "style_name": "container",
+      "properties": {
+        "css": "px-4 py-12 max-w-4xl mx-auto"
+      },
+      "children": [
+        {
+          "style_name": "stack",
+          "properties": {
+            "gap": "lg"
+          },
+          "children": [
+            {
+              "style_name": "title",
+              "properties": {
+                "css": "text-3xl font-bold text-gray-900 dark:text-gray-50"
+              },
+              "texts": {
+                "content": {
+                  "en-GB": "Style showcase",
+                  "de-CH": "Stil-Schaufenster"
+                }
+              }
+            },
+            {
+              "style_name": "divider",
+              "texts": {
+                "divider_label": {
+                  "en-GB": "Typography",
+                  "de-CH": "Typografie"
+                }
+              }
+            },
+            {
+              "style_name": "title",
+              "properties": {
+                "title_order": "3",
+                "css": "text-gray-900 dark:text-gray-50"
+              },
+              "texts": {
+                "content": {
+                  "en-GB": "A section heading",
+                  "de-CH": "Eine Abschnittsüberschrift"
+                }
+              }
+            },
+            {
+              "style_name": "text",
+              "properties": {
+                "css": "text-gray-700 dark:text-gray-300 break-words"
+              },
+              "texts": {
+                "text": {
+                  "en-GB": "Body copy renders as `text`, which maps to a paragraph on web and native alike.",
+                  "de-CH": "Fliesstext wird als `text` dargestellt und entspricht einem Absatz – im Web wie auf nativen Geräten."
+                }
+              }
+            },
+            {
+              "style_name": "highlight",
+              "texts": {
+                "text": {
+                  "en-GB": "The TPF Workbench CMS renders everywhere from one import.",
+                  "de-CH": "Das TPF Workbench-CMS rendert überall aus einem einzigen Import."
+                },
+                "highlight_highlight": {
+                  "en-GB": "everywhere",
+                  "de-CH": "überall"
+                }
+              }
+            },
+            {
+              "style_name": "code",
+              "properties": {
+                "code_block": "1"
+              },
+              "texts": {
+                "content": {
+                  "en-GB": "php bin/console app:prompt-template:build",
+                  "de-CH": "php bin/console app:prompt-template:build"
+                }
+              }
+            },
+            {
+              "style_name": "blockquote",
+              "texts": {
+                "blockquote_content": {
+                  "en-GB": "Author content once, render it on web and native.",
+                  "de-CH": "Inhalte einmal erfassen, im Web und nativ ausspielen."
+                },
+                "cite": {
+                  "en-GB": "TPF Workbench docs",
+                  "de-CH": "TPF Workbench-Dokumentation"
+                }
+              }
+            },
+            {
+              "style_name": "divider",
+              "texts": {
+                "divider_label": {
+                  "en-GB": "Layout",
+                  "de-CH": "Layout"
+                }
+              }
+            },
+            {
+              "style_name": "simple-grid",
+              "properties": {
+                "cols": "1",
+                "web_cols_sm": "2"
+              },
+              "children": [
+                {
+                  "style_name": "card",
+                  "properties": {
+                    "border": "1",
+                    "radius": "md",
+                    "css": "min-w-0 overflow-hidden bg-white dark:bg-gray-900"
+                  },
+                  "children": [
+                    {
+                      "style_name": "card-segment",
+                      "properties": {
+                        "css": "p-4"
+                      },
+                      "children": [
+                        {
+                          "style_name": "title",
+                          "properties": {
+                            "title_order": "4",
+                            "size": "md"
+                          },
+                          "texts": {
+                            "content": {
+                              "en-GB": "Card one",
+                              "de-CH": "Karte eins"
+                            }
+                          }
+                        },
+                        {
+                          "style_name": "text",
+                          "properties": {
+                            "css": "text-sm text-gray-600 dark:text-gray-400 break-words"
+                          },
+                          "texts": {
+                            "text": {
+                              "en-GB": "Cards collapse to one column on mobile.",
+                              "de-CH": "Karten fallen auf dem Handy in eine Spalte zusammen."
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "style_name": "card",
+                  "properties": {
+                    "border": "1",
+                    "radius": "md",
+                    "css": "min-w-0 overflow-hidden bg-white dark:bg-gray-900"
+                  },
+                  "children": [
+                    {
+                      "style_name": "card-segment",
+                      "properties": {
+                        "css": "p-4"
+                      },
+                      "children": [
+                        {
+                          "style_name": "title",
+                          "properties": {
+                            "title_order": "4",
+                            "size": "md"
+                          },
+                          "texts": {
+                            "content": {
+                              "en-GB": "Card two",
+                              "de-CH": "Karte zwei"
+                            }
+                          }
+                        },
+                        {
+                          "style_name": "text",
+                          "properties": {
+                            "css": "text-sm text-gray-600 dark:text-gray-400 break-words"
+                          },
+                          "texts": {
+                            "text": {
+                              "en-GB": "Two across from the sm breakpoint up.",
+                              "de-CH": "Ab dem sm-Breakpoint zweispaltig."
+                            }
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "style_name": "group",
+              "properties": {
+                "gap": "xs",
+                "css_mobile": "flex-wrap"
+              },
+              "children": [
+                {
+                  "style_name": "badge",
+                  "properties": {
+                    "color": "green"
+                  },
+                  "texts": {
+                    "label": {
+                      "en-GB": "New",
+                      "de-CH": "Neu"
+                    }
+                  }
+                },
+                {
+                  "style_name": "badge",
+                  "properties": {
+                    "color": "orange"
+                  },
+                  "texts": {
+                    "label": {
+                      "en-GB": "Beta",
+                      "de-CH": "Beta"
+                    }
+                  }
+                },
+                {
+                  "style_name": "badge",
+                  "properties": {
+                    "color": "grape"
+                  },
+                  "texts": {
+                    "label": {
+                      "en-GB": "Docs",
+                      "de-CH": "Doku"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "style_name": "divider",
+              "texts": {
+                "divider_label": {
+                  "en-GB": "Media",
+                  "de-CH": "Medien"
+                }
+              }
+            },
+            {
+              "style_name": "image",
+              "properties": {
+                "radius": "md"
+              },
+              "texts": {
+                "img_src": {
+                  "en-GB": "/assets/image-holder.png",
+                  "de-CH": "/assets/image-holder.png"
+                },
+                "alt": {
+                  "en-GB": "Placeholder illustration",
+                  "de-CH": "Platzhalter-Illustration"
+                }
+              }
+            },
+            {
+              "style_name": "figure",
+              "texts": {
+                "img_src": {
+                  "en-GB": "/assets/image-holder.png",
+                  "de-CH": "/assets/image-holder.png"
+                },
+                "alt": {
+                  "en-GB": "Annotated diagram",
+                  "de-CH": "Beschriftetes Diagramm"
+                },
+                "caption": {
+                  "en-GB": "Figures pair an image with a caption.",
+                  "de-CH": "Abbildungen verbinden ein Bild mit einer Bildunterschrift."
+                }
+              }
+            },
+            {
+              "style_name": "divider",
+              "texts": {
+                "divider_label": {
+                  "en-GB": "Feedback",
+                  "de-CH": "Rückmeldung"
+                }
+              }
+            },
+            {
+              "style_name": "alert",
+              "properties": {
+                "color": "green"
+              },
+              "texts": {
+                "alert_title": {
+                  "en-GB": "Heads up",
+                  "de-CH": "Achtung"
+                },
+                "content": {
+                  "en-GB": "Alerts carry status meaning to every renderer.",
+                  "de-CH": "Hinweise transportieren Statusbedeutung zu jedem Renderer."
+                }
+              }
+            },
+            {
+              "style_name": "notification",
+              "properties": {
+                "color": "grape"
+              },
+              "texts": {
+                "title": {
+                  "en-GB": "Saved",
+                  "de-CH": "Gespeichert"
+                },
+                "content": {
+                  "en-GB": "Your changes were stored.",
+                  "de-CH": "Ihre Änderungen wurden gespeichert."
+                }
+              }
+            },
+            {
+              "style_name": "divider",
+              "texts": {
+                "divider_label": {
+                  "en-GB": "Disclosure",
+                  "de-CH": "Aufklappen"
+                }
+              }
+            },
+            {
+              "style_name": "accordion",
+              "properties": {
+                "accordion_variant": "separated"
+              },
+              "children": [
+                {
+                  "style_name": "accordion-item",
+                  "texts": {
+                    "label": {
+                      "en-GB": "What is a style?",
+                      "de-CH": "Was ist ein Stil?"
+                    }
+                  },
+                  "children": [
+                    {
+                      "style_name": "text",
+                      "texts": {
+                        "text": {
+                          "en-GB": "A reusable, themed component the CMS can place on a page.",
+                          "de-CH": "Eine wiederverwendbare, thematisierte Komponente, die das CMS auf einer Seite platzieren kann."
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "style_name": "accordion-item",
+                  "texts": {
+                    "label": {
+                      "en-GB": "Does it work offline?",
+                      "de-CH": "Funktioniert es offline?"
+                    }
+                  },
+                  "children": [
+                    {
+                      "style_name": "text",
+                      "texts": {
+                        "text": {
+                          "en-GB": "The native app caches content for offline reading.",
+                          "de-CH": "Die native App speichert Inhalte für das Offline-Lesen zwischen."
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "style_name": "tabs",
+              "children": [
+                {
+                  "style_name": "tab",
+                  "texts": {
+                    "label": {
+                      "en-GB": "Overview",
+                      "de-CH": "Übersicht"
+                    }
+                  },
+                  "children": [
+                    {
+                      "style_name": "text",
+                      "texts": {
+                        "text": {
+                          "en-GB": "Tabs group related content into panels.",
+                          "de-CH": "Tabs gruppieren verwandte Inhalte in Panels."
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "style_name": "tab",
+                  "texts": {
+                    "label": {
+                      "en-GB": "Details",
+                      "de-CH": "Details"
+                    }
+                  },
+                  "children": [
+                    {
+                      "style_name": "text",
+                      "texts": {
+                        "text": {
+                          "en-GB": "Each tab holds its own children.",
+                          "de-CH": "Jeder Tab enthält seine eigenen Kinder."
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "style_name": "divider",
+              "texts": {
+                "divider_label": {
+                  "en-GB": "Lists & timeline",
+                  "de-CH": "Listen & Zeitleiste"
+                }
+              }
+            },
+            {
+              "style_name": "list",
+              "properties": {
+                "size": "md"
+              },
+              "children": [
+                {
+                  "style_name": "list-item",
+                  "texts": {
+                    "list_item_content": {
+                      "en-GB": "First point",
+                      "de-CH": "Erster Punkt"
+                    }
+                  }
+                },
+                {
+                  "style_name": "list-item",
+                  "texts": {
+                    "list_item_content": {
+                      "en-GB": "Second point",
+                      "de-CH": "Zweiter Punkt"
+                    }
+                  }
+                },
+                {
+                  "style_name": "list-item",
+                  "texts": {
+                    "list_item_content": {
+                      "en-GB": "Third point",
+                      "de-CH": "Dritter Punkt"
+                    }
+                  }
+                }
+              ]
+            },
+            {
+              "style_name": "timeline",
+              "children": [
+                {
+                  "style_name": "timeline-item",
+                  "texts": {
+                    "title": {
+                      "en-GB": "Drafted",
+                      "de-CH": "Entworfen"
+                    }
+                  },
+                  "children": [
+                    {
+                      "style_name": "text",
+                      "texts": {
+                        "text": {
+                          "en-GB": "The page is created as a draft.",
+                          "de-CH": "Die Seite wird als Entwurf erstellt."
+                        }
+                      }
+                    }
+                  ]
+                },
+                {
+                  "style_name": "timeline-item",
+                  "texts": {
+                    "title": {
+                      "en-GB": "Published",
+                      "de-CH": "Veröffentlicht"
+                    }
+                  },
+                  "children": [
+                    {
+                      "style_name": "text",
+                      "texts": {
+                        "text": {
+                          "en-GB": "The draft is promoted to a published version.",
+                          "de-CH": "Der Entwurf wird zu einer veröffentlichten Version."
+                        }
+                      }
+                    }
+                  ]
+                }
+              ]
+            },
+            {
+              "style_name": "divider",
+              "texts": {
+                "divider_label": {
+                  "en-GB": "Form",
+                  "de-CH": "Formular"
+                }
+              }
+            },
+            {
+              "style_name": "form-record",
+              "texts": {
+                "title": {
+                  "en-GB": "Contact us",
+                  "de-CH": "Kontaktieren Sie uns"
+                },
+                "description": {
+                  "en-GB": "We usually reply within a day.",
+                  "de-CH": "Wir antworten in der Regel innerhalb eines Tages."
+                }
+              },
+              "children": [
+                {
+                  "style_name": "text-input",
+                  "properties": {
+                    "name": "contact_name"
+                  },
+                  "texts": {
+                    "label": {
+                      "en-GB": "Your name",
+                      "de-CH": "Ihr Name"
+                    },
+                    "placeholder": {
+                      "en-GB": "Jane Doe",
+                      "de-CH": "Jane Doe"
+                    }
+                  }
+                },
+                {
+                  "style_name": "select",
+                  "properties": {
+                    "name": "contact_topic"
+                  },
+                  "texts": {
+                    "label": {
+                      "en-GB": "Topic",
+                      "de-CH": "Thema"
+                    },
+                    "placeholder": {
+                      "en-GB": "Choose a topic",
+                      "de-CH": "Thema auswählen"
+                    }
+                  }
+                },
+                {
+                  "style_name": "textarea",
+                  "properties": {
+                    "name": "contact_message"
+                  },
+                  "texts": {
+                    "label": {
+                      "en-GB": "Message",
+                      "de-CH": "Nachricht"
+                    },
+                    "placeholder": {
+                      "en-GB": "How can we help?",
+                      "de-CH": "Wie können wir helfen?"
+                    }
+                  }
+                },
+                {
+                  "style_name": "checkbox",
+                  "properties": {
+                    "name": "contact_subscribe"
+                  },
+                  "texts": {
+                    "label": {
+                      "en-GB": "Subscribe to the newsletter",
+                      "de-CH": "Den Newsletter abonnieren"
+                    }
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "section_name": "showcase-drop-a",
+      "style_name": "text",
+      "texts": {
+        "text": {
+          "de-CH": "Dieser Abschnitt wird von der Seite genommen.",
+          "en-GB": "This section is taken off the page."
+        }
+      }
+    },
+    {
+      "section_name": "showcase-drop-b",
+      "style_name": "text",
+      "texts": {
+        "text": {
+          "de-CH": "Auch dieser Abschnitt wird von der Seite genommen.",
+          "en-GB": "This section is also taken off the page."
+        }
+      }
+    },
+    {
+      "section_name": "shared-note",
+      "style_name": "ref-container",
+      "children": [
+        {
+          "section_name": "shared-note-title",
+          "style_name": "title",
+          "texts": {
+            "content": {
+              "de-CH": "Gemeinsamer Hinweis",
+              "en-GB": "Shared note"
+            }
+          }
+        },
+        {
+          "section_name": "shared-note-text",
+          "style_name": "text",
+          "texts": {
+            "text": {
+              "de-CH": "Dieser Abschnitt steht auf zwei Seiten.",
+              "en-GB": "This section sits on two pages."
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

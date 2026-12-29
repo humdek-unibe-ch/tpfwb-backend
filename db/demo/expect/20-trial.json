@@ -1,0 +1,12 @@
+[
+  { "screen": "users", "what": "people", "sql": "SELECT COUNT(*) FROM users WHERE is_system = 0 AND is_test = 0 AND email LIKE '%@demo.tpfwb.test' AND email NOT IN ('admin@demo.tpfwb.test','nina.arnold@demo.tpfwb.test','otto.brunner@demo.tpfwb.test','lara.vogel@demo.tpfwb.test')", "min": 130 },
+  { "screen": "users", "what": "test people", "sql": "SELECT COUNT(*) FROM users WHERE is_test = 1 AND email LIKE '%@demo.tpfwb.test'", "min": 4 },
+  { "screen": "data-browser", "what": "records", "sql": "SELECT COUNT(*) FROM data_rows WHERE deleted_at IS NULL", "min": 220 },
+  { "screen": "actions", "what": "allocations of real people", "sql": "SELECT COUNT(*) FROM action_assignments aa INNER JOIN users u ON u.id = aa.id_users INNER JOIN actions a ON a.id = aa.id_actions WHERE a.name = 'Allocation' AND u.is_test = 0", "min": 120 },
+  { "screen": "actions", "what": "allocations of test people", "sql": "SELECT COUNT(*) FROM action_assignments aa INNER JOIN users u ON u.id = aa.id_users INNER JOIN actions a ON a.id = aa.id_actions WHERE a.name = 'Allocation' AND u.is_test = 1", "min": 4 },
+  { "screen": "groups", "what": "arm 1", "sql": "SELECT COUNT(*) FROM rel_groups_users rgu INNER JOIN `groups` g ON g.id = rgu.id_groups INNER JOIN users u ON u.id = rgu.id_users WHERE g.name = 'sleep-arm-1' AND u.is_test = 0", "min": 50 },
+  { "screen": "groups", "what": "arm 2", "sql": "SELECT COUNT(*) FROM rel_groups_users rgu INNER JOIN `groups` g ON g.id = rgu.id_groups INNER JOIN users u ON u.id = rgu.id_users WHERE g.name = 'sleep-arm-2' AND u.is_test = 0", "min": 50 },
+  { "screen": "scheduled-jobs", "what": "jobs done", "sql": "SELECT COUNT(*) FROM scheduled_jobs sj INNER JOIN lookups l ON l.id = sj.id_job_status WHERE l.type_code = 'scheduledJobsStatus' AND l.lookup_code = 'done'", "min": 120 },
+  { "screen": "groups", "what": "arms of Mira and Noah", "sql": "SELECT COUNT(DISTINCT rgu.id_groups) FROM rel_groups_users rgu INNER JOIN `groups` g ON g.id = rgu.id_groups INNER JOIN users u ON u.id = rgu.id_users WHERE g.name LIKE 'sleep-arm-%' AND u.is_test = 0 AND u.name IN ('Mira Keller', 'Noah Frei')", "min": 2 },
+  { "screen": "roles", "what": "trial roles that open the admin", "sql": "SELECT COUNT(*) FROM roles r INNER JOIN rel_permissions_roles x ON x.id_roles = r.id INNER JOIN permissions p ON p.id = x.id_permissions WHERE p.name = 'admin.access' AND r.name IN ('trial-lead', 'trial-blinded')", "min": 2 }
+]

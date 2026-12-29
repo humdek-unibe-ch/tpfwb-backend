@@ -1,0 +1,136 @@
+{
+  "_comment": "Made-up accounts for a local demo database. Never use them on a server.",
+  "password": "DemoPass!2026",
+  "admin": {
+    "email": "admin@demo.tpfwb.test",
+    "name": "Demo Admin"
+  },
+  "staff": [
+    {
+      "key": "study-lead",
+      "story": "diary",
+      "email": "mara.keller@demo.tpfwb.test",
+      "name": "Mara Keller",
+      "roles": ["study-lead"],
+      "groups": [],
+      "shows": "the diary study lead: pages, data, users, groups, actions and jobs of this study"
+    },
+    {
+      "key": "data-manager",
+      "story": "diary",
+      "email": "jonas.widmer@demo.tpfwb.test",
+      "name": "Jonas Widmer",
+      "roles": ["data-manager"],
+      "groups": [],
+      "shows": "reads diary records and users, and cannot change a page"
+    },
+    {
+      "key": "interviewer",
+      "story": "diary",
+      "email": "chiara.rossi@demo.tpfwb.test",
+      "name": "Chiara Rossi",
+      "roles": ["interviewer"],
+      "groups": ["study-team"],
+      "shows": "enters diary records on behalf of participants"
+    },
+    {
+      "key": "content-editor",
+      "story": "diary",
+      "email": "emil.brunner@demo.tpfwb.test",
+      "name": "Emil Brunner",
+      "roles": ["content-editor"],
+      "groups": [],
+      "shows": "edits and publishes diary pages, and cannot open Users"
+    },
+    {
+      "key": "read-only",
+      "story": "diary",
+      "email": "nora.steiner@demo.tpfwb.test",
+      "name": "Nora Steiner",
+      "roles": ["read-only"],
+      "groups": [],
+      "shows": "reads every core admin area except the randomized arms, and cannot change a group"
+    },
+    {
+      "key": "four-roles",
+      "story": "diary",
+      "email": "lena.meier@demo.tpfwb.test",
+      "name": "Lena Meier",
+      "roles": ["study-lead", "data-manager", "content-editor", "read-only"],
+      "groups": [],
+      "shows": "one account with four diary roles"
+    },
+    {
+      "key": "no-roles",
+      "story": "diary",
+      "email": "samira.huber@demo.tpfwb.test",
+      "name": "Samira Huber",
+      "roles": [],
+      "groups": [],
+      "shows": "a staff account with no role"
+    },
+    {
+      "key": "blocked-staff",
+      "story": "diary",
+      "email": "paul.gerber@demo.tpfwb.test",
+      "name": "Paul Gerber",
+      "roles": ["read-only"],
+      "groups": [],
+      "shows": "a staff account that is blocked"
+    },
+    {
+      "key": "coordinator",
+      "story": "diary",
+      "email": "elena.fischer@demo.tpfwb.test",
+      "name": "Elena Fischer",
+      "roles": ["study-lead"],
+      "groups": [],
+      "shows": "a second study lead for day-to-day diary work"
+    },
+    {
+      "key": "night-editor",
+      "story": "diary",
+      "email": "marc.dubois@demo.tpfwb.test",
+      "name": "Marc Dubois",
+      "roles": ["content-editor"],
+      "groups": [],
+      "shows": "a second content editor of the diary pages"
+    },
+    {
+      "key": "audit-reader",
+      "story": "diary",
+      "email": "sofia.moretti@demo.tpfwb.test",
+      "name": "Sofia Moretti",
+      "roles": ["data-manager"],
+      "groups": [],
+      "shows": "a second data manager of the diary tables"
+    },
+    {
+      "key": "trial-lead",
+      "story": "trial",
+      "email": "nina.arnold@demo.tpfwb.test",
+      "name": "Nina Arnold",
+      "roles": ["trial-lead"],
+      "groups": [],
+      "shows": "sees the randomized arms of the sleep trial"
+    },
+    {
+      "key": "trial-blinded",
+      "story": "trial",
+      "email": "otto.brunner@demo.tpfwb.test",
+      "name": "Otto Brunner",
+      "roles": ["trial-blinded"],
+      "groups": [],
+      "shows": "works on the sleep trial without seeing the arms"
+    },
+    {
+      "key": "trial-both",
+      "story": "trial",
+      "email": "lara.vogel@demo.tpfwb.test",
+      "name": "Lara Vogel",
+      "roles": ["trial-lead", "trial-blinded"],
+      "groups": [],
+      "shows": "holds both trial roles"
+    }
+  ]
+}

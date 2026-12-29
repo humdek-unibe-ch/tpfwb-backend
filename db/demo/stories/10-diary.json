@@ -1,0 +1,2800 @@
+{
+  "name": "diary",
+  "start_days_ago": 56,
+  "setup": [
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/groups",
+      "body": {
+        "name": "diary-participants",
+        "description": "Diary study",
+        "track_activity": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/groups",
+      "body": {
+        "name": "diary-pilot",
+        "description": "Diary pilot",
+        "track_activity": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/groups",
+      "body": {
+        "name": "study-team",
+        "description": "Study team"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/pages/import",
+      "bundle": "bundles/diary.bundle.json",
+      "options": {
+        "importData": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/admin/groups/${group:diary-participants}/acls",
+      "body": {
+        "acls": [
+          {
+            "page_id": "${page:diary}",
+            "acl_select": true
+          },
+          {
+            "page_id": "${page:diary-weekly}",
+            "acl_select": true
+          },
+          {
+            "page_id": "${page:diary-assessment}",
+            "acl_select": true
+          },
+          {
+            "page_id": "${page:diary-info}",
+            "acl_select": true
+          },
+          {
+            "page_id": "${page:diary-info-contact}",
+            "acl_select": true
+          },
+          {
+            "page_id": "${page:diary-info-privacy}",
+            "acl_select": true
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/admin/groups/${group:diary-pilot}/acls",
+      "body": {
+        "acls": [
+          {
+            "page_id": "${page:diary}",
+            "acl_select": true
+          },
+          {
+            "page_id": "${page:diary-weekly}",
+            "acl_select": true
+          },
+          {
+            "page_id": "${page:diary-assessment}",
+            "acl_select": true
+          },
+          {
+            "page_id": "${page:diary-info}",
+            "acl_select": true
+          },
+          {
+            "page_id": "${page:diary-info-contact}",
+            "acl_select": true
+          },
+          {
+            "page_id": "${page:diary-info-privacy}",
+            "acl_select": true
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/admin/groups/${group:study-team}/acls",
+      "body": {
+        "acls": [
+          {
+            "page_id": "${page:diary}",
+            "acl_select": true
+          },
+          {
+            "page_id": "${page:diary-weekly}",
+            "acl_select": true
+          },
+          {
+            "page_id": "${page:diary-assessment}",
+            "acl_select": true
+          },
+          {
+            "page_id": "${page:diary-info}",
+            "acl_select": true
+          },
+          {
+            "page_id": "${page:diary-info-contact}",
+            "acl_select": true
+          },
+          {
+            "page_id": "${page:diary-info-privacy}",
+            "acl_select": true
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/pages/${page:diary}/versions/publish",
+      "body": {
+        "version_name": "First version"
+      },
+      "lock_page": "diary"
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/pages/${page:diary-weekly}/versions/publish",
+      "body": {
+        "version_name": "First version"
+      },
+      "lock_page": "diary-weekly"
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/pages/${page:diary-assessment}/versions/publish",
+      "body": {
+        "version_name": "First version"
+      },
+      "lock_page": "diary-assessment"
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/pages/${page:diary-info}/versions/publish",
+      "body": {
+        "version_name": "First version"
+      },
+      "lock_page": "diary-info"
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/pages/${page:diary-info-contact}/versions/publish",
+      "body": {
+        "version_name": "First version"
+      },
+      "lock_page": "diary-info-contact"
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/pages/${page:diary-info-privacy}/versions/publish",
+      "body": {
+        "version_name": "First version"
+      },
+      "lock_page": "diary-info-privacy"
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/roles",
+      "body": {
+        "name": "study-lead",
+        "description": "Diary study lead",
+        "permission_ids": [
+          "${permission:admin.access}",
+          "${permission:admin.page.read}",
+          "${permission:admin.page.update}",
+          "${permission:admin.user.read}",
+          "${permission:admin.user.update}",
+          "${permission:admin.group.read}",
+          "${permission:admin.group.update}",
+          "${permission:admin.asset.read}",
+          "${permission:admin.action.read}",
+          "${permission:admin.action.update}",
+          "${permission:admin.scheduled_job.read}",
+          "${permission:admin.data.read}",
+          "${permission:admin.page_version.read}",
+          "${permission:admin.page_version.publish}",
+          "${permission:admin.audit.read}",
+          "${permission:admin.scheduled_job.manage}",
+          "${permission:admin.asset.update}"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/roles",
+      "body": {
+        "name": "data-manager",
+        "description": "Reads diary records",
+        "permission_ids": [
+          "${permission:admin.access}",
+          "${permission:admin.user.read}",
+          "${permission:admin.data.read}"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/roles",
+      "body": {
+        "name": "interviewer",
+        "description": "Enters diary records on behalf",
+        "permission_ids": [
+          "${permission:admin.access}",
+          "${permission:admin.user.read}",
+          "${permission:form.on_behalf}"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/roles",
+      "body": {
+        "name": "content-editor",
+        "description": "Edits diary pages",
+        "permission_ids": [
+          "${permission:admin.access}",
+          "${permission:admin.page.read}",
+          "${permission:admin.page.update}",
+          "${permission:admin.asset.read}",
+          "${permission:admin.page_version.read}",
+          "${permission:admin.page_version.publish}",
+          "${permission:admin.navigation.read}",
+          "${permission:admin.navigation.update}",
+          "${permission:admin.asset.update}"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/roles",
+      "body": {
+        "name": "read-only",
+        "description": "Reads every core admin area except arms",
+        "permission_ids": [
+          "${permission:admin.access}",
+          "${permission:admin.page.read}",
+          "${permission:admin.user.read}",
+          "${permission:admin.group.read}",
+          "${permission:admin.role.read}",
+          "${permission:admin.permission.read}",
+          "${permission:admin.cms_preferences.read}",
+          "${permission:admin.asset.read}",
+          "${permission:admin.action.read}",
+          "${permission:admin.scheduled_job.read}",
+          "${permission:admin.data.read}",
+          "${permission:admin.cache.read}",
+          "${permission:admin.page_version.read}",
+          "${permission:admin.audit.read}",
+          "${permission:admin.registration_code.read}",
+          "${permission:admin.system.read}",
+          "${permission:admin.mobile_preview.read}",
+          "${permission:admin.cms_app.read}",
+          "${permission:admin.navigation.read}",
+          "${permission:admin.analytics.read}",
+          "${permission:admin.language.read}",
+          "${permission:admin.section.read}",
+          "${permission:admin.text.read}",
+          "${permission:admin.push.read}",
+          "${permission:admin.activity.read}"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/roles",
+      "body": {
+        "name": "temp-role",
+        "description": "Deleted later",
+        "permission_ids": [
+          "${permission:admin.access}",
+          "${permission:admin.page.read}"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/actions",
+      "body": {
+        "name": "Diary reminder",
+        "id_action_trigger_types": "${lookup:actionTriggerTypes/finished}",
+        "config": {
+          "blocks": [
+            {
+              "key": "diaryremind01",
+              "block_name": "Next day",
+              "condition": "",
+              "jobs": [
+                {
+                  "key": "nextdaymail01",
+                  "job_name": "Next day",
+                  "job_type": "notification_with_reminder_for_diary",
+                  "condition": "",
+                  "reminder_form_id": "${table:diary-form}",
+                  "schedule_time": {
+                    "job_schedule_types": "after_period",
+                    "send_after": 1,
+                    "send_after_type": "days",
+                    "send_on_day_at": "18:00"
+                  },
+                  "notification": {
+                    "notification_types": "email",
+                    "recipient": "{{recipient.email}}",
+                    "subject": "block_diaryremind01.job_nextdaymail01.notification.subject",
+                    "body": "block_diaryremind01.job_nextdaymail01.notification.body",
+                    "from_email": "study@demo.tpfwb.test",
+                    "from_name": "Diary study"
+                  },
+                  "reminders": [
+                    {
+                      "key": "followupmail1",
+                      "condition": "",
+                      "schedule_time": {
+                        "send_after": 1,
+                        "send_after_type": "days",
+                        "valid": 12,
+                        "valid_type": "hours"
+                      },
+                      "notification": {
+                        "notification_types": "email",
+                        "recipient": "{{recipient.email}}",
+                        "subject": "block_diaryremind01.job_nextdaymail01.reminders.followupmail1.notification.subject",
+                        "body": "block_diaryremind01.job_nextdaymail01.reminders.followupmail1.notification.body",
+                        "from_email": "study@demo.tpfwb.test",
+                        "from_name": "Diary study"
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        "translations": [
+          {
+            "translation_key": "block_diaryremind01.job_nextdaymail01.notification.subject",
+            "id_languages": 1,
+            "content": "Tagebuch morgen"
+          },
+          {
+            "translation_key": "block_diaryremind01.job_nextdaymail01.notification.subject",
+            "id_languages": 2,
+            "content": "Diary tomorrow"
+          },
+          {
+            "translation_key": "block_diaryremind01.job_nextdaymail01.notification.body",
+            "id_languages": 1,
+            "content": "<p>Bitte tragen Sie morgen wieder ein.</p>"
+          },
+          {
+            "translation_key": "block_diaryremind01.job_nextdaymail01.notification.body",
+            "id_languages": 2,
+            "content": "<p>Please fill in the diary again tomorrow.</p>"
+          },
+          {
+            "translation_key": "block_diaryremind01.job_nextdaymail01.reminders.followupmail1.notification.subject",
+            "id_languages": 1,
+            "content": "Erinnerung"
+          },
+          {
+            "translation_key": "block_diaryremind01.job_nextdaymail01.reminders.followupmail1.notification.subject",
+            "id_languages": 2,
+            "content": "Reminder"
+          },
+          {
+            "translation_key": "block_diaryremind01.job_nextdaymail01.reminders.followupmail1.notification.body",
+            "id_languages": 1,
+            "content": "<p>Das Tagebuch von gestern fehlt noch.</p>"
+          },
+          {
+            "translation_key": "block_diaryremind01.job_nextdaymail01.reminders.followupmail1.notification.body",
+            "id_languages": 2,
+            "content": "<p>Yesterday's diary is still missing.</p>"
+          }
+        ],
+        "id_data_tables": "${table:diary-form}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/actions",
+      "body": {
+        "name": "Welcome",
+        "id_action_trigger_types": "${lookup:actionTriggerTypes/group_joined}",
+        "config": {
+          "blocks": [
+            {
+              "key": "welcomemail01",
+              "block_name": "Welcome",
+              "condition": "",
+              "jobs": [
+                {
+                  "key": "joinmail0001",
+                  "job_name": "Mail",
+                  "job_type": "notification",
+                  "condition": "",
+                  "schedule_time": {
+                    "job_schedule_types": "immediately"
+                  },
+                  "notification": {
+                    "notification_types": "email",
+                    "recipient": "{{recipient.email}}",
+                    "subject": "block_welcomemail01.job_joinmail0001.notification.subject",
+                    "body": "block_welcomemail01.job_joinmail0001.notification.body",
+                    "from_email": "study@demo.tpfwb.test",
+                    "from_name": "Diary study"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "translations": [
+          {
+            "translation_key": "block_welcomemail01.job_joinmail0001.notification.subject",
+            "id_languages": 1,
+            "content": "Willkommen"
+          },
+          {
+            "translation_key": "block_welcomemail01.job_joinmail0001.notification.subject",
+            "id_languages": 2,
+            "content": "Welcome"
+          },
+          {
+            "translation_key": "block_welcomemail01.job_joinmail0001.notification.body",
+            "id_languages": 1,
+            "content": "<p>Willkommen in der Tagebuchstudie.</p>"
+          },
+          {
+            "translation_key": "block_welcomemail01.job_joinmail0001.notification.body",
+            "id_languages": 2,
+            "content": "<p>Welcome to the diary study.</p>"
+          }
+        ],
+        "trigger_config": {
+          "group_ids": [
+            "${group:diary-participants}"
+          ]
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/actions",
+      "body": {
+        "name": "Visit reminder",
+        "id_action_trigger_types": "${lookup:actionTriggerTypes/finished}",
+        "config": {
+          "blocks": [
+            {
+              "key": "visitremind01",
+              "block_name": "Visit",
+              "condition": "",
+              "jobs": [
+                {
+                  "key": "visitmail001",
+                  "job_name": "Mail",
+                  "job_type": "notification",
+                  "condition": "",
+                  "schedule_time": {
+                    "job_schedule_types": "from_record_field",
+                    "field_key": "${column:weekly-next-visit}",
+                    "offset_amount": 1,
+                    "offset_unit": "days",
+                    "direction": "before",
+                    "at_time": "09:00"
+                  },
+                  "notification": {
+                    "notification_types": "email",
+                    "recipient": "{{recipient.email}}",
+                    "subject": "block_visitremind01.job_visitmail001.notification.subject",
+                    "body": "block_visitremind01.job_visitmail001.notification.body",
+                    "from_email": "study@demo.tpfwb.test",
+                    "from_name": "Diary study"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "translations": [
+          {
+            "translation_key": "block_visitremind01.job_visitmail001.notification.subject",
+            "id_languages": 1,
+            "content": "Besuch morgen"
+          },
+          {
+            "translation_key": "block_visitremind01.job_visitmail001.notification.subject",
+            "id_languages": 2,
+            "content": "Visit tomorrow"
+          },
+          {
+            "translation_key": "block_visitremind01.job_visitmail001.notification.body",
+            "id_languages": 1,
+            "content": "<p>Ihr nächster Besuch ist morgen.</p>"
+          },
+          {
+            "translation_key": "block_visitremind01.job_visitmail001.notification.body",
+            "id_languages": 2,
+            "content": "<p>Your next visit is tomorrow.</p>"
+          }
+        ],
+        "id_data_tables": "${table:weekly-form}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/actions",
+      "body": {
+        "name": "Coordinator copy",
+        "id_action_trigger_types": "${lookup:actionTriggerTypes/finished}",
+        "config": {
+          "blocks": [
+            {
+              "key": "coordcopy001",
+              "block_name": "Copy",
+              "condition": "",
+              "jobs": [
+                {
+                  "key": "copymail0001",
+                  "job_name": "Mail",
+                  "job_type": "notification",
+                  "condition": "",
+                  "schedule_time": {
+                    "job_schedule_types": "immediately"
+                  },
+                  "notification": {
+                    "notification_types": "email",
+                    "recipient": "not-an-address",
+                    "subject": "block_coordcopy001.job_copymail0001.notification.subject",
+                    "body": "block_coordcopy001.job_copymail0001.notification.body",
+                    "from_email": "study@demo.tpfwb.test",
+                    "from_name": "Diary study"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "translations": [
+          {
+            "translation_key": "block_coordcopy001.job_copymail0001.notification.subject",
+            "id_languages": 1,
+            "content": "Wochenkopie"
+          },
+          {
+            "translation_key": "block_coordcopy001.job_copymail0001.notification.subject",
+            "id_languages": 2,
+            "content": "Weekly copy"
+          },
+          {
+            "translation_key": "block_coordcopy001.job_copymail0001.notification.body",
+            "id_languages": 1,
+            "content": "<p>Eine Wochenantwort ist eingegangen.</p>"
+          },
+          {
+            "translation_key": "block_coordcopy001.job_copymail0001.notification.body",
+            "id_languages": 2,
+            "content": "<p>A weekly answer arrived.</p>"
+          }
+        ],
+        "id_data_tables": "${table:weekly-form}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/actions",
+      "body": {
+        "name": "Inactive for 7 days",
+        "id_action_trigger_types": "${lookup:actionTriggerTypes/user_inactive}",
+        "config": {
+          "blocks": [
+            {
+              "key": "inactive0001",
+              "block_name": "Inactive",
+              "condition": "",
+              "jobs": [
+                {
+                  "key": "nousemail001",
+                  "job_name": "Mail",
+                  "job_type": "notification",
+                  "condition": "",
+                  "schedule_time": {
+                    "job_schedule_types": "immediately"
+                  },
+                  "notification": {
+                    "notification_types": "email",
+                    "recipient": "{{recipient.email}}",
+                    "subject": "block_inactive0001.job_nousemail001.notification.subject",
+                    "body": "block_inactive0001.job_nousemail001.notification.body",
+                    "from_email": "study@demo.tpfwb.test",
+                    "from_name": "Diary study"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "translations": [
+          {
+            "translation_key": "block_inactive0001.job_nousemail001.notification.subject",
+            "id_languages": 1,
+            "content": "Wir vermissen Sie"
+          },
+          {
+            "translation_key": "block_inactive0001.job_nousemail001.notification.subject",
+            "id_languages": 2,
+            "content": "We miss you"
+          },
+          {
+            "translation_key": "block_inactive0001.job_nousemail001.notification.body",
+            "id_languages": 1,
+            "content": "<p>Seit einer Woche kein Eintrag.</p>"
+          },
+          {
+            "translation_key": "block_inactive0001.job_nousemail001.notification.body",
+            "id_languages": 2,
+            "content": "<p>No sign-in for a week.</p>"
+          }
+        ],
+        "trigger_config": {
+          "inactive_days": 7,
+          "group_ids": [
+            "${group:diary-participants}"
+          ]
+        }
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/actions",
+      "body": {
+        "name": "Weekly feedback",
+        "id_action_trigger_types": "${lookup:actionTriggerTypes/finished}",
+        "config": {
+          "blocks": [
+            {
+              "key": "germanfeed01",
+              "block_name": "German feedback",
+              "condition": "{\"==\":[{\"var\":\"language\"},${language:de-CH}]}",
+              "jobs": [
+                {
+                  "key": "germanmail01",
+                  "job_name": "Mail",
+                  "job_type": "notification",
+                  "condition": "",
+                  "schedule_time": {
+                    "job_schedule_types": "immediately"
+                  },
+                  "notification": {
+                    "notification_types": "email",
+                    "recipient": "{{recipient.email}}",
+                    "subject": "block_germanfeed01.job_germanmail01.notification.subject",
+                    "body": "block_germanfeed01.job_germanmail01.notification.body",
+                    "from_email": "study@demo.tpfwb.test",
+                    "from_name": "Diary study"
+                  }
+                }
+              ]
+            },
+            {
+              "key": "englishfed01",
+              "block_name": "English feedback",
+              "condition": "{\"==\":[{\"var\":\"language\"},${language:en-GB}]}",
+              "jobs": [
+                {
+                  "key": "englishmai01",
+                  "job_name": "Mail",
+                  "job_type": "notification",
+                  "condition": "",
+                  "schedule_time": {
+                    "job_schedule_types": "immediately"
+                  },
+                  "notification": {
+                    "notification_types": "email",
+                    "recipient": "{{recipient.email}}",
+                    "subject": "block_englishfed01.job_englishmai01.notification.subject",
+                    "body": "block_englishfed01.job_englishmai01.notification.body",
+                    "from_email": "study@demo.tpfwb.test",
+                    "from_name": "Diary study"
+                  }
+                }
+              ]
+            },
+            {
+              "key": "pilotblock01",
+              "block_name": "Pilot group only",
+              "condition": "{\"and\":[{\"in\":[{\"var\":\"user_group\"},[\"diary-participants\"]]},{\"or\":[{\"==\":[{\"var\":\"language\"},${language:de-CH}]},{\"==\":[{\"var\":\"language\"},${language:en-GB}]}]}]}",
+              "jobs": [
+                {
+                  "key": "pilotmail001",
+                  "job_name": "Mail",
+                  "job_type": "notification",
+                  "condition": "",
+                  "schedule_time": {
+                    "job_schedule_types": "after_period",
+                    "send_after": 1,
+                    "send_after_type": "days"
+                  },
+                  "on_job_execute": {
+                    "condition": "{\"in\":[{\"var\":\"user_group\"},[\"diary-pilot\"]]}"
+                  },
+                  "notification": {
+                    "notification_types": "email",
+                    "recipient": "{{recipient.email}}",
+                    "subject": "block_pilotblock01.job_pilotmail001.notification.subject",
+                    "body": "block_pilotblock01.job_pilotmail001.notification.body",
+                    "from_email": "study@demo.tpfwb.test",
+                    "from_name": "Diary study"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "translations": [
+          {
+            "translation_key": "block_germanfeed01.job_germanmail01.notification.subject",
+            "id_languages": 1,
+            "content": "Danke"
+          },
+          {
+            "translation_key": "block_germanfeed01.job_germanmail01.notification.subject",
+            "id_languages": 2,
+            "content": "Thank you"
+          },
+          {
+            "translation_key": "block_germanfeed01.job_germanmail01.notification.body",
+            "id_languages": 1,
+            "content": "<p>Danke für Ihre Wochenantwort.</p>"
+          },
+          {
+            "translation_key": "block_germanfeed01.job_germanmail01.notification.body",
+            "id_languages": 2,
+            "content": "<p>Thank you for your weekly answer.</p>"
+          },
+          {
+            "translation_key": "block_englishfed01.job_englishmai01.notification.subject",
+            "id_languages": 1,
+            "content": "Danke"
+          },
+          {
+            "translation_key": "block_englishfed01.job_englishmai01.notification.subject",
+            "id_languages": 2,
+            "content": "Thank you"
+          },
+          {
+            "translation_key": "block_englishfed01.job_englishmai01.notification.body",
+            "id_languages": 1,
+            "content": "<p>Danke für Ihre Wochenantwort.</p>"
+          },
+          {
+            "translation_key": "block_englishfed01.job_englishmai01.notification.body",
+            "id_languages": 2,
+            "content": "<p>Thank you for your weekly answer.</p>"
+          },
+          {
+            "translation_key": "block_pilotblock01.job_pilotmail001.notification.subject",
+            "id_languages": 1,
+            "content": "Pilotgruppe"
+          },
+          {
+            "translation_key": "block_pilotblock01.job_pilotmail001.notification.subject",
+            "id_languages": 2,
+            "content": "Pilot group"
+          },
+          {
+            "translation_key": "block_pilotblock01.job_pilotmail001.notification.body",
+            "id_languages": 1,
+            "content": "<p>Danke, Pilotgruppe.</p>"
+          },
+          {
+            "translation_key": "block_pilotblock01.job_pilotmail001.notification.body",
+            "id_languages": 2,
+            "content": "<p>Thank you, pilot group.</p>"
+          }
+        ],
+        "id_data_tables": "${table:weekly-form}"
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/data-access/roles/${role:study-lead}/permissions",
+      "body": {
+        "permissions": [
+          {
+            "resource_type_id": "${lookup:resourceTypes/pages}",
+            "resource_id": "${page:diary}",
+            "crud_permissions": 6
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/pages}",
+            "resource_id": "${page:diary-weekly}",
+            "crud_permissions": 6
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/pages}",
+            "resource_id": "${page:diary-assessment}",
+            "crud_permissions": 6
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/pages}",
+            "resource_id": "${page:diary-info}",
+            "crud_permissions": 6
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/pages}",
+            "resource_id": "${page:diary-info-contact}",
+            "crud_permissions": 6
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/pages}",
+            "resource_id": "${page:diary-info-privacy}",
+            "crud_permissions": 6
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/data_table}",
+            "resource_id": "${table:diary-form}",
+            "crud_permissions": 6
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/data_table}",
+            "resource_id": "${table:weekly-form}",
+            "crud_permissions": 6
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/data_table}",
+            "resource_id": "${table:assessment-form}",
+            "crud_permissions": 6
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/group}",
+            "resource_id": "${group:diary-participants}",
+            "crud_permissions": 6
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/group}",
+            "resource_id": "${group:diary-pilot}",
+            "crud_permissions": 6
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/group}",
+            "resource_id": "${group:study-team}",
+            "crud_permissions": 6
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/action}",
+            "resource_id": "${action:Diary reminder}",
+            "crud_permissions": 6
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/action}",
+            "resource_id": "${action:Welcome}",
+            "crud_permissions": 6
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/action}",
+            "resource_id": "${action:Visit reminder}",
+            "crud_permissions": 6
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/action}",
+            "resource_id": "${action:Coordinator copy}",
+            "crud_permissions": 6
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/action}",
+            "resource_id": "${action:Inactive for 7 days}",
+            "crud_permissions": 6
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/action}",
+            "resource_id": "${action:Weekly feedback}",
+            "crud_permissions": 6
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/data-access/roles/${role:data-manager}/permissions",
+      "body": {
+        "permissions": [
+          {
+            "resource_type_id": "${lookup:resourceTypes/data_table}",
+            "resource_id": "${table:diary-form}",
+            "crud_permissions": 2
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/data_table}",
+            "resource_id": "${table:weekly-form}",
+            "crud_permissions": 2
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/data_table}",
+            "resource_id": "${table:assessment-form}",
+            "crud_permissions": 2
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/group}",
+            "resource_id": "${group:diary-participants}",
+            "crud_permissions": 2
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/group}",
+            "resource_id": "${group:diary-pilot}",
+            "crud_permissions": 2
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/group}",
+            "resource_id": "${group:study-team}",
+            "crud_permissions": 2
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/data-access/roles/${role:interviewer}/permissions",
+      "body": {
+        "permissions": [
+          {
+            "resource_type_id": "${lookup:resourceTypes/group}",
+            "resource_id": "${group:diary-participants}",
+            "crud_permissions": 4
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/data-access/roles/${role:content-editor}/permissions",
+      "body": {
+        "permissions": [
+          {
+            "resource_type_id": "${lookup:resourceTypes/pages}",
+            "resource_id": "${page:diary}",
+            "crud_permissions": 6
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/pages}",
+            "resource_id": "${page:diary-weekly}",
+            "crud_permissions": 6
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/pages}",
+            "resource_id": "${page:diary-assessment}",
+            "crud_permissions": 6
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/pages}",
+            "resource_id": "${page:diary-info}",
+            "crud_permissions": 6
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/pages}",
+            "resource_id": "${page:diary-info-contact}",
+            "crud_permissions": 6
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/pages}",
+            "resource_id": "${page:diary-info-privacy}",
+            "crud_permissions": 6
+          }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/data-access/roles/${role:read-only}/permissions",
+      "body": {
+        "permissions": [
+          {
+            "resource_type_id": "${lookup:resourceTypes/pages}",
+            "resource_id": "${page:diary}",
+            "crud_permissions": 2
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/pages}",
+            "resource_id": "${page:diary-weekly}",
+            "crud_permissions": 2
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/pages}",
+            "resource_id": "${page:diary-assessment}",
+            "crud_permissions": 2
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/pages}",
+            "resource_id": "${page:diary-info}",
+            "crud_permissions": 2
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/pages}",
+            "resource_id": "${page:diary-info-contact}",
+            "crud_permissions": 2
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/pages}",
+            "resource_id": "${page:diary-info-privacy}",
+            "crud_permissions": 2
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/data_table}",
+            "resource_id": "${table:diary-form}",
+            "crud_permissions": 2
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/data_table}",
+            "resource_id": "${table:weekly-form}",
+            "crud_permissions": 2
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/data_table}",
+            "resource_id": "${table:assessment-form}",
+            "crud_permissions": 2
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/group}",
+            "resource_id": "${group:diary-participants}",
+            "crud_permissions": 2
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/group}",
+            "resource_id": "${group:diary-pilot}",
+            "crud_permissions": 2
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/group}",
+            "resource_id": "${group:study-team}",
+            "crud_permissions": 2
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/action}",
+            "resource_id": "${action:Diary reminder}",
+            "crud_permissions": 2
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/action}",
+            "resource_id": "${action:Welcome}",
+            "crud_permissions": 2
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/action}",
+            "resource_id": "${action:Visit reminder}",
+            "crud_permissions": 2
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/action}",
+            "resource_id": "${action:Coordinator copy}",
+            "crud_permissions": 2
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/action}",
+            "resource_id": "${action:Inactive for 7 days}",
+            "crud_permissions": 2
+          },
+          {
+            "resource_type_id": "${lookup:resourceTypes/action}",
+            "resource_id": "${action:Weekly feedback}",
+            "crud_permissions": 2
+          }
+        ]
+      }
+    },
+    {
+      "make_staff": true
+    },
+    {
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/admin/users/${account:blocked-staff}/block",
+      "body": {
+        "blocked": true
+      }
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/admin/activity/settings",
+      "body": {
+        "activity_enabled": true,
+        "activity_track_page_time": true,
+        "activity_track_clicks": true,
+        "activity_audience": "tracked_groups",
+        "activity_personal_choice": "opt_out"
+      }
+    }
+  ],
+  "people": [
+    {
+      "key": "diary",
+      "count": 110,
+      "languages": {
+        "de-CH": 0.7,
+        "en-GB": 0.3
+      },
+      "groups": [
+        "diary-participants",
+        "subject"
+      ],
+      "join_days": [
+        0,
+        35
+      ],
+      "profiles": {
+        "steady": 0.55,
+        "sometimes": 0.3,
+        "stops": 0.15
+      }
+    },
+    {
+      "key": "diary-invited",
+      "count": 10,
+      "languages": {
+        "de-CH": 0.7,
+        "en-GB": 0.3
+      },
+      "groups": [
+        "diary-participants",
+        "subject"
+      ],
+      "join_days": [
+        0,
+        35
+      ],
+      "invited": true
+    },
+    {
+      "key": "diary-test",
+      "count": 4,
+      "languages": {
+        "de-CH": 1
+      },
+      "groups": [
+        "diary-participants",
+        "subject"
+      ],
+      "join_days": [
+        0,
+        28
+      ],
+      "profiles": {
+        "steady": 1
+      },
+      "test": true
+    },
+    {
+      "key": "diary-assessed",
+      "count": 40,
+      "languages": {
+        "de-CH": 0.7,
+        "en-GB": 0.3
+      },
+      "groups": [
+        "diary-participants",
+        "subject"
+      ],
+      "join_days": [
+        0,
+        20
+      ],
+      "profiles": {
+        "steady": 0.55,
+        "sometimes": 0.3,
+        "stops": 0.15
+      }
+    }
+  ],
+  "cast": [
+    {
+      "key": "anna",
+      "people": "diary",
+      "first": "Anna",
+      "last": "Müller",
+      "language": "de-CH",
+      "join_day": 14,
+      "skip_days": [
+        16,
+        18,
+        20,
+        21,
+        22
+      ],
+      "shows": "the full story: joined day 14, all forms, four days missed, a reminder, one record corrected twice, one entered by the interviewer, one excluded with a reason of 200 letters, moved to a second group, a next visit in the coming week, a mail waiting"
+    },
+    {
+      "key": "luca",
+      "people": "diary",
+      "first": "Luca",
+      "last": "Bernasconi",
+      "language": "de-CH",
+      "join_day": 12,
+      "until_day": 18,
+      "skip_days": [
+        15
+      ],
+      "shows": "a short participation that ended with a block"
+    },
+    {
+      "key": "twin1",
+      "people": "diary",
+      "first": "Mia",
+      "last": "Keller",
+      "language": "de-CH",
+      "join_day": 3,
+      "shows": "two people with the same name"
+    },
+    {
+      "key": "twin2",
+      "people": "diary",
+      "first": "Mia",
+      "last": "Keller",
+      "language": "en-GB",
+      "join_day": 4,
+      "shows": "two people with the same name"
+    },
+    {
+      "key": "longname",
+      "people": "diary",
+      "first": "Alexandra Christiana Margarethe",
+      "last": "von Hohenberg-Lindenfels zu Altenstein",
+      "language": "de-CH",
+      "join_day": 5,
+      "email": "alexandra.christiana.margarethe.von.hohenberg.lindenfels@forschungsgruppen.demo.tpfwb.test",
+      "shows": "a name of 70 letters and an address of 90"
+    },
+    {
+      "key": "manygroups",
+      "people": "diary",
+      "first": "Nina",
+      "last": "Brunner",
+      "language": "de-CH",
+      "join_day": 2,
+      "shows": "a member of 10 groups"
+    },
+    {
+      "key": "nogroup",
+      "people": "diary",
+      "first": "Otto",
+      "last": "Frei",
+      "language": "en-GB",
+      "join_day": 1,
+      "groups": [],
+      "never_visits": true,
+      "shows": "no group, no role, never signed in"
+    },
+    {
+      "key": "newcomer",
+      "people": "diary",
+      "first": "Lea",
+      "last": "Schmid",
+      "language": "de-CH",
+      "join_day": 56,
+      "shows": "joined on the last day"
+    },
+    {
+      "key": "silent",
+      "people": "diary",
+      "first": "Paul",
+      "last": "Meier",
+      "language": "de-CH",
+      "join_day": 0,
+      "until_day": 21,
+      "shows": "last seen five weeks ago"
+    },
+    {
+      "key": "tokyo",
+      "people": "diary",
+      "first": "Yuki",
+      "last": "Tanaka",
+      "language": "en-GB",
+      "join_day": 6,
+      "shows": "another time zone"
+    },
+    {
+      "key": "newyork",
+      "people": "diary",
+      "first": "Chris",
+      "last": "Walker",
+      "language": "en-GB",
+      "join_day": 7,
+      "shows": "another time zone"
+    },
+    {
+      "key": "test-plain",
+      "people": "diary-test",
+      "first": "Tim",
+      "last": "Probelauf",
+      "language": "de-CH",
+      "join_day": 0,
+      "test": true,
+      "shows": "test participant with no clock offset"
+    },
+    {
+      "key": "test-ahead",
+      "people": "diary-test",
+      "first": "Tina",
+      "last": "Probelauf",
+      "language": "de-CH",
+      "join_day": 1,
+      "test": true,
+      "shows": "test participant a week ahead"
+    },
+    {
+      "key": "test-reset",
+      "people": "diary-test",
+      "first": "Tom",
+      "last": "Probelauf",
+      "language": "de-CH",
+      "join_day": 2,
+      "test": true,
+      "shows": "test participant put back"
+    },
+    {
+      "key": "test-blocked",
+      "people": "diary-test",
+      "first": "Tara",
+      "last": "Probelauf",
+      "language": "de-CH",
+      "join_day": 3,
+      "until_day": 56,
+      "test": true,
+      "shows": "blocked test participant"
+    }
+  ],
+  "visits": [
+    {
+      "people": "diary",
+      "page": "diary",
+      "section": "diary-form",
+      "every_days": 2,
+      "for_days": 28,
+      "hours": [
+        17,
+        22
+      ],
+      "chance": {
+        "steady": 0.92,
+        "sometimes": 0.5,
+        "stops": 0.8
+      },
+      "stops_after_days": {
+        "stops": 9
+      },
+      "answers": {
+        "mood": {
+          "int": [
+            1,
+            9
+          ]
+        },
+        "stress": {
+          "int": [
+            1,
+            9
+          ]
+        },
+        "sleep": {
+          "choice": [
+            "good",
+            "ok",
+            "bad"
+          ]
+        },
+        "note": {
+          "from": "notes",
+          "chance": 0.4
+        }
+      },
+      "activity": true
+    },
+    {
+      "people": "diary",
+      "page": "diary-weekly",
+      "section": "weekly-form",
+      "once": true,
+      "after_days": 7,
+      "hours": [
+        17,
+        22
+      ],
+      "answers": {
+        "satisfied": {
+          "int": [
+            1,
+            5
+          ]
+        },
+        "comment": {
+          "from": "comments",
+          "chance": 0.5
+        },
+        "next_visit": {
+          "date_in_days": [
+            7,
+            56
+          ],
+          "chance": 0.85
+        }
+      },
+      "activity": true
+    },
+    {
+      "people": "diary-assessed",
+      "page": "diary",
+      "section": "diary-form",
+      "every_days": 2,
+      "for_days": 28,
+      "hours": [
+        17,
+        22
+      ],
+      "chance": {
+        "steady": 0.92,
+        "sometimes": 0.5,
+        "stops": 0.8
+      },
+      "stops_after_days": {
+        "stops": 9
+      },
+      "answers": {
+        "mood": {
+          "int": [
+            1,
+            9
+          ]
+        },
+        "stress": {
+          "int": [
+            1,
+            9
+          ]
+        },
+        "sleep": {
+          "choice": [
+            "good",
+            "ok",
+            "bad"
+          ]
+        },
+        "note": {
+          "from": "notes",
+          "chance": 0.4
+        }
+      },
+      "activity": true
+    },
+    {
+      "people": "diary-assessed",
+      "page": "diary-weekly",
+      "section": "weekly-form",
+      "once": true,
+      "after_days": 7,
+      "hours": [
+        17,
+        22
+      ],
+      "answers": {
+        "satisfied": {
+          "int": [
+            1,
+            5
+          ]
+        },
+        "comment": {
+          "from": "comments",
+          "chance": 0.5
+        },
+        "next_visit": {
+          "date_in_days": [
+            7,
+            56
+          ],
+          "chance": 0.85
+        }
+      },
+      "activity": true
+    },
+    {
+      "people": "diary-test",
+      "page": "diary",
+      "section": "diary-form",
+      "every_days": 2,
+      "for_days": 28,
+      "hours": [
+        17,
+        22
+      ],
+      "chance": {
+        "steady": 0.92,
+        "sometimes": 0.5,
+        "stops": 0.8
+      },
+      "stops_after_days": {
+        "stops": 9
+      },
+      "answers": {
+        "mood": {
+          "int": [
+            1,
+            9
+          ]
+        },
+        "stress": {
+          "int": [
+            1,
+            9
+          ]
+        },
+        "sleep": {
+          "choice": [
+            "good",
+            "ok",
+            "bad"
+          ]
+        },
+        "note": {
+          "from": "notes",
+          "chance": 0.4
+        }
+      },
+      "activity": true
+    },
+    {
+      "people": "diary-test",
+      "page": "diary-weekly",
+      "section": "weekly-form",
+      "once": true,
+      "after_days": 7,
+      "hours": [
+        17,
+        22
+      ],
+      "answers": {
+        "satisfied": {
+          "int": [
+            1,
+            5
+          ]
+        },
+        "comment": {
+          "from": "comments",
+          "chance": 0.5
+        },
+        "next_visit": {
+          "date_in_days": [
+            7,
+            56
+          ],
+          "chance": 0.85
+        }
+      },
+      "activity": true
+    },
+    {
+      "people": "diary-assessed",
+      "page": "diary-assessment",
+      "section": "assessment-form",
+      "once": true,
+      "after_days": 10,
+      "hours": [
+        10,
+        16
+      ],
+      "answers": {
+        "short_note": {
+          "text": "Entry note"
+        },
+        "long_note": {
+          "from": "notes"
+        },
+        "energy": {
+          "choice": [
+            "1",
+            "2",
+            "3",
+            "4",
+            "5"
+          ]
+        },
+        "consent": {
+          "text": "1"
+        },
+        "hours_sleep": {
+          "int": [
+            5,
+            9
+          ],
+          "chance": 0.5
+        },
+        "weight_kg": {
+          "choice": [
+            "54.5",
+            "61.2",
+            "68.0",
+            "73.4",
+            "82.7",
+            "95.1"
+          ],
+          "chance": 0.5
+        },
+        "city": {
+          "choice": [
+            "Bern",
+            "Basel",
+            "Zürich",
+            "Luzern",
+            "Thun",
+            "Biel"
+          ],
+          "chance": 0.5
+        },
+        "pain": {
+          "int": [
+            1,
+            4
+          ],
+          "chance": 0.5
+        },
+        "mood_level": {
+          "int": [
+            3,
+            8
+          ],
+          "chance": 0.5
+        },
+        "drinks": {
+          "int": [
+            0,
+            3
+          ],
+          "chance": 0.5
+        },
+        "birth_date": {
+          "date_in_days": [
+            -20000,
+            -8000
+          ],
+          "chance": 0.5
+        },
+        "last_meal": {
+          "date_in_days": [
+            -1,
+            -1
+          ],
+          "time": [
+            "12:15",
+            "18:30",
+            "19:45",
+            "20:30"
+          ],
+          "chance": 0.5
+        },
+        "caffeine": {
+          "choice": [
+            "none",
+            "some",
+            "lot"
+          ],
+          "chance": 0.5
+        },
+        "symptoms": {
+          "choice": [
+            "none",
+            "headache",
+            "headache,nausea"
+          ],
+          "chance": 0.5
+        },
+        "comment": {
+          "from": "places",
+          "chance": 0.5
+        }
+      },
+      "activity": true
+    }
+  ],
+  "events": [
+    {
+      "day": 14,
+      "hour": 9,
+      "as": "anna",
+      "method": "PUT",
+      "path": "/auth/user/timezone",
+      "body": {
+        "timezone_id": "${lookup:timezones/Europe/Zurich}"
+      }
+    },
+    {
+      "day": 8,
+      "hour": 10,
+      "as": "tokyo",
+      "method": "PUT",
+      "path": "/auth/user/timezone",
+      "body": {
+        "timezone_id": "${lookup:timezones/Asia/Tokyo}"
+      }
+    },
+    {
+      "day": 8,
+      "hour": 11,
+      "as": "newyork",
+      "method": "PUT",
+      "path": "/auth/user/timezone",
+      "body": {
+        "timezone_id": "${lookup:timezones/America/New_York}"
+      }
+    },
+    {
+      "day": 24,
+      "hour": 22,
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/admin/users/${person:silent}/block",
+      "body": {
+        "blocked": true
+      }
+    },
+    {
+      "day": 25,
+      "hour": 8,
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/admin/users/${person:silent}/block",
+      "body": {
+        "blocked": false
+      }
+    },
+    {
+      "day": 20,
+      "hour": 10,
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/admin/users/${person:luca}/block",
+      "body": {
+        "blocked": true
+      }
+    },
+    {
+      "day": 16,
+      "hour": 12,
+      "as": "interviewer",
+      "method": "POST",
+      "path": "/forms/submit",
+      "on_behalf_of": "${public:anna}",
+      "body": {
+        "page_id": "${page:diary}",
+        "section_id": "${section:diary-form}",
+        "form_data": {
+          "mood": "4",
+          "stress": "6",
+          "sleep": "ok",
+          "note": "Entered by the interviewer."
+        }
+      }
+    },
+    {
+      "day": 18,
+      "hour": 12,
+      "as": "interviewer",
+      "method": "POST",
+      "path": "/forms/submit",
+      "on_behalf_of": "${public:anna}",
+      "body": {
+        "page_id": "${page:diary}",
+        "section_id": "${section:diary-form}",
+        "form_data": {
+          "mood": "5",
+          "stress": "5",
+          "sleep": "good",
+          "note": "Second interviewer entry."
+        }
+      }
+    },
+    {
+      "day": 20,
+      "hour": 12,
+      "as": "interviewer",
+      "method": "POST",
+      "path": "/forms/submit",
+      "on_behalf_of": "${public:twin1}",
+      "body": {
+        "page_id": "${page:diary}",
+        "section_id": "${section:diary-form}",
+        "form_data": {
+          "mood": "6",
+          "stress": "4",
+          "sleep": "ok",
+          "note": "Twin one, interviewer."
+        }
+      }
+    },
+    {
+      "day": 22,
+      "hour": 12,
+      "as": "interviewer",
+      "method": "POST",
+      "path": "/forms/submit",
+      "on_behalf_of": "${public:manygroups}",
+      "body": {
+        "page_id": "${page:diary}",
+        "section_id": "${section:diary-form}",
+        "form_data": {
+          "mood": "7",
+          "stress": "3",
+          "sleep": "good",
+          "note": "Many groups, interviewer."
+        }
+      }
+    },
+    {
+      "day": 24,
+      "hour": 12,
+      "as": "interviewer",
+      "method": "POST",
+      "path": "/forms/submit",
+      "on_behalf_of": "${public:tokyo}",
+      "body": {
+        "page_id": "${page:diary}",
+        "section_id": "${section:diary-form}",
+        "form_data": {
+          "mood": "5",
+          "stress": "5",
+          "sleep": "bad",
+          "note": "Tokyo, interviewer."
+        }
+      }
+    },
+    {
+      "day": 21,
+      "hour": 18,
+      "as": "anna",
+      "method": "POST",
+      "path": "/forms/submit",
+      "body": {
+        "page_id": "${page:diary-weekly}",
+        "section_id": "${section:weekly-form}",
+        "form_data": {
+          "satisfied": "3",
+          "comment": "Erste Woche geschafft.",
+          "next_visit": "${date:60}"
+        }
+      }
+    },
+    {
+      "day": 23,
+      "hour": 11,
+      "as": "anna",
+      "method": "PUT",
+      "path": "/forms/update",
+      "body": {
+        "page_id": "${page:diary-weekly}",
+        "section_id": "${section:weekly-form}",
+        "form_data": {
+          "satisfied": "4",
+          "comment": "Corrected once."
+        },
+        "update_based_on": {
+          "${column:weekly-comment}": "Erste Woche geschafft."
+        },
+        "expected_version": 1
+      }
+    },
+    {
+      "day": 23,
+      "hour": 12,
+      "as": "anna",
+      "method": "PUT",
+      "path": "/forms/update",
+      "body": {
+        "page_id": "${page:diary-weekly}",
+        "section_id": "${section:weekly-form}",
+        "form_data": {
+          "satisfied": "5",
+          "comment": "Corrected twice."
+        },
+        "update_based_on": {
+          "${column:weekly-comment}": "Corrected once."
+        },
+        "expected_version": 2
+      }
+    },
+    {
+      "day": 24,
+      "hour": 10,
+      "as": "anna",
+      "method": "POST",
+      "path": "/forms/submit",
+      "files": {
+        "upload": "files/diary/note.pdf"
+      },
+      "body": {
+        "page_id": "${page:diary-assessment}",
+        "section_id": "${section:assessment-form}",
+        "short_note": "Anna entry",
+        "long_note": "The first days felt steady and I slept enough to keep going.",
+        "energy": "4",
+        "consent": "1",
+        "city": "Bern"
+      }
+    },
+    {
+      "day": 25,
+      "hour": 10,
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/data/tables/${table:diary-form}/records/${record:anna:diary-form}/exclude",
+      "body": {
+        "reason": "Excluded after a late correction: the entry does not match the paper diary of that week, the study team called the participant twice, and nobody could confirm which of the two values had been the right one."
+      }
+    },
+    {
+      "day": 25,
+      "hour": 11,
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/data/tables/${table:diary-form}/records/${record:test-plain:diary-form}/exclude",
+      "body": {
+        "reason": "Test entry left out of the analysis."
+      }
+    },
+    {
+      "day": 26,
+      "hour": 10,
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/admin/data/records/${record:twin1:diary-form}?table_name=${section:diary-form}&own_entries_only=false"
+    },
+    {
+      "day": 26,
+      "hour": 11,
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/admin/data/records/${record:twin2:diary-form}?table_name=${section:diary-form}&own_entries_only=false"
+    },
+    {
+      "day": 27,
+      "hour": 10,
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/users/${person:anna}/groups",
+      "body": {
+        "group_ids": [
+          "${group:diary-pilot}"
+        ]
+      }
+    },
+    {
+      "day": 27,
+      "hour": 11,
+      "minute": 0,
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/groups",
+      "body": {
+        "name": "diary-extra-1",
+        "description": "Extra diary group"
+      }
+    },
+    {
+      "day": 27,
+      "hour": 12,
+      "minute": 0,
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/users/${person:manygroups}/groups",
+      "body": {
+        "group_ids": [
+          "${group:diary-extra-1}"
+        ]
+      }
+    },
+    {
+      "day": 27,
+      "hour": 11,
+      "minute": 1,
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/groups",
+      "body": {
+        "name": "diary-extra-2",
+        "description": "Extra diary group"
+      }
+    },
+    {
+      "day": 27,
+      "hour": 12,
+      "minute": 1,
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/users/${person:manygroups}/groups",
+      "body": {
+        "group_ids": [
+          "${group:diary-extra-2}"
+        ]
+      }
+    },
+    {
+      "day": 27,
+      "hour": 11,
+      "minute": 2,
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/groups",
+      "body": {
+        "name": "diary-extra-3",
+        "description": "Extra diary group"
+      }
+    },
+    {
+      "day": 27,
+      "hour": 12,
+      "minute": 2,
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/users/${person:manygroups}/groups",
+      "body": {
+        "group_ids": [
+          "${group:diary-extra-3}"
+        ]
+      }
+    },
+    {
+      "day": 27,
+      "hour": 11,
+      "minute": 3,
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/groups",
+      "body": {
+        "name": "diary-extra-4",
+        "description": "Extra diary group"
+      }
+    },
+    {
+      "day": 27,
+      "hour": 12,
+      "minute": 3,
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/users/${person:manygroups}/groups",
+      "body": {
+        "group_ids": [
+          "${group:diary-extra-4}"
+        ]
+      }
+    },
+    {
+      "day": 27,
+      "hour": 11,
+      "minute": 4,
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/groups",
+      "body": {
+        "name": "diary-extra-5",
+        "description": "Extra diary group"
+      }
+    },
+    {
+      "day": 27,
+      "hour": 12,
+      "minute": 4,
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/users/${person:manygroups}/groups",
+      "body": {
+        "group_ids": [
+          "${group:diary-extra-5}"
+        ]
+      }
+    },
+    {
+      "day": 27,
+      "hour": 11,
+      "minute": 5,
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/groups",
+      "body": {
+        "name": "diary-extra-6",
+        "description": "Extra diary group"
+      }
+    },
+    {
+      "day": 27,
+      "hour": 12,
+      "minute": 5,
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/users/${person:manygroups}/groups",
+      "body": {
+        "group_ids": [
+          "${group:diary-extra-6}"
+        ]
+      }
+    },
+    {
+      "day": 27,
+      "hour": 11,
+      "minute": 6,
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/groups",
+      "body": {
+        "name": "diary-extra-7",
+        "description": "Extra diary group"
+      }
+    },
+    {
+      "day": 27,
+      "hour": 12,
+      "minute": 6,
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/users/${person:manygroups}/groups",
+      "body": {
+        "group_ids": [
+          "${group:diary-extra-7}"
+        ]
+      }
+    },
+    {
+      "day": 27,
+      "hour": 11,
+      "minute": 7,
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/groups",
+      "body": {
+        "name": "diary-extra-8",
+        "description": "Extra diary group"
+      }
+    },
+    {
+      "day": 27,
+      "hour": 12,
+      "minute": 7,
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/users/${person:manygroups}/groups",
+      "body": {
+        "group_ids": [
+          "${group:diary-extra-8}"
+        ]
+      }
+    },
+    {
+      "day": 28,
+      "hour": 10,
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/groups",
+      "body": {
+        "name": "diary-empty",
+        "description": "Nobody yet"
+      }
+    },
+    {
+      "day": 28,
+      "hour": 11,
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/groups",
+      "body": {
+        "name": "Diary follow-up circle for people who asked for a second conversation after the last month",
+        "description": "Long name"
+      }
+    },
+    {
+      "day": 30,
+      "hour": 10,
+      "as": "study-lead",
+      "method": "PUT",
+      "path": "/admin/pages/${page:diary}",
+      "lock_page": "diary",
+      "body": {
+        "pageData": {
+          "headless": false
+        },
+        "fields": [
+          {
+            "fieldId": 22,
+            "languageId": "${language:en-GB}",
+            "content": "Diary study"
+          }
+        ]
+      }
+    },
+    {
+      "day": 30,
+      "hour": 11,
+      "as": "study-lead",
+      "method": "POST",
+      "path": "/admin/pages/${page:diary}/versions/publish",
+      "lock_page": "diary",
+      "body": {
+        "version_name": "Second version"
+      }
+    },
+    {
+      "day": 31,
+      "hour": 10,
+      "as": "content-editor",
+      "method": "PUT",
+      "path": "/admin/pages/${page:diary}",
+      "lock_page": "diary",
+      "body": {
+        "pageData": {
+          "headless": false
+        },
+        "fields": [
+          {
+            "fieldId": 22,
+            "languageId": "${language:en-GB}",
+            "content": "Daily diary"
+          }
+        ]
+      }
+    },
+    {
+      "day": 31,
+      "hour": 11,
+      "as": "content-editor",
+      "method": "POST",
+      "path": "/admin/pages/${page:diary}/versions/publish",
+      "lock_page": "diary",
+      "body": {
+        "version_name": "Third version"
+      }
+    },
+    {
+      "day": 32,
+      "hour": 10,
+      "as": "study-lead",
+      "method": "PUT",
+      "path": "/admin/pages/${page:diary}",
+      "lock_page": "diary",
+      "body": {
+        "pageData": {
+          "headless": false
+        },
+        "fields": [
+          {
+            "fieldId": 22,
+            "languageId": "${language:en-GB}",
+            "content": "Daily diary draft"
+          }
+        ]
+      }
+    },
+    {
+      "day": 33,
+      "hour": 10,
+      "as": "study-lead",
+      "method": "PUT",
+      "path": "/admin/actions/${action:Diary reminder}",
+      "body": {
+        "name": "Diary reminder",
+        "queued_jobs": "keep"
+      }
+    },
+    {
+      "day": 35,
+      "hour": 10,
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/actions",
+      "body": {
+        "name": "Old invitation",
+        "id_action_trigger_types": "${lookup:actionTriggerTypes/finished}",
+        "config": {
+          "blocks": [
+            {
+              "key": "oldinvite001",
+              "block_name": "Old",
+              "condition": "",
+              "jobs": [
+                {
+                  "key": "oldmail00001",
+                  "job_name": "Mail",
+                  "job_type": "notification",
+                  "condition": "",
+                  "schedule_time": {
+                    "job_schedule_types": "after_period",
+                    "send_after": 1,
+                    "send_after_type": "days",
+                    "send_on_day_at": "18:00"
+                  },
+                  "notification": {
+                    "notification_types": "email",
+                    "recipient": "{{recipient.email}}",
+                    "subject": "block_oldinvite001.job_oldmail00001.notification.subject",
+                    "body": "block_oldinvite001.job_oldmail00001.notification.body",
+                    "from_email": "study@demo.tpfwb.test",
+                    "from_name": "Diary study"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "translations": [
+          {
+            "translation_key": "block_oldinvite001.job_oldmail00001.notification.subject",
+            "id_languages": 1,
+            "content": "Alte Einladung"
+          },
+          {
+            "translation_key": "block_oldinvite001.job_oldmail00001.notification.subject",
+            "id_languages": 2,
+            "content": "Old invitation"
+          },
+          {
+            "translation_key": "block_oldinvite001.job_oldmail00001.notification.body",
+            "id_languages": 1,
+            "content": "<p>Bitte kommen Sie zurück.</p>"
+          },
+          {
+            "translation_key": "block_oldinvite001.job_oldmail00001.notification.body",
+            "id_languages": 2,
+            "content": "<p>Please come back.</p>"
+          }
+        ],
+        "id_data_tables": "${table:diary-form}"
+      }
+    },
+    {
+      "day": 36,
+      "hour": 8,
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/actions/${action:Old invitation}/pause",
+      "body": {}
+    },
+    {
+      "day": 40,
+      "hour": 10,
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/actions",
+      "body": {
+        "name": "Seventh",
+        "id_action_trigger_types": "${lookup:actionTriggerTypes/finished}",
+        "config": {
+          "blocks": [
+            {
+              "key": "seventhact01",
+              "block_name": "Seventh",
+              "condition": "",
+              "jobs": [
+                {
+                  "key": "seventhmai01",
+                  "job_name": "Mail",
+                  "job_type": "notification",
+                  "condition": "",
+                  "schedule_time": {
+                    "job_schedule_types": "immediately"
+                  },
+                  "notification": {
+                    "notification_types": "email",
+                    "recipient": "{{recipient.email}}",
+                    "subject": "block_seventhact01.job_seventhmai01.notification.subject",
+                    "body": "block_seventhact01.job_seventhmai01.notification.body",
+                    "from_email": "study@demo.tpfwb.test",
+                    "from_name": "Diary study"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "translations": [
+          {
+            "translation_key": "block_seventhact01.job_seventhmai01.notification.subject",
+            "id_languages": 1,
+            "content": "Kurz"
+          },
+          {
+            "translation_key": "block_seventhact01.job_seventhmai01.notification.subject",
+            "id_languages": 2,
+            "content": "Short"
+          },
+          {
+            "translation_key": "block_seventhact01.job_seventhmai01.notification.body",
+            "id_languages": 1,
+            "content": "<p>Kurz.</p>"
+          },
+          {
+            "translation_key": "block_seventhact01.job_seventhmai01.notification.body",
+            "id_languages": 2,
+            "content": "<p>Short.</p>"
+          }
+        ],
+        "id_data_tables": "${table:weekly-form}"
+      }
+    },
+    {
+      "day": 40,
+      "hour": 11,
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/admin/actions/${action:Seventh}",
+      "body": {
+        "queued_jobs": "cancel"
+      }
+    },
+    {
+      "day": 42,
+      "hour": 10,
+      "minute": 0,
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/scheduled-jobs/${job:queued:1}/cancel",
+      "body": {}
+    },
+    {
+      "day": 42,
+      "hour": 10,
+      "minute": 1,
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/scheduled-jobs/${job:queued:1}/cancel",
+      "body": {}
+    },
+    {
+      "day": 42,
+      "hour": 10,
+      "minute": 2,
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/scheduled-jobs/${job:queued:1}/cancel",
+      "body": {}
+    },
+    {
+      "day": 42,
+      "hour": 10,
+      "minute": 3,
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/scheduled-jobs/${job:queued:1}/cancel",
+      "body": {}
+    },
+    {
+      "day": 42,
+      "hour": 10,
+      "minute": 4,
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/scheduled-jobs/${job:queued:1}/cancel",
+      "body": {}
+    },
+    {
+      "day": 42,
+      "hour": 10,
+      "minute": 5,
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/scheduled-jobs/${job:queued:1}/cancel",
+      "body": {}
+    },
+    {
+      "day": 44,
+      "hour": 10,
+      "as": "admin",
+      "method": "PUT",
+      "path": "/admin/roles/${role:read-only}",
+      "body": {
+        "description": "Reads every core admin area except the randomized arms"
+      }
+    },
+    {
+      "day": 44,
+      "hour": 11,
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/admin/roles/${role:temp-role}"
+    },
+    {
+      "day": 28,
+      "hour": 12,
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/groups",
+      "body": {
+        "name": "diary-spare",
+        "description": "Deleted later"
+      }
+    },
+    {
+      "day": 44,
+      "hour": 12,
+      "as": "admin",
+      "method": "DELETE",
+      "path": "/admin/groups/${group:diary-spare}"
+    },
+    {
+      "day": 45,
+      "hour": 10,
+      "as": "study-lead",
+      "method": "POST",
+      "path": "/admin/attention/${attention:open:1}/resolve",
+      "body": {
+        "note": "Looked at the failed weekly copy."
+      }
+    },
+    {
+      "day": 50,
+      "hour": 9,
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/admin/users/${account:no-roles}/block",
+      "body": {
+        "blocked": true
+      }
+    },
+    {
+      "day": 50,
+      "hour": 10,
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/admin/users/${account:no-roles}/block",
+      "body": {
+        "blocked": false
+      }
+    },
+    {
+      "day": 52,
+      "hour": 10,
+      "as": "study-lead",
+      "method": "PUT",
+      "path": "/admin/pages/${page:home}",
+      "expect": 403,
+      "body": {
+        "pageData": {
+          "headless": false
+        },
+        "fields": []
+      }
+    },
+    {
+      "day": 54,
+      "hour": 10,
+      "as": "study-lead",
+      "method": "PUT",
+      "path": "/admin/pages/${page:home}",
+      "expect": 403,
+      "body": {
+        "pageData": {
+          "headless": false
+        },
+        "fields": []
+      }
+    },
+    {
+      "day": 56,
+      "hour": 7,
+      "as": "test-ahead",
+      "advance": "1w"
+    },
+    {
+      "day": 56,
+      "hour": 7,
+      "minute": 1,
+      "as": "test-reset",
+      "advance": "1d"
+    },
+    {
+      "day": 56,
+      "hour": 7,
+      "minute": 2,
+      "as": "test-reset",
+      "reset": true
+    },
+    {
+      "day": 56,
+      "hour": 7,
+      "minute": 3,
+      "as": "admin",
+      "method": "PATCH",
+      "path": "/admin/users/${person:test-blocked}/block",
+      "body": {
+        "blocked": true
+      }
+    },
+    {
+      "day": 56,
+      "hour": 8,
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/actions",
+      "body": {
+        "name": "Evening prompt",
+        "id_action_trigger_types": "${lookup:actionTriggerTypes/time}",
+        "config": {
+          "blocks": [
+            {
+              "key": "eveningprm01",
+              "block_name": "Evening",
+              "condition": "",
+              "jobs": [
+                {
+                  "key": "eveningmai01",
+                  "job_name": "Mail",
+                  "job_type": "notification",
+                  "condition": "",
+                  "schedule_time": {
+                    "job_schedule_types": "immediately"
+                  },
+                  "notification": {
+                    "notification_types": "email",
+                    "recipient": "{{recipient.email}}",
+                    "subject": "block_eveningprm01.job_eveningmai01.notification.subject",
+                    "body": "block_eveningprm01.job_eveningmai01.notification.body",
+                    "from_email": "study@demo.tpfwb.test",
+                    "from_name": "Diary study"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "translations": [
+          {
+            "translation_key": "block_eveningprm01.job_eveningmai01.notification.subject",
+            "id_languages": 1,
+            "content": "Abend"
+          },
+          {
+            "translation_key": "block_eveningprm01.job_eveningmai01.notification.subject",
+            "id_languages": 2,
+            "content": "Evening"
+          },
+          {
+            "translation_key": "block_eveningprm01.job_eveningmai01.notification.body",
+            "id_languages": 1,
+            "content": "<p>Zeit für das Tagebuch.</p>"
+          },
+          {
+            "translation_key": "block_eveningprm01.job_eveningmai01.notification.body",
+            "id_languages": 2,
+            "content": "<p>Time for the diary.</p>"
+          }
+        ],
+        "trigger_config": {
+          "group_ids": [
+            "${group:diary-participants}"
+          ],
+          "time": {
+            "at": "08:00"
+          }
+        }
+      }
+    },
+    {
+      "day": 56,
+      "hour": 8,
+      "minute": 10,
+      "as": "content-editor",
+      "method": "GET",
+      "path": "/admin/users",
+      "expect": 403
+    },
+    {
+      "day": 56,
+      "hour": 8,
+      "minute": 11,
+      "as": "data-manager",
+      "method": "GET",
+      "path": "/admin/data?table_name=${section:diary-form}",
+      "expect": 200
+    },
+    {
+      "day": 56,
+      "hour": 8,
+      "minute": 12,
+      "as": "data-manager",
+      "method": "PUT",
+      "path": "/admin/pages/${page:diary}",
+      "expect": 403,
+      "body": {
+        "pageData": {
+          "headless": false
+        },
+        "fields": []
+      }
+    },
+    {
+      "day": 56,
+      "hour": 8,
+      "minute": 13,
+      "as": "read-only",
+      "method": "GET",
+      "path": "/admin/pages",
+      "expect": 200
+    },
+    {
+      "day": 56,
+      "hour": 8,
+      "minute": 14,
+      "as": "read-only",
+      "method": "GET",
+      "path": "/admin/users",
+      "expect": 200
+    },
+    {
+      "day": 56,
+      "hour": 8,
+      "minute": 15,
+      "as": "read-only",
+      "method": "GET",
+      "path": "/admin/scheduled-jobs",
+      "expect": 200
+    },
+    {
+      "day": 56,
+      "hour": 8,
+      "minute": 16,
+      "as": "read-only",
+      "method": "PUT",
+      "path": "/admin/groups/${group:diary-participants}",
+      "expect": 403,
+      "body": {
+        "description": "changed"
+      }
+    },
+    {
+      "day": 56,
+      "hour": 8,
+      "minute": 17,
+      "as": "study-lead",
+      "method": "PUT",
+      "path": "/admin/pages/${page:home}",
+      "expect": 403,
+      "body": {
+        "pageData": {
+          "headless": false
+        },
+        "fields": []
+      }
+    }
+  ]
+}

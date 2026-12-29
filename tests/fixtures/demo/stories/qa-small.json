@@ -1,0 +1,120 @@
+{
+  "name": "qa-small",
+  "start_days_ago": 6,
+  "setup": [
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/groups",
+      "body": { "name": "qa_demo", "description": "QA demo group" }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/pages/import",
+      "bundle": "bundles/qa-small.bundle.json"
+    },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/admin/groups/${group:qa_demo}/acls",
+      "body": {
+        "acls": [
+          { "page_id": "${page:qa-demo}", "acl_select": true }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/pages/${page:qa-demo}/versions/publish",
+      "body": { "version_name": "First version" },
+      "lock_page": "qa-demo"
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/actions",
+      "body": {
+        "name": "qa-demo-remind",
+        "id_action_trigger_types": "${lookup:actionTriggerTypes/finished}",
+        "id_data_tables": "${table:qa-demo-form}",
+        "config": {
+          "blocks": [
+            {
+              "key": "b1",
+              "block_name": "Next day",
+              "condition": "",
+              "jobs": [
+                {
+                  "key": "j1",
+                  "job_name": "Mail",
+                  "job_type": "notification",
+                  "condition": "",
+                  "schedule_time": {
+                    "job_schedule_types": "after_period",
+                    "send_after": 1,
+                    "send_after_type": "days",
+                    "send_on_day_at": "18:00"
+                  },
+                  "notification": {
+                    "notification_types": "email",
+                    "recipient": "{{recipient.email}}",
+                    "subject": "block_b1.job_j1.notification.subject",
+                    "body": "block_b1.job_j1.notification.body",
+                    "from_email": "study@demo.tpfwb.test",
+                    "from_name": "Study"
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        "translations": [
+          { "translation_key": "block_b1.job_j1.notification.subject", "id_languages": 1, "content": "Morgen wieder" },
+          { "translation_key": "block_b1.job_j1.notification.body", "id_languages": 1, "content": "<p>Hallo {{recipient.name}}</p>" },
+          { "translation_key": "block_b1.job_j1.notification.subject", "id_languages": 2, "content": "Tomorrow again" },
+          { "translation_key": "block_b1.job_j1.notification.body", "id_languages": 2, "content": "<p>Hello {{recipient.name}}</p>" }
+        ]
+      }
+    }
+  ],
+  "people": [
+    {
+      "key": "diary",
+      "count": 2,
+      "languages": { "de-CH": 0.7, "en-GB": 0.3 },
+      "groups": ["qa_demo"],
+      "join_days": [0, 1],
+      "profiles": { "steady": 1 }
+    }
+  ],
+  "cast": [
+    {
+      "key": "luca",
+      "people": "diary",
+      "first": "Luca",
+      "last": "Bernasconi",
+      "language": "de-CH",
+      "join_day": 0,
+      "skip_days": [2],
+      "shows": "skips study day 2"
+    }
+  ],
+  "visits": [
+    {
+      "people": "diary",
+      "page": "qa-demo",
+      "section": "qa-demo-form",
+      "every_days": 1,
+      "for_days": 6,
+      "hours": [17, 22],
+      "chance": { "steady": 1 },
+      "answers": {
+        "mood": { "int": [1, 9] },
+        "note": { "from": "notes", "chance": 0.4 }
+      }
+    }
+  ],
+  "events": []
+}

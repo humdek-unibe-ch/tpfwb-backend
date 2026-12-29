@@ -1,0 +1,322 @@
+{
+  "name": "trial",
+  "start_days_ago": 55,
+  "setup": [
+    { "as": "admin", "method": "POST", "path": "/admin/groups", "body": { "name": "sleep-trial", "description": "Sleep trial participants" } },
+    { "as": "admin", "method": "POST", "path": "/admin/groups", "body": { "name": "sleep-arm-1", "description": "Sleep trial arm 1" } },
+    { "as": "admin", "method": "POST", "path": "/admin/groups", "body": { "name": "sleep-arm-2", "description": "Sleep trial arm 2" } },
+    { "as": "admin", "method": "POST", "path": "/admin/pages/import", "bundle": "bundles/trial.bundle.json" },
+    {
+      "as": "admin",
+      "method": "PUT",
+      "path": "/admin/groups/${group:sleep-trial}/acls",
+      "body": {
+        "acls": [
+          { "page_id": "${page:sleep-trial}", "acl_select": true },
+          { "page_id": "${page:sleep-baseline}", "acl_select": true },
+          { "page_id": "${page:sleep-followup}", "acl_select": true }
+        ]
+      }
+    },
+    { "as": "admin", "method": "POST", "path": "/admin/pages/${page:sleep-trial}/versions/publish", "body": { "version_name": "First version" }, "lock_page": "sleep-trial" },
+    { "as": "admin", "method": "POST", "path": "/admin/pages/${page:sleep-baseline}/versions/publish", "body": { "version_name": "First version" }, "lock_page": "sleep-baseline" },
+    { "as": "admin", "method": "POST", "path": "/admin/pages/${page:sleep-followup}/versions/publish", "body": { "version_name": "First version" }, "lock_page": "sleep-followup" },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/roles",
+      "body": {
+        "name": "trial-lead",
+        "description": "Sleep trial lead, sees the arms",
+        "permission_ids": [
+          "${permission:admin.access}",
+          "${permission:admin.page.read}",
+          "${permission:admin.page.update}",
+          "${permission:admin.page.create}",
+          "${permission:admin.page_version.publish}",
+          "${permission:admin.data.read}",
+          "${permission:admin.user.read}",
+          "${permission:admin.user.update}",
+          "${permission:admin.group.read}",
+          "${permission:admin.group.update}",
+          "${permission:admin.action.read}",
+          "${permission:admin.action.update}",
+          "${permission:admin.action.create}",
+          "${permission:admin.scheduled_job.read}",
+          "${permission:admin.asset.read}",
+          "${permission:admin.audit.read}",
+          "${permission:admin.action.arms.read}"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/roles",
+      "body": {
+        "name": "trial-blinded",
+        "description": "Sleep trial staff without the arms",
+        "permission_ids": [
+          "${permission:admin.access}",
+          "${permission:admin.page.read}",
+          "${permission:admin.page.update}",
+          "${permission:admin.page.create}",
+          "${permission:admin.page_version.publish}",
+          "${permission:admin.data.read}",
+          "${permission:admin.user.read}",
+          "${permission:admin.user.update}",
+          "${permission:admin.group.read}",
+          "${permission:admin.group.update}",
+          "${permission:admin.action.read}",
+          "${permission:admin.action.update}",
+          "${permission:admin.action.create}",
+          "${permission:admin.scheduled_job.read}",
+          "${permission:admin.asset.read}",
+          "${permission:admin.audit.read}"
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/actions",
+      "body": {
+        "name": "Allocation",
+        "id_action_trigger_types": "${lookup:actionTriggerTypes/finished}",
+        "id_data_tables": "${table:baseline-form}",
+        "config": {
+          "randomize": true,
+          "randomizer": { "even_presentation": true, "random_elements": 1 },
+          "blocks": [
+            {
+              "key": "arm1sleepxxxx",
+              "block_name": "Arm 1",
+              "condition": "",
+              "jobs": [
+                {
+                  "key": "arm1mailxxxxx",
+                  "job_name": "Arm 1 mail",
+                  "job_type": "notification",
+                  "condition": "",
+                  "schedule_time": { "job_schedule_types": "immediately" },
+                  "notification": {
+                    "notification_types": "email",
+                    "recipient": "{{recipient.email}}",
+                    "subject": "block_arm1sleepxxxx.job_arm1mailxxxxx.notification.subject",
+                    "body": "block_arm1sleepxxxx.job_arm1mailxxxxx.notification.body",
+                    "from_email": "study@demo.tpfwb.test",
+                    "from_name": "Sleep trial"
+                  }
+                },
+                {
+                  "key": "arm1groupxxxx",
+                  "job_name": "Arm 1 group",
+                  "job_type": "add_group",
+                  "condition": "",
+                  "schedule_time": { "job_schedule_types": "immediately" },
+                  "job_add_remove_groups": ["${group:sleep-arm-1}"]
+                }
+              ]
+            },
+            {
+              "key": "arm2sleepxxxx",
+              "block_name": "Arm 2",
+              "condition": "",
+              "jobs": [
+                {
+                  "key": "arm2mailxxxxx",
+                  "job_name": "Arm 2 mail",
+                  "job_type": "notification",
+                  "condition": "",
+                  "schedule_time": { "job_schedule_types": "immediately" },
+                  "notification": {
+                    "notification_types": "email",
+                    "recipient": "{{recipient.email}}",
+                    "subject": "block_arm2sleepxxxx.job_arm2mailxxxxx.notification.subject",
+                    "body": "block_arm2sleepxxxx.job_arm2mailxxxxx.notification.body",
+                    "from_email": "study@demo.tpfwb.test",
+                    "from_name": "Sleep trial"
+                  }
+                },
+                {
+                  "key": "arm2groupxxxx",
+                  "job_name": "Arm 2 group",
+                  "job_type": "add_group",
+                  "condition": "",
+                  "schedule_time": { "job_schedule_types": "immediately" },
+                  "job_add_remove_groups": ["${group:sleep-arm-2}"]
+                }
+              ]
+            }
+          ]
+        },
+        "translations": [
+          { "translation_key": "block_arm1sleepxxxx.job_arm1mailxxxxx.notification.subject", "id_languages": "${language:de-CH}", "content": "Ihre Zuteilung" },
+          { "translation_key": "block_arm1sleepxxxx.job_arm1mailxxxxx.notification.body", "id_languages": "${language:de-CH}", "content": "<p>Guten Tag {{recipient.name}}, die Ausgangslage ist gespeichert.</p>" },
+          { "translation_key": "block_arm1sleepxxxx.job_arm1mailxxxxx.notification.subject", "id_languages": "${language:en-GB}", "content": "Your allocation" },
+          { "translation_key": "block_arm1sleepxxxx.job_arm1mailxxxxx.notification.body", "id_languages": "${language:en-GB}", "content": "<p>Hello {{recipient.name}}, the baseline is stored.</p>" },
+          { "translation_key": "block_arm2sleepxxxx.job_arm2mailxxxxx.notification.subject", "id_languages": "${language:de-CH}", "content": "Ihre Zuteilung" },
+          { "translation_key": "block_arm2sleepxxxx.job_arm2mailxxxxx.notification.body", "id_languages": "${language:de-CH}", "content": "<p>Guten Tag {{recipient.name}}, die Ausgangslage ist gespeichert.</p>" },
+          { "translation_key": "block_arm2sleepxxxx.job_arm2mailxxxxx.notification.subject", "id_languages": "${language:en-GB}", "content": "Your allocation" },
+          { "translation_key": "block_arm2sleepxxxx.job_arm2mailxxxxx.notification.body", "id_languages": "${language:en-GB}", "content": "<p>Hello {{recipient.name}}, the baseline is stored.</p>" }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/data-access/roles/${role:trial-lead}/permissions",
+      "body": {
+        "permissions": [
+          { "resource_type_id": "${lookup:resourceTypes/pages}", "resource_id": "${page:sleep-trial}", "crud_permissions": 6 },
+          { "resource_type_id": "${lookup:resourceTypes/pages}", "resource_id": "${page:sleep-baseline}", "crud_permissions": 6 },
+          { "resource_type_id": "${lookup:resourceTypes/pages}", "resource_id": "${page:sleep-followup}", "crud_permissions": 6 },
+          { "resource_type_id": "${lookup:resourceTypes/data_table}", "resource_id": "${table:baseline-form}", "crud_permissions": 6 },
+          { "resource_type_id": "${lookup:resourceTypes/data_table}", "resource_id": "${table:followup-form}", "crud_permissions": 6 },
+          { "resource_type_id": "${lookup:resourceTypes/group}", "resource_id": "${group:sleep-trial}", "crud_permissions": 6 },
+          { "resource_type_id": "${lookup:resourceTypes/group}", "resource_id": "${group:sleep-arm-1}", "crud_permissions": 6 },
+          { "resource_type_id": "${lookup:resourceTypes/group}", "resource_id": "${group:sleep-arm-2}", "crud_permissions": 6 },
+          { "resource_type_id": "${lookup:resourceTypes/action}", "resource_id": "${action:Allocation}", "crud_permissions": 6 }
+        ]
+      }
+    },
+    {
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/data-access/roles/${role:trial-blinded}/permissions",
+      "body": {
+        "permissions": [
+          { "resource_type_id": "${lookup:resourceTypes/pages}", "resource_id": "${page:sleep-trial}", "crud_permissions": 6 },
+          { "resource_type_id": "${lookup:resourceTypes/pages}", "resource_id": "${page:sleep-baseline}", "crud_permissions": 6 },
+          { "resource_type_id": "${lookup:resourceTypes/pages}", "resource_id": "${page:sleep-followup}", "crud_permissions": 6 },
+          { "resource_type_id": "${lookup:resourceTypes/data_table}", "resource_id": "${table:baseline-form}", "crud_permissions": 6 },
+          { "resource_type_id": "${lookup:resourceTypes/data_table}", "resource_id": "${table:followup-form}", "crud_permissions": 6 },
+          { "resource_type_id": "${lookup:resourceTypes/group}", "resource_id": "${group:sleep-trial}", "crud_permissions": 6 },
+          { "resource_type_id": "${lookup:resourceTypes/group}", "resource_id": "${group:sleep-arm-1}", "crud_permissions": 6 },
+          { "resource_type_id": "${lookup:resourceTypes/group}", "resource_id": "${group:sleep-arm-2}", "crud_permissions": 6 },
+          { "resource_type_id": "${lookup:resourceTypes/action}", "resource_id": "${action:Allocation}", "crud_permissions": 6 }
+        ]
+      }
+    },
+    { "make_staff": true }
+  ],
+  "people": [
+    {
+      "key": "trial",
+      "count": 130,
+      "languages": { "de-CH": 0.7, "en-GB": 0.3 },
+      "groups": ["sleep-trial"],
+      "join_days": [0, 14],
+      "profiles": { "steady": 0.85, "stops": 0.15 }
+    }
+  ],
+  "cast": [
+    { "key": "mira", "people": "trial", "first": "Mira", "last": "Keller", "language": "de-CH", "join_day": 0, "skip_days": [0], "shows": "a real participant in one arm: the first allocation" },
+    { "key": "noah", "people": "trial", "first": "Noah", "last": "Frei", "language": "en-GB", "join_day": 0, "skip_days": [0], "shows": "a real participant in the other arm: the second allocation" },
+    { "key": "test-a", "people": "trial", "first": "Tina", "last": "Probelauf", "language": "de-CH", "join_day": 0, "test": true, "shows": "test participant allocated on its own sequence" },
+    { "key": "test-b", "people": "trial", "first": "Tom", "last": "Probelauf", "language": "en-GB", "join_day": 0, "test": true, "shows": "test participant allocated on its own sequence" },
+    { "key": "test-c", "people": "trial", "first": "Tara", "last": "Probelauf", "language": "de-CH", "join_day": 1, "test": true, "shows": "test participant allocated on its own sequence" },
+    { "key": "test-d", "people": "trial", "first": "Tim", "last": "Probelauf", "language": "en-GB", "join_day": 1, "test": true, "shows": "test participant allocated on its own sequence" }
+  ],
+  "visits": [
+    {
+      "people": "trial",
+      "page": "sleep-baseline",
+      "section": "baseline-form",
+      "once": true,
+      "after_days": 0,
+      "hours": [12, 16],
+      "chance": { "steady": 1, "stops": 1 },
+      "answers": {
+        "quality": { "int": [1, 5] },
+        "caffeine": { "choice": ["none", "one", "two", "more"] },
+        "comment": { "from": "comments", "chance": 0.5 }
+      }
+    },
+    {
+      "people": "trial",
+      "page": "sleep-followup",
+      "section": "followup-form",
+      "once": true,
+      "after_days": 21,
+      "hours": [12, 16],
+      "chance": { "steady": 1, "stops": 0.7 },
+      "answers": {
+        "quality": { "int": [1, 5] },
+        "caffeine": { "choice": ["none", "one", "two", "more"] },
+        "comment": { "from": "comments", "chance": 0.5 }
+      }
+    }
+  ],
+  "events": [
+    {
+      "day": 0,
+      "hour": 9,
+      "minute": 30,
+      "as": "mira",
+      "method": "POST",
+      "path": "/forms/submit",
+      "body": {
+        "page_id": "${page:sleep-baseline}",
+        "section_id": "${section:baseline-form}",
+        "form_data": { "quality": "2", "caffeine": "one" }
+      }
+    },
+    {
+      "day": 0,
+      "hour": 9,
+      "minute": 31,
+      "as": "noah",
+      "method": "POST",
+      "path": "/forms/submit",
+      "body": {
+        "page_id": "${page:sleep-baseline}",
+        "section_id": "${section:baseline-form}",
+        "form_data": { "quality": "4", "caffeine": "none" }
+      }
+    },
+    {
+      "day": 45,
+      "hour": 10,
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/users/bulk-remove-from-group",
+      "body": { "user_ids": "${people:trial}", "group_ids": ["${group:sleep-trial}"] }
+    },
+    {
+      "day": 45,
+      "hour": 10,
+      "minute": 5,
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/actions/${action:Allocation}/pause",
+      "body": {}
+    },
+    {
+      "day": 54,
+      "hour": 9,
+      "as": "trial-blinded",
+      "method": "GET",
+      "path": "/admin/actions/${action:Allocation}",
+      "expect": 403
+    },
+    {
+      "day": 54,
+      "hour": 9,
+      "minute": 2,
+      "as": "trial-blinded",
+      "method": "GET",
+      "path": "/admin/data?table_name=${section:baseline-form}",
+      "expect": 200
+    },
+    {
+      "day": 54,
+      "hour": 9,
+      "minute": 4,
+      "as": "trial-lead",
+      "method": "GET",
+      "path": "/admin/actions/${action:Allocation}",
+      "expect": 200
+    }
+  ]
+}

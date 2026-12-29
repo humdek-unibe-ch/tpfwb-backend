@@ -1,0 +1,587 @@
+{
+    "format": "tpfwb/page-bundle",
+    "version": "3.0",
+    "exported_at": "2026-07-06T00:00:00+00:00",
+    "core_version": "0.1.x",
+    "title": "Contact directory",
+    "description": "A searchable contact table for visitors (filter by department, tap to call or mail), and a managed list for editors.",
+    "tags": [
+        "cms-in-cms",
+        "list only",
+        "directory",
+        "translatable"
+    ],
+    "_comment": "CMS-in-CMS template: a Contact Directory in two pages (list only, no detail page). PUBLIC: /contacts is a read-only data view as a table (search in name, department and mail, sort, filter by department, paging) of the table of the list \"@section:contacts-cms-list\". CMS: /cms/contacts is ONE entry-form-list that is the form: add and edit contacts in a dialog, delete them and restore earlier versions. The inputs sit directly inside the list. data_tables[] carries the columns and sample rows (import with options.importData=true). The department is translatable. Content locales: de-CH + en-GB. Pages are not open to guests until you set their access. Import via Admin > CMS Apps > Import template. NOT auto-seeded.",
+    "data_tables": [
+        {
+            "owner_section_name": "contacts-cms-list",
+            "columns": [
+                "name",
+                "department",
+                "phone",
+                "email"
+            ],
+            "rows": [
+                {
+                    "name": "Nora Keller",
+                    "department": {
+                        "de-CH": "Studienkoordination",
+                        "en-GB": "Study Coordination"
+                    },
+                    "phone": "+41 31 000 11 22",
+                    "email": "nora.keller@example.test"
+                },
+                {
+                    "name": "Marc Dubois",
+                    "department": {
+                        "de-CH": "IT-Support",
+                        "en-GB": "IT Support"
+                    },
+                    "phone": "+41 31 000 33 44",
+                    "email": "marc.dubois@example.test"
+                },
+                {
+                    "name": "Sofia Ricci",
+                    "department": {
+                        "de-CH": "Datenschutz",
+                        "en-GB": "Data Protection"
+                    },
+                    "phone": "+41 31 000 55 66",
+                    "email": "sofia.ricci@example.test"
+                },
+                {
+                    "name": "Jonas Weber",
+                    "department": {
+                        "de-CH": "Laborplanung",
+                        "en-GB": "Lab Scheduling"
+                    },
+                    "phone": "+41 31 000 77 88",
+                    "email": "jonas.weber@example.test"
+                },
+                {
+                    "name": "Elena Petrova",
+                    "department": {
+                        "de-CH": "Teilnehmendenbetreuung",
+                        "en-GB": "Participant Care"
+                    },
+                    "phone": "+41 31 000 99 00",
+                    "email": "elena.petrova@example.test"
+                },
+                {
+                    "name": "David Brunner",
+                    "department": {
+                        "de-CH": "Finanzen",
+                        "en-GB": "Finance"
+                    },
+                    "phone": "+41 31 000 12 34",
+                    "email": "david.brunner@example.test"
+                }
+            ]
+        }
+    ],
+    "pages": [
+        {
+            "keyword": "cms-contacts",
+            "surface": "cms",
+            "page_access_type": "mobile_and_web",
+            "headless": false,
+            "open_access": false,
+            "url": "/cms/contacts",
+            "parent_keyword": null,
+            "is_system": false,
+            "texts": {
+                "title": {
+                    "de-CH": "Kontakte verwalten",
+                    "en-GB": "Manage contacts"
+                }
+            },
+            "routes": [
+                {
+                    "path_pattern": "/cms/contacts",
+                    "requirements": null,
+                    "is_canonical": true,
+                    "is_active": true,
+                    "priority": 0
+                }
+            ],
+            "cms_app_role": "cms_list",
+            "sections": [
+                {
+                    "section_name": "contacts-cms-list",
+                    "style_name": "entry-form-list",
+                    "properties": {
+                        "list_key": "contacts",
+                        "list_layout": "table",
+                        "form_presentation": "modal",
+                        "page_size": "25",
+                        "list_columns": [
+                            {
+                                "field": "name",
+                                "sortable": true,
+                                "searchable": true
+                            },
+                            {
+                                "field": "department",
+                                "sortable": true,
+                                "searchable": true
+                            },
+                            {
+                                "field": "phone"
+                            },
+                            {
+                                "field": "email",
+                                "searchable": true
+                            }
+                        ],
+                        "list_sort": [
+                            {
+                                "field": "name",
+                                "direction": "asc"
+                            }
+                        ],
+                        "list_controls": [
+                            {
+                                "id": "department",
+                                "type": "select",
+                                "field": "department",
+                                "options_from": "data"
+                            }
+                        ],
+                        "quick_actions": "[]",
+                        "own_entries_only": "0",
+                        "allow_create": "1",
+                        "allow_update": "1",
+                        "allow_delete": "1",
+                        "show_history": "1"
+                    },
+                    "texts": {
+                        "title": {
+                            "de-CH": "Kontakte",
+                            "en-GB": "Contacts"
+                        },
+                        "label_add": {
+                            "de-CH": "Kontakt hinzufügen",
+                            "en-GB": "Add contact"
+                        },
+                        "label_empty": {
+                            "de-CH": "Noch keine Kontakte.",
+                            "en-GB": "No contacts yet."
+                        },
+                        "label_search": {
+                            "de-CH": "Kontakte durchsuchen",
+                            "en-GB": "Search contacts"
+                        },
+                        "label_confirm_delete": {
+                            "de-CH": "Diesen Kontakt löschen?",
+                            "en-GB": "Delete this contact?"
+                        },
+                        "alert_success": {
+                            "de-CH": "Kontakt gespeichert.",
+                            "en-GB": "Contact saved."
+                        },
+                        "btn_save_label": {
+                            "de-CH": "Speichern",
+                            "en-GB": "Save"
+                        },
+                        "btn_update_label": {
+                            "de-CH": "Aktualisieren",
+                            "en-GB": "Update"
+                        },
+                        "list_columns.name": {
+                            "de-CH": "Name",
+                            "en-GB": "Name"
+                        },
+                        "list_columns.department": {
+                            "de-CH": "Abteilung",
+                            "en-GB": "Department"
+                        },
+                        "list_columns.phone": {
+                            "de-CH": "Telefon",
+                            "en-GB": "Phone"
+                        },
+                        "list_columns.email": {
+                            "de-CH": "E-Mail",
+                            "en-GB": "Email"
+                        },
+                        "list_controls.department": {
+                            "de-CH": "Abteilung",
+                            "en-GB": "Department"
+                        }
+                    },
+                    "children": [
+                        {
+                            "section_name": "contacts-form-name",
+                            "style_name": "text-input",
+                            "properties": {
+                                "name": "name",
+                                "is_required": "1"
+                            },
+                            "texts": {
+                                "label": {
+                                    "de-CH": "Name",
+                                    "en-GB": "Name"
+                                }
+                            }
+                        },
+                        {
+                            "section_name": "contacts-form-department",
+                            "style_name": "text-input",
+                            "properties": {
+                                "name": "department",
+                                "translatable": "1"
+                            },
+                            "texts": {
+                                "label": {
+                                    "de-CH": "Abteilung",
+                                    "en-GB": "Department"
+                                }
+                            }
+                        },
+                        {
+                            "section_name": "contacts-form-phone",
+                            "style_name": "text-input",
+                            "properties": {
+                                "name": "phone"
+                            },
+                            "texts": {
+                                "label": {
+                                    "de-CH": "Telefon",
+                                    "en-GB": "Phone"
+                                },
+                                "placeholder": {
+                                    "de-CH": "+41 31 000 00 00",
+                                    "en-GB": "+41 31 000 00 00"
+                                }
+                            }
+                        },
+                        {
+                            "section_name": "contacts-form-email",
+                            "style_name": "text-input",
+                            "properties": {
+                                "name": "email"
+                            },
+                            "texts": {
+                                "label": {
+                                    "de-CH": "E-Mail",
+                                    "en-GB": "Email"
+                                },
+                                "placeholder": {
+                                    "de-CH": "name@example.test",
+                                    "en-GB": "name@example.test"
+                                }
+                            }
+                        }
+                    ]
+                }
+            ]
+        },
+        {
+            "keyword": "contacts",
+            "surface": "public",
+            "page_access_type": "mobile_and_web",
+            "headless": false,
+            "open_access": false,
+            "url": "/contacts",
+            "parent_keyword": null,
+            "is_system": false,
+            "texts": {
+                "title": {
+                    "de-CH": "Kontakte",
+                    "en-GB": "Contacts"
+                }
+            },
+            "routes": [
+                {
+                    "path_pattern": "/contacts",
+                    "requirements": null,
+                    "is_canonical": true,
+                    "is_active": true,
+                    "priority": 0
+                }
+            ],
+            "cms_app_role": "public_list",
+            "sections": [
+                {
+                    "section_name": "contacts-page",
+                    "style_name": "container",
+                    "properties": {
+                        "size": "lg",
+                        "spacing": {
+                            "pt": "xl",
+                            "pb": "xl",
+                            "ps": "md",
+                            "pe": "md"
+                        },
+                        "css_mobile": "px-4 py-6"
+                    },
+                    "children": [
+                        {
+                            "section_name": "contacts-hero",
+                            "style_name": "stack",
+                            "properties": {
+                                "gap": "sm",
+                                "spacing": {
+                                    "mb": "xl"
+                                },
+                                "css": "relative overflow-hidden rounded-3xl px-6 py-10 md:px-10 md:py-14 bg-gradient-to-br from-sky-50 via-white to-indigo-50 dark:from-slate-900 dark:via-slate-950 dark:to-indigo-950 border border-sky-100/80 dark:border-slate-800 shadow-sm",
+                                "css_mobile": "flex flex-col gap-2 mb-6"
+                            },
+                            "children": [
+                                {
+                                    "section_name": "contacts-hero-eyebrow",
+                                    "style_name": "badge",
+                                    "properties": {
+                                        "variant": "light",
+                                        "color": "cyan",
+                                        "size": "sm",
+                                        "radius": "xl"
+                                    },
+                                    "texts": {
+                                        "label": {
+                                            "de-CH": "Verzeichnis",
+                                            "en-GB": "Directory"
+                                        }
+                                    }
+                                },
+                                {
+                                    "section_name": "contacts-hero-title",
+                                    "style_name": "title",
+                                    "properties": {
+                                        "title_order": "1",
+                                        "css": "tracking-tight text-4xl md:text-5xl font-semibold text-slate-900 dark:text-white max-w-3xl"
+                                    },
+                                    "texts": {
+                                        "content": {
+                                            "de-CH": "Ansprechpersonen",
+                                            "en-GB": "Who to contact"
+                                        }
+                                    }
+                                },
+                                {
+                                    "section_name": "contacts-hero-subtitle",
+                                    "style_name": "text",
+                                    "properties": {
+                                        "size": "lg",
+                                        "css": "max-w-2xl text-slate-600 dark:text-slate-300 leading-relaxed"
+                                    },
+                                    "texts": {
+                                        "text": {
+                                            "de-CH": "Finden Sie die richtige Person für Ihr Anliegen: suchen oder nach Abteilung filtern.",
+                                            "en-GB": "Find the right person for your question: search or filter by department."
+                                        }
+                                    }
+                                }
+                            ]
+                        },
+                        {
+                            "section_name": "contacts-view",
+                            "style_name": "data-view",
+                            "properties": {
+                                "list_key": "contacts",
+                                "list_layout": "custom",
+                                "page_size": "12",
+                                "list_columns": [
+                                    {
+                                        "field": "name",
+                                        "sortable": true,
+                                        "searchable": true
+                                    },
+                                    {
+                                        "field": "department",
+                                        "sortable": true,
+                                        "searchable": true
+                                    },
+                                    {
+                                        "field": "phone"
+                                    },
+                                    {
+                                        "field": "email",
+                                        "searchable": true
+                                    }
+                                ],
+                                "list_sort": [
+                                    {
+                                        "field": "name",
+                                        "direction": "asc"
+                                    }
+                                ],
+                                "list_controls": [
+                                    {
+                                        "id": "department",
+                                        "type": "select",
+                                        "field": "department",
+                                        "options_from": "data"
+                                    }
+                                ],
+                                "own_entries_only": "0",
+                                "data_table": "@section:contacts-cms-list",
+                                "list_row_css": "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4",
+                                "css": "mt-2"
+                            },
+                            "texts": {
+                                "label_empty": {
+                                    "de-CH": "Keine Kontakte gefunden.",
+                                    "en-GB": "No contacts found."
+                                },
+                                "label_search": {
+                                    "de-CH": "Kontakte suchen",
+                                    "en-GB": "Search contacts"
+                                },
+                                "list_columns.name": {
+                                    "de-CH": "Name",
+                                    "en-GB": "Name"
+                                },
+                                "list_columns.department": {
+                                    "de-CH": "Abteilung",
+                                    "en-GB": "Department"
+                                },
+                                "list_columns.phone": {
+                                    "de-CH": "Telefon",
+                                    "en-GB": "Phone"
+                                },
+                                "list_columns.email": {
+                                    "de-CH": "E-Mail",
+                                    "en-GB": "Email"
+                                },
+                                "list_controls.department": {
+                                    "de-CH": "Abteilung",
+                                    "en-GB": "Department"
+                                }
+                            },
+                            "children": [
+                                {
+                                    "section_name": "contacts-view-card",
+                                    "style_name": "card",
+                                    "properties": {
+                                        "border": "1",
+                                        "radius": "xl",
+                                        "web_card_shadow": "sm",
+                                        "css": "h-full flex flex-col transition duration-300 ease-out hover:-translate-y-1 hover:shadow-xl bg-white/90 dark:bg-slate-900/80 backdrop-blur-sm border-t-4 border-t-cyan-400",
+                                        "css_mobile": "mb-4 px-4 py-4"
+                                    },
+                                    "children": [
+                                        {
+                                            "section_name": "contacts-view-card-head",
+                                            "style_name": "group",
+                                            "properties": {
+                                                "gap": "sm",
+                                                "align": "center",
+                                                "web_group_wrap": "nowrap",
+                                                "css_mobile": "flex flex-row items-center gap-3"
+                                            },
+                                            "children": [
+                                                {
+                                                    "section_name": "contacts-view-card-avatar",
+                                                    "style_name": "avatar",
+                                                    "properties": {
+                                                        "name": "{{name}}",
+                                                        "color": "initials",
+                                                        "size": "lg",
+                                                        "radius": "50%",
+                                                        "css": "ring-2 ring-cyan-100 dark:ring-cyan-900"
+                                                    }
+                                                },
+                                                {
+                                                    "section_name": "contacts-view-card-head-text",
+                                                    "style_name": "stack",
+                                                    "properties": {
+                                                        "gap": "xs",
+                                                        "css_mobile": "flex-1 flex flex-col items-start gap-2"
+                                                    },
+                                                    "children": [
+                                                        {
+                                                            "section_name": "contacts-view-card-name",
+                                                            "style_name": "title",
+                                                            "properties": {
+                                                                "title_order": "4",
+                                                                "css": "tracking-tight"
+                                                            },
+                                                            "texts": {
+                                                                "content": {
+                                                                    "de-CH": "{{name}}",
+                                                                    "en-GB": "{{name}}"
+                                                                }
+                                                            }
+                                                        },
+                                                        {
+                                                            "section_name": "contacts-view-card-department",
+                                                            "style_name": "badge",
+                                                            "properties": {
+                                                                "variant": "light",
+                                                                "color": "cyan",
+                                                                "size": "sm",
+                                                                "radius": "xl"
+                                                            },
+                                                            "texts": {
+                                                                "label": {
+                                                                    "de-CH": "{{department}}",
+                                                                    "en-GB": "{{department}}"
+                                                                }
+                                                            }
+                                                        }
+                                                    ]
+                                                }
+                                            ]
+                                        },
+                                        {
+                                            "section_name": "contacts-view-card-divider",
+                                            "style_name": "divider",
+                                            "properties": {
+                                                "spacing": {
+                                                    "mt": "sm",
+                                                    "mb": "sm"
+                                                },
+                                                "css_mobile": "mt-3 mb-3"
+                                            }
+                                        },
+                                        {
+                                            "section_name": "contacts-view-card-links",
+                                            "style_name": "stack",
+                                            "properties": {
+                                                "gap": "xs",
+                                                "css_mobile": "flex flex-col gap-2"
+                                            },
+                                            "children": [
+                                                {
+                                                    "section_name": "contacts-view-card-phone",
+                                                    "style_name": "link",
+                                                    "properties": {
+                                                        "url": "tel:{{phone}}"
+                                                    },
+                                                    "texts": {
+                                                        "label": {
+                                                            "de-CH": "{{phone}}",
+                                                            "en-GB": "{{phone}}"
+                                                        }
+                                                    }
+                                                },
+                                                {
+                                                    "section_name": "contacts-view-card-email",
+                                                    "style_name": "link",
+                                                    "properties": {
+                                                        "url": "mailto:{{email}}"
+                                                    },
+                                                    "texts": {
+                                                        "label": {
+                                                            "de-CH": "{{email}}",
+                                                            "en-GB": "{{email}}"
+                                                        }
+                                                    }
+                                                }
+                                            ]
+                                        }
+                                    ]
+                                }
+                            ]
+                        }
+                    ]
+                }
+            ]
+        }
+    ],
+    "cms_app": {
+        "name": "Contact directory",
+        "slug": "contacts",
+        "description": "A searchable contact directory with a managed list."
+    }
+}

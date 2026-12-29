@@ -3,7 +3,7 @@
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-23 (MySQL 8.4; no stored procedure; D270, D345); 2026-12-17 (activity tracking doc linked; D321); 2026-12-17 (push notifications doc linked); 2026-12-16 (filter safety is structured groups, D304); 2026-12-14 (PHP 8.5 / Node 26 pins, task 2026-12-14-runtime-and-brand P2); 2026-12-12 (task `2026-12-11-database-fixes` fix 3: ACL from `AclRepository::getUserAcl()`); 2026-12-08.
+Last verified: 2026-12-29 (local demo database guide); 2026-12-23 (MySQL 8.4; no stored procedure; D270, D345); 2026-12-17 (activity tracking doc linked; D321); 2026-12-17 (push notifications doc linked); 2026-12-16 (filter safety is structured groups, D304); 2026-12-14 (PHP 8.5 / Node 26 pins, task 2026-12-14-runtime-and-brand P2); 2026-12-12 (task `2026-12-11-database-fixes` fix 3: ACL from `AclRepository::getUserAcl()`); 2026-12-08.
 Source of truth: Runtime code, configuration, migrations, and tests in this repository.
 
 Technical documentation for the TPF Workbench Symfony backend: architecture, patterns, and conventions. This is the developer-area index; see [../README.md](../README.md) for the whole-repo docs map.
@@ -74,6 +74,7 @@ Technical documentation for the TPF Workbench Symfony backend: architecture, pat
 - [16-deployment-process.md](16-deployment-process.md) - Version management and deployment.
 - [21-seeding-system-pages.md](21-seeding-system-pages.md) - How pages of type `system` are shipped and extended.
 - [22-local-debugging-with-production-db.md](22-local-debugging-with-production-db.md) - Restoring a production DB copy locally and rebuilding plugin state.
+- [33-demo-database.md](33-demo-database.md) - Fill, save and restore a local demo database with three made-up studies.
 - [23-ci-quality-gate.md](23-ci-quality-gate.md) - The `plugin-host-check` workflow.
 - [24-core-phpstan-gate.md](24-core-phpstan-gate.md) - The strict, no-baseline `core-backend-check` PHPStan gate.
 - [32-architecture-layers.md](32-architecture-layers.md) - Deptrac layer rules (`composer deptrac`) in the same CI job.

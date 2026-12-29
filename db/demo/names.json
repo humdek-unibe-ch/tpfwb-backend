@@ -1,0 +1,21 @@
+{
+  "first": [
+    "Ada", "Bea", "Cem", "Dina", "Emil", "Faye", "Gino", "Hana", "Iris", "Jules",
+    "Kira", "Lars", "Mira", "Nico", "Omar", "Pia", "Quin", "Rita", "Sven", "Tina",
+    "Ueli", "Vera", "Wim", "Xenia", "Yara", "Zoe", "Anna", "Bruno", "Clara", "David",
+    "Elena", "Felix", "Greta", "Hugo", "Ines", "Jonas", "Klara", "Luca", "Mara", "Nora",
+    "Otto", "Paula", "Rosa", "Simon", "Thea", "Urs", "Viola", "Walter", "Yves", "Alma",
+    "Müllerin", "Schäferin", "François", "Hélène", "Joséfine", "Chloé", "Noémie", "Åsa",
+    "MaximilianaCharlotte", "BartholomäusJohann"
+  ],
+  "last": [
+    "Muster", "Beispiel", "Probe", "Demo", "Keller", "Widmer", "Steiner", "Huber", "Meier", "Gerber",
+    "Sonnenscheinbergerin", "Vogelgesangermeister",
+    "Fischer", "Brunner", "Arnold", "Vogel", "Suter", "Graf", "Roth", "Koch",
+    "Bernasconi", "Rossi", "Moretti", "Bianchi", "Conti", "Dubois", "Martin", "Bernard", "Petit", "Robert",
+    "Smith", "Taylor", "Brown", "Wilson", "Davies", "Evans", "Thomas", "Roberts", "Walker", "Wright",
+    "Müller", "Schäfer", "König", "Weiß", "Jäger", "Frühauf", "Größe", "Lefèvre", "García", "Núñez",
+    "Œuvrard", "Šimunović", "Lindström", "Åkesson", "Nguyễn", "Kowalski", "Horvat", "Novák",
+    "Hinterberger-Wallenstein", "Christophersen-Lüthi"
+  ]
+}
