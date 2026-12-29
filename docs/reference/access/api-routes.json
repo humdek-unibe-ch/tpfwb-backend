@@ -3585,6 +3585,15 @@
       "permissions": []
     },
     {
+      "name": "auth_user_display_settings_update",
+      "methods": [
+        "PUT"
+      ],
+      "path": "/auth/user/display-settings",
+      "is_public": true,
+      "permissions": []
+    },
+    {
       "name": "auth_user_name_update",
       "methods": [
         "PUT"

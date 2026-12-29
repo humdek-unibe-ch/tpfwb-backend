@@ -108,6 +108,9 @@ class UserDataService
         $data['created_at'] = $this->isoUtc($user->getCreatedAt());
         $data['last_login'] = $this->isoUtc($user->getLastLogin());
 
+        // Read fresh as well: a change of the look empties no cache and moves no acl_version (D399).
+        $data['display'] = DisplaySettings::fromStored($user->getDisplaySettings())->toArray();
+
         // Per caller and per request: tracking follows the layers of D321 and is off while impersonating.
         $data['activity'] = $this->activityPolicy->decide($user, $this->userContext->isImpersonating())->toUserData();
 

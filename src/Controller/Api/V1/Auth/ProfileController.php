@@ -192,6 +192,57 @@ class ProfileController extends AbstractController
     }
 
     /**
+     * Change how the signed-in person wants the screens to look; what is not sent stays (D399, D401)
+     *
+     * @route /auth/user/display-settings
+     * @method PUT
+     */
+    public function updateDisplaySettings(Request $request): JsonResponse
+    {
+        try {
+            // Get the authenticated user
+            $currentUser = $this->userContextService->getCurrentUser();
+            if (!$currentUser) {
+                return $this->responseFormatter->formatError('not_authenticated', Response::HTTP_UNAUTHORIZED, messageKey: 'server.auth.not_authenticated');
+            }
+
+            // Validate request against JSON schema
+            /** @var array{color_scheme?: string, admin?: array<string, string|bool>} $data */
+            $data = $this->validateRequest($request, 'requests/auth/update_display_settings', $this->jsonSchemaValidationService);
+
+            // Update the settings using the service
+            $updatedUser = $this->profileService->updateDisplaySettings(
+                $currentUser,
+                $data,
+                $this->userContextService->isImpersonating()
+            );
+
+            // Get updated user data
+            $userData = $this->userDataService->getUserData($updatedUser);
+
+            return $this->responseFormatter->formatSuccess(
+                $userData,
+                'responses/auth/user_data',
+                Response::HTTP_OK,
+                true
+            );
+        } catch (RequestValidationException $e) {
+            // Let the ApiExceptionListener handle this
+            throw $e;
+        } catch (ServiceException $e) {
+            return $this->responseFormatter->formatException($e);
+        } catch (\InvalidArgumentException $e) {
+            throw $e;
+        } catch (\Exception $e) {
+            $this->logger->error('Update display settings error', [
+                'exception' => $e->getMessage(),
+                'trace' => $e->getTraceAsString()
+            ]);
+            return $this->responseFormatter->formatUnexpected('display_settings_update_failed');
+        }
+    }
+
+    /**
      * Update user password
      *
      * @route /auth/user/password

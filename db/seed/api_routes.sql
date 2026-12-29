@@ -363,4 +363,5 @@ INSERT INTO `api_routes` (`id`, `route_name`, `path`, `controller`, `methods`, `
 (371, 'admin_activity_settings_update', '/admin/activity/settings', 'App\\Controller\\Api\\V1\\Admin\\AdminActivityController::updateSettings', 'PUT', NULL, NULL, 0),
 (372, 'admin_activity_settings_history', '/admin/activity/settings/history', 'App\\Controller\\Api\\V1\\Admin\\AdminActivityController::getSettingsHistory', 'GET', NULL, NULL, 0),
 (373, 'admin_activity_events', '/admin/activity/events', 'App\\Controller\\Api\\V1\\Admin\\AdminActivityController::listEvents', 'GET', NULL, NULL, 0),
-(374, 'admin_activity_export', '/admin/activity/export', 'App\\Controller\\Api\\V1\\Admin\\AdminActivityController::export', 'GET', NULL, NULL, 0);
+(374, 'admin_activity_export', '/admin/activity/export', 'App\\Controller\\Api\\V1\\Admin\\AdminActivityController::export', 'GET', NULL, NULL, 0),
+(375, 'auth_user_display_settings_update', '/auth/user/display-settings', 'App\\Controller\\Api\\V1\\Auth\\ProfileController::updateDisplaySettings', 'PUT', NULL, NULL, 1);

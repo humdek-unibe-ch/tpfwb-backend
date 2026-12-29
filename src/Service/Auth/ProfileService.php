@@ -271,6 +271,40 @@ class ProfileService extends BaseService
     }
 
     /**
+     * Change how the person wants the screens to look (D399, D401). Only what the patch names changes.
+     *
+     * A look is not study data: no revision, no transaction row, no new `acl_version`. No cache is emptied,
+     * because `UserDataService` reads the value fresh. An admin who acts as another person cannot change it.
+     *
+     * @param array{color_scheme?: string, admin?: array<string, string|bool>} $patch
+     */
+    public function updateDisplaySettings(User $user, array $patch, bool $isImpersonating): User
+    {
+        if ($isImpersonating) {
+            throw ServiceException::withText(
+                'display_settings_while_impersonating',
+                'Display settings cannot be changed while acting as another person.',
+                Response::HTTP_FORBIDDEN
+            );
+        }
+
+        return $this->executeInTransaction(function () use ($user, $patch) {
+            // Fetch fresh managed entity to ensure proper change tracking
+            $managedUser = $this->entityManager->find(User::class, $user->getId());
+            if (!$managedUser) {
+                throw ServiceException::keyed('user_not_found', 'server.auth.user_not_found', Response::HTTP_BAD_REQUEST);
+            }
+
+            $managedUser->setDisplaySettings(
+                DisplaySettings::fromStored($managedUser->getDisplaySettings())->with($patch)->toArray()
+            );
+            $this->entityManager->flush();
+
+            return $managedUser;
+        });
+    }
+
+    /**
      * Update user password
      *
      * @param User $user The user entity

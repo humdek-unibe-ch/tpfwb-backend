@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- A person's look of the screens is kept in their account: `PUT /auth/user/display-settings`, `display` on user data, column `users.display_settings`; an existing database is created again (D399, D401)
 - F95: worker and scheduler finish their running plugin operation or tick when Docker stops them; the images have `pcntl`
 - Fixed: installing or updating a plugin with a missing or wrong signature answers `422 plugin_signature_invalid` with the reason, not an unexpected error; it was refused before too
 - Fixed: a fresh install no longer stops when the plugin worker created its queue table before the first migration (F800)

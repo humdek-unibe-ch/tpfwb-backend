@@ -3,7 +3,7 @@
 Audience: Developers and integrators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-19 (`created_at` and `last_login` on user-data, read fresh, F724, D335); 2026-12-18 (own id is the public id, D329); 2026-12-17 (`activity` on user data; `PUT /auth/user/activity-preference`; D321); 2026-12-10 (the client sample reads the text of an error from `message`, F515); 2026-11-30 (request bodies of timezone, password, account delete and validation checked against the schemas).
+Last verified: 2026-12-28 (`PUT /auth/user/display-settings` and `display` on user data; D399, D401); 2026-12-19 (`created_at` and `last_login` on user-data, read fresh, F724, D335); 2026-12-18 (own id is the public id, D329); 2026-12-17 (`activity` on user data; `PUT /auth/user/activity-preference`; D321); 2026-12-10 (the client sample reads the text of an error from `message`, F515); 2026-11-30 (request bodies of timezone, password, account delete and validation checked against the schemas).
 Source of truth: Controllers, JSON schemas, route definitions, and exported types in this repository.
 
 ## Overview
@@ -91,6 +91,36 @@ The layers that decide tracking are in [activity-tracking.md](../../developer/ac
 - `Europe/Berlin` - CET/CEST
 - `Asia/Tokyo` - Japan Standard Time
 - `Australia/Sydney` - Australian Eastern Time
+
+### Update display settings
+
+Change how the signed-in person wants the screens to look: light, dark or auto for website and admin, and the look of the admin. The choice is kept in the account (`users.display_settings`) and follows the person to every computer. It gives no right: `acl_version` does not change, and nothing is written to the history or the transaction log.
+
+**Endpoint:** `PUT /cms-api/v1/auth/user/display-settings`
+
+**Authentication:** Required (JWT Bearer token); no permission
+
+**Request Body:** any part, at least one. What is not sent stays.
+[View JSON Schema](../../../config/schemas/api/v1/requests/auth/update_display_settings.json)
+```json
+{
+  "color_scheme": "dark",
+  "admin": { "accent": "teal" }
+}
+```
+
+| Field | Values |
+| --- | --- |
+| `color_scheme` | `light`, `dark`, `auto` |
+| `admin.layout` | `rail` (icon bar), `one` (one menu), `two` (two levels) |
+| `admin.accent` | `ink`, `indigo`, `teal` |
+| `admin.menu_collapsed` | boolean |
+| `admin.shade_branch` | boolean |
+
+**Response:**
+Returns complete user data (same format as name update); the new values are in [`display`](#get-current-user-data).
+
+**Errors:** `400` for `color_scheme: null`, an unknown value, an unknown field, `{}` and `{ "admin": {} }`; `401` when not signed in; `403 display_settings_while_impersonating` while an administrator acts as another person (nothing is saved).
 
 ### Update Password
 
@@ -211,12 +241,16 @@ Retrieve comprehensive information about the current user including roles, permi
       "kinds": { "page_view": false, "click": false },
       "choice": "opt_in",
       "share": false
+    },
+    "display": {
+      "color_scheme": null,
+      "admin": { "layout": "rail", "accent": "ink", "menu_collapsed": false, "shade_branch": false }
     }
   }
 }
 ```
 
-`acl_stamp` is computed fresh on every call (not cached) and equals the `X-Acl-Stamp` header of the same reply; a client that sees a different stamp reloads its user data ([31-live-sync-change-notices.md](../../developer/31-live-sync-change-notices.md)). `created_at` and `last_login` are also read fresh after the cache: a sign-in does not empty the user cache. Both are UTC ISO 8601 with `Z`; `last_login` is `null` when there was none. `activity` is also computed after the cache: `tracked` follows the activity layers and is false while an administrator impersonates the caller; `share` is `null` only for a guest. Roles are found by `is_superuser`, never by name.
+`acl_stamp` is computed fresh on every call (not cached) and equals the `X-Acl-Stamp` header of the same reply; a client that sees a different stamp reloads its user data ([31-live-sync-change-notices.md](../../developer/31-live-sync-change-notices.md)). `created_at` and `last_login` are also read fresh after the cache: a sign-in does not empty the user cache. Both are UTC ISO 8601 with `Z`; `last_login` is `null` when there was none. `activity` is also computed after the cache: `tracked` follows the activity layers and is false while an administrator impersonates the caller; `share` is `null` only for a guest. `display` is read fresh after the cache as well and is present for everybody, participants too; the sample shows its defaults. `display.color_scheme` is `null` when the person never chose; a stored value that is not known gives the default of its field. Roles are found by `is_superuser`, never by name.
 
 ## Language Settings
 

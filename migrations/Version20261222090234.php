@@ -1297,6 +1297,7 @@ final class Version20261222090234 extends AbstractMigration
                 `created_at` datetime NOT NULL,
                 `activated_at` datetime DEFAULT NULL,
                 `activity_choice` smallint DEFAULT NULL,
+                `display_settings` json DEFAULT NULL,
                 PRIMARY KEY (`id`),
                 UNIQUE KEY `uq_users_email` (`email`),
                 UNIQUE KEY `uq_users_public_id` (`public_id`),

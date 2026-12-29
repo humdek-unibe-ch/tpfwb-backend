@@ -12,6 +12,7 @@ namespace App\Tests\Controller\Api\V1\Auth;
 use App\DataFixtures\Test\QaBaselineFixture;
 use App\Entity\Lookup;
 use App\Entity\User;
+use App\Security\JWTService;
 use App\Service\Cache\Core\CacheService;
 use App\Tests\Support\QaWebTestCase;
 use Doctrine\ORM\EntityManagerInterface;
@@ -21,7 +22,8 @@ use Symfony\Component\PasswordHasher\Hasher\UserPasswordHasherInterface;
 /**
  * Coverage for the self-service profile API
  * ({@see \App\Controller\Api\V1\Auth\ProfileController}): update name,
- * timezone, password, and delete account.
+ * timezone, password, communication preferences, display settings, and delete
+ * account.
  *
  * Every mutation is exercised against the seeded qa.guest persona (the
  * simplest production-shaped user) and rolled back by DAMA. Each test asserts
@@ -38,6 +40,7 @@ final class ProfileControllerTest extends QaWebTestCase
     private const TIMEZONE_URI = '/cms-api/v1/auth/user/timezone';
     private const PASSWORD_URI = '/cms-api/v1/auth/user/password';
     private const COMMUNICATION_URI = '/cms-api/v1/auth/user/communication-preferences';
+    private const DISPLAY_URI = '/cms-api/v1/auth/user/display-settings';
     private const ACCOUNT_URI = '/cms-api/v1/auth/user/account';
     private const USER_DATA_URI = '/cms-api/v1/auth/user-data';
 
@@ -213,6 +216,126 @@ final class ProfileControllerTest extends QaWebTestCase
         );
     }
 
+    // -- updateDisplaySettings (D399, D401) ---------------------------------
+
+    public function testDisplaySettingsStartWithTheDefaults(): void
+    {
+        $data = $this->assertEnvelopeSuccess(
+            $this->jsonRequest('GET', self::USER_DATA_URI, null, $this->loginAsQaGuest())
+        );
+
+        self::assertSame(
+            [
+                'color_scheme' => null,
+                'admin' => ['layout' => 'rail', 'accent' => 'ink', 'menu_collapsed' => false, 'shade_branch' => false],
+            ],
+            $data['display']
+        );
+    }
+
+    public function testUpdateDisplaySettingsChangesOnlyWhatIsSent(): void
+    {
+        $token = $this->loginAsQaGuest();
+
+        $afterAccent = $this->assertEnvelopeSuccess(
+            $this->jsonRequest('PUT', self::DISPLAY_URI, ['admin' => ['accent' => 'teal']], $token)
+        );
+        self::assertSame(
+            [
+                'color_scheme' => null,
+                'admin' => ['layout' => 'rail', 'accent' => 'teal', 'menu_collapsed' => false, 'shade_branch' => false],
+            ],
+            $afterAccent['display']
+        );
+
+        $afterScheme = $this->assertEnvelopeSuccess(
+            $this->jsonRequest('PUT', self::DISPLAY_URI, ['color_scheme' => 'dark'], $token)
+        );
+        $expected = [
+            'color_scheme' => 'dark',
+            'admin' => ['layout' => 'rail', 'accent' => 'teal', 'menu_collapsed' => false, 'shade_branch' => false],
+        ];
+        self::assertSame($expected, $afterScheme['display']);
+
+        // Persisted effect, observed from a clean identity map. MySQL orders the keys of a JSON object itself.
+        $this->em()->clear();
+        self::assertEquals($expected, $this->user(QaBaselineFixture::QA_GUEST_EMAIL)->getDisplaySettings());
+    }
+
+    public function testUpdateDisplaySettingsRejectsWrongBodies(): void
+    {
+        $token = $this->loginAsQaGuest();
+        $wrongBodies = [
+            '{"color_scheme":null}',
+            '{"admin":{"accent":"pink"}}',
+            '{"font":"inter"}',
+            '{"admin":{"font":"inter"}}',
+            '{}',
+            '{"admin":{}}',
+        ];
+
+        foreach ($wrongBodies as $body) {
+            // Sent as raw JSON: an empty PHP array would be encoded as a list.
+            $this->client->request('PUT', self::DISPLAY_URI, [], [], [
+                'CONTENT_TYPE' => 'application/json',
+                'HTTP_Authorization' => 'Bearer ' . $token,
+            ], $body);
+
+            self::assertSame(400, $this->client->getResponse()->getStatusCode(), $body);
+            $this->assertEnvelope400($this->decode($this->client->getResponse()));
+        }
+
+        $this->em()->clear();
+        self::assertNull($this->user(QaBaselineFixture::QA_GUEST_EMAIL)->getDisplaySettings());
+    }
+
+    public function testUpdateDisplaySettingsRequiresAuthentication(): void
+    {
+        $this->assertEnvelope401(
+            $this->jsonRequest('PUT', self::DISPLAY_URI, ['color_scheme' => 'dark'], null)
+        );
+    }
+
+    public function testUpdateDisplaySettingsIsRefusedWhileImpersonating(): void
+    {
+        $minted = $this->service(JWTService::class)->createImpersonationToken(
+            $this->user(QaBaselineFixture::QA_USER_EMAIL),
+            $this->user(QaBaselineFixture::QA_ADMIN_EMAIL)
+        );
+
+        $envelope = $this->jsonRequest(
+            'PUT',
+            self::DISPLAY_URI,
+            ['admin' => ['accent' => 'teal']],
+            $this->asString($minted['access_token'])
+        );
+
+        self::assertSame(403, $envelope['status'] ?? null);
+        self::assertSame('display_settings_while_impersonating', $envelope['error'] ?? null);
+
+        $this->em()->clear();
+        self::assertNull($this->user(QaBaselineFixture::QA_USER_EMAIL)->getDisplaySettings());
+    }
+
+    public function testUpdateDisplaySettingsLeavesNoHistory(): void
+    {
+        $token = $this->loginAsQaGuest();
+        $before = $this->assertEnvelopeSuccess($this->jsonRequest('GET', self::USER_DATA_URI, null, $token));
+        $revisions = $this->rowCount('revisions');
+        $transactions = $this->rowCount('transactions');
+
+        $after = $this->assertEnvelopeSuccess(
+            $this->jsonRequest('PUT', self::DISPLAY_URI, ['admin' => ['menu_collapsed' => true]], $token)
+        );
+
+        self::assertIsArray($after['display']);
+        self::assertIsArray($after['display']['admin']);
+        self::assertTrue($after['display']['admin']['menu_collapsed'], 'The change itself must have happened.');
+        self::assertSame($before['acl_version'], $after['acl_version'], 'A look gives no right.');
+        self::assertSame($revisions, $this->rowCount('revisions'), 'A look has no history.');
+        self::assertSame($transactions, $this->rowCount('transactions'), 'A look is not logged.');
+    }
+
     // -- deleteAccount ------------------------------------------------------
 
     public function testDeleteAccountRejectsEmailMismatch(): void
@@ -255,6 +378,23 @@ final class ProfileControllerTest extends QaWebTestCase
     private function em(): EntityManagerInterface
     {
         return $this->service(EntityManagerInterface::class);
+    }
+
+    private function user(string $email): User
+    {
+        $user = $this->em()->getRepository(User::class)->findOneBy(['email' => $email]);
+        self::assertInstanceOf(User::class, $user);
+
+        return $user;
+    }
+
+    /** @param 'revisions'|'transactions' $table */
+    private function rowCount(string $table): int
+    {
+        $count = $this->em()->getConnection()->fetchOne('SELECT COUNT(*) FROM ' . $table);
+        self::assertIsNumeric($count);
+
+        return (int) $count;
     }
 
     private function hasher(): UserPasswordHasherInterface

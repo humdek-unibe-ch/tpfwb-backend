@@ -3,7 +3,7 @@
 Audience: Developers and integrators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-24 (Mercure 1.0: access tokens, `match`, hub 1.1.9, D375); 2026-12-22 (blocked accounts, sessions after a password change or reset, registration answer and limits); 2026-12-18 (own id is the public id, D329); 2026-12-17 (user-data `activity`, `PUT /auth/user/activity-preference`; D321); 2026-12-17 (`POST /auth/devices`, logout `device_token`, `/auth/events` `topics`, D315, D318); 2026-12-16 (two-factor login answers an opaque `challenge`; reset links and `POST /auth/reset-password` carry only the token, D313); 2026-12-08 (the code paths that bump `acl_version`, named after the split of `AdminUserService`, `AdminGroupService` and `AdminRoleService`); 2026-12-04 (`/auth/events` without the `topic` field and the `acl-changed` event; request bodies of timezone, password, account delete and validation checked against the schemas on 2026-11-30).
+Last verified: 2026-12-28 (user-data `display`, `PUT /auth/user/display-settings`; D399, D401); 2026-12-24 (Mercure 1.0: access tokens, `match`, hub 1.1.9, D375); 2026-12-22 (blocked accounts, sessions after a password change or reset, registration answer and limits); 2026-12-18 (own id is the public id, D329); 2026-12-17 (user-data `activity`, `PUT /auth/user/activity-preference`; D321); 2026-12-17 (`POST /auth/devices`, logout `device_token`, `/auth/events` `topics`, D315, D318); 2026-12-16 (two-factor login answers an opaque `challenge`; reset links and `POST /auth/reset-password` carry only the token, D313); 2026-12-08 (the code paths that bump `acl_version`, named after the split of `AdminUserService`, `AdminGroupService` and `AdminRoleService`); 2026-12-04 (`/auth/events` without the `topic` field and the `acl-changed` event; request bodies of timezone, password, account delete and validation checked against the schemas on 2026-11-30).
 Source of truth: Controllers, JSON schemas, route definitions, and exported types in this repository (auth-events: `src/Controller/Api/V1/Auth/AuthEventsController.php`, `src/Service/Mercure/MercureTopicResolver.php`, `src/EventListener/SystemUpdateMercurePublisher.php`, `config/schemas/api/v1/responses/auth/events.json`).
 
 ## Overview
@@ -430,7 +430,7 @@ Consume the one-time recovery token from the reset email and set a new password.
 
 ### Get Current User Data
 
-`GET /cms-api/v1/auth/user-data` returns the signed-in user with roles, permissions, groups, language, timezone, the access stamp and `activity`. Shape and fields: [02-user-profile.md](./02-user-profile.md#get-current-user-data).
+`GET /cms-api/v1/auth/user-data` returns the signed-in user with roles, permissions, groups, language, timezone, the access stamp, `activity` and `display` (how the person wants the screens to look: `color_scheme` and `admin`). Shape and fields: [02-user-profile.md](./02-user-profile.md#get-current-user-data).
 
 ### Real-time Events Stream (Mercure subscriber bootstrap)
 
@@ -569,7 +569,7 @@ API/browser CORS notes, and production-deployment guidance.
 
 ### Profile, language and account
 
-Name, timezone, password, communication preferences, activity preference, language and account deletion (`PUT /auth/user/name`, `PUT /auth/user/timezone`, `PUT /auth/user/password`, `PUT /auth/user/communication-preferences`, `PUT /auth/user/activity-preference`, `POST /auth/set-language`, `DELETE /auth/user/account`): [02-user-profile.md](./02-user-profile.md). Ingest of page time and clicks: [activity.md](./activity.md).
+Name, timezone, password, communication preferences, activity preference, display settings, language and account deletion (`PUT /auth/user/name`, `PUT /auth/user/timezone`, `PUT /auth/user/password`, `PUT /auth/user/communication-preferences`, `PUT /auth/user/activity-preference`, `PUT /auth/user/display-settings`, `POST /auth/set-language`, `DELETE /auth/user/account`): [02-user-profile.md](./02-user-profile.md). Ingest of page time and clicks: [activity.md](./activity.md).
 
 ## User Validation (Account Activation)
 

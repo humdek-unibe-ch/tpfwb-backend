@@ -157,9 +157,48 @@
         },
         "activity": {
           "$ref": "activity.json"
+        },
+        "display": {
+          "type": "object",
+          "description": "How the person wants the screens to look. It gives no right; a change does not move acl_version.",
+          "properties": {
+            "color_scheme": {
+              "type": ["string", "null"],
+              "enum": ["light", "dark", "auto", null],
+              "description": "Light, dark or auto for website and admin; null when the person never chose."
+            },
+            "admin": {
+              "type": "object",
+              "description": "The look of the admin; present for everybody.",
+              "properties": {
+                "layout": {
+                  "type": "string",
+                  "enum": ["rail", "one", "two"],
+                  "description": "Menu layout: icon bar, one menu or two levels."
+                },
+                "accent": {
+                  "type": "string",
+                  "enum": ["ink", "indigo", "teal"],
+                  "description": "Colour theme."
+                },
+                "menu_collapsed": {
+                  "type": "boolean",
+                  "description": "Whether the menu is collapsed."
+                },
+                "shade_branch": {
+                  "type": "boolean",
+                  "description": "Whether the open branch of the menu has a light shade."
+                }
+              },
+              "required": ["layout", "accent", "menu_collapsed", "shade_branch"],
+              "additionalProperties": false
+            }
+          },
+          "required": ["color_scheme", "admin"],
+          "additionalProperties": false
         }
       },
-      "required": ["id", "email", "name", "user_name", "blocked", "acl_version", "acl_stamp", "receives_notifications", "receives_emails", "created_at", "last_login", "language", "timezone", "roles", "permissions", "groups", "activity"],
+      "required": ["id", "email", "name", "user_name", "blocked", "acl_version", "acl_stamp", "receives_notifications", "receives_emails", "created_at", "last_login", "language", "timezone", "roles", "permissions", "groups", "activity", "display"],
       "additionalProperties": false
     }
   },

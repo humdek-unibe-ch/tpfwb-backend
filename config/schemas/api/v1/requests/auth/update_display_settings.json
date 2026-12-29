@@ -1,0 +1,22 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Update Display Settings Request",
+  "description": "Schema for changing how the signed-in person wants the screens to look; what is not sent stays",
+  "type": "object",
+  "properties": {
+    "color_scheme": { "type": "string", "enum": ["light", "dark", "auto"] },
+    "admin": {
+      "type": "object",
+      "properties": {
+        "layout": { "type": "string", "enum": ["rail", "one", "two"] },
+        "accent": { "type": "string", "enum": ["ink", "indigo", "teal"] },
+        "menu_collapsed": { "type": "boolean" },
+        "shade_branch": { "type": "boolean" }
+      },
+      "minProperties": 1,
+      "additionalProperties": false
+    }
+  },
+  "minProperties": 1,
+  "additionalProperties": false
+}

@@ -11,6 +11,7 @@ namespace App\Entity;
 use App\Repository\UserRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Security\Core\User\UserInterface;
 use Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface;
@@ -156,6 +157,15 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
      */
     #[ORM\Column(name: 'activity_choice', type: 'smallint', nullable: true)]
     private ?int $activityChoice = null;
+
+    /**
+     * How the person wants the screens to look (D399, D401), read through `DisplaySettings`. A look, not study
+     * data: it has no history. `null`: the person never chose.
+     *
+     * @var array<string, mixed>|null
+     */
+    #[ORM\Column(name: 'display_settings', type: Types::JSON, nullable: true)]
+    private ?array $displaySettings = null;
 
     /**
      * The clock skew of a test user in seconds (contract C11): every clock decision for the user uses `now + offset`.
@@ -359,6 +369,20 @@ class User implements UserInterface, PasswordAuthenticatedUserInterface
     public function setActivityChoice(?int $activityChoice): static
     {
         $this->activityChoice = $activityChoice;
+
+        return $this;
+    }
+
+    /** @return array<string, mixed>|null */
+    public function getDisplaySettings(): ?array
+    {
+        return $this->displaySettings;
+    }
+
+    /** @param array<string, mixed>|null $displaySettings */
+    public function setDisplaySettings(?array $displaySettings): static
+    {
+        $this->displaySettings = $displaySettings;
 
         return $this;
     }
