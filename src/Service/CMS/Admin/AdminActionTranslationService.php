@@ -233,9 +233,15 @@ class AdminActionTranslationService extends BaseService
 
     /**
      * The text of a key of an action in the effective default language; the key itself when there is none.
+     * A scheduled job hands in its finished text: keys are ASCII, so a text with another letter is no key and
+     * is not looked up (MySQL refuses to compare it with the ASCII column).
      */
     public function resolveTranslationForDefaultLanguage(int $actionId, string $translationKey): string
     {
+        if (preg_match('/[^\x00-\x7F]/', $translationKey) === 1) {
+            return $translationKey;
+        }
+
         $chain = [$this->translationResolver->effectiveDefaultLanguageId()];
 
         return $this->texts->resolved(TextStore::OWNER_ACTION, [$actionId], $chain, [$translationKey])[$actionId][$translationKey] ?? $translationKey;

@@ -102,6 +102,17 @@ final class AdminActionTranslationServiceTest extends QaKernelTestCase
         self::assertSame('Both EN', $this->translations->resolveTranslationForDefaultLanguage($this->actionId, 'qa_tf.both'));
     }
 
+    /**
+     * A scheduled job stores its finished text, and the admin asks for it like for a key. Text keys are an ASCII
+     * column: MySQL refuses to compare it with an umlaut, which broke the job list, the detail and a cancel.
+     */
+    public function testAFinishedTextWithUmlautsIsReturnedAsItIs(): void
+    {
+        $text = '<p>Ihr nächster Besuch ist morgen. Grüße aus Zürich</p>';
+
+        self::assertSame($text, $this->translations->resolveTranslationForDefaultLanguage($this->actionId, $text));
+    }
+
     private function languageId(string $locale): int
     {
         $language = $this->em->getRepository(Language::class)->findOneBy(['locale' => $locale]);

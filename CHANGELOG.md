@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fixed: the scheduled jobs list, a job's detail and cancelling a job no longer fail when the mail of an action holds an umlaut or an accent
 - Security: `egulias/email-validator` 4.0.7 (GHSA-gqww-hx7q-rvqm, GHSA-8fc8-4g95-gg3h) and `masterminds/html5` 2.13.1 (GHSA-c8mh-53w2-xfxq)
 - A person's look of the screens is kept in their account: `PUT /auth/user/display-settings`, `display` on user data, column `users.display_settings`; an existing database is created again (D399, D401)
 - F95: worker and scheduler finish their running plugin operation or tick when Docker stops them; the images have `pcntl`
