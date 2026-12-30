@@ -3,7 +3,7 @@
 Audience: Developers and integrators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-23 (Get Roles sample and `pagination`, F257); 2026-12-22 (clean-data answers `removed` and `detached`, contract C2; erasure takes the user history and the name from transaction texts; F59, F380, F753); 2026-12-22 (blocking refuses sign-in, refresh and later requests, and ends every refresh session); 2026-12-18 (own id is the public id, D329); 2026-12-17 (group `track_activity`; timeline kind `activity`; clean-data count `activity_events`; D321); 2026-12-17 (clean-data count `devices`; timeline kind `job_opened` at `opened_at`, F421); 2026-12-16 (`GET /admin/users/{userId}/history`, journal kind `user`, D319; list items carry `public_id`, `created_at`, `activated_at` and `last_login` as ISO 8601 UTC or null; sort keys `created_at`, `activated_at`, `last_login`; D314).
+Last verified: 2026-12-29 (`test_users` on the user list, stats and CSV export; list `hidden_test_users`; list items carry `is_system`, C1); 2026-12-23 (Get Roles sample and `pagination`, F257); 2026-12-22 (clean-data answers `removed` and `detached`, contract C2; erasure takes the user history and the name from transaction texts; F59, F380, F753); 2026-12-22 (blocking refuses sign-in, refresh and later requests, and ends every refresh session); 2026-12-18 (own id is the public id, D329); 2026-12-17 (group `track_activity`; timeline kind `activity`; clean-data count `activity_events`; D321); 2026-12-17 (clean-data count `devices`; timeline kind `job_opened` at `opened_at`, F421); 2026-12-16 (`GET /admin/users/{userId}/history`, journal kind `user`, D319; list items carry `public_id`, `created_at`, `activated_at` and `last_login` as ISO 8601 UTC or null; sort keys `created_at`, `activated_at`, `last_login`; D314).
 Source of truth: Controllers, JSON schemas, route definitions, and exported types in this repository.
 
 ## Overview
@@ -63,8 +63,9 @@ Retrieve a paginated list of users with filtering and sorting options.
 - `status`: `active`, `invited`, `imported` or `blocked` (anything else is a 400)
 - `id_groups`: Only members of this group
 - `id_roles`: Only users holding this role (Users page role filter and the Groups/Roles "View members" dialogs)
+- `test_users`: `hide`, `show` or `only`. Missing or empty is `show`. Any other value is `400` `invalid_test_users_filter`. With `hide` the list leaves out test participants (`users.is_test`); with `only` it keeps only them.
 
-The CSV export (`GET /admin/users/export`) takes the same `search`, `status`, `id_groups` and `id_roles` filters.
+The CSV export (`GET /admin/users/export`) takes the same `search`, `status`, `id_groups`, `id_roles` and `test_users` filters. `GET /admin/users/stats` takes `test_users` as well, so the tiles follow the same population as the list.
 
 **Response:**
 ```json
@@ -89,6 +90,7 @@ The CSV export (`GET /admin/users/export`) takes the same `search`, `status`, `i
         "activated_at": "2024-01-16T08:00:00Z",
         "last_login": "2025-01-23T09:15:00Z",
         "blocked": false,
+        "is_system": true,
         "groups": [
           {
             "id": 1,
@@ -105,10 +107,15 @@ The CSV export (`GET /admin/users/export`) takes the same `search`, `status`, `i
         ]
       }
     ],
-    "total": 150,
-    "page": 1,
-    "pageSize": 20,
-    "totalPages": 8
+    "pagination": {
+      "page": 1,
+      "pageSize": 20,
+      "totalCount": 150,
+      "totalPages": 8,
+      "hasNext": true,
+      "hasPrevious": false
+    },
+    "hidden_test_users": 0
   }
 }
 ```
@@ -287,12 +294,12 @@ Blocking sets `users.blocked`, deletes every refresh token of that person, and i
 
 | Endpoint | Permission | Notes |
 | --- | --- | --- |
-| `GET /admin/users/stats` | `admin.user.read` | `{ total, active, invited, imported, blocked }` over the caller's visible users. `blocked` wins over status; the counts do not have to sum to `total`. |
+| `GET /admin/users/stats` | `admin.user.read` | `{ total, active, invited, imported, blocked }` over the caller's visible users. Optional `test_users` (`hide`, `show`, `only`; missing or empty is `show`; anything else `400` `invalid_test_users_filter`). `blocked` wins over status; the counts do not have to sum to `total`. |
 | `POST /admin/users/bulk-delete` | `admin.user.delete` | Body `{ user_ids }` (1-500). Refuses the caller's own account. |
 | `POST /admin/users/bulk-add-to-group` | `admin.user.update` | Body `{ user_ids, group_ids }` (each 1-500). Unknown groups fail the request. The caller needs UPDATE on **every listed group** (otherwise `403` for the whole request) and UPDATE on each user (reported per user). |
 | `POST /admin/users/bulk-remove-from-group` | `admin.user.update` | Same body and rights as add. |
 | `POST /admin/users/bulk-send-activation` | `admin.user.update` | Body `{ user_ids }`. Already active users are reported as failures. |
-| `GET /admin/users/export` | `admin.user.read` | CSV of the filtered list. Cells starting with `=`, `+`, `-`, `@`, tab or CR are prefixed with `'` so spreadsheets do not run them. |
+| `GET /admin/users/export` | `admin.user.read` | CSV of the filtered list. Same `test_users` filter as the list. Cells starting with `=`, `+`, `-`, `@`, tab or CR are prefixed with `'` so spreadsheets do not run them. |
 | `POST /admin/users/import` | `admin.user.create` | Multipart `file` (`.csv`, header `email,name,user_name,groups`; groups `;`-separated by name). New users get the `imported` status and no activation mail; existing emails are skipped. Every named group needs CREATE access for the caller, as for a single create, otherwise that row fails. |
 
 Bulk actions return `{ succeeded: [ids], failed: [{ id, reason }] }`; import returns `{ imported, skipped, errors: [{ row, message }] }`.

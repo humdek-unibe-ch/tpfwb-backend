@@ -17,6 +17,7 @@ use App\Entity\RoleDataAccess;
 use App\Entity\User;
 use App\Entity\UsersGroup;
 use App\Util\DeletedFilter;
+use App\Util\TestUserFilter;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
@@ -392,7 +393,7 @@ class RoleDataAccessRepository extends ServiceEntityRepository
      *
      * @param list<int>|null $accessibleGroupIds
      */
-    private function createVisibleUsersQueryBuilder(?array $accessibleGroupIds, ?string $search, ?int $groupId = null, ?int $roleId = null): QueryBuilder
+    private function createVisibleUsersQueryBuilder(?array $accessibleGroupIds, ?string $search, ?int $groupId = null, ?int $roleId = null, TestUserFilter $testUsers = TestUserFilter::Show): QueryBuilder
     {
         $qb = $this->getEntityManager()->createQueryBuilder()
             ->from(User::class, 'u')
@@ -432,6 +433,8 @@ class RoleDataAccessRepository extends ServiceEntityRepository
 
         $this->applyUserSearchFilter($qb, $search);
 
+        $testUsers->applyTo($qb, 'u');
+
         return $qb;
     }
 
@@ -462,6 +465,28 @@ class RoleDataAccessRepository extends ServiceEntityRepository
     }
 
     /**
+     * How many test participants the same list filters would also find.
+     * Only {@see TestUserFilter::Hide} counts them; `show` and `only` answer 0.
+     *
+     * @param list<int>|null $accessibleGroupIds
+     */
+    private function countHiddenTestUsers(?array $accessibleGroupIds, ?string $search, ?string $statusBucket, ?int $groupId, ?int $roleId, TestUserFilter $testUsers): int
+    {
+        if ($testUsers !== TestUserFilter::Hide) {
+            return 0;
+        }
+
+        $qb = $this->createVisibleUsersQueryBuilder($accessibleGroupIds, $search, $groupId, $roleId, TestUserFilter::Only)
+            ->select('COUNT(DISTINCT u.id)');
+
+        if ($statusBucket !== null) {
+            $this->applyUserStatusBucket($qb, $statusBucket);
+        }
+
+        return (int) $qb->getQuery()->getSingleScalarResult();
+    }
+
+    /**
      * Count visible users per status bucket in a single aggregate query.
      *
      * Returns total plus one count per bucket. Because `blocked` wins over
@@ -473,14 +498,14 @@ class RoleDataAccessRepository extends ServiceEntityRepository
      * @param list<string>   $buckets status lookup codes to count (excl. `blocked`)
      * @return array<string, int>
      */
-    public function countVisibleUsersByStatusBucket(?array $accessibleGroupIds, array $buckets): array
+    public function countVisibleUsersByStatusBucket(?array $accessibleGroupIds, array $buckets, TestUserFilter $testUsers = TestUserFilter::Show): array
     {
         // One grouped pass over the visible set: (blocked, status) -> count of
         // DISTINCT users. Grouping rather than conditional aggregates keeps the
         // DQL portable (DQL's CASE requires an explicit ELSE, which would make
         // COUNT/SUM over a fan-out join miscount) and lets the caller apply the
         // bucket precedence in one place below.
-        $qb = $this->createVisibleUsersQueryBuilder($accessibleGroupIds, null);
+        $qb = $this->createVisibleUsersQueryBuilder($accessibleGroupIds, null, testUsers: $testUsers);
         $qb->select('u.blocked AS blocked', 'us.lookupCode AS status_code', 'COUNT(DISTINCT u.id) AS n')
             ->groupBy('u.blocked')
             ->addGroupBy('us.lookupCode');
@@ -524,9 +549,9 @@ class RoleDataAccessRepository extends ServiceEntityRepository
      * @param list<int>|null $accessibleGroupIds
      * @return list<User>
      */
-    public function findVisibleUsersForExport(?array $accessibleGroupIds, ?string $search, ?string $statusBucket, ?int $groupId, ?int $roleId = null): array
+    public function findVisibleUsersForExport(?array $accessibleGroupIds, ?string $search, ?string $statusBucket, ?int $groupId, ?int $roleId = null, TestUserFilter $testUsers = TestUserFilter::Show): array
     {
-        $idQb = $this->createVisibleUsersQueryBuilder($accessibleGroupIds, $search, $groupId, $roleId)
+        $idQb = $this->createVisibleUsersQueryBuilder($accessibleGroupIds, $search, $groupId, $roleId, $testUsers)
             ->select('DISTINCT u.id');
 
         if ($statusBucket !== null) {
@@ -601,9 +626,9 @@ class RoleDataAccessRepository extends ServiceEntityRepository
      *
      * @param int $userId User ID
      * @param int $resourceTypeId Resource type ID for groups
-     * @return array{users: list<array<string, mixed>>, pagination: array<string, mixed>} Users with their group membership info
+     * @return array{users: list<array<string, mixed>>, pagination: array<string, mixed>, hidden_test_users: int} Users with their group membership info
      */
-    public function getAccessibleUsersForUser(int $userId, int $resourceTypeId, \DateTimeImmutable $now, int $page = 1, int $pageSize = 20, ?string $search = null, ?string $sort = null, string $sortDirection = 'asc', ?string $statusBucket = null, ?int $groupId = null, ?int $roleId = null): array
+    public function getAccessibleUsersForUser(int $userId, int $resourceTypeId, \DateTimeImmutable $now, int $page = 1, int $pageSize = 20, ?string $search = null, ?string $sort = null, string $sortDirection = 'asc', ?string $statusBucket = null, ?int $groupId = null, ?int $roleId = null, TestUserFilter $testUsers = TestUserFilter::Show): array
     {
         // First, get all groups that the user can access
         $accessibleGroupIds = $this->getAccessibleGroupIdsForUser($userId, $resourceTypeId);
@@ -612,12 +637,13 @@ class RoleDataAccessRepository extends ServiceEntityRepository
             return [
                 'users' => [],
                 'pagination' => $this->createPaginationInfo($page, $pageSize, 0),
+                'hidden_test_users' => 0,
             ];
         }
 
         // Step 1: Build a paginated query for DISTINCT user IDs.
         // No fetch-join of collections + setMaxResults — that would truncate the result.
-        $idQb = $this->createVisibleUsersQueryBuilder($accessibleGroupIds, $search, $groupId, $roleId)
+        $idQb = $this->createVisibleUsersQueryBuilder($accessibleGroupIds, $search, $groupId, $roleId, $testUsers)
             ->select('DISTINCT u.id');
 
         if ($statusBucket !== null) {
@@ -631,6 +657,7 @@ class RoleDataAccessRepository extends ServiceEntityRepository
         $countQb->resetDQLPart('orderBy');
         $countQb->select('COUNT(DISTINCT u.id)');
         $totalCount = (int) $countQb->getQuery()->getSingleScalarResult();
+        $hiddenTestUsers = $this->countHiddenTestUsers($accessibleGroupIds, $search, $statusBucket, $groupId, $roleId, $testUsers);
 
         // Page of user IDs (sorted)
         $idQb->setFirstResult(($page - 1) * $pageSize)
@@ -644,6 +671,7 @@ class RoleDataAccessRepository extends ServiceEntityRepository
             return [
                 'users' => [],
                 'pagination' => $this->createPaginationInfo($page, $pageSize, $totalCount),
+                'hidden_test_users' => $hiddenTestUsers,
             ];
         }
 
@@ -673,6 +701,7 @@ class RoleDataAccessRepository extends ServiceEntityRepository
         return [
             'users' => $formattedUsers,
             'pagination' => $this->createPaginationInfo($page, $pageSize, $totalCount),
+            'hidden_test_users' => $hiddenTestUsers,
         ];
     }
 
@@ -680,14 +709,14 @@ class RoleDataAccessRepository extends ServiceEntityRepository
      * Get all users for admin users (SQL-based, no pagination)
      * Returns all users formatted to match AdminUserReader output
      *
-     * @return array{users: list<array<string, mixed>>, pagination: array<string, mixed>} Formatted users
+     * @return array{users: list<array<string, mixed>>, pagination: array<string, mixed>, hidden_test_users: int} Formatted users
      */
-    public function getAllUsersForAdmin(\DateTimeImmutable $now, int $page = 1, int $pageSize = 20, ?string $search = null, ?string $sort = null, string $sortDirection = 'asc', ?string $statusBucket = null, ?int $groupId = null, ?int $roleId = null): array
+    public function getAllUsersForAdmin(\DateTimeImmutable $now, int $page = 1, int $pageSize = 20, ?string $search = null, ?string $sort = null, string $sortDirection = 'asc', ?string $statusBucket = null, ?int $groupId = null, ?int $roleId = null, TestUserFilter $testUsers = TestUserFilter::Show): array
     {
         // Step 1: Build a paginated query for DISTINCT user IDs.
         // We must NOT fetch-join collections here, otherwise setMaxResults() limits
         // the cartesian-product rows instead of the user rows.
-        $idQb = $this->createVisibleUsersQueryBuilder(null, $search, $groupId, $roleId)
+        $idQb = $this->createVisibleUsersQueryBuilder(null, $search, $groupId, $roleId, $testUsers)
             ->select('DISTINCT u.id');
 
         if ($statusBucket !== null) {
@@ -701,6 +730,7 @@ class RoleDataAccessRepository extends ServiceEntityRepository
         $countQb->resetDQLPart('orderBy');
         $countQb->select('COUNT(DISTINCT u.id)');
         $totalCount = (int) $countQb->getQuery()->getSingleScalarResult();
+        $hiddenTestUsers = $this->countHiddenTestUsers(null, $search, $statusBucket, $groupId, $roleId, $testUsers);
 
         // Page of user IDs (sorted)
         $idQb->setFirstResult(($page - 1) * $pageSize)
@@ -714,6 +744,7 @@ class RoleDataAccessRepository extends ServiceEntityRepository
             return [
                 'users' => [],
                 'pagination' => $this->createPaginationInfo($page, $pageSize, $totalCount),
+                'hidden_test_users' => $hiddenTestUsers,
             ];
         }
 
@@ -746,6 +777,7 @@ class RoleDataAccessRepository extends ServiceEntityRepository
         return [
             'users' => $formattedUsers,
             'pagination' => $this->createPaginationInfo($page, $pageSize, $totalCount),
+            'hidden_test_users' => $hiddenTestUsers,
         ];
     }
 
@@ -1032,6 +1064,7 @@ class RoleDataAccessRepository extends ServiceEntityRepository
             'last_login' => $this->isoUtc($user->getLastLogin()),
             'status' => $user->getStatus()?->getLookupValue(),
             'blocked' => $user->isBlocked(),
+            'is_system' => $user->isSystem(),
             'is_test' => $user->isTest(),
             'test_clock_offset_seconds' => $user->getTestClockOffsetSeconds(),
             'receives_notifications' => $user->receivesNotifications(),

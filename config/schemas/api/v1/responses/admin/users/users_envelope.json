@@ -46,9 +46,14 @@
                         }
                     },
                     "required": ["page", "pageSize", "totalCount", "totalPages", "hasNext", "hasPrevious"]
+                },
+                "hidden_test_users": {
+                    "type": "integer",
+                    "description": "With test_users=hide: how many test participants the same search and filters would also find. With show or only: 0.",
+                    "minimum": 0
                 }
             },
-            "required": ["users", "pagination"]
+            "required": ["users", "pagination", "hidden_test_users"]
         },
         "_debug": {
             "type": "object",

@@ -24,6 +24,7 @@ use App\Service\CMS\Admin\AdminUserService;
 use App\Service\Core\ApiResponseFormatter;
 use App\Service\JSON\JsonSchemaValidationService;
 use App\Service\Security\DataAccessSecurityService;
+use App\Util\TestUserFilter;
 use Psr\Clock\ClockInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
@@ -99,6 +100,7 @@ class AdminUserController extends AbstractController
             $status = $request->query->getString('status') ?: null;
             $groupId = $request->query->getInt('id_groups') ?: null;
             $roleId = $request->query->getInt('id_roles') ?: null;
+            $testUsers = TestUserFilter::fromRequestValue($request->query->getString('test_users') ?: null);
             $userId = $this->requireCallerId();
 
             // Use service-level filtering for users with permission checking
@@ -111,7 +113,8 @@ class AdminUserController extends AbstractController
                 $sortDirection,
                 $status,
                 $groupId,
-                $roleId
+                $roleId,
+                $testUsers
             );
 
             return $this->responseFormatter->formatSuccess($result, 'responses/admin/users/users_envelope');
@@ -129,12 +132,13 @@ class AdminUserController extends AbstractController
      * @route /admin/users/stats
      * @method GET
      */
-    public function getUserStats(): JsonResponse
+    public function getUserStats(Request $request): JsonResponse
     {
         try {
             $userId = $this->requireCallerId();
+            $testUsers = TestUserFilter::fromRequestValue($request->query->getString('test_users') ?: null);
 
-            $stats = $this->adminUserReader->getUserStats($userId);
+            $stats = $this->adminUserReader->getUserStats($userId, $testUsers);
 
             return $this->responseFormatter->formatSuccess($stats, 'responses/admin/users/user_stats_envelope');
         } catch (\Exception $e) {
@@ -258,7 +262,8 @@ class AdminUserController extends AbstractController
                 $request->query->getString('search') ?: null,
                 $request->query->getString('status') ?: null,
                 $request->query->getInt('id_groups') ?: null,
-                $request->query->getInt('id_roles') ?: null
+                $request->query->getInt('id_roles') ?: null,
+                TestUserFilter::fromRequestValue($request->query->getString('test_users') ?: null)
             );
         } catch (\Exception $e) {
             // An invalid filter must surface as a normal API error, not as a

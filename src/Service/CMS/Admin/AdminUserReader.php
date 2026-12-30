@@ -21,6 +21,7 @@ use App\Service\Revision\Kind\UserRevisionAdapter;
 use App\Service\Revision\RevisionHistoryService;
 use App\Service\Core\UserClock;
 use App\Service\Security\DataAccessSecurityService;
+use App\Util\TestUserFilter;
 use Symfony\Component\HttpFoundation\Response;
 
 /**
@@ -78,20 +79,20 @@ class AdminUserReader extends BaseService
      *
      * @return array<string, mixed>
      */
-    public function getFilteredUsers(int $userId, int $page = 1, int $pageSize = self::DEFAULT_PAGE_SIZE, ?string $search = null, ?string $sort = null, string $sortDirection = 'asc', ?string $status = null, ?int $groupId = null, ?int $roleId = null): array
+    public function getFilteredUsers(int $userId, int $page = 1, int $pageSize = self::DEFAULT_PAGE_SIZE, ?string $search = null, ?string $sort = null, string $sortDirection = 'asc', ?string $status = null, ?int $groupId = null, ?int $roleId = null, TestUserFilter $testUsers = TestUserFilter::Show): array
     {
         [$page, $pageSize, $sortDirection] = $this->validatePaginationParams($page, $pageSize, $sortDirection);
         $status = $this->validateStatusBucket($status);
 
         // Create cache key based on user and parameters
-        $cacheKey = $this->buildCacheKey('filtered_users', $userId, $page, $pageSize, $search, $sort, $sortDirection, $status, $groupId, $roleId);
+        $cacheKey = $this->buildCacheKey('filtered_users', $userId, $page, $pageSize, $search, $sort, $sortDirection, $status, $groupId, $roleId, $testUsers->value);
 
         return $this->cache
             ->withCategory(CacheService::CATEGORY_USERS)
             ->withEntityScope(CacheService::ENTITY_SCOPE_USER, $userId)
             ->getList(
                 $cacheKey,
-                fn() => $this->fetchFilteredUsersFromRepository($userId, $page, $pageSize, $search, $sort, $sortDirection, $status, $groupId, $roleId)
+                fn() => $this->fetchFilteredUsersFromRepository($userId, $page, $pageSize, $search, $sort, $sortDirection, $status, $groupId, $roleId, $testUsers)
             );
     }
 
@@ -110,16 +111,17 @@ class AdminUserReader extends BaseService
      *
      * @return array<string, int>
      */
-    public function getUserStats(int $userId): array
+    public function getUserStats(int $userId, TestUserFilter $testUsers = TestUserFilter::Show): array
     {
         return $this->cache
             ->withCategory(CacheService::CATEGORY_USERS)
             ->withEntityScope(CacheService::ENTITY_SCOPE_USER, $userId)
             ->getList(
-                $this->buildCacheKey('user_stats', $userId, 0),
+                $this->buildCacheKey('user_stats', $userId, 0, $testUsers->value),
                 fn() => $this->roleDataAccessRepository->countVisibleUsersByStatusBucket(
                     $this->resolveAccessibleGroupIds($userId),
-                    self::STATUS_BUCKETS
+                    self::STATUS_BUCKETS,
+                    $testUsers
                 )
             );
     }
@@ -132,7 +134,7 @@ class AdminUserReader extends BaseService
      *
      * @return list<array<string, string>>
      */
-    public function exportUsers(int $currentUserId, ?string $search = null, ?string $status = null, ?int $groupId = null, ?int $roleId = null): array
+    public function exportUsers(int $currentUserId, ?string $search = null, ?string $status = null, ?int $groupId = null, ?int $roleId = null, TestUserFilter $testUsers = TestUserFilter::Show): array
     {
         $status = $this->validateStatusBucket($status);
 
@@ -141,7 +143,8 @@ class AdminUserReader extends BaseService
             $search,
             $status,
             $groupId,
-            $roleId
+            $roleId,
+            $testUsers
         );
 
         return array_map(fn(User $user): array => $this->formatUserForExport($user), $users);
@@ -153,7 +156,7 @@ class AdminUserReader extends BaseService
      *
      * @return array<string, mixed>
      */
-    private function fetchFilteredUsersFromRepository(int $userId, int $page, int $pageSize, ?string $search, ?string $sort, string $sortDirection, ?string $status = null, ?int $groupId = null, ?int $roleId = null): array
+    private function fetchFilteredUsersFromRepository(int $userId, int $page, int $pageSize, ?string $search, ?string $sort, string $sortDirection, ?string $status = null, ?int $groupId = null, ?int $roleId = null, TestUserFilter $testUsers = TestUserFilter::Show): array
     {
         // Get resource type ID for groups (users are filtered via group access)
         $resourceTypeId = $this->lookupService->getLookupIdByCode(
@@ -171,17 +174,18 @@ class AdminUserReader extends BaseService
                     'totalPages' => 0,
                     'hasNext' => false,
                     'hasPrevious' => false
-                ]
+                ],
+                'hidden_test_users' => 0,
             ];
         }
 
         // Check if user is admin - use repository method for all users
         $now = $this->userClock->now($userId);
         if ($this->dataAccessSecurityService->userHasAdminRole($userId)) {
-            return $this->roleDataAccessRepository->getAllUsersForAdmin($now, $page, $pageSize, $search, $sort, $sortDirection, $status, $groupId, $roleId);
+            return $this->roleDataAccessRepository->getAllUsersForAdmin($now, $page, $pageSize, $search, $sort, $sortDirection, $status, $groupId, $roleId, $testUsers);
         } else {
             // Use repository method for accessible users (via group permissions)
-            return $this->roleDataAccessRepository->getAccessibleUsersForUser($userId, $resourceTypeId, $now, $page, $pageSize, $search, $sort, $sortDirection, $status, $groupId, $roleId);
+            return $this->roleDataAccessRepository->getAccessibleUsersForUser($userId, $resourceTypeId, $now, $page, $pageSize, $search, $sort, $sortDirection, $status, $groupId, $roleId, $testUsers);
         }
     }
 
