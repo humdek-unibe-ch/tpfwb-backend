@@ -3,7 +3,7 @@
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Symfony backend, local development only.
-Last verified: 2026-12-29 (full rebuild of the three stories, save and restore on a check database).
+Last verified: 2026-12-29 (six diary people imported from `files/diary/people-import.csv`; full rebuild of the three stories, save and restore on a check database).
 Source of truth: `src/Command/Demo/`, `db/demo/`, `tests/Unit/Architecture/DemoStoriesTest.php`, and `concepts/tools/demo-data.py` in the workspace.
 
 A local development database can be filled with three made-up studies and about eight weeks of history, saved, and brought back. The fill sends every write through the platform API with the clock moved back. Demo data never goes into `db/seed/` or a migration.
@@ -84,8 +84,9 @@ Cast emails below are from the rebuild of 2026-12-29. A later rebuild of the sam
 | test-b | `tom.probelauf.313@demo.tpfwb.test` | trial test participant on its own sequence | Users |
 | test-c | `tara.probelauf.314@demo.tpfwb.test` | trial test participant on its own sequence | Users |
 | test-d | `tim.probelauf.315@demo.tpfwb.test` | trial test participant on its own sequence | Users |
+| imported | `frieda.import@demo.tpfwb.test` and five more `*.import@demo.tpfwb.test` | six people of the diary imported from CSV on the last day; status `imported`; no group | Users |
 
-There are twelve test people, all marked as test participants. Search Users for `Probelauf` to find the eight named ones: four of the diary, four of the trial. The other four have drawn names.
+There are twelve test people, all marked as test participants. Search Users for `Probelauf` to find the eight named ones: four of the diary, four of the trial. The other four have drawn names. Search Users for `import` to find the six imported people.
 
 | Known item | Where | Screen |
 | --- | --- | --- |

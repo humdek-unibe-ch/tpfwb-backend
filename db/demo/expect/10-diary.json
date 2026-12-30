@@ -300,5 +300,11 @@
     "min": 15
   },
   {"screen": "data-browser", "what": "different days of a last meal", "sql": "SELECT COUNT(DISTINCT LEFT(c.value, 10)) FROM data_cells c INNER JOIN data_cols k ON k.id = c.id_data_cols INNER JOIN sections s ON k.field_key = CONCAT('section_', s.id) WHERE s.name LIKE 'assess-meal-%' AND c.value REGEXP '^[0-9]{4}-[0-9]{2}-[0-9]{2} [0-9]{2}:[0-9]{2}'", "min": 5},
-  {"screen": "data-browser", "what": "different long notes of the assessment", "sql": "SELECT COUNT(DISTINCT c.value) FROM data_cells c INNER JOIN data_cols k ON k.id = c.id_data_cols INNER JOIN sections s ON k.field_key = CONCAT('section_', s.id) WHERE s.name LIKE 'assess-long-%'", "min": 10}
+  {"screen": "data-browser", "what": "different long notes of the assessment", "sql": "SELECT COUNT(DISTINCT c.value) FROM data_cells c INNER JOIN data_cols k ON k.id = c.id_data_cols INNER JOIN sections s ON k.field_key = CONCAT('section_', s.id) WHERE s.name LIKE 'assess-long-%'", "min": 10},
+  {
+    "screen": "users",
+    "what": "imported",
+    "sql": "SELECT COUNT(*) FROM users u INNER JOIN lookups s ON s.id = u.id_status AND s.type_code = 'userStatus' AND s.lookup_code = 'imported'",
+    "min": 6
+  }
 ]

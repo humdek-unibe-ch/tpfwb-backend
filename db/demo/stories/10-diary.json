@@ -2795,6 +2795,17 @@
         },
         "fields": []
       }
+    },
+    {
+      "day": 56,
+      "hour": 8,
+      "minute": 18,
+      "as": "admin",
+      "method": "POST",
+      "path": "/admin/users/import",
+      "files": {
+        "file": "files/diary/people-import.csv"
+      }
     }
   ]
 }
