@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Fixed: the user list shows the new groups at once after people are added to or removed from a group together; it kept a cached copy with the old ones
+- `GET /admin/users`, `GET /admin/users/stats` and `GET /admin/users/export` take `test_users` (`hide`, `show`, `only`); the list answers `hidden_test_users` and each item carries `is_system`
 - `GET /admin/pages/{page_id}` names the groups that see the page (`seen_by`), for the new page editor
 - A local demo database: `app:demo:fill` (dev and test only) fills an empty database with three made-up studies
 - Fixed: the scheduled jobs list, a job's detail and cancelling a job no longer fail when the mail of an action holds an umlaut or an accent
