@@ -463,6 +463,30 @@ final class AdminUserManagementTest extends QaWebTestCase
         self::assertSame(1, $memberships, 'Re-adding a member must not duplicate the rel_groups_users row');
     }
 
+    /** The list is cached per caller, so a change of other people's groups has to clear it. */
+    public function testTheListShowsTheGroupsOfABulkChangeAtOnce(): void
+    {
+        $token = $this->loginAsQaAdmin();
+        $userId = $this->createQaUser('qa.bulk.listed@tpfwb.test', LookupService::USER_STATUS_ACTIVE);
+        $body = ['user_ids' => [$userId], 'group_ids' => [$this->customGroupId('qa_bulk_group')]];
+        $listedGroups = function () use ($token): mixed {
+            $data = $this->assertEnvelopeSuccess(
+                $this->jsonRequest('GET', self::USERS_URI . '?search=qa.bulk.listed', null, $token)
+            );
+            self::assertIsArray($data['users']);
+            self::assertIsArray($data['users'][0] ?? null);
+
+            return $data['users'][0]['groups'] ?? null;
+        };
+        self::assertSame('', $listedGroups());
+
+        $this->assertEnvelopeSuccess($this->jsonRequest('POST', self::BULK_ADD_GROUP_URI, $body, $token));
+        self::assertSame('qa_bulk_group', $listedGroups());
+
+        $this->assertEnvelopeSuccess($this->jsonRequest('POST', self::BULK_REMOVE_GROUP_URI, $body, $token));
+        self::assertSame('', $listedGroups());
+    }
+
     // -- bulk remove from group ---------------------------------------------
 
     public function testBulkRemoveFromGroupIsIdempotentForNonMembers(): void

@@ -71,6 +71,11 @@ class AdminUserCacheInvalidator
         // also rotate the user's acl_version for the frontend navigation cache.
         $this->bumpAclVersion($userId);
 
+        // The user lists show the groups and are cached per caller, not per listed user.
+        $this->cache
+            ->withCategory(CacheService::CATEGORY_USERS)
+            ->invalidateAllListsInCategory();
+
         $this->cache
             ->withCategory(CacheService::CATEGORY_USERS)
             ->withEntityScope(CacheService::ENTITY_SCOPE_USER, $userId)
