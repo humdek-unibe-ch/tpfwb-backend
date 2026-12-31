@@ -94,8 +94,6 @@ class FormListContextResolver extends BaseService
             throw $e;
         }
         $effective = $this->effectivePages->forPage($page, $preview);
-        $this->formValidation->assertSectionVisibleIn($effective, $sectionId);
-
         $matched = null;
         if ($route !== []) {
             $matched = $this->routes->resolveParams($pageId, $route);
@@ -108,6 +106,8 @@ class FormListContextResolver extends BaseService
                 );
             }
         }
+
+        $this->formValidation->assertSectionVisibleIn($effective, $sectionId, $matched['route_params'] ?? []);
 
         return $this->contextIn($page, $effective, $sectionId, $languageId, true, $matched['route_params'] ?? [], $matched['route_requirements'] ?? []);
     }
@@ -153,7 +153,7 @@ class FormListContextResolver extends BaseService
         $formSectionId = FormListLayout::formSectionIdOf($config->style, $sectionId, $config->dataTableId);
         $form = $formSectionId === null
             ? null
-            : $this->formFactory->build($effective, $formSectionId, fn (array $row): bool => $this->formValidation->conditionHolds($row));
+            : $this->formFactory->build($effective, $formSectionId, fn (array $row): bool => $this->formValidation->conditionHolds($effective, $row, $languageId, $routeParams));
         // F169: every input the form declares, including ones never saved (no
         // data_cols row yet). data-view / foreign-table lists have no form; the
         // owning table is still reachable via data_table or the list section id.

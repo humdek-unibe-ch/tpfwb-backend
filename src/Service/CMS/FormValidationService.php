@@ -22,7 +22,10 @@ use App\Service\CMS\FormList\FormListGuard;
 use App\Service\CMS\FormList\FormListLayout;
 use App\Service\CMS\Frontend\PageService;
 use App\Service\Core\BaseService;
+use App\Service\CMS\Frontend\PageRouteScope;
+use App\Service\CMS\Frontend\SectionTreeProcessor;
 use App\Service\Core\ConditionService;
+use App\Service\Core\InterpolationService;
 use App\Service\Core\UserContextAwareService;
 use App\Service\Text\PropertyStore;
 use App\Service\Text\RequestLanguage;
@@ -59,6 +62,8 @@ class FormValidationService extends BaseService
         private readonly EffectiveFormFactory $formFactory,
         private readonly PageService $pageService,
         private readonly RequestLanguage $requestLanguage,
+        private readonly SectionTreeProcessor $sectionTree,
+        private readonly InterpolationService $interpolationService,
     ) {
     }
 
@@ -120,7 +125,7 @@ class FormValidationService extends BaseService
             $this->listGuard->assertOperation($list, $operation, $authenticated, $isDelete ? null : $sectionId);
         }
 
-        $form = $isDelete ? null : $this->formFactory->build($effective, $sectionId, fn (array $row): bool => $this->conditionHolds($row));
+        $form = $isDelete ? null : $this->formFactory->build($effective, $sectionId, fn (array $row): bool => $this->conditionHolds($effective, $row));
 
         $ownEntriesOnly = $list !== null
             ? $list->ownEntriesOnly
@@ -159,11 +164,12 @@ class FormValidationService extends BaseService
      * Whether the section is on the page and visible to the visitor there: the list endpoints serve a section
      * only through a page the same way the page itself shows it.
      *
+     * @param array<string, string> $routeParams the validated route parameters of the page, where the caller has them
      * @throws ServiceException If the section is not on the page or is hidden by a condition
      */
-    public function assertSectionVisibleIn(EffectivePage $effective, int $sectionId): void
+    public function assertSectionVisibleIn(EffectivePage $effective, int $sectionId, array $routeParams = []): void
     {
-        $this->visibleOccurrences($effective, $sectionId);
+        $this->visibleOccurrences($effective, $sectionId, $routeParams);
     }
 
     /**
@@ -231,10 +237,11 @@ class FormValidationService extends BaseService
      * on the way to the page must hold. A hidden form therefore refuses the
      * write, exactly like it is hidden on the render path (F05).
      *
+     * @param array<string, string> $routeParams
      * @return list<list<array<array-key, mixed>>>
      * @throws ServiceException If the section is not on the page or every place is hidden
      */
-    private function visibleOccurrences(EffectivePage $effective, int $sectionId): array
+    private function visibleOccurrences(EffectivePage $effective, int $sectionId, array $routeParams = []): array
     {
         /** @var array<string, array<array-key, mixed>> $rowsByPath */
         $rowsByPath = [];
@@ -257,7 +264,7 @@ class FormValidationService extends BaseService
 
         $visible = [];
         foreach ($occurrencePaths as $path) {
-            if (!$this->isOccurrenceVisible($path, $rowsByPath)) {
+            if (!$this->isOccurrenceVisible($effective, $path, $rowsByPath, $routeParams)) {
                 continue;
             }
             $chain = [];
@@ -302,14 +309,15 @@ class FormValidationService extends BaseService
      * including) the occurrence passes its condition.
      *
      * @param array<string, array<array-key, mixed>> $rowsByPath page tree rows keyed by their root path
+     * @param array<string, string> $routeParams
      */
-    private function isOccurrenceVisible(string $path, array $rowsByPath): bool
+    private function isOccurrenceVisible(EffectivePage $effective, string $path, array $rowsByPath, array $routeParams): bool
     {
         $prefix = '';
         foreach (explode(',', $path) as $id) {
             $prefix = $prefix === '' ? $id : $prefix . ',' . $id;
             $row = $rowsByPath[$prefix] ?? null;
-            if ($row === null || !$this->conditionHolds($row)) {
+            if ($row === null || !$this->conditionHolds($effective, $row, null, $routeParams)) {
                 return false;
             }
         }
@@ -322,23 +330,58 @@ class FormValidationService extends BaseService
      * else the request's `language_id`, as the render does), so a form is accepted exactly where it is shown (F505).
      * No condition means visible; a condition that cannot be evaluated fails closed.
      *
-     * @param array<array-key, mixed> $row
+     * The condition reads the data the page reads for this place ({@see SectionTreeProcessor::dataOf()}, F885). What a
+     * write does not know has no value, and a rule on it is not met: the row of a loop, and the parameters of the
+     * address when the caller has none.
+     *
+     * @param array<array-key, mixed> $row a row of `$effective`
+     * @param array<string, string> $routeParams
      */
-    public function conditionHolds(array $row, ?int $languageId = null): bool
+    public function conditionHolds(EffectivePage $effective, array $row, ?int $languageId = null, array $routeParams = []): bool
     {
         $condition = $row['condition'] ?? null;
         if ($condition === null || $condition === '' || (!is_string($condition) && !is_array($condition))) {
             return true;
         }
 
+        $languageId = $this->requestLanguage->languageId($languageId);
+        if (str_contains(is_string($condition) ? $condition : (string) json_encode($condition), '{{')) {
+            $condition = $this->interpolationService->interpolateCondition($condition, $this->dataAt($effective, $row, $languageId, $routeParams));
+        }
+
         $result = $this->conditionService->evaluateCondition(
             $condition,
             null,
             $this->asString($row['section_name'] ?? 'section'),
-            $this->requestLanguage->languageId($languageId)
+            $languageId
         );
 
         return ($result['result'] ?? false) === true;
+    }
+
+    /**
+     * The data the section of a row sees on the page: every section from the page root down to it adds what its data
+     * sources load.
+     *
+     * @param array<array-key, mixed> $row
+     * @param array<string, string> $routeParams
+     * @return array<array-key, mixed>
+     */
+    private function dataAt(EffectivePage $effective, array $row, int $languageId, array $routeParams): array
+    {
+        $rowsById = [];
+        foreach (EffectivePage::pathIds($row) as $id) {
+            $rowsById[$id] = $effective->rowsOf($id)[0] ?? [];
+        }
+
+        $data = PageRouteScope::build($routeParams, []);
+        foreach ($rowsById === [] ? [$row] : $rowsById as $place) {
+            // Only what the data sources need: a form is not prefilled here.
+            $section = ['id' => $place['id'] ?? null, 'style_name' => '', 'data_config' => $place['data_config'] ?? null];
+            $data = $this->sectionTree->dataOf($section, $data, $languageId);
+        }
+
+        return $data;
     }
 
     /**

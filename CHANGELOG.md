@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Security: a condition of any section reads the data the section and its parents load, the global values and the route, with `debug` on and off, and a form write is checked with the same data; until now `{{variables}}` in a condition had no value unless `debug` was on, so "is less than" and "is not" showed content to the wrong people (F885)
 - Security: an empty value fits no rule of a condition but "is empty"; it was smaller than every number and "not" everything (F886)
 - Fixed: the user list shows the new groups at once after people are added to or removed from a group together; it kept a cached copy with the old ones
 - `GET /admin/users`, `GET /admin/users/stats` and `GET /admin/users/export` take `test_users` (`hide`, `show`, `only`); the list answers `hidden_test_users` and each item carries `is_system`

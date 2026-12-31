@@ -166,50 +166,6 @@ class InterpolationService extends BaseService
     }
 
     /**
-     * Interpolate condition with debug support
-     *
-     * Preserves the original condition as 'condition_original' before interpolating.
-     * Handles JSON decoding for proper storage of the original condition.
-     *
-     * @param array<string, mixed> &$section The section array (passed by reference to modify condition_original)
-     * @param-out array<string, mixed> $section
-     * @param array<array-key, mixed> $dataArrays One or more arrays containing variable => value mappings
-     * @return string The interpolated condition
-     */
-    public function interpolateConditionWithDebug(array &$section, array ...$dataArrays): string
-    {
-        // Get the original condition
-        $originalCondition = $section['condition'] ?? '';
-
-        // Preserve the original condition (properly decoded)
-        if (!empty($originalCondition)) {
-            // Handle JSON decoding similar to ConditionService to avoid escaped strings
-            $conditionOriginal = $originalCondition;
-            if (is_string($conditionOriginal)) {
-                // Handle double-encoded JSON strings - decode to get proper JSON string
-                $decoded = json_decode($conditionOriginal, true);
-                if (is_string($decoded)) {
-                    // If we got a string back, that's the unescaped JSON string we want
-                    $conditionOriginal = $decoded;
-                } elseif (is_array($decoded)) {
-                    // If we got an array, encode it back to string
-                    $conditionOriginal = json_encode($decoded);
-                }
-                // If decode failed or returned null, keep original
-            } else {
-                $conditionOriginal = json_encode($conditionOriginal);
-            }
-            $section['condition_original'] = $conditionOriginal;
-        }
-
-        // Perform normal interpolation. Conditions are stored as strings; any
-        // other type is not a valid Mustache template input, so coerce to an
-        // empty string instead of passing a non-string to interpolate().
-        $conditionContent = is_string($originalCondition) ? $originalCondition : '';
-        return $this->interpolate($conditionContent, ...$dataArrays);
-    }
-
-    /**
      * Resolve the `{{tokens}}` of a section condition against the data of its section.
      *
      * A condition is JSON Logic. The tokens are resolved in the DECODED structure, one string at a time,

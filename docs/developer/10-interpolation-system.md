@@ -3,7 +3,7 @@
 Audience: Developers and technical operators.
 Status: active.
 Applies to: TPF Workbench Symfony backend.
-Last verified: 2026-12-31 (an empty value fits no rule, F886); 2026-12-22 (clock variables are local to the person; `in` / `notIn` mean "is one of", F748, F749); 2026-12-16 (`data_config` filters are structured groups; a public file field of a `data_config` row gets `__url` with the form-file URL, F62, D313, D322); 2026-12-15 (`condition`, `condition_debug` and `data_config` only with `debug` on, F11/F102); 2026-12-10 (text store part 3: mail bodies are the system texts `mail.<type>.body`); 2026-12-09 (text store, task `2026-12-04-text-store` part 1: the settings `css`, `css_mobile`, `condition`, `data_config` and `debug` are properties of the section and flat on the node, there is no `css_classes` field; the default language of a condition is never a sentinel row; part 2: the global values are the texts of the owner `global` (owner id 0, the key is the variable name) read and written by `GlobalVariableService`, the `global_values` field of the global-values page is gone); 2026-12-08 (section `data_config` apply is `SectionDataApplicator::applySectionData()`, after the part 9 split of `SectionUtilityService`; the standard columns are `DataColumnAdminService::STANDARD_COLUMNS` and `getColumns()`, and the column labels `FormRecordReader::getColumnDisplayLabels()`, after the split of `DataTableService` and `DataService`; the mail is sent by `EmailJobExecutor` and the execution condition of a job is judged by `ScheduledJobExecutor`, after the split of `JobSchedulerService`; the section pipeline is `SectionTreeProcessor`, `SectionDataConfigLoader` and `LoopRowResolver` after the `PageService` split); 2026-12-07 (mail bodies always fragments; no full-document passthrough).
+Last verified: 2026-12-31 (a condition of every section reads its data; an empty value fits no rule, F885, F886); 2026-12-22 (clock variables are local to the person; `in` / `notIn` mean "is one of", F748, F749); 2026-12-16 (`data_config` filters are structured groups; a public file field of a `data_config` row gets `__url` with the form-file URL, F62, D313, D322); 2026-12-15 (`condition`, `condition_debug` and `data_config` only with `debug` on, F11/F102); 2026-12-10 (text store part 3: mail bodies are the system texts `mail.<type>.body`); 2026-12-09 (text store, task `2026-12-04-text-store` part 1: the settings `css`, `css_mobile`, `condition`, `data_config` and `debug` are properties of the section and flat on the node, there is no `css_classes` field; the default language of a condition is never a sentinel row; part 2: the global values are the texts of the owner `global` (owner id 0, the key is the variable name) read and written by `GlobalVariableService`, the `global_values` field of the global-values page is gone); 2026-12-08 (section `data_config` apply is `SectionDataApplicator::applySectionData()`, after the part 9 split of `SectionUtilityService`; the standard columns are `DataColumnAdminService::STANDARD_COLUMNS` and `getColumns()`, and the column labels `FormRecordReader::getColumnDisplayLabels()`, after the split of `DataTableService` and `DataService`; the mail is sent by `EmailJobExecutor` and the execution condition of a job is judged by `ScheduledJobExecutor`, after the split of `JobSchedulerService`; the section pipeline is `SectionTreeProcessor`, `SectionDataConfigLoader` and `LoopRowResolver` after the `PageService` split); 2026-12-07 (mail bodies always fragments; no full-document passthrough).
 Source of truth: Runtime code, configuration, migrations, and tests in this repository.
 
 **Date:** 2025-10-24  
@@ -829,6 +829,18 @@ one value (one group, several groups, a language id). JsonLogic `in` stays
 "contains" when the left side is text and the right side is a variable
 (`{"in": ["we", {"var": "platform"}]}`). A rule the engine cannot run,
 including inside `!`, answers false with `error`.
+
+**Variables in a condition (F885).** The condition of every section reads what
+the section's texts read: the data the section and its parents load, the
+visitor (`{{system.*}}`), the global values and the route.
+`SectionTreeProcessor::dataOf()` collects it and
+`InterpolationService::interpolateCondition()` puts the values into the decoded
+condition, one text at a time, so a value never changes its shape. `debug`
+changes nothing about the answer. `FormValidationService::conditionHolds()`
+asks with the same data before a write, so a form accepts a submit where the
+page shows it. A form submit does not carry the parameters of the address and
+does not name the row of a loop: a rule on them is then not met and the write
+is refused (F889).
 
 **An empty value fits no rule but "is empty" (F886, D491).** A value that is
 missing or empty makes every comparison not met, also `<`, `!=` and the

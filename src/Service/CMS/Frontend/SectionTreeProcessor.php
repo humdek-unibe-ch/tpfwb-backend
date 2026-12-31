@@ -75,33 +75,8 @@ class SectionTreeProcessor extends BaseService
         $processedSections = [];
 
         foreach ($sections as $section) {
-            // Step 1: CRITICAL - Interpolate data_config fields using parent data
-            // This allows filters like "record_id = {{parent.record_id}}" to work
-            $this->dataConfigLoader->interpolateDataConfigInSection($section, $parentData, $rowTemplate);
-
-            // Step 2: Apply section data (for form-record sections). Route
-            // params flow in so the form-record edit mode (`load_record_from`)
-            // can prefill the URL-addressed record.
-            $routeParams = [];
-            if (is_array($parentData['route'] ?? null)) {
-                foreach ($parentData['route'] as $routeKey => $routeValue) {
-                    $routeParams[(string) $routeKey] = $routeValue;
-                }
-            }
-            $this->sectionUtilityService->applySectionData($section, $languageId, $routeParams);
-
-            // Step 3: Retrieve data from data_config (now with properly interpolated filters)
-            $this->dataConfigLoader->retrieveSectionData($section, $parentData, $languageId, $rowTemplate);
-
-            // Step 4: Merge parent data with newly retrieved data efficiently
-            $sectionData = $this->withBareUserId($this->mergeDataEfficiently($parentData, $this->publicIdsInScopes($this->asArray($section['retrieved_data'] ?? []))));
-
-            // Step 4b: Guarantee the public route scope ({{route.*}}) survives
-            // data binding. A retrieved scope accidentally named `route` must
-            // never shadow the URL-derived route params.
-            if (isset($parentData['route'])) {
-                $sectionData['route'] = $parentData['route'];
-            }
+            // Steps 1 to 4: load what the section's data sources name and join it with the data of its parents.
+            $sectionData = $this->dataOf($section, $parentData, $languageId, $rowTemplate);
 
             // Step 4c: Loop row hydration from the style's `loop` field.
             $styleName = isset($section['style_name']) ? $this->asString($section['style_name']) : '';
@@ -113,17 +88,14 @@ class SectionTreeProcessor extends BaseService
 
             // Step 5: CRITICAL - Interpolate ALL content fields using combined data
             // Now we have both parent data and newly retrieved data available
-            // (The condition of a section in a row template is not interpolated as text, not even in debug mode:
-            // its tokens are resolved in the decoded condition at Step 6.)
-            $this->applyOptimizedInterpolationPass($section, $sectionData, !$rowTemplate, $userId);
+            // (Never the condition: its tokens are resolved in the decoded condition at Step 6.)
+            $this->applyOptimizedInterpolationPass($section, $sectionData, $userId);
 
-            // Step 6: Evaluate condition using fully interpolated data.
+            // Step 6: Evaluate the condition with the same data, whether `debug` is on or not (F885).
             // $languageId is propagated so conditions that reference the `language`
             // system variable match the current render language instead of a
             // hard-coded default of 1 (seen as "English never unlocks for de_CH").
-            // Inside the layout of one record of a data view the condition may also read the record and the
-            // route: its `{{tokens}}` are resolved from the data of the section (see evaluateSectionCondition).
-            $conditionResult = $this->evaluateSectionCondition($section, $userId, $languageId, $rowTemplate ? $sectionData : null);
+            $conditionResult = $this->evaluateSectionCondition($section, $userId, $languageId, $sectionData);
 
             // Step 7: Handle condition results with debug support
             if ($conditionResult['passes']) {
@@ -178,6 +150,40 @@ class SectionTreeProcessor extends BaseService
         }
 
         return $processedSections;
+    }
+
+    /**
+     * What `{{name}}` stands for in one section: the visitor and the site, the data of its parents and what its own
+     * data sources load. The page is drawn with it, and a write asks with it whether the section is shown
+     * ({@see \App\Service\CMS\FormValidationService}).
+     *
+     * @param array<string, mixed> &$section gets its interpolated `data_config` and the loaded `retrieved_data`
+     * @param array<array-key, mixed> $parentData
+     * @return array<array-key, mixed>
+     */
+    public function dataOf(array &$section, array $parentData, int $languageId, bool $rowTemplate = false): array
+    {
+        // The filters of a data source may name the data of the parents (`{{parent.record_id}}`).
+        $this->dataConfigLoader->interpolateDataConfigInSection($section, $parentData, $rowTemplate);
+
+        // The visitor and the site, and the record a form is prefilled with.
+        $routeParams = [];
+        if (is_array($parentData['route'] ?? null)) {
+            foreach ($parentData['route'] as $routeKey => $routeValue) {
+                $routeParams[(string) $routeKey] = $routeValue;
+            }
+        }
+        $this->sectionUtilityService->applySectionData($section, $languageId, $routeParams);
+
+        $this->dataConfigLoader->retrieveSectionData($section, $parentData, $languageId, $rowTemplate);
+        $sectionData = $this->withBareUserId($this->mergeDataEfficiently($parentData, $this->publicIdsInScopes($this->asArray($section['retrieved_data'] ?? []))));
+
+        // A data source that is called `route` never takes the place of the parameters of the address.
+        if (isset($parentData['route'])) {
+            $sectionData['route'] = $parentData['route'];
+        }
+
+        return $sectionData;
     }
 
     /**
@@ -437,15 +443,11 @@ class SectionTreeProcessor extends BaseService
      * @param array<string, mixed> &$section The section to interpolate
      * @param array<array-key, mixed> $interpolationData The combined data to use for interpolation
      */
-    private function applyOptimizedInterpolationPass(array &$section, array $interpolationData, bool $conditionAsText = true, ?int $userId = null): void
+    private function applyOptimizedInterpolationPass(array &$section, array $interpolationData, ?int $userId = null): void
     {
         if (empty($interpolationData)) {
             return;
         }
-
-        // Check if debug is enabled for this section
-        $isDebugEnabled = isset($section['debug']) && $section['debug'];
-        $interpolateCondition = $isDebugEnabled && $conditionAsText;
 
         $this->noteClockTexts($section, $userId);
 
@@ -453,12 +455,7 @@ class SectionTreeProcessor extends BaseService
         $section['retrieved_data'] = $interpolationData;
 
         // Interpolate direct string fields that exist
-        $directStringFields = ['css', 'css_mobile'];
-        if ($interpolateCondition) {
-            $directStringFields[] = 'condition';
-        }
-
-        foreach ($directStringFields as $field) {
+        foreach (['css', 'css_mobile'] as $field) {
             if (isset($section[$field]) && is_string($section[$field])) {
                 $section[$field] = $this->interpolationService->interpolate($section[$field], $interpolationData);
             }
@@ -470,11 +467,11 @@ class SectionTreeProcessor extends BaseService
         }
 
         // Interpolate only fields that actually exist in this section
-        $this->interpolateExistingContentFields($section, $interpolationData, $interpolateCondition);
+        $this->interpolateExistingContentFields($section, $interpolationData);
     }
 
     /**
-     * Report the clock tokens (`{{system.current_date}}` and the like) in the texts of one section
+     * Report the clock tokens (`{{system.current_date}}` and the like) in the texts and the condition of one section
      * that are about to be interpolated: such a text changes by itself as time passes, which the
      * page reports as `sync.valid_until`. Only the section's own fields are read, never its children.
      *
@@ -490,8 +487,10 @@ class SectionTreeProcessor extends BaseService
                 $this->clockBoundaries->noteText($section[$field], $now, $offset, $zone);
             }
         }
-        if (isset($section['content'])) {
-            $this->clockBoundaries->noteTexts($section['content'], $now, $offset, $zone);
+        foreach (['content', 'condition'] as $field) {
+            if (isset($section[$field])) {
+                $this->clockBoundaries->noteTexts($section[$field], $now, $offset, $zone);
+            }
         }
         foreach ($section as $fieldValue) {
             if (is_array($fieldValue) && isset($fieldValue['content']) && is_string($fieldValue['content'])) {
@@ -507,20 +506,12 @@ class SectionTreeProcessor extends BaseService
      * @param array<string, mixed> &$section The section to process
      * @param-out array<string, mixed> $section
      * @param array<array-key, mixed> $interpolationData Data for interpolation
-     * @param bool $includeCondition Whether to include condition field
      */
-    private function interpolateExistingContentFields(array &$section, array $interpolationData, bool $includeCondition = false): void
+    private function interpolateExistingContentFields(array &$section, array $interpolationData): void
     {
         foreach ($section as $fieldName => $fieldValue) {
             // Skip non-content fields
             if (!is_array($fieldValue) || !isset($fieldValue['content'])) {
-                continue;
-            }
-
-            // Special handling for condition field
-            if ($fieldName === 'condition' && $includeCondition) {
-                $fieldValue['content'] = $this->interpolationService->interpolateConditionWithDebug($section, $interpolationData);
-                $section[$fieldName] = $fieldValue;
                 continue;
             }
 
@@ -539,11 +530,10 @@ class SectionTreeProcessor extends BaseService
      * @param int|null $userId User ID for condition evaluation
      * @param int $languageId Language of the current render; forwarded to ConditionService
      *                        so the `language` system variable matches the request language.
-     * @param array<array-key, mixed>|null $tokenData The data a `{{token}}` of the condition is read from; given for the
-     *                        sections of a record template only (the condition of any other section is left as it is)
+     * @param array<array-key, mixed> $sectionData The data a `{{token}}` of the condition is read from ({@see self::dataOf()})
      * @return array{passes: bool, debug?: array<string, mixed>} Result with 'passes' boolean and optional 'debug' info
      */
-    private function evaluateSectionCondition(array $section, ?int $userId, int $languageId = 0, ?array $tokenData = null): array
+    private function evaluateSectionCondition(array $section, ?int $userId, int $languageId, array $sectionData): array
     {
         if (!isset($section['condition']) || empty($section['condition'])) {
             return ['passes' => true];
@@ -558,14 +548,11 @@ class SectionTreeProcessor extends BaseService
             return ['passes' => true];
         }
 
-        // A section inside the layout of one record of a data view: the condition may name the record and the
-        // route (`{"==": [{"var": "{{status}}"}, "late"]}`, `{{route.record_id}}`). Its tokens are resolved in
-        // the decoded condition from the data of the section, so a value can never change the shape of the
-        // condition or pick a system variable. Everything else evaluates the stored condition as it always did.
+        // The condition may name what the section and its parents load, the global values, the route and, inside the
+        // layout of one record, the record (`{"==": [{"var": "{{mood.mood_today}}"}, "4"]}`). Its tokens are resolved
+        // in the decoded condition, so a value can never change the shape of the condition or pick a system variable.
         $authored = $condition;
-        if ($tokenData !== null) {
-            $condition = $this->interpolationService->interpolateCondition($condition, $tokenData);
-        }
+        $condition = $this->interpolationService->interpolateCondition($condition, $sectionData);
 
         /** @var array{result: bool, fields?: mixed, debug?: array<string, mixed>} $conditionResult */
         $conditionResult = $this->conditionService->evaluateCondition(
@@ -575,10 +562,8 @@ class SectionTreeProcessor extends BaseService
             $languageId
         );
 
-        // `condition_debug` travels with the section to every visitor. The condition of a record template is shown
-        // as the author wrote it (with its tokens): the values it was resolved with belong to a record or to a
-        // supporting table and may be cells the layout never draws. Only a section with `debug` switched on shows them.
-        $shown = $tokenData !== null && empty($section['debug']) ? $authored : $condition;
+        // The values it was resolved with may be cells the page never draws: only a section with `debug` shows them.
+        $shown = empty($section['debug']) ? $authored : $condition;
 
         return [
             'passes' => $conditionResult['result'],

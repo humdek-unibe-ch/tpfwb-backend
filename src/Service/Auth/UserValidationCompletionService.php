@@ -134,7 +134,7 @@ class UserValidationCompletionService
         $form = $this->effectiveFormFactory->build(
             $effective,
             $sectionId,
-            fn (array $row): bool => $this->formValidationService->conditionHolds($row),
+            fn (array $row): bool => $this->formValidationService->conditionHolds($effective, $row),
         );
         $accepted = $this->formInputValidator->accept($form, $formInputs, [], true);
 

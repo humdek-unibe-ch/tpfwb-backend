@@ -12,6 +12,7 @@ namespace App\Tests\Service\CMS;
 use App\Exception\ServiceException;
 use App\Service\ACL\ACLService;
 use App\Service\Cache\Core\CacheService;
+use App\Service\CMS\Effective\EffectivePage;
 use App\Service\CMS\FormList\FormListGuard;
 use App\Service\CMS\FormValidationService;
 use App\Service\Core\LookupService;
@@ -102,18 +103,19 @@ final class FormValidationServiceTest extends QaKernelTestCase
 
     public function testConditionUsesRequestLanguage(): void
     {
+        $page = EffectivePage::draft(self::UNKNOWN_ID, [], static fn (): array => []);
         $row = ['section_name' => 'qa_fvs_language', 'condition' => '{"==":[{"var":"language"},2]}'];
         $requests = $this->service(RequestStack::class);
         $requests->push(Request::create('/cms-api/v1/forms/submit?language_id=2', 'POST'));
         try {
-            self::assertTrue($this->service->conditionHolds($row), 'The guest submits in language 2: the condition on language 2 holds.');
-            self::assertFalse($this->service->conditionHolds($row, 1), 'An explicit language wins over the request.');
+            self::assertTrue($this->service->conditionHolds($page, $row), 'The guest submits in language 2: the condition on language 2 holds.');
+            self::assertFalse($this->service->conditionHolds($page, $row, 1), 'An explicit language wins over the request.');
         } finally {
             $requests->pop();
         }
         $requests->push(Request::create('/cms-api/v1/forms/submit?language_id=1', 'POST'));
         try {
-            self::assertFalse($this->service->conditionHolds($row), 'The same condition fails for a submit in language 1.');
+            self::assertFalse($this->service->conditionHolds($page, $row), 'The same condition fails for a submit in language 1.');
         } finally {
             $requests->pop();
         }
