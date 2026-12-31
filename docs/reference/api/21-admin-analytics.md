@@ -3,13 +3,14 @@
 Audience: Developers and integrators.
 Status: active.
 Applies to: TPF Workbench backend `0.1.33+`.
-Last verified: 2026-12-08 (the tracker reads the request through the request context); 2026-11-30.
-Source of truth: `src/Controller/Api/V1/Admin/AdminAnalyticsController.php`, `src/Service/CMS/Admin/AdminAnalyticsService.php`, `src/Service/CMS/Frontend/PageViewTrackerService.php`, schemas under `config/schemas/api/v1/responses/admin/analytics/`, `migrations/Version20261222090234.php`, and `db/seed/api_routes.sql`.
+Last verified: 2026-12-30 (today's numbers count real people, and staff with `admin.scheduled_job.read` may open today); 2026-12-08 (the tracker reads the request through the request context); 2026-11-30.
+Source of truth: `src/Controller/Api/V1/Admin/AdminAnalyticsController.php`, `src/Service/CMS/Admin/AdminAnalyticsService.php`, `src/Service/CMS/Frontend/PageViewTrackerService.php`, schemas under `config/schemas/api/v1/responses/admin/analytics/`, `migrations/Version20261222090234.php`, `db/seed/api_routes.sql`, and `db/seed/rel_api_routes_permissions.sql`.
 
 Read-only aggregates that power the `/admin` dashboard: anonymous page-view
-analytics (split by web/mobile) and a "today's operations" snapshot. Both
-endpoints require the `admin.analytics.read` permission (seeded to the admin
-role).
+analytics (split by web/mobile) and a "today's operations" snapshot.
+`GET /admin/analytics/summary` requires `admin.analytics.read`.
+`GET /admin/analytics/today` opens with `admin.analytics.read` or
+`admin.scheduled_job.read`.
 
 ## Privacy model (how views are tracked)
 
@@ -78,32 +79,35 @@ only.
 
 ## GET /cms-api/v1/admin/analytics/today
 
-Operations snapshot for the current UTC day.
+Operations snapshot for the current UTC day. The route opens with
+`admin.analytics.read` **or** `admin.scheduled_job.read`; anybody else gets
+`403`. Without a token the answer is `401`.
 
 Response `data` (schema `responses/admin/analytics/analytics_today.json`):
 
 ```json
 {
-  "date": "2026-07-06",
+  "date": "2026-12-30",
   "scheduled_jobs": {
-    "due_today": 3,
-    "executed_today": 2,
-    "by_status": { "done": 2, "queued": 1 }
+    "due_today": 124, "executed_today": 98,
+    "by_status": { "done": 96, "queued": 22, "failed": 4, "skipped": 2 },
+    "test_due_today": 5
   },
-  "data": {
-    "entries_today": 5,
-    "users_submitted_today": 2,
-    "total_tables": 4,
-    "total_rows": 120
-  },
-  "visits": {
-    "views_today": 22,
-    "unique_visitors_today": 3,
-    "web_views_today": 16,
-    "mobile_views_today": 6
-  }
+  "data": { "entries_today": 87, "users_submitted_today": 64, "test_entries_today": 3, "total_tables": 12, "total_rows": 4310 },
+  "people": { "signed_in_today": 31, "test_signed_in_today": 2 },
+  "visits": { "views_today": 412, "unique_visitors_today": 71, "web_views_today": 268, "mobile_views_today": 144 }
 }
 ```
+
+| Field | Meaning |
+| --- | --- |
+| `scheduled_jobs` | always there. With `admin.analytics.read`: every job. Without it: only jobs whose person is in `AdminScheduledJobAccess::visibleUserIds()` |
+| `due_today`, `by_status`, `executed_today` | jobs of real people and jobs without a person. `test_due_today`: the due jobs of test participants |
+| `data`, `people`, `visits` | `null` without `admin.analytics.read` |
+| `entries_today`, `users_submitted_today` | without test participants; an entry without a person counts as real. `test_entries_today`: entries of test participants |
+| `total_tables` | without tables marked deleted |
+| `people.signed_in_today` | people whose `last_login` lies in today; a refresh does not count. Test participants are in `test_signed_in_today` |
+| `visits` | everybody; page views are anonymous |
 
 `scheduled_jobs.by_status` keys are the `scheduledJobsStatus` lookup codes of
 jobs whose `date_to_be_executed` falls today; `executed_today` counts jobs
@@ -112,10 +116,10 @@ that reached `done` today.
 ## Permissions and routes
 
 Both routes are DB-backed (`api_routes` rows `admin_analytics_summary` and
-`admin_analytics_today`, seeded by `db/seed/api_routes.sql`) and
-linked to the `admin.analytics.read` permission. Users without the permission
-receive `403`; the frontend hides the dashboard widgets via
-`canReadAnalytics()`.
+`admin_analytics_today`, seeded by `db/seed/api_routes.sql`). Summary is
+linked to `admin.analytics.read`. Today is linked to `admin.analytics.read`
+and `admin.scheduled_job.read` (`db/seed/rel_api_routes_permissions.sql`).
+Users without the needed permission receive `403`.
 
 ## Consumers
 
@@ -126,3 +130,8 @@ receive `403`; the frontend hides the dashboard widgets via
 
 - `tests/Integration/CMS/Admin/AdminAnalyticsTest.php` — permission matrix,
   tracked-view aggregation, platform split, referrer validation.
+- `tests/Integration/CMS/Admin/AdminAnalyticsTodayTest.php` — test participants
+  count apart, staff without the numbers see their jobs only, both rights see
+  every job, sign-ins count people of today, deleted tables do not count.
+- `tests/Controller/Api/V1/Admin/AnalyticsSchemaContractTest.php` — the today
+  answer fits `analytics_today.json`.

@@ -238,6 +238,32 @@ class UserRepository extends ServiceEntityRepository
         return $user->getLastLogin()->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s');
     }
 
+    /**
+     * People whose last login lies in the given UTC window. Test participants are counted apart.
+     *
+     * @return array{people: int, test: int}
+     */
+    public function countSignedInBetween(string $from, string $to): array
+    {
+        /** @var list<array<string, mixed>> $rows */
+        $rows = $this->getEntityManager()->getConnection()->fetchAllAssociative(
+            'SELECT is_test, COUNT(*) AS people FROM users WHERE last_login BETWEEN :from AND :to GROUP BY is_test',
+            ['from' => $from, 'to' => $to],
+        );
+        $people = 0;
+        $test = 0;
+        foreach ($rows as $row) {
+            $count = is_numeric($row['people'] ?? null) ? (int) $row['people'] : 0;
+            $isTest = $row['is_test'] ?? 0;
+            if ($isTest === true || $isTest === 1 || $isTest === '1') {
+                $test += $count;
+            } else {
+                $people += $count;
+            }
+        }
+
+        return ['people' => $people, 'test' => $test];
+    }
 
     /**
      * Get all user's group ids

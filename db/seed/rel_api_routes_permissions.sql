@@ -202,6 +202,7 @@ INSERT INTO `rel_api_routes_permissions` (`id_api_routes`, `id_permissions`) VAL
 (243, 76),
 (244, 76),
 (248, 77),
+(249, 37),
 (249, 77),
 (250, 41),
 (251, 9),

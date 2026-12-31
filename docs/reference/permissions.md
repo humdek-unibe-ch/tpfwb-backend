@@ -1038,6 +1038,7 @@ Can read scheduled jobs
 
 Routes:
 
+- `GET /admin/analytics/today`
 - `GET /admin/attention`
 - `GET /admin/scheduled-jobs`
 - `GET /admin/scheduled-jobs/runner/settings/history`

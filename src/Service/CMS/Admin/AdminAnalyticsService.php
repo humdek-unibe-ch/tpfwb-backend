@@ -7,8 +7,11 @@
 
 namespace App\Service\CMS\Admin;
 
+use App\Repository\ScheduledJobRepository;
+use App\Repository\UserRepository;
+use App\Service\Auth\UserContextService;
 use App\Service\Core\BaseService;
-use App\Service\Core\LookupService;
+use App\Service\Security\CallerHoldingsService;
 use Doctrine\DBAL\Connection;
 use Psr\Clock\ClockInterface;
 
@@ -16,6 +19,10 @@ use Psr\Clock\ClockInterface;
  * Read-only aggregates for the admin dashboard: page-view analytics from the
  * anonymous `page_views` / `page_view_referrers` daily tables plus a
  * "today's operations" snapshot (scheduled jobs, submitted data, visits).
+ *
+ * Today's part is limited per caller: without `admin.analytics.read` the
+ * numbers of data, people and visits are null, and scheduled jobs are only
+ * those whose person the caller may see.
  *
  * Uniques are privacy-preserving visitor-days: the visitor hash rotates daily,
  * so counting distinct hashes over multi-day ranges sums the daily uniques
@@ -31,6 +38,11 @@ class AdminAnalyticsService extends BaseService
     public function __construct(
         private readonly Connection $connection,
         private readonly ClockInterface $clock,
+        private readonly ScheduledJobRepository $jobs,
+        private readonly UserRepository $users,
+        private readonly AdminScheduledJobAccess $jobAccess,
+        private readonly CallerHoldingsService $holdings,
+        private readonly UserContextService $userContext,
     ) {
     }
 
@@ -162,51 +174,70 @@ class AdminAnalyticsService extends BaseService
     }
 
     /**
-     * Today's operations snapshot for the dashboard (UTC day window):
-     * scheduled jobs due/executed today by status, data submissions, visits.
+     * Today's snapshot cut for the current caller (C1).
      *
      * @return array<string, mixed>
      */
-    public function getTodayOperations(): array
+    public function getTodayForCaller(): array
+    {
+        $callerId = $this->userContext->getCurrentUser()?->getId();
+        $withNumbers = $callerId !== null && $this->holdings->holdsPermission($callerId, 'admin.analytics.read');
+
+        return $this->getTodayOperations($withNumbers, $withNumbers ? null : $this->jobAccess->visibleUserIds());
+    }
+
+    /**
+     * Today's operations snapshot for the dashboard (UTC day window):
+     * scheduled jobs due/executed today by status, data submissions, visits.
+     *
+     * @param list<int>|null $visibleUserIds null = every job
+     *
+     * @return array<string, mixed>
+     */
+    public function getTodayOperations(bool $withNumbers = true, ?array $visibleUserIds = null): array
     {
         $today = \DateTimeImmutable::createFromInterface($this->clock->now())->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d');
         $dayStart = $today . ' 00:00:00';
         $dayEnd = $today . ' 23:59:59';
 
-        /** @var list<array<string, mixed>> $jobRows */
-        $jobRows = $this->connection->fetchAllAssociative(
-            'SELECT l.lookup_code AS status, COUNT(*) AS jobs
-             FROM scheduled_jobs sj
-             INNER JOIN lookups l ON l.id = sj.id_job_status
-             WHERE sj.date_to_be_executed BETWEEN :start AND :end
-             GROUP BY l.lookup_code',
-            ['start' => $dayStart, 'end' => $dayEnd],
-        );
-        $byStatus = [];
+        $jobCounts = $this->jobs->countForDay($dayStart, $dayEnd, $visibleUserIds);
+        $byStatus = $jobCounts['by_status'];
         $dueToday = 0;
-        foreach ($jobRows as $row) {
-            $jobs = self::intOf($row['jobs'] ?? null);
-            $byStatus[self::stringOf($row['status'] ?? null)] = $jobs;
+        foreach ($byStatus as $jobs) {
             $dueToday += $jobs;
         }
 
-        $executedToday = self::intOf($this->connection->fetchOne(
-            'SELECT COUNT(*) FROM scheduled_jobs sj
-             INNER JOIN lookups l ON l.id = sj.id_job_status
-             WHERE l.lookup_code = :done AND sj.date_executed BETWEEN :start AND :end',
-            ['done' => LookupService::SCHEDULED_JOBS_STATUS_DONE, 'start' => $dayStart, 'end' => $dayEnd],
-        ));
+        $payload = [
+            'date' => $today,
+            'scheduled_jobs' => [
+                'due_today' => $dueToday,
+                'executed_today' => $jobCounts['executed'],
+                'by_status' => (object) $byStatus,
+                'test_due_today' => $jobCounts['test_due'],
+            ],
+            'data' => null,
+            'people' => null,
+            'visits' => null,
+        ];
+
+        if (!$withNumbers) {
+            return $payload;
+        }
 
         /** @var array<string, mixed>|false $dataToday */
         $dataToday = $this->connection->fetchAssociative(
-            'SELECT COUNT(*) AS entries, COUNT(DISTINCT id_users) AS users
+            'SELECT SUM(COALESCE(u.is_test, 0) = 0) AS entries,
+                    COUNT(DISTINCT CASE WHEN COALESCE(u.is_test, 0) = 0 THEN data_rows.id_users END) AS users,
+                    SUM(COALESCE(u.is_test, 0) = 1) AS test_entries
              FROM data_rows
-             WHERE timestamp BETWEEN :start AND :end AND deleted_at IS NULL',
+             LEFT JOIN users u ON u.id = data_rows.id_users
+             WHERE data_rows.timestamp BETWEEN :start AND :end AND data_rows.deleted_at IS NULL',
             ['start' => $dayStart, 'end' => $dayEnd],
         );
 
-        $totalTables = self::intOf($this->connection->fetchOne('SELECT COUNT(*) FROM data_tables'));
+        $totalTables = self::intOf($this->connection->fetchOne('SELECT COUNT(*) FROM data_tables WHERE deleted_at IS NULL'));
         $totalRows = self::intOf($this->connection->fetchOne('SELECT COUNT(*) FROM data_rows WHERE deleted_at IS NULL'));
+        $signedIn = $this->users->countSignedInBetween($dayStart, $dayEnd);
 
         /** @var list<array<string, mixed>> $visitRows */
         $visitRows = $this->connection->fetchAllAssociative(
@@ -229,23 +260,20 @@ class AdminAnalyticsService extends BaseService
             $visits[($row['platform'] ?? null) === 'mobile' ? 'mobile_views_today' : 'web_views_today'] += $views;
         }
 
-        return [
-            'date' => $today,
-            'scheduled_jobs' => [
-                'due_today' => $dueToday,
-                'executed_today' => $executedToday,
-                // Empty PHP arrays encode as JSON `[]`; cast so the schema's
-                // object map stays an object when no jobs are due today.
-                'by_status' => (object) $byStatus,
-            ],
-            'data' => [
-                'entries_today' => is_array($dataToday) ? self::intOf($dataToday['entries'] ?? null) : 0,
-                'users_submitted_today' => is_array($dataToday) ? self::intOf($dataToday['users'] ?? null) : 0,
-                'total_tables' => $totalTables,
-                'total_rows' => $totalRows,
-            ],
-            'visits' => $visits,
+        $payload['data'] = [
+            'entries_today' => is_array($dataToday) ? self::intOf($dataToday['entries'] ?? null) : 0,
+            'users_submitted_today' => is_array($dataToday) ? self::intOf($dataToday['users'] ?? null) : 0,
+            'test_entries_today' => is_array($dataToday) ? self::intOf($dataToday['test_entries'] ?? null) : 0,
+            'total_tables' => $totalTables,
+            'total_rows' => $totalRows,
         ];
+        $payload['people'] = [
+            'signed_in_today' => $signedIn['people'],
+            'test_signed_in_today' => $signedIn['test'],
+        ];
+        $payload['visits'] = $visits;
+
+        return $payload;
     }
 
     private function parseDate(?string $value): ?\DateTimeImmutable

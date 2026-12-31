@@ -144,6 +144,74 @@ class ScheduledJobRepository extends ServiceEntityRepository
     }
 
     /**
+     * Jobs due and executed on a UTC day. Test participants are counted apart.
+     *
+     * @param list<int>|null $visibleUserIds null = every job
+     *
+     * @return array{by_status: array<string, int>, test_due: int, executed: int}
+     */
+    public function countForDay(string $from, string $to, ?array $visibleUserIds = null): array
+    {
+        if ($visibleUserIds === []) {
+            return ['by_status' => [], 'test_due' => 0, 'executed' => 0];
+        }
+
+        $connection = $this->getEntityManager()->getConnection();
+        $visibleSql = '';
+        $params = ['from' => $from, 'to' => $to];
+        $types = [];
+        if ($visibleUserIds !== null) {
+            $visibleSql = ' AND p.id IN (:visible)';
+            $params['visible'] = $visibleUserIds;
+            $types['visible'] = ArrayParameterType::INTEGER;
+        }
+
+        /** @var list<array<string, mixed>> $dueRows */
+        $dueRows = $connection->fetchAllAssociative(
+            'SELECT l.lookup_code AS status, COALESCE(p.is_test, 0) AS is_test, COUNT(*) AS jobs
+             FROM scheduled_jobs sj
+             INNER JOIN lookups l ON l.id = sj.id_job_status
+             LEFT JOIN users p ON p.id = COALESCE(sj.id_subject_users, sj.id_users)
+             WHERE sj.date_to_be_executed BETWEEN :from AND :to' . $visibleSql . '
+             GROUP BY l.lookup_code, COALESCE(p.is_test, 0)',
+            $params,
+            $types,
+        );
+
+        $byStatus = [];
+        $testDue = 0;
+        foreach ($dueRows as $row) {
+            $jobs = is_numeric($row['jobs'] ?? null) ? (int) $row['jobs'] : 0;
+            $isTest = is_numeric($row['is_test'] ?? null) ? (int) $row['is_test'] : 0;
+            if ($isTest === 1) {
+                $testDue += $jobs;
+                continue;
+            }
+            $status = is_string($row['status'] ?? null) ? $row['status'] : '';
+            $byStatus[$status] = ($byStatus[$status] ?? 0) + $jobs;
+        }
+
+        $executedParams = $params;
+        // Same code as LookupService::SCHEDULED_JOBS_STATUS_DONE; a repository must not import a service (rule 1.4b).
+        $executedParams['done'] = 'done';
+        $executed = $connection->fetchOne(
+            'SELECT COUNT(*) FROM scheduled_jobs sj
+             INNER JOIN lookups l ON l.id = sj.id_job_status
+             LEFT JOIN users p ON p.id = COALESCE(sj.id_subject_users, sj.id_users)
+             WHERE l.lookup_code = :done AND sj.date_executed BETWEEN :from AND :to
+               AND COALESCE(p.is_test, 0) = 0' . $visibleSql,
+            $executedParams,
+            $types,
+        );
+
+        return [
+            'by_status' => $byStatus,
+            'test_due' => $testDue,
+            'executed' => is_numeric($executed) ? (int) $executed : 0,
+        ];
+    }
+
+    /**
      * Find queued jobs created by one action, optionally for one user.
      *
      * @param int $actionId

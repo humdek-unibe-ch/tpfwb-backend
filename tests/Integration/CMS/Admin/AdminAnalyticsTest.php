@@ -116,11 +116,18 @@ final class AdminAnalyticsTest extends QaWebTestCase
         self::assertIsArray($scheduledJobs);
         self::assertArrayHasKey('due_today', $scheduledJobs);
         self::assertArrayHasKey('by_status', $scheduledJobs);
+        self::assertArrayHasKey('test_due_today', $scheduledJobs);
 
         $dataBlock = $snapshot['data'];
         self::assertIsArray($dataBlock);
         self::assertArrayHasKey('entries_today', $dataBlock);
+        self::assertArrayHasKey('test_entries_today', $dataBlock);
         self::assertArrayHasKey('total_tables', $dataBlock);
+
+        $people = $snapshot['people'];
+        self::assertIsArray($people);
+        self::assertArrayHasKey('signed_in_today', $people);
+        self::assertArrayHasKey('test_signed_in_today', $people);
     }
 
     public function testVisitorHashIsAnonymousAndRotatesWithSubject(): void

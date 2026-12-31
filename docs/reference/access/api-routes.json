@@ -271,7 +271,8 @@
       "path": "/admin/analytics/today",
       "is_public": false,
       "permissions": [
-        "admin.analytics.read"
+        "admin.analytics.read",
+        "admin.scheduled_job.read"
       ]
     },
     {

@@ -20,8 +20,9 @@ use Symfony\Component\HttpFoundation\Response;
  * Read-only dashboard aggregates: anonymous page-view analytics
  * (series / totals / top pages / referrers) and the today's-operations
  * snapshot. Routes are DB-defined (`admin_analytics_summary`,
- * `admin_analytics_today`) and guarded by the `admin.analytics.read`
- * permission.
+ * `admin_analytics_today`). Summary needs `admin.analytics.read`. Today
+ * opens with `admin.analytics.read` or `admin.scheduled_job.read`; the
+ * service cuts the answer for the caller.
  */
 class AdminAnalyticsController extends AbstractController
 {
@@ -56,7 +57,7 @@ class AdminAnalyticsController extends AbstractController
     public function getToday(): JsonResponse
     {
         try {
-            $today = $this->adminAnalyticsService->getTodayOperations();
+            $today = $this->adminAnalyticsService->getTodayForCaller();
 
             return $this->responseFormatter->formatSuccess(
                 $today,
