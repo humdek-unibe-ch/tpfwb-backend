@@ -50,12 +50,12 @@ class InterpolationService extends BaseService
         // catch below and 500-ed the whole page render. Render non-scalar
         // tokens as an empty string instead, while keeping the default HTML
         // escaping (ENT_COMPAT / UTF-8) for scalar values. Arrays are still
-        // usable as Mustache sections ({{#system.user_group}}â€¦{{/â€¦}}); only
+        // usable as Mustache sections ({{#system.user_group}}…{{/…}}); only
         // their scalar `{{ }}` output is neutralised.
         // Escape by origin, not by looking at the text: only values the server
         // marked as already-built HTML (ServerBuiltString) skip escaping.
         // A plain string that happens to look like a URL or an <a> tag is still
-        // escaped â€” that is user content, and content sniffing was an XSS hole.
+        // escaped — that is user content, and content sniffing was an XSS hole.
         $this->mustache = new \Mustache\Engine([
             'escape' => static function (mixed $value): string {
                 if ($value instanceof ServerBuiltString) {
