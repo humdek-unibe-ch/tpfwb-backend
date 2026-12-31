@@ -14,5 +14,7 @@
   { "screen": "languages", "what": "languages", "sql": "SELECT COUNT(*) FROM languages WHERE deleted_at IS NULL", "min": 3 },
   { "screen": "cms-apps", "what": "live apps", "sql": "SELECT COUNT(*) FROM cms_apps WHERE deleted_at IS NULL", "min": 5 },
   { "screen": "menus", "what": "items of the web header menu", "sql": "SELECT COUNT(*) FROM navigation_menu_items i INNER JOIN navigation_menus m ON m.id = i.id_navigation_menus INNER JOIN lookups l ON l.id = m.id_navigation_menu_key WHERE l.type_code = 'navigationMenuKeys' AND l.lookup_code = 'web_header'", "min": 6 },
-  { "screen": "translations", "what": "missing translations", "sql": "SELECT COUNT(*) FROM texts t INNER JOIN languages en ON en.id = t.id_languages AND en.locale = 'en-GB' WHERE NOT EXISTS (SELECT 1 FROM texts f INNER JOIN languages fr ON fr.id = f.id_languages AND fr.locale = 'fr-CH' WHERE f.owner_id = t.owner_id AND f.text_key = t.text_key AND f.id_text_owner_kinds = t.id_text_owner_kinds)", "min": 20 }
+  { "screen": "translations", "what": "missing translations", "sql": "SELECT COUNT(*) FROM texts t INNER JOIN languages en ON en.id = t.id_languages AND en.locale = 'en-GB' WHERE NOT EXISTS (SELECT 1 FROM texts f INNER JOIN languages fr ON fr.id = f.id_languages AND fr.locale = 'fr-CH' WHERE f.owner_id = t.owner_id AND f.text_key = t.text_key AND f.id_text_owner_kinds = t.id_text_owner_kinds)", "min": 20 },
+  { "screen": "dashboard", "what": "days with visits", "sql": "SELECT COUNT(DISTINCT view_date) FROM page_views", "min": 45 },
+  { "screen": "dashboard", "what": "traffic sources", "sql": "SELECT COUNT(DISTINCT referrer_host) FROM page_view_referrers", "min": 3 }
 ]

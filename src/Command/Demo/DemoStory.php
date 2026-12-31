@@ -20,7 +20,7 @@ use Symfony\Component\DependencyInjection\Attribute\When;
 #[Exclude]
 final class DemoStory
 {
-    private const TOP = ['name', 'start_days_ago', 'setup', 'people', 'cast', 'visits', 'events'];
+    private const TOP = ['name', 'start_days_ago', 'setup', 'people', 'cast', 'visits', 'events', 'guest_views'];
 
     private const REQUEST = [
         'as', 'method', 'path', 'body', 'bundle', 'body_file', 'expect', 'files', 'lock_page',
@@ -36,8 +36,10 @@ final class DemoStory
 
     private const VISIT = [
         'people', 'page', 'section', 'every_days', 'for_days', 'hours', 'chance',
-        'stops_after_days', 'answers', 'activity', 'once', 'after_days',
+        'stops_after_days', 'answers', 'activity', 'once', 'after_days', 'mobile', 'on_day',
     ];
+
+    private const GUESTS = ['page', 'from_day', 'to_day', 'per_day', 'mobile', 'referrers'];
 
     /**
      * @param array<string, mixed> $data
@@ -63,7 +65,7 @@ final class DemoStory
         if (!isset($decoded['name']) || !is_string($decoded['name']) || $decoded['name'] === '') {
             throw new \RuntimeException('Story ' . $path . ' needs a name');
         }
-        foreach (['setup', 'people', 'cast', 'visits', 'events'] as $list) {
+        foreach (['setup', 'people', 'cast', 'visits', 'events', 'guest_views'] as $list) {
             if (isset($decoded[$list]) && !is_array($decoded[$list])) {
                 throw new \RuntimeException('Story ' . $path . ' key ' . $list . ' must be a list');
             }
@@ -79,6 +81,9 @@ final class DemoStory
         }
         foreach (self::objectList($path, 'visits', $decoded['visits'] ?? []) as $row) {
             self::onlyKeys($path, $row, self::VISIT);
+        }
+        foreach (self::objectList($path, 'guest_views', $decoded['guest_views'] ?? []) as $row) {
+            self::onlyKeys($path, $row, self::GUESTS);
         }
         foreach (self::objectList($path, 'events', $decoded['events'] ?? []) as $row) {
             self::onlyKeys($path, $row, self::REQUEST);
@@ -143,6 +148,14 @@ final class DemoStory
     public function events(): array
     {
         return $this->rows('events');
+    }
+
+    /**
+     * @return list<array<string, mixed>>
+     */
+    public function guestViews(): array
+    {
+        return $this->rows('guest_views');
     }
 
     /**
@@ -242,6 +255,9 @@ final class DemoStory
     private function assertPossibleVisits(): void
     {
         foreach ($this->visits() as $visit) {
+            if (array_key_exists('on_day', $visit)) {
+                continue;
+            }
             $afterDays = is_numeric($visit['after_days'] ?? null) ? (int) $visit['after_days'] : 0;
             if (($visit['once'] ?? false) === true && $afterDays > 0) {
                 continue;

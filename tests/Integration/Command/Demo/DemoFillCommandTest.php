@@ -223,6 +223,84 @@ final class DemoFillCommandTest extends QaKernelTestCase
         self::assertInstanceOf(NativeClock::class, Clock::get());
     }
 
+    public function testAVisitCountsAsAPageView(): void
+    {
+        $folder = $this->copyFixtures();
+        $story = json_decode((string) file_get_contents($folder . '/stories/qa-small.json'), true);
+        self::assertIsArray($story);
+        $visits = $story['visits'] ?? null;
+        self::assertIsArray($visits);
+        $first = $visits[0] ?? null;
+        self::assertIsArray($first);
+        $first['mobile'] = 1;
+        $visits[0] = $first;
+        $story['visits'] = $visits;
+        file_put_contents($folder . '/stories/qa-small.json', json_encode($story, JSON_THROW_ON_ERROR));
+
+        $tester = $this->runFill($folder);
+        self::assertSame(0, $tester->getStatusCode(), $tester->getDisplay());
+
+        $pageId = $this->db->fetchOne("SELECT id FROM pages WHERE keyword_live = 'qa-demo'");
+        self::assertNotFalse($pageId);
+        $mobile = self::coerceInt($this->db->fetchOne(
+            "SELECT COALESCE(SUM(views), 0) FROM page_views WHERE id_pages = ? AND platform = 'mobile'",
+            [self::coerceInt($pageId)],
+        ));
+        $web = self::coerceInt($this->db->fetchOne(
+            "SELECT COALESCE(SUM(views), 0) FROM page_views WHERE id_pages = ? AND platform = 'web'",
+            [self::coerceInt($pageId)],
+        ));
+        $rows = self::coerceInt($this->db->fetchOne(
+            "SELECT COUNT(*) FROM data_rows dr INNER JOIN users u ON u.id = dr.id_users WHERE u.email LIKE ?",
+            ['%@demo.tpfwb.test'],
+        ));
+        self::assertSame($rows, $mobile);
+        self::assertSame(0, $web);
+        self::assertInstanceOf(NativeClock::class, Clock::get());
+    }
+
+    public function testGuestsComeFromOtherWebsites(): void
+    {
+        $homeId = $this->db->fetchOne("SELECT id FROM pages WHERE keyword = 'home'");
+        self::assertNotFalse($homeId);
+        $beforeViews = self::coerceInt($this->db->fetchOne(
+            'SELECT COALESCE(SUM(views), 0) FROM page_views WHERE id_pages = ?',
+            [self::coerceInt($homeId)],
+        ));
+        $beforeReferrers = self::coerceInt($this->db->fetchOne(
+            "SELECT COALESCE(SUM(views), 0) FROM page_view_referrers WHERE referrer_host = 'qa-search.example'",
+        ));
+
+        $folder = $this->copyFixtures();
+        $story = json_decode((string) file_get_contents($folder . '/stories/qa-small.json'), true);
+        self::assertIsArray($story);
+        $story['guest_views'] = [
+            [
+                'page' => 'home',
+                'from_day' => 1,
+                'to_day' => 2,
+                'per_day' => [3, 3],
+                'mobile' => 0,
+                'referrers' => ['qa-search.example' => 1],
+            ],
+        ];
+        file_put_contents($folder . '/stories/qa-small.json', json_encode($story, JSON_THROW_ON_ERROR));
+
+        $tester = $this->runFill($folder);
+        self::assertSame(0, $tester->getStatusCode(), $tester->getDisplay());
+
+        $afterViews = self::coerceInt($this->db->fetchOne(
+            'SELECT COALESCE(SUM(views), 0) FROM page_views WHERE id_pages = ?',
+            [self::coerceInt($homeId)],
+        ));
+        $afterReferrers = self::coerceInt($this->db->fetchOne(
+            "SELECT COALESCE(SUM(views), 0) FROM page_view_referrers WHERE referrer_host = 'qa-search.example'",
+        ));
+        self::assertSame(6, $afterViews - $beforeViews);
+        self::assertSame(6, $afterReferrers - $beforeReferrers);
+        self::assertInstanceOf(NativeClock::class, Clock::get());
+    }
+
     public function testAnExpectedRefusal(): void
     {
         $ok = $this->runFill($this->folderWithExpectedRefusal(403));

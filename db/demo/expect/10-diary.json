@@ -306,5 +306,23 @@
     "what": "imported",
     "sql": "SELECT COUNT(*) FROM users u INNER JOIN lookups s ON s.id = u.id_status AND s.type_code = 'userStatus' AND s.lookup_code = 'imported'",
     "min": 6
+  },
+  {
+    "screen": "dashboard",
+    "what": "page views on the web",
+    "sql": "SELECT COALESCE(SUM(views), 0) FROM page_views WHERE platform = 'web'",
+    "min": 500
+  },
+  {
+    "screen": "dashboard",
+    "what": "page views in the app",
+    "sql": "SELECT COALESCE(SUM(views), 0) FROM page_views WHERE platform = 'mobile'",
+    "min": 300
+  },
+  {
+    "screen": "dashboard",
+    "what": "people who signed in on the last day",
+    "sql": "SELECT COUNT(*) FROM users WHERE is_test = 0 AND DATE(last_login) = (SELECT DATE(MAX(view_date)) FROM page_views)",
+    "min": 10
   }
 ]

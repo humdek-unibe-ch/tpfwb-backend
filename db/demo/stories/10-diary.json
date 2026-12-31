@@ -1424,7 +1424,8 @@
           "chance": 0.4
         }
       },
-      "activity": true
+      "activity": true,
+      "mobile": 0.4
     },
     {
       "people": "diary",
@@ -1455,7 +1456,8 @@
           "chance": 0.85
         }
       },
-      "activity": true
+      "activity": true,
+      "mobile": 0.4
     },
     {
       "people": "diary-assessed",
@@ -1500,7 +1502,8 @@
           "chance": 0.4
         }
       },
-      "activity": true
+      "activity": true,
+      "mobile": 0.4
     },
     {
       "people": "diary-assessed",
@@ -1531,7 +1534,8 @@
           "chance": 0.85
         }
       },
-      "activity": true
+      "activity": true,
+      "mobile": 0.4
     },
     {
       "people": "diary-test",
@@ -1576,7 +1580,8 @@
           "chance": 0.4
         }
       },
-      "activity": true
+      "activity": true,
+      "mobile": 0.4
     },
     {
       "people": "diary-test",
@@ -1607,7 +1612,8 @@
           "chance": 0.85
         }
       },
-      "activity": true
+      "activity": true,
+      "mobile": 0.4
     },
     {
       "people": "diary-assessed",
@@ -1729,7 +1735,51 @@
           "chance": 0.5
         }
       },
-      "activity": true
+      "activity": true,
+      "mobile": 0.4
+    },
+    {
+      "people": "diary",
+      "page": "diary",
+      "section": "diary-form",
+      "once": true,
+      "on_day": 56,
+      "hours": [
+        8,
+        10
+      ],
+      "chance": {
+        "steady": 0.35,
+        "sometimes": 0.15,
+        "stops": 0
+      },
+      "answers": {
+        "mood": {
+          "int": [
+            1,
+            9
+          ]
+        },
+        "stress": {
+          "int": [
+            1,
+            9
+          ]
+        },
+        "sleep": {
+          "choice": [
+            "good",
+            "ok",
+            "bad"
+          ]
+        },
+        "note": {
+          "from": "notes",
+          "chance": 0.4
+        }
+      },
+      "activity": true,
+      "mobile": 0.4
     }
   ],
   "events": [

@@ -108,6 +108,9 @@ final class DemoTimeline
                     $this->runEvent($event, $start);
                 }, $story->name() . ' event');
             }
+            foreach ($story->guestViews() as $guest) {
+                $this->addGuestViews($moments, $order, $story, $guest, $start, $now);
+            }
         }
 
         usort($moments, static function (DemoMoment $a, DemoMoment $b): int {
@@ -323,7 +326,13 @@ final class DemoTimeline
         $hourFrom = is_numeric($hours[0] ?? null) ? (int) $hours[0] : 17;
         $hourTo = is_numeric($hours[1] ?? null) ? (int) $hours[1] : 22;
         $days = [];
-        if (($visit['once'] ?? false) === true) {
+        if (array_key_exists('on_day', $visit) && is_numeric($visit['on_day'])) {
+            $onDay = (int) $visit['on_day'];
+            if ($person['cast'] === true || $join >= $onDay) {
+                return [];
+            }
+            $days[] = $onDay;
+        } elseif (($visit['once'] ?? false) === true) {
             $after = is_numeric($visit['after_days'] ?? null) ? (int) $visit['after_days'] : 0;
             $days[] = $join + $after;
         } else {
@@ -458,8 +467,18 @@ final class DemoTimeline
     private function runVisit(array $planned, string $email, \DateTimeImmutable $start): void
     {
         $visit = $planned['visit'];
-        $page = $this->refs->resolve('${page:' . $this->text($visit['page'] ?? null) . '}', $start);
+        $pageKeyword = $this->text($visit['page'] ?? null);
+        $page = $this->refs->resolve('${page:' . $pageKeyword . '}', $start);
         $section = $this->refs->resolve('${section:' . $this->text($visit['section'] ?? null) . '}', $start);
+        if (array_key_exists('mobile', $visit)) {
+            $share = is_numeric($visit['mobile']) ? (float) $visit['mobile'] : 0.0;
+            $headers = ['X-Page-View' => '1'];
+            if (crc32($email) % 100 < $share * 100) {
+                $headers['X-Client-Type'] = 'mobile';
+                $headers['X-Client-Version'] = '0.1.0';
+            }
+            $this->api()->send($email, 'GET', '/pages/by-keyword/' . $pageKeyword, null, $headers);
+        }
         $this->api()->send($email, 'POST', '/forms/submit', [
             'page_id' => $page,
             'section_id' => $section,
@@ -494,6 +513,84 @@ final class DemoTimeline
                 ],
             ]);
         }
+    }
+
+    /**
+     * @param list<DemoMoment>     $moments
+     * @param array<string, mixed> $guest
+     */
+    private function addGuestViews(
+        array &$moments,
+        int &$order,
+        DemoStory $story,
+        array $guest,
+        \DateTimeImmutable $start,
+        \DateTimeImmutable $now,
+    ): void {
+        $page = $this->text($guest['page'] ?? null);
+        if ($page === '') {
+            return;
+        }
+        $fromDay = $this->intOf($guest['from_day'] ?? null);
+        $toDay = $this->intOf($guest['to_day'] ?? null, $fromDay);
+        $perDay = is_array($guest['per_day'] ?? null) ? $guest['per_day'] : [0, 0];
+        $min = is_numeric($perDay[0] ?? null) ? (int) $perDay[0] : 0;
+        $max = is_numeric($perDay[1] ?? null) ? (int) $perDay[1] : $min;
+        $mobileShare = is_numeric($guest['mobile'] ?? null) ? (float) $guest['mobile'] : 0.0;
+        $referrers = is_array($guest['referrers'] ?? null) ? $this->stringMap($guest['referrers']) : [];
+        for ($day = min($fromDay, $toDay); $day <= max($fromDay, $toDay); ++$day) {
+            $draw = DemoDraw::randomizer($story->name(), 'guests-' . $page, $day);
+            $count = $draw->getInt(min($min, $max), max($min, $max));
+            for ($i = 0; $i < $count; ++$i) {
+                $minute = $draw->getInt(7 * 60, 21 * 60 + 59);
+                $visitor = 'demo-guest-' . $draw->getInt(1, 40);
+                $mobile = DemoDraw::unit($draw) < $mobileShare;
+                $referrer = $this->pickReferrer($draw, $referrers);
+                $at = $start->modify('+' . $day . ' days')->setTime(intdiv($minute, 60), $minute % 60);
+                if ($at > $now) {
+                    continue;
+                }
+                $moments[] = new DemoMoment($at, $order++, function () use ($page, $visitor, $mobile, $referrer): void {
+                    $this->runGuestView($page, $visitor, $mobile, $referrer);
+                }, $story->name() . ' guest');
+            }
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $referrers
+     */
+    private function pickReferrer(\Random\Randomizer $draw, array $referrers): ?string
+    {
+        $pick = DemoDraw::unit($draw);
+        $acc = 0.0;
+        foreach ($referrers as $host => $share) {
+            if ($host === '' || !is_numeric($share)) {
+                continue;
+            }
+            $acc += (float) $share;
+            if ($pick < $acc) {
+                return $host;
+            }
+        }
+
+        return null;
+    }
+
+    private function runGuestView(string $page, string $visitor, bool $mobile, ?string $referrer): void
+    {
+        $headers = [
+            'X-Page-View' => '1',
+            'User-Agent' => $visitor,
+        ];
+        if ($mobile) {
+            $headers['X-Client-Type'] = 'mobile';
+            $headers['X-Client-Version'] = '0.1.0';
+        }
+        if ($referrer !== null && $referrer !== '') {
+            $headers['X-Referrer-Host'] = $referrer;
+        }
+        $this->api()->visit('/pages/by-keyword/' . $page, $headers);
     }
 
     /**

@@ -71,6 +71,16 @@ final class DemoApi
         return $this->dispatch($method, $path, $body, $this->tokens->createToken($user), $headers, $files, $expect);
     }
 
+    /**
+     * A guest GET with no token: a real page visit for the analytics tables.
+     *
+     * @param array<string, string> $headers
+     */
+    public function visit(string $path, array $headers): void
+    {
+        $this->dispatch('GET', $path, null, null, $headers, [], null);
+    }
+
     public function requests(): int
     {
         return $this->requests;

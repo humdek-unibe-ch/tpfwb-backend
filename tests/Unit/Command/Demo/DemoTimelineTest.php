@@ -54,6 +54,83 @@ final class DemoTimelineTest extends TestCase
         self::assertSame($created[0], $created[1]);
     }
 
+    public function testAMorningOnOneDayMovesNothingElse(): void
+    {
+        $now = new \DateTimeImmutable('2026-12-29 12:00:00', new \DateTimeZone('UTC'));
+        $plain = json_decode($this->storyJson(), true, 512, JSON_THROW_ON_ERROR);
+        self::assertIsArray($plain);
+        $cast = $plain['cast'] ?? null;
+        self::assertIsArray($cast);
+        $cast[] = [
+            'key' => 'joiner',
+            'people' => 'diary',
+            'first' => 'Lea',
+            'last' => 'Schmid',
+            'language' => 'de-CH',
+            'join_day' => 5,
+            'shows' => 'joined that day',
+        ];
+        $plain['cast'] = $cast;
+        $withMorning = $plain;
+        $visits = $withMorning['visits'] ?? null;
+        self::assertIsArray($visits);
+        $visits[] = [
+            'people' => 'diary',
+            'page' => 'qa-demo',
+            'section' => 'qa-demo-form',
+            'once' => true,
+            'on_day' => 5,
+            'hours' => [8, 10],
+            'chance' => ['steady' => 1],
+        ];
+        $withMorning['visits'] = $visits;
+
+        $plainJson = json_encode($plain, JSON_THROW_ON_ERROR);
+        $morningJson = json_encode($withMorning, JSON_THROW_ON_ERROR);
+        $folderPlain = $this->folderWithStory($plainJson);
+        $folderMorning = $this->folderWithStory($morningJson);
+
+        $first = $this->labels($this->timeline($folderPlain)->moments([DemoStory::fromFile($folderPlain . '/stories/qa-small.json')], $now));
+        $second = $this->labels($this->timeline($folderMorning)->moments([DemoStory::fromFile($folderMorning . '/stories/qa-small.json')], $now));
+        $firstAgain = $this->labels($this->timeline($folderPlain)->moments([DemoStory::fromFile($folderPlain . '/stories/qa-small.json')], $now));
+        $secondAgain = $this->labels($this->timeline($folderMorning)->moments([DemoStory::fromFile($folderMorning . '/stories/qa-small.json')], $now));
+        self::assertSame($first, $firstAgain);
+        self::assertSame($second, $secondAgain);
+
+        $firstVisits = array_values(array_filter($first, static fn (array $row): bool => str_contains($row['label'], ' visit ')));
+        $secondVisits = array_values(array_filter($second, static fn (array $row): bool => str_contains($row['label'], ' visit ')));
+        foreach ($firstVisits as $visit) {
+            $found = false;
+            foreach ($secondVisits as $later) {
+                if ($later['at'] === $visit['at'] && $later['label'] === $visit['label']) {
+                    $found = true;
+                    break;
+                }
+            }
+            self::assertTrue($found, $visit['label'] . ' at ' . $visit['at']);
+        }
+        $extra = count($secondVisits) - count($firstVisits);
+        self::assertLessThanOrEqual(2, $extra);
+        self::assertGreaterThan(0, $extra);
+        $morning = [];
+        foreach ($secondVisits as $visit) {
+            $already = false;
+            foreach ($firstVisits as $old) {
+                if ($old['at'] === $visit['at'] && $old['label'] === $visit['label']) {
+                    $already = true;
+                    break;
+                }
+            }
+            if (!$already) {
+                $morning[] = $visit;
+            }
+        }
+        foreach ($morning as $visit) {
+            self::assertStringEndsNotWith(' visit luca', $visit['label']);
+            self::assertStringEndsNotWith(' visit joiner', $visit['label']);
+        }
+    }
+
     public function testNamesAnUnknownKey(): void
     {
         $folder = $this->folderWithStory('{"name":"qa-small","start_days_ago":1,"extra":true}');

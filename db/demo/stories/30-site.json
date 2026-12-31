@@ -867,5 +867,26 @@
       "method": "DELETE",
       "path": "/admin/cms-apps/${app:Testimonials}"
     }
+  ],
+  "guest_views": [
+    {
+      "page": "home",
+      "from_day": 1,
+      "to_day": 50,
+      "per_day": [4, 10],
+      "mobile": 0.3,
+      "referrers": {
+        "www.university.test": 0.3,
+        "search.example.test": 0.12,
+        "mail.example.test": 0.06
+      }
+    },
+    {
+      "page": "showcase",
+      "from_day": 1,
+      "to_day": 50,
+      "per_day": [1, 4],
+      "mobile": 0.3
+    }
   ]
 }
