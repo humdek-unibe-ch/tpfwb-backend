@@ -126,6 +126,47 @@ final class ConditionServiceTest extends QaKernelTestCase
         self::assertTrue($this->conditions->evaluateCondition($contains, null, 'qa_section', 1)['result']);
     }
 
+    /**
+     * D491: an empty value fits no rule but "is empty"; the other rules of an "or" still count, and a negated group
+     * with such a rule never opens.
+     */
+    public function testAnEmptyValueFitsNoRuleButIsEmpty(): void
+    {
+        // A guest has no last login; `platform` is `web`; a token nobody filled in has no value.
+        $guest = ['var' => 'last_login'];
+        $open = ['var' => '{{qa.missing}}'];
+        $web = ['==' => [['var' => 'platform'], 'web']];
+        $cases = [
+            'is' => [['==' => [$guest, '3']], false],
+            'is not' => [['!=' => [$guest, '3']], false],
+            'less than' => [['<' => [$guest, '3']], false],
+            'at most, a number' => [['<=' => [$open, 3]], false],
+            'more than' => [['>' => [$open, '-1']], false],
+            'the other side is empty' => [['!=' => [['var' => 'platform'], $open]], false],
+            'both are empty' => [['==' => [$guest, $open]], false],
+            'between' => [['<=' => ['0', $open, '9']], false],
+            'not between' => [['!' => ['<=' => ['0', $open, '9']]], false],
+            'one of' => [['in' => [$open, ['a', '']]], false],
+            'none of' => [['!' => ['in' => [$open, ['a']]]], false],
+            'contains' => [['in' => ['a', $open]], false],
+            'does not contain' => [['!' => ['in' => ['a', $open]]], false],
+            'is empty' => [['==' => [$open, null]], true],
+            'is empty, as text' => [['==' => [$guest, '']], true],
+            'is not empty' => [['!=' => [$open, null]], false],
+            'is not empty, with a value' => [['!=' => [['var' => 'platform'], null]], true],
+            'or, the other rule holds' => [['or' => [['<' => [$open, '3']], $web]], true],
+            'and' => [['and' => [['!=' => [$open, '3']], $web]], false],
+            'a negated group' => [['!' => ['and' => [['<' => [$open, '3']], $web]]], false],
+            'nobody without a group is in one' => [['!' => ['in' => [['var' => 'user_group'], ['staff']]]], true],
+            'zero is a value' => [['<' => ['0', 3]], true],
+        ];
+        foreach ($cases as $name => [$condition, $expected]) {
+            $result = $this->conditions->evaluateCondition($condition, null, 'qa_section', 1);
+            self::assertSame($expected, $result['result'], $name);
+            self::assertArrayNotHasKey('error', $result, $name);
+        }
+    }
+
     public function testAnErrorNeverOpens(): void
     {
         $result = $this->conditions->evaluateCondition(['!' => [['qa_unknown_operation' => []]]], null, 'qa_section', 1);

@@ -39,6 +39,9 @@ class ConditionService
 {
     private const ANY_OF = 'tpfwb_any_of';
 
+    /** The rules that compare a value; "is empty" is an `==` with nothing on its other side. */
+    private const RULES = ['==', '===', '!=', '!==', '<', '<=', '>', '>=', 'in', self::ANY_OF];
+
     private static bool $anyOfRegistered = false;
 
     public function __construct(
@@ -201,7 +204,7 @@ class ConditionService
             $this->pluginOperations->registerFor($fixedCondition);
 
             // Apply JsonLogic with the fixed condition and loaded variables
-            $logicResult = \JWadhams\JsonLogic::apply($fixedCondition, $variables);
+            $logicResult = \JWadhams\JsonLogic::apply($this->withoutEmptyRules($fixedCondition, $variables), $variables);
             $result['result'] = \JWadhams\JsonLogic::truthy($logicResult);
             $result['inputs'] = $this->inputsOf($requiredVariables, $variables);
 
@@ -248,7 +251,61 @@ class ConditionService
     {
         $this->pluginOperations->registerFor($node);
 
-        return \JWadhams\JsonLogic::apply($node, $variables);
+        return \JWadhams\JsonLogic::apply($this->withoutEmptyRules($node, $variables), $variables);
+    }
+
+    /**
+     * The condition with `false` in the place of every rule on an empty value: such a rule is not met, whatever it
+     * compares ("is less than", "is not" and "does not contain" too), and only "is empty" is (D491, F886). The engine
+     * alone reads an empty value as smaller than every number, which would show content to people who never answered.
+     * A negation that holds such a rule is not met either, so an empty value never opens anything.
+     *
+     * @param array<string, mixed> $variables
+     */
+    private function withoutEmptyRules(mixed $node, array $variables): mixed
+    {
+        if (!is_array($node)) {
+            return $node;
+        }
+
+        $operation = count($node) === 1 ? array_key_first($node) : null;
+        if (is_string($operation) && in_array($operation, self::RULES, true)) {
+            $values = is_array($node[$operation]) ? array_values($node[$operation]) : [$node[$operation]];
+
+            return $this->comparesNothing($operation, $values, $variables) ? false : $node;
+        }
+
+        $kept = [];
+        foreach ($node as $key => $value) {
+            $kept[$key] = $this->withoutEmptyRules($value, $variables);
+        }
+
+        return $operation === '!' && $kept !== $node ? false : $kept;
+    }
+
+    /**
+     * @param list<mixed> $values
+     * @param array<string, mixed> $variables
+     */
+    private function comparesNothing(string $operation, array $values, array $variables): bool
+    {
+        $isNothing = static fn (mixed $value): bool => $value === null || $value === '';
+        // "is empty" and "is not empty": the author compares with nothing.
+        if (in_array($operation, ['==', '===', '!=', '!=='], true) && count($values) === 2) {
+            foreach ([0, 1] as $side) {
+                if ($isNothing($values[$side]) && ($side === 1 || is_array($values[1]))) {
+                    return false;
+                }
+            }
+        }
+        // The list of "is one of" may be anything; a person without a group has a list, not an empty value.
+        foreach ($operation === self::ANY_OF ? array_slice($values, 0, 1) : $values as $value) {
+            if ($isNothing(is_array($value) && !array_is_list($value) ? \JWadhams\JsonLogic::apply($value, $variables) : $value)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

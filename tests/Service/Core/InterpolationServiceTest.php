@@ -510,18 +510,22 @@ class InterpolationServiceTest extends TestCase
         $this->assertSame(['==' => ['<b>&', '<b>&']], $html, 'The values are compared as they are: no HTML escaping.');
     }
 
-    public function testAConditionValueThatIsNotATextBecomesAnEmptyText(): void
+    public function testAConditionTokenWithoutAValueStaysAVarThatReadsNull(): void
     {
         $data = ['list' => ['a', 'b'], 'flag' => true, 'none' => null];
 
         $this->assertSame(
-            ['==' => ['', '1']],
+            ['==' => [['var' => '{{list}}'], '1']],
             $this->interpolationService->interpolateCondition('{"==":["{{list}}","{{flag}}"]}', $data),
         );
         $this->assertSame(
-            ['==' => ['', 'x']],
+            ['==' => [['var' => '{{none}}'], 'x']],
             $this->interpolationService->interpolateCondition('{"==":["{{none}}","x"]}', $data),
-            'A value that does not exist is an empty text.',
+            'A value that does not exist is no text: "is empty" and an empty text of the author stay apart (D491).',
+        );
+        $this->assertSame(
+            ['!!' => [['var' => '{{none}}']]],
+            $this->interpolationService->interpolateCondition('{"var":"{{none}}"}', $data),
         );
     }
 

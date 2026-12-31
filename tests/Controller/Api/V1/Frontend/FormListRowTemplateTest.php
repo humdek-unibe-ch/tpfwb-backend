@@ -258,7 +258,7 @@ final class FormListRowTemplateTest extends QaWebTestCase
         $four = $this->assertEnvelopeSuccess($this->state($page, $view, 'language_id=2&route%5Brecord_id%5D=' . self::ROUTE_FOUR));
         self::assertSame(['Route ' . self::ROUTE_FOUR, 'Not route three'], array_slice($this->textsOf($this->listOf($four, 'rows')[0]), 1));
         $none = $this->assertEnvelopeSuccess($this->state($page, $view, 'language_id=2'));
-        self::assertSame(['Route ', 'Not route three'], array_slice($this->textsOf($this->listOf($none, 'rows')[0]), 1), 'No route, no route values.');
+        self::assertSame(['Route '], array_slice($this->textsOf($this->listOf($none, 'rows')[0]), 1), 'No route, no route values: neither "is" nor "is not" holds (D491).');
 
         foreach ([
             'route%5Brecord_id%5D=abc' => 'route_mismatch',

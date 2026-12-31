@@ -50,12 +50,12 @@ class InterpolationService extends BaseService
         // catch below and 500-ed the whole page render. Render non-scalar
         // tokens as an empty string instead, while keeping the default HTML
         // escaping (ENT_COMPAT / UTF-8) for scalar values. Arrays are still
-        // usable as Mustache sections ({{#system.user_group}}…{{/…}}); only
+        // usable as Mustache sections ({{#system.user_group}}â€¦{{/â€¦}}); only
         // their scalar `{{ }}` output is neutralised.
         // Escape by origin, not by looking at the text: only values the server
         // marked as already-built HTML (ServerBuiltString) skip escaping.
         // A plain string that happens to look like a URL or an <a> tag is still
-        // escaped — that is user content, and content sniffing was an XSS hole.
+        // escaped â€” that is user content, and content sniffing was an XSS hole.
         $this->mustache = new \Mustache\Engine([
             'escape' => static function (mixed $value): string {
                 if ($value instanceof ServerBuiltString) {
@@ -221,6 +221,9 @@ class InterpolationService extends BaseService
      * A value of the data can therefore never pick which system variable (`user_group`, `language`, ...) the
      * condition reads. A `var` that names a variable without a token stays a variable.
      *
+     * A token without a value stays a `var` with its token, which the engine reads as null: so an empty value differs
+     * from the empty text an author compares with ("is empty", D491).
+     *
      * A condition without a token is returned as it is, so every condition that never used one evaluates
      * exactly as before. A condition whose whole value is such a `var` is returned as `{"!!": [value]}`.
      *
@@ -256,7 +259,7 @@ class InterpolationService extends BaseService
 
         $resolved = $this->resolveConditionNode($decoded, $data);
 
-        return is_array($resolved) ? $resolved : ['!!' => [$resolved]];
+        return is_array($resolved) && !array_key_exists('var', $resolved) ? $resolved : ['!!' => [$resolved]];
     }
 
     /**
@@ -282,7 +285,12 @@ class InterpolationService extends BaseService
     private function resolveConditionNode(mixed $node, array $data): mixed
     {
         if (is_string($node)) {
-            return str_contains($node, '{{') ? $this->renderConditionValue($node, $data) : $node;
+            if (!str_contains($node, '{{')) {
+                return $node;
+            }
+            $value = $this->renderConditionValue($node, $data);
+
+            return $value === '' ? ['var' => $node] : $value;
         }
         if (!is_array($node)) {
             return $node;
@@ -292,7 +300,9 @@ class InterpolationService extends BaseService
             $name = $node['var'];
             $first = is_array($name) ? ($name[0] ?? null) : $name;
             if (is_string($first) && str_contains($first, '{{')) {
-                return $this->renderConditionValue($first, $data);
+                $value = $this->renderConditionValue($first, $data);
+
+                return $value === '' ? $node : $value;
             }
         }
 
